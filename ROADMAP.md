@@ -134,7 +134,7 @@ descartável.
   simplificado por forma, **bloqueio de fechar com vendas a receber/mesa aberta**, relatório +
   histórico reabrível.
   **Gaps priorizados:**
-  - **P0 (segurança/integridade, baixo esforço):**
+  - **Segurança/integridade (baixo esforço):**
     - **Conferência cega (opcional):** no fechamento, esconder "Esperado"/"Diferença" até o operador
       confirmar a contagem (anti-fraude/anti-viés). Toggle em Configurações.
     - **Justificativa obrigatória quando há diferença** no fechamento (reusa a coluna `caixas.observacao`,

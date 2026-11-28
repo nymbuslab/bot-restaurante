@@ -4,7 +4,7 @@ titulo: Progresso do Projeto
 proposito: Onde o trabalho parou e onde continuar (etapas operacionais).
 secoes: ["🔄 Em Andamento", "📋 Próximos Passos", "✅ Concluído"]
 manutencao: Skills iniciar-sessao / salvar-contexto / concluir-tarefa. Arquitetura fica no CLAUDE.md.
-atualizado: 2026-11-21
+atualizado: 2026-11-27
 relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 ---
 
@@ -23,12 +23,6 @@ _(nada no momento)_
 - [ ] **(P1) Sprint 05: Compras e confirmação atômica** — rascunho, rateio, parcelas e
   confirmação que atualiza estoque, custo e financeiro num único commit. Depende da
   Sprint 04 (concluída em 2026-09-16). Seguir `docs/estoque-e-custos/sprint-05/`.
-- [ ] **(P2) Decidir o destino dos 3 gaps de "Caixa do dia" listados como P0 no `ROADMAP.md`** —
-  conferência cega opcional (esconder Esperado/Diferença até confirmar a contagem), justificativa
-  obrigatória quando há diferença no fechamento, e limite de gaveta com alerta de sangria. Estão
-  dentro da seção "P3 — Ideias futuras (sem compromisso)" do `ROADMAP.md`, levantados em 2026-06-21
-  e nunca viraram tarefa aqui. Ou entram na fila de verdade, ou o rótulo P0 sai do `ROADMAP.md` pra
-  não confundir leitura futura (achado da revisão de contexto de 2026-11-21).
 
 > **Split de Produtos (4 etapas).** "Produtos" está sendo quebrado nos cadastros que um ERP de restaurante precisa. **1/4 Categorias** ✅, **2/4 Complementos** ✅ e **3/4 Controle de estoque** ✅ estão entregues (ver ✅ Concluído). A 4/4 segue aberta e aparece como "Em breve" no menu Cadastros → Produtos.
 
@@ -53,6 +47,7 @@ _(nada no momento)_
 
 - **Tabela `wa_auth` vazia em todos os tenants é o ESPERADO** — o cliente não usa o bot do WhatsApp porque não tem aparelho dedicado para isso (confirmado pelo dono em 31/08/2026). A operação é toda pelo PDV. Não é queda, não é regressão de deploy, e não precisa de investigação: se um dia voltar a usar, é conectar pela aba Conexão e ler o QR.
 - **Texto que o cliente digita não vira tarefa** — nome de grupo, de produto, de categoria e descrição são conteúdo do restaurante, não do sistema. Ex.: os grupos cadastrados como "Guarnicao" e "Proteina", sem acento. O Title Case do projeto arruma maiúscula e conectivo de propósito, e **não** mexe em acentuação, porque corrigir a escrita de quem digitou seria adivinhar. Levantado e descartado pelo dono em 31/08/2026.
+- **Os 3 gaps de "Caixa do dia" (conferência cega, justificativa obrigatória na diferença, limite de gaveta) seguem como ideia futura sem compromisso** — ficam no `ROADMAP.md`, seção "P3 — Ideias futuras". O rótulo "P0" que confundia a leitura (sugeria prioridade real) foi retirado em 2026-11-22; não virou tarefa.
 - **Item fora do cardápio segue respondendo 409, não 400** — a rota `POST /api/c/:slug/pedido` trata o que `recalcularItens` lança (item inexistente, opcional inválido, variação inválida) como um único conflito de disponibilidade. Dá para argumentar que item inexistente é corpo malformado (400), mas o dono decidiu manter o comportamento atual: zero risco de quebrar quem já integrou com o cardápio web. O teste de integração continua travando o 409 nos três casos, de propósito. Decidido em 02/09/2026.
 
 ### Pendências operacionais (standing)
