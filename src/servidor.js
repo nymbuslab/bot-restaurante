@@ -1083,28 +1083,24 @@ app.post("/api/c/:slug/pedido", publicoLimiter, async (req, res) => {
     // estoque (corrida), faz ROLLBACK e o pedido não é salvo. O lock também
     // serializa o MAX(numero)+1 (sem número duplicado).
     let pedido, novoCardapio;
-    const clientTx = await db.pool.connect();
     try {
-      await clientTx.query("BEGIN");
-      // Baixa pelos itens RECALCULADOS, os mesmos que o pedido grava. O payload cru
-      // não passou pelos limites do recálculo (aqui o teto de 50 por item), e a
-      // agregação da baixa só garante >= 1 — então `qtd: 60` gravava pedido de 50 e
-      // tirava 60 do estoque. Pior: o cancelamento devolve pelo que foi GRAVADO,
-      // então voltavam 50 e a diferença sumia para sempre, sem rastro.
-      const baixa = await store.baixarEstoqueTx(clientTx, dir, recalc.itens);
-      novoCardapio = baixa.cardapio;
-      pedido = await pedidos.salvarPedido(dir, {
-        cliente, telefone, chatId, tipoEntrega, endereco, pagamento,
-        taxaEntrega, itens: recalc.itens, total, observacao, trocoPara,
-      }, clientTx);
-      await store.amarrarPedidoTx(clientTx, baixa.movimentoIds, pedido.id, pedido.numero);
-      await clientTx.query("COMMIT");
+      ({ pedido, novoCardapio } = await db.comTransacao(async (clientTx) => {
+        // Baixa pelos itens RECALCULADOS, os mesmos que o pedido grava. O payload cru
+        // não passou pelos limites do recálculo (aqui o teto de 50 por item), e a
+        // agregação da baixa só garante >= 1 — então `qtd: 60` gravava pedido de 50 e
+        // tirava 60 do estoque. Pior: o cancelamento devolve pelo que foi GRAVADO,
+        // então voltavam 50 e a diferença sumia para sempre, sem rastro.
+        const baixa = await store.baixarEstoqueTx(clientTx, dir, recalc.itens);
+        const salvo = await pedidos.salvarPedido(dir, {
+          cliente, telefone, chatId, tipoEntrega, endereco, pagamento,
+          taxaEntrega, itens: recalc.itens, total, observacao, trocoPara,
+        }, clientTx);
+        await store.amarrarPedidoTx(clientTx, baixa.movimentoIds, salvo.id, salvo.numero);
+        return { pedido: salvo, novoCardapio: baixa.cardapio };
+      }));
     } catch (e) {
-      await clientTx.query("ROLLBACK").catch(() => {});
       if (e.code === "ESTOQUE") return res.status(409).json({ erro: e.message });
       throw e;
-    } finally {
-      clientTx.release();
     }
     store.sincronizarCardapio(dir, novoCardapio); // cache reflete o estoque baixado
 
@@ -2666,21 +2662,18 @@ async function acrescentarItensPedido(req, res) {
     const estCheck = estoque.validarEstoque(cardapio, itens);
     if (!estCheck.ok) return res.status(409).json({ erro: estCheck.erro });
 
-    const client = await db.pool.connect();
     try {
-      await client.query("BEGIN");
-      // Mesmos itens que a rodada grava (ver o porquê na baixa do cardápio web).
-      const { cardapio: novoCardapio, movimentoIds } = await store.baixarEstoqueTx(client, req.tenantDir, itens);
-      await pedidos.acrescentarItens(req.tenantDir, id, { itens, subtotal }, client);
-      await store.amarrarPedidoTx(client, movimentoIds, id, pedidoAtual.numero);
-      await client.query("COMMIT");
+      const novoCardapio = await db.comTransacao(async (client) => {
+        // Mesmos itens que a rodada grava (ver o porquê na baixa do cardápio web).
+        const { cardapio, movimentoIds } = await store.baixarEstoqueTx(client, req.tenantDir, itens);
+        await pedidos.acrescentarItens(req.tenantDir, id, { itens, subtotal }, client);
+        await store.amarrarPedidoTx(client, movimentoIds, id, pedidoAtual.numero);
+        return cardapio;
+      });
       store.sincronizarCardapio(req.tenantDir, novoCardapio);
     } catch (e) {
-      await client.query("ROLLBACK").catch(() => {});
       if (e.code === "ESTOQUE") return res.status(409).json({ erro: e.message });
       throw e;
-    } finally {
-      client.release();
     }
 
     // Enfileira a via da cozinha SÓ da rodada nova (best-effort, fora da transação).
@@ -3116,25 +3109,23 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
         observacao: obs, tipoEntrega, endereco, telefone, taxaEntrega,
       });
     } else {
-      const clientTx = await db.pool.connect();
       try {
-        await clientTx.query("BEGIN");
-        // Mesmos itens que o pedido grava (ver o porquê na baixa do cardápio web).
-        const { cardapio: novoCardapio, movimentoIds } = await store.baixarEstoqueTx(clientTx, req.tenantDir, itens);
-        pedido = await pedidos.salvarPedido(req.tenantDir, {
-          cliente, telefone, tipoEntrega, endereco,
-          pagamento: "", taxaEntrega, itens, total, observacao: obs,
-          desconto, origem: "pdv",
-        }, clientTx);
-        await store.amarrarPedidoTx(clientTx, movimentoIds, pedido.id, pedido.numero);
-        await clientTx.query("COMMIT");
+        let novoCardapio;
+        ({ pedido, novoCardapio } = await db.comTransacao(async (clientTx) => {
+          // Mesmos itens que o pedido grava (ver o porquê na baixa do cardápio web).
+          const { cardapio, movimentoIds } = await store.baixarEstoqueTx(clientTx, req.tenantDir, itens);
+          const salvo = await pedidos.salvarPedido(req.tenantDir, {
+            cliente, telefone, tipoEntrega, endereco,
+            pagamento: "", taxaEntrega, itens, total, observacao: obs,
+            desconto, origem: "pdv",
+          }, clientTx);
+          await store.amarrarPedidoTx(clientTx, movimentoIds, salvo.id, salvo.numero);
+          return { pedido: salvo, novoCardapio: cardapio };
+        }));
         store.sincronizarCardapio(req.tenantDir, novoCardapio);
       } catch (e) {
-        await clientTx.query("ROLLBACK").catch(() => {});
         if (e.code === "ESTOQUE") return res.status(409).json({ erro: e.message });
         throw e;
-      } finally {
-        clientTx.release();
       }
     }
 
@@ -3307,11 +3298,12 @@ app.post("/api/mesas/:id/pedido", exigeAuth, exigePermissao("mesas.operar"), asy
     const estCheck = estoque.validarEstoque(cardapio, itens);
     if (!estCheck.ok) return res.status(409).json({ erro: estCheck.erro });
 
-    const client = await db.pool.connect();
-    try {
-      await client.query("BEGIN");
+    // Sem `catch` próprio de propósito: a corrida de estoque (`e.code === "ESTOQUE"`)
+    // cai no catch externo e responde 400, diferente das outras rotas (409). Unificar
+    // é mudança de comportamento, registrada à parte.
+    const novoCardapio = await db.comTransacao(async (client) => {
       // Mesmos itens que a rodada grava (ver o porquê na baixa do cardápio web).
-      const { cardapio: novoCardapio, movimentoIds } = await store.baixarEstoqueTx(client, req.tenantDir, itens);
+      const { cardapio: cardapioBaixado, movimentoIds } = await store.baixarEstoqueTx(client, req.tenantDir, itens);
       const pedidoMesa = await mesasDb.lancarItens(req.tenantDir, mesaId, {
         itens,
         total: subtotal,
@@ -3319,24 +3311,19 @@ app.post("/api/mesas/:id/pedido", exigeAuth, exigePermissao("mesas.operar"), asy
         observacao: String(b.observacao || "").slice(0, 200),
       }, client);
       await store.amarrarPedidoTx(client, movimentoIds, pedidoMesa.id, pedidoMesa.numero);
-      await client.query("COMMIT");
-      store.sincronizarCardapio(req.tenantDir, novoCardapio);
-      // Enfileira a via da cozinha da rodada (best-effort, fora da transação).
-      try {
-        const cozItens = itensDeCozinha(cardapio, itens);
-        if (cozItens.length) {
-          const cfg = store.getConfig(req.tenantDir) || {};
-          const pedCoz = { numero: mesa.nome, criadoEm: new Date().toISOString(), tipoEntrega: "Balcão", itens: cozItens };
-          await impressaoFila.enfileirar(req.tenantDir, "mesa-cozinha", [Comanda.montarCozinha(pedCoz, cfg)]);
-        }
-      } catch (e) { console.error("enfileirar impressão mesa:", e.message); }
-      res.json({ ok: true });
-    } catch (e) {
-      await client.query("ROLLBACK").catch(() => {});
-      throw e;
-    } finally {
-      client.release();
-    }
+      return cardapioBaixado;
+    });
+    store.sincronizarCardapio(req.tenantDir, novoCardapio);
+    // Enfileira a via da cozinha da rodada (best-effort, fora da transação).
+    try {
+      const cozItens = itensDeCozinha(cardapio, itens);
+      if (cozItens.length) {
+        const cfg = store.getConfig(req.tenantDir) || {};
+        const pedCoz = { numero: mesa.nome, criadoEm: new Date().toISOString(), tipoEntrega: "Balcão", itens: cozItens };
+        await impressaoFila.enfileirar(req.tenantDir, "mesa-cozinha", [Comanda.montarCozinha(pedCoz, cfg)]);
+      }
+    } catch (e) { console.error("enfileirar impressão mesa:", e.message); }
+    res.json({ ok: true });
   } catch (e) {
     res.status(400).json({ erro: e.message || "Falha ao lançar o pedido na mesa." });
   }
