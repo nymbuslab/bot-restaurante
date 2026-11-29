@@ -425,7 +425,7 @@ devolução no cancelamento (a venda dava baixa, nenhum dos cinco caminhos de ca
 **Onde mora o código:** `src/estoque-db.js` (único ponto que fala com a tabela), `public/estoque.js`
 (cálculo puro, dual-mode), `src/store.js` (`baixarEstoqueTx`/`devolverEstoqueTx`/`ajustarEstoqueTx`),
 rotas em `src/servidor.js`, tela em `public/app.js` (`carregarEstoque`/`renderEstoque`/`estAbrirGaveta`).
-Tabela `estoque_movimentos` (migration `20260813120000`), retenção de 12 meses no `index.js`.
+Tabela `estoque_movimentos` (migration `20260813120000`), retenção de 60 meses (5 anos) no `index.js`.
 
 ### Fora do escopo desta etapa (futuro)
 

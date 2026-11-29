@@ -14,7 +14,51 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 
 ## 🔄 Em Andamento
 
-_(nada no momento)_
+- [ ] **Clientes + Contas a Receber + A Prazo (fiado), entrega 1: Cadastro de Clientes** — plano
+  aprovado em 2026-11-27 em `docs/sprintx/features/clientes-contas-receber/PLANO.md` (dívida vira
+  título separado num razão imutável; o pedido fica quitado). Etapa 0 (protótipo) **aprovada** em
+  2026-11-27, pranchetas em `design/canvas/clientes/`. Agora: plano técnico da etapa 1 (banco,
+  backend e tela) aguardando aprovação. Etapas 2 a 6 ficam para entregas seguintes. Iniciado em
+  2026-11-27.
+
+**Checkpoint salvo em 2026-11-29 23:30**
+
+### Feito nesta sessão
+
+- Refatoração do `src/servidor.js` pelo `/reversa-refactor` (contexto `rotas-servidor`), na branch `refactor/helper-transacao`, em 3 commits sem push e sem merge:
+  - `2cdf761`: `db.comTransacao` em `src/db.js`; 6 transações do `src/caixa.js` e 4 rotas do servidor migradas.
+  - `fcb9a0d`: `src/lancamento.js` (`prepararRodada`, `gravarComBaixa`), usado por cardápio web, PDV, acréscimo em comanda e mesa.
+  - `6d8db85`: `src/porteiro-plano.js` gera `exigeCaixa`/`exigePdv`/`exigeImpressao`; a guarda textual de `test/sessao-revogacao.test.js` foi ajustada ao lugar novo do catch (provada falhando sem ele).
+- Nenhuma resposta da API mudou. Validação: `npm test` e `test:ci` 718/718, `test:integracao` 119/119. Testes novos: `db-transacao`, `caixa-transacao`, `lancamento`, `porteiro-plano` e `integracao/lancamento-status`, que fixa os 400/409 que hoje divergem entre as rotas.
+- Registro completo (planos, diffs, provas) em `_reversa_refactor/rotas-servidor/`, com índice em `generated/index.md`. As oportunidades 4 a 6 seguem propostas, com retorno baixo.
+- Projeto Supabase de teste reativado; a bateria de integração voltou a rodar.
+
+### Próximo passo
+
+- **Pausar a refatoração e seguir o Caminho A (Bloco 1).** A nº 13 foi feita em 2026-11-29 (ver ✅ Concluído). Seguem nº 5, 8, 6, 7, 9 e 10, com plano, critérios de aceite e aprovação. Rodar `/reversa-sync` ao fim do bloco.
+- A refatoração facilitou parte do Bloco 1:
+  - nº 5: `estornarRecebimento` e `cancelarRecebido` já estão em `db.comTransacao`; basta colocar `_travarCaixaAberto` dentro do bloco.
+  - nº 6: a rota `/api/pdv/vender` agora passa por `lancamento.js`.
+  - nº 8 e nº 9: `mesas-db.js` e `financeiro-db.js` ainda têm o bloco de transação copiado e podem migrar junto com a correção.
+
+### Decisões pendentes
+
+- Merge da branch `refactor/helper-transacao` na `main` (e push).
+- `.reversa/context/correcoes-pendentes.md` está desatualizado: as linhas do `servidor.js`/`caixa.js` mudaram e a nota "allowLegacyEdits: false" não vale mais.
+- Achado novo, fora das 17: `/api/estoque/movimentos`, `/minimo` e `/controle` ficam sem resposta quando o pool não entrega conexão (`db.pool.connect()` fora do `try`). O dono escolheu não mudar isso na refatoração.
+- Se foi usado `supabase link` no projeto de teste, voltar o link do CLI para produção antes do próximo `db push`.
+- Seguem valendo do checkpoint anterior:
+  - nº 1 dentro da etapa 1 de Clientes;
+  - abordagem da nº 4, nº 10 e do MFA (nº 11);
+  - G-01 a G-07 em `_reversa_sdd/gaps.md`;
+  - versionar ou não `.reversa/`, `_reversa_sdd/`, `_reversa_docs/` e agora `_reversa_refactor/`;
+  - sobreposição entre `docs/arquitetura/` e `_reversa_sdd/`.
+
+### Documentação possivelmente afetada
+
+- `docs/arquitetura/arquitetura.md`: os arquivos novos `src/lancamento.js` e `src/porteiro-plano.js` e o `db.comTransacao` não estão na árvore.
+- `CLAUDE.md`: o padrão novo de transação (`db.comTransacao`) e o fluxo de lançamento são candidatos a convenção.
+- Pelas correções, segue o que estava: `docs/gotchas.md`, `docs/lgpd/ropa.md`, `docs/lgpd/lgpd-e-conta.md`, `DEPLOY.md`, `docs/assinatura-stripe.md`, `docs/planos-e-frete.md`.
 
 ## 📋 Próximos Passos
 
@@ -1000,3 +1044,15 @@ _(nada no momento)_
   feature removida foi ajustada. **Achado à parte, fora de escopo aqui:** D-03 a D-13 do mesmo
   `00-DECISOES.md` descrevem a Gestão de equipe/PIN, já removida em 2026-11-20 — mesmo tipo de
   staleness, não mexido por não ter sido pedido. — 2026-11-21
+
+- [x] **Correção nº 13: histórico de estoque guardado por 5 anos** — `MESES_RETENCAO_ESTOQUE` em
+  `index.js` passou de 12 para 60 meses, e o padrão de `estoque-db.limparAntigos()` também (uma chamada
+  sem argumento não volta a usar 12). Segue a decisão do dono de 2026-11-29: a regra de cinco anos das
+  invariantes de Compras/Estoque vale para `estoque_movimentos`. Nenhum movimento tinha sido apagado,
+  porque a tabela nasceu em 13/08/2026. ROPA (`docs/lgpd/ropa.md`) e `docs/planos-e-frete.md`
+  atualizados, item 13 marcado em `.reversa/context/correcoes-pendentes.md`. O comentário da migração
+  `20260813120000` (diz 12 meses) ficou como está de propósito: migração aplicada é histórico. Testes
+  novos em `test/estoque-db.test.js` (padrão 60 no `DELETE` e a constante no `index.js`), vistos
+  falhando com 12 antes da correção. `npm test` e `test:ci` 720/720, `npm run check` ok. Vale em
+  produção só depois do próximo deploy, sem pressa: o primeiro corte com 12 meses seria em ago/2027.
+  — 2026-11-29
