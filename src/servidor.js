@@ -43,6 +43,7 @@ const variacoesMod = require("../public/variacoes"); // normalizarVariacoes (dua
 const gruposMod = require("../public/grupos");       // normalizarBiblioteca/resolverGrupos (dual-mode)
 const pdv = require("./pdv");
 const lancamento = require("./lancamento"); // fluxo comum de rodada com baixa de estoque
+const { porteiroDePlano } = require("./porteiro-plano"); // exigeCaixa / exigePdv / exigeImpressao
 const dashboardCalc = require("./dashboard-calc");
 const mesas = require("./mesas");       // lógica pura (total/split/falta)
 const mesasDb = require("./mesas-db");  // CRUD + recebimento parcial/fechamento
@@ -2754,22 +2755,10 @@ app.post("/api/pedidos/:id/reimprimir", exigeAuth, exigePermissao("pedidos.ver")
 
 // ---- Caixa (Plano Completo) ----
 // Gate: caixa é recurso de servidor → barra no backend (não só no front).
-// Os três gates abaixo falam com o banco e são chamados FORA do `try` das rotas
-// (`if (!(await exigePdv(req, res))) return;`). O Express 4 não captura rejeição
-// de handler async: se o gate estourasse, a requisição ficava SEM RESPOSTA
-// NENHUMA — a tela girava para sempre em vez de mostrar erro. Capturar aqui
-// dentro cobre os ~25 pontos de uma vez, em vez de embrulhar rota por rota.
-async function exigeCaixa(req, res) {
-  try {
-    const emp = await empresas.buscarPorSlug(req.slug);
-    if (!empresas.temCaixa(emp)) { res.status(403).json({ erro: "Recurso do Plano Completo." }); return false; }
-    return true;
-  } catch (e) {
-    console.error("exigeCaixa:", e && e.message);
-    res.status(500).json({ erro: "Falha ao verificar o seu plano. Tente de novo." });
-    return false;
-  }
-}
+// Os gates de plano (caixa, impressão, PDV) saem da mesma fábrica, que captura a
+// falha do banco e responde 500: chamados FORA do `try` das rotas, um gate que
+// estourasse deixaria a requisição sem resposta (ver src/porteiro-plano.js).
+const exigeCaixa = porteiroDePlano("temCaixa", "exigeCaixa");
 
 app.get("/api/caixa", exigeAuth, exigePermissao("caixa.movimentar"), async (req, res) => {
   if (!(await exigeCaixa(req, res))) return;
@@ -2949,29 +2938,9 @@ app.get("/api/caixa/:id", exigeAuth, exigePermissao("relatorios.ver"), async (re
 // graça, enquanto Caixa e PDV já eram barrados. As rotas que MARCAM como
 // impresso ficam de fora de propósito: são escrituração idempotente, e barrar
 // faria o agente de um tenant recém-rebaixado repetir o mesmo trabalho sem fim.
-async function exigeImpressao(req, res) {
-  try {
-    const emp = await empresas.buscarPorSlug(req.slug);
-    if (!empresas.temImpressao(emp)) { res.status(403).json({ erro: "Recurso do Plano Completo." }); return false; }
-    return true;
-  } catch (e) {
-    console.error("exigeImpressao:", e && e.message);
-    res.status(500).json({ erro: "Falha ao verificar o seu plano. Tente de novo." });
-    return false;
-  }
-}
+const exigeImpressao = porteiroDePlano("temImpressao", "exigeImpressao");
 
-async function exigePdv(req, res) {
-  try {
-    const emp = await empresas.buscarPorSlug(req.slug);
-    if (!empresas.temPdv(emp)) { res.status(403).json({ erro: "Recurso do Plano Completo." }); return false; }
-    return true;
-  } catch (e) {
-    console.error("exigePdv:", e && e.message);
-    res.status(500).json({ erro: "Falha ao verificar o seu plano. Tente de novo." });
-    return false;
-  }
-}
+const exigePdv = porteiroDePlano("temPdv", "exigePdv");
 
 // Bloqueia ATIVIDADE NOVA (abrir mesa / lançar itens) quando o caixa do dia
 // anterior segue aberto (vencido). Fechar/receber/cancelar mesas continua
