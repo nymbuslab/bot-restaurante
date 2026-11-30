@@ -285,9 +285,11 @@ async function venderLocal(dir, venda) {
 // que o pedido esteja recebido NESTE caixa.
 async function estornarRecebimento(dir, pedidoId) {
   const empId = await empresaId(dir);
-  const caixa = await caixaAberto(dir);
-  if (!caixa) throw new Error("Sem caixa aberto para estornar.");
+  // Confere cedo para dar erro claro; quem vale é a releitura travada lá dentro.
+  if (!(await caixaAberto(dir))) throw new Error("Sem caixa aberto para estornar.");
   return db.comTransacao(async (client) => {
+    // Caixa antes do pedido: mesma ordem de travas do receberPedido.
+    const caixa = await _travarCaixaAberto(client, empId);
     const ped = await client.query(
       "SELECT numero, recebido_em, status FROM pedidos WHERE empresa_id = $1 AND id = $2 FOR UPDATE",
       [empId, pedidoId]
@@ -339,9 +341,11 @@ async function estornarRecebimento(dir, pedidoId) {
 // intocados. `devolver: false` pula a devolução (padrão true, igual pedidos.js).
 async function cancelarRecebido(dir, pedidoId, { devolver = true } = {}) {
   const empId = await empresaId(dir);
-  const caixa = await caixaAberto(dir);
-  if (!caixa) throw new Error("Abra o caixa para cancelar um pedido pago.");
+  // Confere cedo para dar erro claro; quem vale é a releitura travada lá dentro.
+  if (!(await caixaAberto(dir))) throw new Error("Abra o caixa para cancelar um pedido pago.");
   const { cardapioNovo, cancelamentos } = await db.comTransacao(async (client) => {
+    // Caixa antes do pedido: mesma ordem de travas do receberPedido.
+    const caixa = await _travarCaixaAberto(client, empId);
     const ped = await client.query(
       "SELECT id, numero, itens, status FROM pedidos WHERE empresa_id = $1 AND id = $2 FOR UPDATE",
       [empId, pedidoId]

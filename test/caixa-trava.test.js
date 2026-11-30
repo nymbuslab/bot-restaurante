@@ -145,3 +145,57 @@ test("registrarMovimento: suprimento não precisa do teto, mas grava na transaç
   assert.ok(sqls.some((s) => /^\s*BEGIN/i.test(s)));
   assert.ok(sqls.some((s) => /INSERT INTO caixa_movimentos/i.test(s)));
 });
+
+// ---------------------------------------------------------------------------
+// Correção nº 5 (2026-11-29): estorno e cancelamento de pedido pago também
+// lançam movimento no caixa, e liam o caixa antes do BEGIN. Mesma janela do
+// receberPedido: um fechamento no meio faria o movimento cair num turno já
+// conferido. A trava vem ANTES da do pedido, na mesma ordem do receberPedido,
+// para duas operações simultâneas não se travarem uma à outra.
+// ---------------------------------------------------------------------------
+const PEDIDO_PAGO = { id: 41, numero: 7, recebido_em: new Date(), status: "novo", itens: [] };
+const LIQUIDO_PIX = [{ forma: "PIX", net: 30 }];
+
+function ordemDasTravas(calls) {
+  const sqls = calls.map((q) => q.sql);
+  return {
+    iBegin: sqls.findIndex((s) => /^\s*BEGIN/i.test(s)),
+    iTrava: sqls.findIndex((s) => /FROM caixas[\s\S]*FOR UPDATE/i.test(s)),
+    iPedido: sqls.findIndex((s) => /FROM pedidos[\s\S]*FOR UPDATE/i.test(s)),
+    iMov: sqls.findIndex((s) => /INSERT INTO caixa_movimentos/i.test(s)),
+  };
+}
+
+test("estornarRecebimento: trava o caixa dentro da transação, antes do pedido", async () => {
+  const { calls, client } = montar({ pedido: PEDIDO_PAGO, movimentos: LIQUIDO_PIX });
+  await comDb(client, () => caixa.estornarRecebimento("/x/tenant-cx", 41));
+  const { iBegin, iTrava, iPedido, iMov } = ordemDasTravas(calls);
+  assert.ok(iTrava > -1, "precisa reler o caixa com FOR UPDATE");
+  assert.ok(iBegin < iTrava && iTrava < iPedido && iPedido < iMov, "caixa travado dentro da transação, antes do pedido e do movimento");
+});
+
+test("estornarRecebimento: caixa fechado no meio do caminho aborta o estorno", async () => {
+  const { calls, client } = montar({ caixaSob: null, pedido: PEDIDO_PAGO, movimentos: LIQUIDO_PIX });
+  await comDb(client, async () => {
+    await assert.rejects(() => caixa.estornarRecebimento("/x/tenant-cx", 41), /caixa foi fechado/i);
+  });
+  assert.equal(calls.filter((q) => /INSERT INTO caixa_movimentos/i.test(q.sql)).length, 0);
+  assert.equal(calls.filter((q) => /UPDATE pedidos/i.test(q.sql)).length, 0);
+});
+
+test("cancelarRecebido: trava o caixa dentro da transação, antes do pedido", async () => {
+  const { calls, client } = montar({ pedido: PEDIDO_PAGO, movimentos: LIQUIDO_PIX });
+  await comDb(client, () => caixa.cancelarRecebido("/x/tenant-cx", 41, { devolver: false }));
+  const { iBegin, iTrava, iPedido, iMov } = ordemDasTravas(calls);
+  assert.ok(iTrava > -1, "precisa reler o caixa com FOR UPDATE");
+  assert.ok(iBegin < iTrava && iTrava < iPedido && iPedido < iMov, "caixa travado dentro da transação, antes do pedido e do movimento");
+});
+
+test("cancelarRecebido: caixa fechado no meio do caminho aborta o cancelamento", async () => {
+  const { calls, client } = montar({ caixaSob: null, pedido: PEDIDO_PAGO, movimentos: LIQUIDO_PIX });
+  await comDb(client, async () => {
+    await assert.rejects(() => caixa.cancelarRecebido("/x/tenant-cx", 41, { devolver: false }), /caixa foi fechado/i);
+  });
+  assert.equal(calls.filter((q) => /INSERT INTO caixa_movimentos/i.test(q.sql)).length, 0);
+  assert.equal(calls.filter((q) => /UPDATE pedidos/i.test(q.sql)).length, 0);
+});

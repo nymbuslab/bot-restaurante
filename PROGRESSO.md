@@ -35,9 +35,8 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 
 ### Próximo passo
 
-- **Pausar a refatoração e seguir o Caminho A (Bloco 1).** A nº 13 foi feita em 2026-11-29 (ver ✅ Concluído). Seguem nº 5, 8, 6, 7, 9 e 10, com plano, critérios de aceite e aprovação. Rodar `/reversa-sync` ao fim do bloco.
+- **Pausar a refatoração e seguir o Caminho A (Bloco 1).** As nº 13 e nº 5 foram feitas em 2026-11-29 (ver ✅ Concluído). Seguem nº 8, 6, 7, 9 e 10, com plano, critérios de aceite e aprovação. Rodar `/reversa-sync` ao fim do bloco.
 - A refatoração facilitou parte do Bloco 1:
-  - nº 5: `estornarRecebimento` e `cancelarRecebido` já estão em `db.comTransacao`; basta colocar `_travarCaixaAberto` dentro do bloco.
   - nº 6: a rota `/api/pdv/vender` agora passa por `lancamento.js`.
   - nº 8 e nº 9: `mesas-db.js` e `financeiro-db.js` ainda têm o bloco de transação copiado e podem migrar junto com a correção.
 
@@ -1055,4 +1054,15 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   novos em `test/estoque-db.test.js` (padrão 60 no `DELETE` e a constante no `index.js`), vistos
   falhando com 12 antes da correção. `npm test` e `test:ci` 720/720, `npm run check` ok. Vale em
   produção só depois do próximo deploy, sem pressa: o primeiro corte com 12 meses seria em ago/2027.
+  — 2026-11-29
+
+- [x] **Correção nº 5: estorno e cancelamento de pedido pago travam o caixa** — `estornarRecebimento`
+  e `cancelarRecebido` (`src/caixa.js`) liam o caixa antes da transação; um fechamento simultâneo
+  podia jogar o movimento num turno já conferido e impresso. Agora as duas releem o caixa com
+  `_travarCaixaAberto` (FOR UPDATE) no início da transação, **antes** da trava do pedido (mesma ordem
+  do `receberPedido`, sem risco de deadlock), e usam esse caixa até o fim. Caixa fechado no meio
+  desfaz tudo, com a mensagem "O caixa foi fechado...". A conferência rápida de antes ficou para o
+  erro de sempre. Respostas da API iguais; estorno/cancelamento em caixa vencido segue permitido (fora
+  do escopo). 4 testes novos em `test/caixa-trava.test.js`, vistos falhando antes. `npm test` e
+  `test:ci` 724/724, `npm run check` ok, `npm run test:integracao` 119/119 contra banco real.
   — 2026-11-29
