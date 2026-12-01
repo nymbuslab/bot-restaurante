@@ -35,10 +35,10 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 
 ### Próximo passo
 
-- **Pausar a refatoração e seguir o Caminho A (Bloco 1).** As nº 13 e nº 5 foram feitas em 2026-11-29 (ver ✅ Concluído). Seguem nº 8, 6, 7, 9 e 10, com plano, critérios de aceite e aprovação. Rodar `/reversa-sync` ao fim do bloco.
+- **Pausar a refatoração e seguir o Caminho A (Bloco 1).** As nº 13, nº 5 e nº 8 foram feitas em 2026-11-29/30 (ver ✅ Concluído). Seguem nº 6, 7, 9 e 10, com plano, critérios de aceite e aprovação. Rodar `/reversa-sync` ao fim do bloco.
 - A refatoração facilitou parte do Bloco 1:
   - nº 6: a rota `/api/pdv/vender` agora passa por `lancamento.js`.
-  - nº 8 e nº 9: `mesas-db.js` e `financeiro-db.js` ainda têm o bloco de transação copiado e podem migrar junto com a correção.
+  - nº 9: `financeiro-db.js` ainda tem o bloco de transação copiado e pode migrar para `db.comTransacao` junto com a correção.
 
 ### Decisões pendentes
 
@@ -62,6 +62,13 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 ## 📋 Próximos Passos
 
 ### Em aberto
+
+- [ ] **(P2) Fechamento final da mesa não confere pagamento a mais** — `POST /api/mesas/:id/pagar`
+  só recusa pagamento *insuficiente*, e essa conta é feita na rota, fora da trava. Um pagamento em
+  cartão/PIX acima do restante entra inteiro no caixa (no dinheiro o troco já é normalizado). Levantado
+  na correção nº 8 (2026-11-30) e deixado de fora por ser regra de negócio à parte. Decidir se o
+  excedente deve ser recusado e, se sim, mover a validação para dentro de `finalizarFechamento`, como
+  foi feito no `receberParcial`.
 
 - [ ] **(P1) Sprint 05: Compras e confirmação atômica** — rascunho, rateio, parcelas e
   confirmação que atualiza estoque, custo e financeiro num único commit. Depende da
@@ -1066,3 +1073,15 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   do escopo). 4 testes novos em `test/caixa-trava.test.js`, vistos falhando antes. `npm test` e
   `test:ci` 724/724, `npm run check` ok, `npm run test:integracao` 119/119 contra banco real.
   — 2026-11-29
+
+- [x] **Correção nº 8: pagamento parcial de mesa não passa mais do total** — dois aparelhos cobrando
+  o valor inteiro ao mesmo tempo passavam os dois (provado contra banco real com o código antigo: conta
+  de R$ 30, R$ 60 no caixa). Agora `mesasDb.receberParcial` refaz o "quanto falta" dentro de
+  `db.comTransacao`, travando caixa → mesa (mesa livre é recusada) e recusando com a mesma mensagem de
+  antes ("Valor acima do que falta"). A conta saiu da rota `/api/mesas/:id/receber-parcial` (resposta
+  igual: 400 pelo catch). `finalizarFechamento` também passou a travar o caixa dentro da transação,
+  antes da mesa (mesmo defeito da nº 5). Apoio: `pedidosDaMesa`/`recebidoDaMesa` aceitam `client`
+  opcional; `caixa.js` exporta `travarCaixaAberto`. Testes: 5 unitários novos em
+  `test/mesas-db.test.js` (vistos falhando antes) e 1 de concorrência em `test/integracao/mesas.test.js`;
+  o dublê de um teste antigo de `finalizarFechamento` ganhou a resposta do caixa travado, sem mudar a
+  asserção. `npm test`/`test:ci` 729/729, `npm run check` ok, `test:integracao` 120/120. — 2026-11-30

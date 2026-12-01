@@ -197,6 +197,7 @@ test("transferir: no merge nao recua a abertura do destino", async () => {
 
 test("finalizarFechamento: não marca pedido cancelado como recebido", async () => {
   await comPoolFake([
+    [/FROM caixas[\s\S]*FOR UPDATE/i, { rows: [{ id: 9 }] }], // caixa aberto, travado na transação
     [/SELECT id, status, aberta_em FROM mesas/i, { rows: [{ id: 1, status: "ocupada", aberta_em: new Date("2026-08-20T18:00:00.000Z") }] }],
     [/SELECT forma_pagamento AS forma/i, { rows: [{ forma: "PIX", total: 30 }] }],
     [/UPDATE mesas SET status = 'livre'/i, { rows: [{ id: 1, nome: "01", status: "livre", taxa_servico: 0, pessoas: 1, total_consumido: 0 }] }],
@@ -269,4 +270,84 @@ test("lancarItens: mesa ocupada segue lançando normalmente", async () => {
   ]);
   const pedido = await mesasDb.lancarItens("/x/slug-ok", 1, { itens: [{ nome: "Coca" }], total: 3, cliente: "Mesa 1" }, c);
   assert.deepEqual(pedido, { id: 77, numero: 4 });
+});
+
+// ---------------------------------------------------------------------------
+// Correção nº 8 (2026-11-30): pagamento parcial de mesa conferia "quanto falta"
+// na rota, sem trava. Dois aparelhos cobrando o valor inteiro ao mesmo tempo
+// passavam os dois, e o caixa registrava o dobro. Agora a conta é refeita
+// DENTRO da transação, com caixa e mesa travados (nessa ordem: caixa → mesa →
+// pedido, a mesma do resto do sistema).
+// ---------------------------------------------------------------------------
+function clienteParcial({ caixaSob = { id: 9 }, mesa = { id: 5, status: "ocupada", taxa_servico: 0, aberta_em: new Date() }, recebido = 10 } = {}) {
+  return fakeClient([
+    [/FROM caixas[\s\S]*FOR UPDATE/i, { rows: caixaSob ? [caixaSob] : [] }],
+    [/FROM mesas[\s\S]*FOR UPDATE/i, { rows: mesa ? [mesa] : [] }],
+    [/FROM pedidos p JOIN mesas/i, { rows: [{ id: 1, numero: 1, status: "novo", itens: [], total: 30 }] }],
+    [/FROM caixa_movimentos cm/i, { rows: [{ s: recebido }] }],
+    [/INSERT INTO caixa_movimentos/i, { rows: [], rowCount: 1 }],
+  ]);
+}
+
+function comPool(client, fn) {
+  const original = db.pool;
+  db.pool = { connect: async () => ({ ...client, query: client.query.bind(client), release() {} }) };
+  return fn().finally(() => { db.pool = original; });
+}
+
+test("receberParcial: trava caixa e depois mesa, dentro da transação, antes de gravar", async () => {
+  const c = clienteParcial();
+  await comPool(c, () => mesasDb.receberParcial("/x/slug-parcial-1", 5, [{ forma: "PIX", valor: 20 }], "Mesa 5"));
+  const sqls = c.calls.map((q) => q.sql);
+  const iBegin = sqls.findIndex((s) => /^\s*BEGIN/i.test(s));
+  const iCaixa = sqls.findIndex((s) => /FROM caixas[\s\S]*FOR UPDATE/i.test(s));
+  const iMesa = sqls.findIndex((s) => /FROM mesas[\s\S]*FOR UPDATE/i.test(s));
+  const iMov = sqls.findIndex((s) => /INSERT INTO caixa_movimentos/i.test(s));
+  assert.ok(iCaixa > -1 && iMesa > -1, "precisa travar caixa e mesa");
+  assert.ok(iBegin < iCaixa && iCaixa < iMesa && iMesa < iMov, "BEGIN → caixa → mesa → movimento");
+  assert.equal(c.calls.find((q) => /INSERT INTO caixa_movimentos/i.test(q.sql)).params[0], 9, "grava no caixa travado");
+});
+
+test("receberParcial: valor acima do que falta é recusado lá dentro, sem gravar", async () => {
+  const c = clienteParcial({ recebido: 10 }); // total 30, recebido 10 → falta 20
+  await comPool(c, async () => {
+    await assert.rejects(
+      () => mesasDb.receberParcial("/x/slug-parcial-2", 5, [{ forma: "PIX", valor: 25 }], "Mesa 5"),
+      /Valor acima do que falta \(R\$ 20,00\)/
+    );
+  });
+  assert.equal(c.calls.filter((q) => /INSERT INTO caixa_movimentos/i.test(q.sql)).length, 0);
+});
+
+test("receberParcial: caixa fechado no meio do caminho aborta sem gravar", async () => {
+  const c = clienteParcial({ caixaSob: null });
+  await comPool(c, async () => {
+    await assert.rejects(
+      () => mesasDb.receberParcial("/x/slug-parcial-3", 5, [{ forma: "PIX", valor: 5 }], "Mesa 5"),
+      /caixa foi fechado/i
+    );
+  });
+  assert.equal(c.calls.filter((q) => /INSERT INTO caixa_movimentos/i.test(q.sql)).length, 0);
+});
+
+test("receberParcial: mesa que já foi liberada é recusada sem gravar", async () => {
+  const c = clienteParcial({ mesa: { id: 5, status: "livre", taxa_servico: 0, aberta_em: null } });
+  await comPool(c, async () => {
+    await assert.rejects(
+      () => mesasDb.receberParcial("/x/slug-parcial-4", 5, [{ forma: "PIX", valor: 5 }], "Mesa 5"),
+      /Mesa não está aberta/
+    );
+  });
+  assert.equal(c.calls.filter((q) => /INSERT INTO caixa_movimentos/i.test(q.sql)).length, 0);
+});
+
+test("finalizarFechamento: trava o caixa dentro da transação, antes da mesa", async () => {
+  const c = clienteParcial();
+  await comPool(c, () => mesasDb.finalizarFechamento("/x/slug-parcial-5", 5, { pagamentos: [{ forma: "PIX", valor: 20 }] }, "Mesa 5").catch(() => {}));
+  const sqls = c.calls.map((q) => q.sql);
+  const iBegin = sqls.findIndex((s) => /^\s*BEGIN/i.test(s));
+  const iCaixa = sqls.findIndex((s) => /FROM caixas[\s\S]*FOR UPDATE/i.test(s));
+  const iMesa = sqls.findIndex((s) => /FROM mesas[\s\S]*FOR UPDATE/i.test(s));
+  assert.ok(iCaixa > -1, "precisa reler o caixa com FOR UPDATE");
+  assert.ok(iBegin < iCaixa && iCaixa < iMesa, "BEGIN → caixa → mesa");
 });

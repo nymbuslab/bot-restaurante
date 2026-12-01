@@ -3355,13 +3355,10 @@ app.post("/api/mesas/:id/receber-parcial", exigeAuth, exigePermissao("mesas.oper
     if (pags.some((pg) => !formasPag.formaPermitida(cfgParcial.pagamentos, pg.forma))) {
       return res.status(400).json({ erro: "Forma de pagamento inválida." });
     }
-    const pedsP = await mesasDb.pedidosDaMesa(req.tenantDir, mesaId);
-    const resumoP = mesas.calcularTotalMesa(pedsP, mesa.taxaServico);
-    const jaRecebido = await mesasDb.recebidoDaMesa(req.tenantDir, mesaId);
-    const faltaP = Math.max(0, Math.round((resumoP.total - jaRecebido) * 100) / 100);
     const somaNet = Math.round(pags.reduce((s, p) => s + (Number(p.valor) || 0), 0) * 100) / 100;
     if (somaNet <= 0) return res.status(400).json({ erro: "Valor deve ser positivo." });
-    if (somaNet > faltaP + 0.01) return res.status(400).json({ erro: "Valor acima do que falta (R$ " + faltaP.toFixed(2).replace(".", ",") + ")." });
+    // "Valor acima do que falta" é conferido DENTRO de receberParcial, com caixa e
+    // mesa travados; o erro volta pelo catch abaixo como 400, com a mesma mensagem.
     await mesasDb.receberParcial(req.tenantDir, mesaId, pags, mesa.nome);
     const d = await detalheMesa(req.tenantDir, mesaId);
     // Comprovante de pagamento parcial (impressão automática pelo agente; best-effort).

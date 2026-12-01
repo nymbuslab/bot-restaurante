@@ -742,4 +742,6 @@ function esquecer(slug) { delete idCache[slug]; }
 module.exports = {
   caixaAberto, abrirCaixa, receberPedido, venderLocal, estornarRecebimento, cancelarRecebido, registrarMovimento,
   resumo, lerMovimentoComprovante, fecharCaixa, listarCaixas, detalheCaixa, esquecer,
+  // Trava do caixa aberto para quem lança movimento numa transação própria (mesas).
+  travarCaixaAberto: _travarCaixaAberto,
 };
