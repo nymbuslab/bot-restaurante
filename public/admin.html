@@ -700,6 +700,25 @@
               </label>
             </div>
 
+            <!-- Frete avançado pausado (raio/bairro salvo fora do Completo): o que vale
+                 hoje + a taxa fixa à vista, sem precisar trocar o modo (feature 001). -->
+            <div class="cfg-frete-painel" id="fretePausadoPainel" hidden>
+              <div class="frete-pausado" id="fretePausado" role="status">
+                <svg class="frete-pausado-ico frete-pausado-ico-info" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>
+                <svg class="frete-pausado-ico frete-pausado-ico-alerta" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <div class="frete-pausado-corpo">
+                  <div>
+                    <strong id="fretePausadoTitulo"></strong>
+                    <p id="fretePausadoTexto"></p>
+                  </div>
+                  <div class="frete-pausado-acoes">
+                    <div class="campo"><label for="cfgTaxaEntregaPausado">Taxa de entrega fixa (R$)</label><input type="text" inputmode="numeric" id="cfgTaxaEntregaPausado" placeholder="0,00" /></div>
+                    <button type="button" class="secundario" id="btnVerPlanosPausado">Ver planos</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- Painel: frete fixo -->
             <div class="cfg-frete-painel" id="fretePainelFixo">
               <div class="linha">
@@ -1695,6 +1714,19 @@
         <input type="checkbox" id="modal-opcao" checked />
         <span id="modal-opcao-texto"></span>
       </label>
+      <!-- Aviso de frete ao mudar para o Essencial (feature 001). Escondido nas demais confirmações. -->
+      <div class="modal-frete" id="modal-frete-wrap" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <div class="modal-frete-corpo">
+          <p id="modal-frete-texto"></p>
+          <div class="campo" id="modal-frete-campo" hidden>
+            <label for="modal-frete-taxa">Taxa de entrega fixa (R$)</label>
+            <input type="text" inputmode="numeric" id="modal-frete-taxa" placeholder="0,00" aria-describedby="modal-frete-ajuda modal-frete-erro" />
+            <span class="modal-frete-ajuda" id="modal-frete-ajuda">Você pode mudar esse valor depois, na aba Entrega.</span>
+            <span class="modal-frete-erro" id="modal-frete-erro" hidden>Informe a taxa de entrega para continuar.</span>
+          </div>
+        </div>
+      </div>
       <div class="modal-acoes">
         <button class="secundario" id="modal-cancelar">Cancelar</button>
         <button class="modal-confirmar" id="modal-confirmar">Confirmar</button>

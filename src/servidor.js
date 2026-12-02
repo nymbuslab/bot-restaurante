@@ -601,6 +601,25 @@ app.post("/api/assinatura/plano", exigeAuth, exigePermissao("assinatura.gerencia
     const emp = await empresas.buscarPorSlug(req.slug);
     if (!emp.stripeSubscriptionId) return res.status(400).json({ erro: "Ative um plano antes de trocar." });
     if (empresas.planoDe(emp) === plano) return res.json({ ok: true, jaNoPlano: true });
+    // Rebaixar com raio/bairro e taxa fixa zero exige a taxa ANTES da troca
+    // (feature 001, RN-F06): sem ela a Entrega ficaria indisponível sem o dono ter
+    // visto. Conferido aqui, não só no modal, para um request direto não escapar.
+    if (plano === "essencial") {
+      await store.ensure(req.tenantDir);
+      const cfg = store.getConfig(req.tenantDir) || {};
+      const decisao = frete.taxaNoRebaixamento(cfg, req.body && req.body.taxaFixa);
+      if (!decisao.ok) {
+        return res.status(409).json({ erro: "Informe a taxa de entrega fixa para mudar para o Essencial.", precisaTaxaFixa: true, modo: decisao.modo });
+      }
+      if (decisao.gravarTaxaFixa) {
+        // Gravada antes da troca: se o provedor falhar, a taxa fica e o plano não
+        // muda, o que não altera a cobrança de quem segue no Completo (roadmap §4).
+        const novo = JSON.parse(JSON.stringify(cfg));
+        novo.atendimento = Object.assign({}, novo.atendimento, { taxaEntrega: decisao.gravarTaxaFixa });
+        if (novo.frete && novo.frete.taxaFixa != null) novo.frete.taxaFixa = decisao.gravarTaxaFixa;
+        await store.setConfig(req.tenantDir, novo);
+      }
+    }
     await stripeBilling.trocarPlano(emp.slug, emp.stripeSubscriptionId, plano);
     res.json({ ok: true });
   } catch (e) {
@@ -744,13 +763,16 @@ app.get("/api/c/:slug", publicoLimiter, async (req, res) => {
       },
       // Frete: modo + taxa fixa; no raio NÃO expõe faixas/coords (privado) —
       // só o modo e a política de fora-da-área; o valor sai do POST .../frete.
+      // O modo é o EFETIVO: sem acesso ao frete avançado vale a taxa fixa, e
+      // `entregaIndisponivel` avisa a página quando ela está zerada (feature 001).
       frete: (function () {
-        const f = frete.freteDeConfig(config);
+        const f = frete.freteEfetivo(config, empresas.temFreteRaio(emp));
         if (f.modo === "raio") return { modo: "raio", foraDaArea: f.raio.foraDaArea, configurado: !!(f.raio.coordEmpresa && f.raio.faixas.length) };
         if (f.modo === "bairro") return { modo: "bairro", foraDaArea: f.bairro.foraDaArea, configurado: f.bairro.faixas.length > 0 };
+        if (f.entregaIndisponivel) return { modo: "fixo", taxaFixa: f.taxaFixa, entregaIndisponivel: true };
         return { modo: "fixo", taxaFixa: f.taxaFixa };
       })(),
-      taxaEntrega: frete.freteDeConfig(config).taxaFixa, // compat (checkout antigo)
+      taxaEntrega: frete.freteEfetivo(config, empresas.temFreteRaio(emp)).taxaFixa, // compat (checkout antigo)
       // Teto de quantidade por item. O servidor SEMPRE recusa acima disso (com a
       // mensagem dizendo qual é o limite), mas descobrir no fechamento, depois de
       // montar o carrinho, é caminho longo demais. Publicando o número, o "+" da
@@ -856,6 +878,10 @@ app.post("/api/redefinir-senha", esqueciLimiter, async (req, res) => {
 // segurança (ver o porquê da ordem em `frete.resolverFreteBairroEntre`). A base
 // fora do ar não pode derrubar a entrega: sem CEP resolvido, sobra o digitado,
 // que é exatamente o comportamento antigo.
+// Textos aprovados em _reversa_forward/001-downgrade-frete-avancado/textos.md.
+const MSG_SEM_ENTREGA_FRETE = "No momento, este restaurante não está fazendo entregas. Escolha retirada.";
+const MSG_SEM_ENTREGA_PEDIDO = "No momento, este restaurante não está fazendo entregas. Escolha retirada para finalizar.";
+
 async function resolverBairroDoFrete(f, campos) {
   let bairroCep = "";
   const cepDig = String((campos && campos.cep) || "").replace(/\D/g, "");
@@ -874,8 +900,18 @@ app.post("/api/c/:slug/frete", publicoLimiter, async (req, res) => {
     if (!emp || !empresas.acessoLiberado(emp)) return res.status(404).json({ erro: "Indisponível." });
     const dir = empresas.tenantDir(emp.slug);
     await store.ensure(dir);
-    const f = frete.freteDeConfig(store.getConfig(dir));
+    const f = frete.freteEfetivo(store.getConfig(dir), empresas.temFreteRaio(emp));
     const b = req.body || {};
+
+    // Raio/bairro salvo sem acesso ao frete avançado (feature 001): vale a taxa
+    // fixa, sem CEP nem geocodificação. Uma página aberta antes da mudança ainda
+    // chama esta rota no modo antigo, por isso ela responde em vez de dar 400.
+    if (f.pausado) {
+      if (f.entregaIndisponivel) {
+        return res.json({ entrega_disponivel: false, motivo: "sem_taxa", mensagem: MSG_SEM_ENTREGA_FRETE });
+      }
+      return res.json({ entrega_disponivel: true, valor_frete: f.taxaFixa });
+    }
 
     // Modo BAIRRO: casa o bairro informado (sem geocodificar).
     if (f.modo === "bairro") {
@@ -1053,9 +1089,12 @@ app.post("/api/c/:slug/pedido", publicoLimiter, async (req, res) => {
 
     // Frete: o servidor é a fonte de verdade. Fixo = taxa única; Raio = recalcula
     // do endereço (geocode + Haversine + faixa) e barra se estiver fora da área.
-    const f = frete.freteDeConfig(config);
+    // O modo é o EFETIVO pelo plano de agora (feature 001): sem acesso ao frete
+    // avançado vale a taxa fixa, e com ela zerada a Entrega é recusada.
+    const f = frete.freteEfetivo(config, empresas.temFreteRaio(emp));
     let taxaEntrega = 0;
     if (tipoEntrega === "Entrega") {
+      if (f.entregaIndisponivel) return res.status(409).json({ erro: MSG_SEM_ENTREGA_PEDIDO });
       if (f.modo === "bairro") {
         const ec = sanitizarEnderecoCampos(b.enderecoCampos);
         const r = await resolverBairroDoFrete(f, ec);
@@ -1791,12 +1830,14 @@ app.put("/api/config", exigeAuth, exigePermissao("configuracoes.editar"), async 
     const body = req.body;
     normalizarConfigServidor(body);
     let avisoFrete = null;
-    // Frete por raio: feature do Plano Completo (gate no servidor, não confia no front).
-    if (body.frete && (body.frete.modo === "raio" || body.frete.modo === "bairro")) {
+    // Frete por raio/bairro: feature do Plano Completo. O modo escolhido é GUARDADO
+    // mesmo sem acesso: quem decide o que é cobrado é `freteEfetivo`, a cada
+    // cobrança, e a config volta a valer no Completo (feature 001). Trocar para
+    // fixo aqui apagava a escolha do dono em silêncio. Sem acesso, só pula a
+    // geocodificação, que gastaria chamada externa à toa.
+    if (body.frete && body.frete.modo === "raio") {
       const emp = await empresas.buscarPorSlug(req.slug);
-      if (!empresas.temFreteRaio(emp)) {
-        body.frete.modo = "fixo"; // sem Completo → não ativa frete avançado (raio/bairro)
-      } else if (body.frete.modo === "raio") {
+      if (empresas.temFreteRaio(emp)) {
         // Geocodifica o endereço da empresa 1x (regeocodifica só se o endereço mudou).
         const raio = body.frete.raio || (body.frete.raio = {});
         const endEmpresa = frete.montarEnderecoCompleto(body.restaurante || {});
