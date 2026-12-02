@@ -2123,15 +2123,14 @@ app.post("/api/estoque/movimentos", exigeAuth, exigePermissao("estoque.movimenta
   } else if (num(b.quantidade) <= 0) {
     return res.status(400).json({ erro: "Informe uma quantidade maior que zero." });
   }
-  const client = await db.pool.connect();
   try {
-    await client.query("BEGIN");
-    const r = await store.ajustarEstoqueTx(client, req.tenantDir, {
+    // comTransacao DENTRO do try: se o banco não entregar conexão, a falha vira
+    // resposta em vez de deixar a requisição pendurada (test/transacao-unica).
+    const r = await db.comTransacao((client) => store.ajustarEstoqueTx(client, req.tenantDir, {
       itemId, variacaoId: b.variacaoId ? String(b.variacaoId) : null, tipo,
       quantidade: num(b.quantidade), contado,
       obs: String(b.obs || "").slice(0, 200),
-    });
-    await client.query("COMMIT");
+    }));
     store.sincronizarCardapio(req.tenantDir, r.cardapio);
     // `quantidade` sai do SALDO resultante, não do movimento. Contagem que liga o
     // controle em zero não gera movimento (delta zero), mas o produto passou a ser
@@ -2144,14 +2143,7 @@ app.post("/api/estoque/movimentos", exigeAuth, exigePermissao("estoque.movimenta
       quantidade: saldoAgora && saldoAgora.controlado ? saldoAgora.quantidade : null,
     });
   } catch (e) {
-    // ROLLBACK guardado: se a conexão já caiu (o próprio motivo do catch, às
-    // vezes), a rejeição do ROLLBACK não pode escapar do handler e deixar a
-    // requisição sem resposta (unhandledRejection). Mesmo padrão da baixa de
-    // estoque do pedido (linha ~936).
-    await client.query("ROLLBACK").catch(() => {});
     res.status(400).json({ erro: e.message || "Não foi possível registrar o movimento." });
-  } finally {
-    client.release();
   }
 });
 
@@ -2171,21 +2163,15 @@ app.post("/api/estoque/minimo", exigeAuth, exigePermissao("estoque.movimentar"),
   // Lendo do cache, uma baixa que commitasse entre a leitura e a escrita era
   // sobrescrita, e o `diffEstoque` do setCardapio ainda gravava a diferença como
   // "ajuste" do editor — o estoque sumia e a trilha apontava o motivo errado.
-  const client = await db.pool.connect();
   try {
-    await client.query("BEGIN");
-    const r = await store.definirMinimoTx(client, req.tenantDir, {
+    const r = await db.comTransacao((client) => store.definirMinimoTx(client, req.tenantDir, {
       itemId, variacaoId: b.variacaoId ? String(b.variacaoId) : null, minimo,
-    });
-    await client.query("COMMIT");
+    }));
     store.sincronizarCardapio(req.tenantDir, r.cardapio);
     res.json({ ok: true });
   } catch (e) {
-    await client.query("ROLLBACK").catch(() => {});
     const naoAchou = /não encontrado/i.test(e.message || "");
     res.status(naoAchou ? 404 : 400).json({ erro: e.message || "Não foi possível salvar o mínimo." });
-  } finally {
-    client.release();
   }
 });
 
@@ -2206,21 +2192,15 @@ app.post("/api/estoque/controle", exigeAuth, exigePermissao("estoque.movimentar"
   if (b.ativo !== false) {
     return res.status(400).json({ erro: "Para ligar o controle, faça a contagem inicial do produto." });
   }
-  const client = await db.pool.connect();
   try {
-    await client.query("BEGIN");
-    const r = await store.pararControleTx(client, req.tenantDir, {
+    const r = await db.comTransacao((client) => store.pararControleTx(client, req.tenantDir, {
       itemId, variacaoId: b.variacaoId ? String(b.variacaoId) : null,
-    });
-    await client.query("COMMIT");
+    }));
     store.sincronizarCardapio(req.tenantDir, r.cardapio);
     res.json({ ok: true });
   } catch (e) {
-    await client.query("ROLLBACK").catch(() => {});
     const naoAchou = /não encontrado/i.test(e.message || "");
     res.status(naoAchou ? 404 : 400).json({ erro: e.message || "Não foi possível desligar o controle." });
-  } finally {
-    client.release();
   }
 });
 

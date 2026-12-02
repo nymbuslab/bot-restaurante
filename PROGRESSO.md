@@ -30,22 +30,14 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 
 - [ ] **(P1) Correções restantes do Bloco 1: nº 7, 9 e 10** — lista em
   `.reversa/context/correcoes-pendentes.md`. nº 7: PDV Balcão com total 0 aceita pagamento. nº 9:
-  estorno duplicado no financeiro (migrar `financeiro-db.js` para `db.comTransacao` junto). nº 10:
+  estorno duplicado no financeiro (a função `estornar` não tem transação; o resto do arquivo já usa
+  `db.comTransacao`). nº 10:
   backup sem as contas do Auth (abordagem a decidir). Cada uma com plano e aprovação; rodar
   `/reversa-sync` ao fim do bloco. Já feitas: nº 13, 5, 8, 6 (ver ✅ Concluído).
-- [ ] **(P1) Rotas de estoque ficam sem resposta quando o banco não entrega conexão** —
-  `POST /api/estoque/movimentos`, `/minimo` e `/controle` (`src/servidor.js`, por volta das linhas
-  2128, 2176 e 2211) chamam `db.pool.connect()` fora do `try`; se o pool falhar, a requisição fica
-  pendurada e a tela gira para sempre. Correção natural: migrar as três para `db.comTransacao`.
-  Achado na refatoração de 2026-11-29; o dono preferiu não mexer naquela hora.
 - [ ] **(P1) Merge da branch `refactor/helper-transacao` na `main` e push** — reúne a refatoração
   (`db.comTransacao`, `lancamento.js`, `porteiro-plano.js`), as correções nº 13, 5, 8 e 6 e os
   ajustes de docs, tudo com `npm test`, `test:ci` e `test:integracao` verdes. Depois do push, o
   deploy leva as correções para produção.
-- [ ] **(P2) Migrar as transações antigas abertas à mão para `db.comTransacao`** — sobram em
-  `mesas-db.js` (4), `pedidos.js` (3) e `store.js` (1), além das de `financeiro-db.js` (nº 9) e das
-  rotas de estoque (item acima). A convenção já está no `CLAUDE.md`; migrar quando cada arquivo for
-  tocado, não num refactor separado.
 - [ ] **(P2) Decisões herdadas da extração do Reversa** — abordagem da nº 4 (downgrade e frete),
   nº 10 (backup do Auth) e MFA do super-admin (nº 11); gaps G-01 a G-07 em `_reversa_sdd/gaps.md`;
   versionar ou não `.reversa/`, `_reversa_sdd/`, `_reversa_docs/` e `_reversa_refactor/` (o
@@ -1121,3 +1113,15 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   `nymbus-pedidos`, marcado como production. Todas as migrações versionadas já estão aplicadas; a única
   pendente é a `20261128120000_clientes_cadastro_painel.sql`, que **não** foi enviada de propósito:
   pertence à entrega 1 de Clientes e precisa subir junto com o código (correção nº 1). — 2026-12-01
+
+- [x] **Transações abertas à mão migradas para `db.comTransacao`** — as 14 que sobravam: `mesas-db.js`
+  (`finalizarFechamento`, `cancelar`, `transferir`, `cancelarItem`), `pedidos.js` (`cancelarPedido`,
+  `cancelarItemPedido`, `acrescentarItens`, que segue aceitando a transação de quem chama),
+  `store.setCardapio`, `financeiro-db.js` (`criarConta`, `registrarMovimento`, `transferir`) e as rotas
+  `/api/estoque/movimentos`, `/minimo` e `/controle`. Nenhuma regra mudou; o cache do cardápio continua
+  sendo atualizado só depois do COMMIT. **Efeito novo:** as três rotas de estoque deixaram de ficar
+  sem resposta quando o banco não entrega conexão (a transação agora fica dentro do `try`), o que fecha
+  o achado da refatoração de 2026-11-29. Guarda nova `test/transacao-unica.test.js` (BEGIN ou
+  `pool.connect()` fora do `src/db.js` reprova; rotas de estoque com a transação dentro do `try`),
+  vista falhando antes. Nenhum teste antigo precisou mudar. `npm test`/`test:ci` 741/741,
+  `npm run check` ok, `test:integracao` 124/124. — 2026-12-01

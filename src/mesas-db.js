@@ -279,9 +279,7 @@ async function finalizarFechamento(dir, mesaId, { pagamentos }, nomeMesa) {
   if (!(await caixa.caixaAberto(dir))) throw new Error("Abra o caixa antes de fechar a conta.");
   const pags = Array.isArray(pagamentos) ? pagamentos : [];
   const cent2 = (n) => (n == null ? null : Math.round((Number(n) || 0) * 100) / 100);
-  const client = await db.pool.connect();
-  try {
-    await client.query("BEGIN");
+  return db.comTransacao(async (client) => {
     // Caixa antes da mesa: mesma ordem de travas do receberParcial.
     const cx = await caixa.travarCaixaAberto(client, empId);
     const m = await client.query(
@@ -340,14 +338,8 @@ async function finalizarFechamento(dir, mesaId, { pagamentos }, nomeMesa) {
          WHERE empresa_id = $1 AND id = $2 RETURNING *`,
       [empId, mesaId]
     );
-    await client.query("COMMIT");
     return mapRow(r.rows[0]);
-  } catch (e) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 // Cancela a mesa: devolve ao estoque os itens de CADA pedido aberto (um
@@ -359,17 +351,13 @@ async function finalizarFechamento(dir, mesaId, { pagamentos }, nomeMesa) {
 // mesmo jeito.
 async function cancelar(dir, id, { devolver = true } = {}) {
   const empId = await empresaId(dir);
-  const client = await db.pool.connect();
-  try {
-    await client.query("BEGIN");
+  const { cardapioNovo, mesaRow } = await db.comTransacao(async (client) => {
     const mesa = await client.query(
       "SELECT id, status, aberta_em FROM mesas WHERE empresa_id = $1 AND id = $2 FOR UPDATE",
       [empId, id]
     );
-    if (!mesa.rows[0]) {
-      await client.query("ROLLBACK").catch(() => {});
-      return null;
-    }
+    // Mesa inexistente: nada foi gravado, então confirmar ou desfazer dá no mesmo.
+    if (!mesa.rows[0]) return { cardapioNovo: null, mesaRow: null };
     if (mesa.rows[0].aberta_em) {
       const recebido = await client.query(
         `SELECT COALESCE(SUM(valor), 0) AS total
@@ -411,18 +399,11 @@ async function cancelar(dir, id, { devolver = true } = {}) {
          WHERE empresa_id = $1 AND id = $2 RETURNING *`,
       [empId, id]
     );
-    await client.query("COMMIT");
-    if (cardapioNovo) store.sincronizarCardapio(dir, cardapioNovo);
-    return r.rows[0] ? mapRow(r.rows[0]) : null;
-  } catch (e) {
-    // ROLLBACK guardado: se a conexão já caiu (o próprio motivo do catch, às
-    // vezes), a rejeição do ROLLBACK não pode escapar do handler e virar
-    // unhandledRejection sem resposta ao chamador.
-    await client.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    client.release();
-  }
+    return { cardapioNovo, mesaRow: r.rows[0] || null };
+  });
+  // Cache só depois do COMMIT: nunca reflete uma devolução desfeita.
+  if (cardapioNovo) store.sincronizarCardapio(dir, cardapioNovo);
+  return mesaRow ? mapRow(mesaRow) : null;
 }
 
 // Transfere pedidos da mesa origem para a destino (lista de ids; vazio = todos).
@@ -437,9 +418,7 @@ async function cancelar(dir, id, { devolver = true } = {}) {
 async function transferir(dir, origemId, destinoId, pedidoIds) {
   const empId = await empresaId(dir);
   if (Number(origemId) === Number(destinoId)) throw new Error("Mesa de origem e destino são iguais.");
-  const client = await db.pool.connect();
-  try {
-    await client.query("BEGIN");
+  return db.comTransacao(async (client) => {
     // Nome do destino (p/ renomear o rótulo em transferência p/ mesa livre).
     const dRow = await client.query(
       "SELECT nome FROM mesas WHERE empresa_id = $1 AND id = $2 FOR UPDATE",
@@ -529,14 +508,8 @@ async function transferir(dir, origemId, destinoId, pedidoIds) {
             WHERE p.empresa_id = $1 AND p.mesa_id = $2 AND ${DA_SESSAO})`,
       [empId, origemId]
     );
-    await client.query("COMMIT");
     return { ok: true, juntou: !!alvoRow };
-  } catch (e) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 async function salvarQrToken(dir, mesaId, token) {
@@ -613,9 +586,7 @@ async function lancarItens(dir, mesaId, { itens, total, cliente, observacao }, c
 // false` pula a devolução mas remove o item do mesmo jeito.
 async function cancelarItem(dir, mesaId, pedidoId, itemIdx, { devolver = true } = {}) {
   const empId = await empresaId(dir);
-  const client = await db.pool.connect();
-  try {
-    await client.query("BEGIN");
+  const cardapioNovo = await db.comTransacao(async (client) => {
     const mesa = await client.query(
       "SELECT id, status, aberta_em FROM mesas WHERE empresa_id = $1 AND id = $2 FOR UPDATE",
       [empId, mesaId]
@@ -659,9 +630,9 @@ async function cancelarItem(dir, mesaId, pedidoId, itemIdx, { devolver = true } 
         throw new Error("Este cancelamento deixaria o total da mesa menor que o valor já recebido no caixa.");
       }
     }
-    let cardapioNovo = null;
+    let novo = null;
     if (devolver) {
-      cardapioNovo = await store.devolverEstoqueTx(client, dir, [itemRemovido], {
+      novo = await store.devolverEstoqueTx(client, dir, [itemRemovido], {
         pedidoId: r.rows[0].id, numero: r.rows[0].numero, obs: "Item cancelado (mesa)",
       });
     }
@@ -680,15 +651,10 @@ async function cancelarItem(dir, mesaId, pedidoId, itemIdx, { devolver = true } 
     // seguem mostrando o valor antigo até o próximo lançamento). Mesma soma do lancarItens.
     // Via `client` (mesma transação): ainda não commitou o status/total acima.
     await client.query(recalcularConsumoSql(), [empId, mesaId]);
-    await client.query("COMMIT");
-    if (cardapioNovo) store.sincronizarCardapio(dir, cardapioNovo);
-  } catch (e) {
-    // ROLLBACK guardado: mesmo motivo do cancelar acima.
-    await client.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    client.release();
-  }
+    return novo;
+  });
+  // Cache só depois do COMMIT: nunca reflete uma devolução desfeita.
+  if (cardapioNovo) store.sincronizarCardapio(dir, cardapioNovo);
 }
 
 function esquecer(slug) { delete idCache[slug]; }

@@ -295,33 +295,24 @@ async function anonimizarAntigos(meses = 12) {
 // (ex.: quando quem chama já devolveu por outro caminho) mas cancela do mesmo jeito.
 async function cancelarPedido(dir, pedidoId, { devolver = true } = {}) {
   const empId = await empresaId(dir);
-  const client = await db.pool.connect();
-  try {
-    await client.query("BEGIN");
+  const cardapioNovo = await db.comTransacao(async (client) => {
     const r = await client.query(
       `SELECT id, numero, itens FROM pedidos
         WHERE empresa_id = $1 AND id = $2 AND recebido_em IS NULL AND status <> 'cancelado' FOR UPDATE`,
       [empId, pedidoId]
     );
     if (!r.rows[0]) throw new Error("Pedido não encontrado, já recebido ou já cancelado.");
-    let cardapioNovo = null;
+    let novo = null;
     if (devolver) {
-      cardapioNovo = await store.devolverEstoqueTx(client, dir, r.rows[0].itens || [], {
+      novo = await store.devolverEstoqueTx(client, dir, r.rows[0].itens || [], {
         pedidoId: r.rows[0].id, numero: r.rows[0].numero, obs: "Pedido cancelado",
       });
     }
     await client.query("UPDATE pedidos SET status = 'cancelado' WHERE id = $1", [pedidoId]);
-    await client.query("COMMIT");
-    if (cardapioNovo) store.sincronizarCardapio(dir, cardapioNovo);
-  } catch (e) {
-    // ROLLBACK guardado: se a conexão já caiu (o próprio motivo do catch, às
-    // vezes), a rejeição do ROLLBACK não pode escapar do handler e virar
-    // unhandledRejection sem resposta ao chamador.
-    await client.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    client.release();
-  }
+    return novo;
+  });
+  // Cache só depois do COMMIT: nunca reflete uma devolução desfeita.
+  if (cardapioNovo) store.sincronizarCardapio(dir, cardapioNovo);
 }
 
 // Remove um item de um pedido (não recebido), recalcula total e devolve ao
@@ -329,9 +320,7 @@ async function cancelarPedido(dir, pedidoId, { devolver = true } = {}) {
 // Se ficar sem itens, cancela o pedido inteiro.
 async function cancelarItemPedido(dir, pedidoId, itemIdx, { devolver = true } = {}) {
   const empId = await empresaId(dir);
-  const client = await db.pool.connect();
-  try {
-    await client.query("BEGIN");
+  const cardapioNovo = await db.comTransacao(async (client) => {
     const r = await client.query(
       `SELECT id, numero, itens, taxa_entrega, desconto FROM pedidos
         WHERE empresa_id = $1 AND id = $2 AND recebido_em IS NULL AND status <> 'cancelado' FOR UPDATE`,
@@ -341,9 +330,9 @@ async function cancelarItemPedido(dir, pedidoId, itemIdx, { devolver = true } = 
     const itens = Array.isArray(r.rows[0].itens) ? [...r.rows[0].itens] : [];
     if (itemIdx < 0 || itemIdx >= itens.length) throw new Error("Item não encontrado.");
     const [itemRemovido] = itens.splice(itemIdx, 1);
-    let cardapioNovo = null;
+    let novo = null;
     if (devolver) {
-      cardapioNovo = await store.devolverEstoqueTx(client, dir, [itemRemovido], {
+      novo = await store.devolverEstoqueTx(client, dir, [itemRemovido], {
         pedidoId: r.rows[0].id, numero: r.rows[0].numero, obs: "Item cancelado",
       });
     }
@@ -368,15 +357,9 @@ async function cancelarItemPedido(dir, pedidoId, itemIdx, { devolver = true } = 
         [JSON.stringify(itens), novoTotal, pedidoId]
       );
     }
-    await client.query("COMMIT");
-    if (cardapioNovo) store.sincronizarCardapio(dir, cardapioNovo);
-  } catch (e) {
-    // ROLLBACK guardado: mesmo motivo do cancelarPedido acima.
-    await client.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    client.release();
-  }
+    return novo;
+  });
+  if (cardapioNovo) store.sincronizarCardapio(dir, cardapioNovo);
 }
 
 // Antes (SQLite) liberava o handle do arquivo antes de apagar a pasta.
@@ -409,13 +392,7 @@ async function contarVendasDoItem(dir, itemId) {
 // atualizado (id, numero, itens, total).
 async function acrescentarItens(dir, pedidoId, { itens = [], subtotal = 0 } = {}, client) {
   const empId = await empresaId(dir);
-  const proprio = !client;
-  let handle = client;
-  if (proprio) {
-    handle = await db.pool.connect();
-    await handle.query("BEGIN");
-  }
-  try {
+  const acrescentar = async (handle) => {
     const r = await handle.query(
       `SELECT id, numero, itens, total FROM pedidos
         WHERE empresa_id = $1 AND id = $2 AND recebido_em IS NULL AND status <> 'cancelado' FOR UPDATE`,
@@ -428,19 +405,15 @@ async function acrescentarItens(dir, pedidoId, { itens = [], subtotal = 0 } = {}
     await handle.query("UPDATE pedidos SET itens = $1::jsonb, total = $2 WHERE id = $3", [
       JSON.stringify(todosItens), novoTotal, pedidoId,
     ]);
-    if (proprio) await handle.query("COMMIT");
     return {
       id: r.rows[0].id,
       numero: r.rows[0].numero,
       itens: todosItens,
       total: novoTotal,
     };
-  } catch (e) {
-    if (proprio) await handle.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    if (proprio) handle.release();
-  }
+  };
+  // Com `client`, roda na transação de quem chamou; sem ele, abre a própria.
+  return client ? acrescentar(client) : db.comTransacao(acrescentar);
 }
 
 // ---- Dashboard: agregados calculados no BANCO (não traz o histórico ao cliente) ----

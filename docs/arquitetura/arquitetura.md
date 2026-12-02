@@ -10,7 +10,7 @@ módulo a módulo.
 ```
 index.js              -> sobe o servidor (NÃO inicia o bot) + jobs (higiene de sessões, retenção)
 src/
-  db.js               -> pool Postgres (pg), lê DATABASE_URL do .env; `comTransacao(fn)` é o único dono do BEGIN/COMMIT/ROLLBACK/release (código novo usa ele, não abre transação à mão); recusa acesso ao banco dentro do runner de testes
+  db.js               -> pool Postgres (pg), lê DATABASE_URL do .env; `comTransacao(fn)` é o único dono do BEGIN/COMMIT/ROLLBACK/release (todo o código usa ele desde 2026-12-01; `test/transacao-unica.test.js` reprova transação aberta à mão fora daqui); recusa acesso ao banco dentro do runner de testes
   lancamento.js       -> fluxo comum de toda rodada que baixa estoque (cardápio web, PDV Entrega/Comanda, acréscimo em comanda, rodada de mesa): `prepararRodada` (recalcula e confere estoque, devolve erro com status) e `gravarComBaixa` (baixa + grava + amarra o movimento ao pedido numa transação; opção `antes` roda primeiro, ex.: a trava do caixa no PDV). Não decide resposta HTTP
   porteiro-plano.js   -> fábrica dos gates de plano `exigeCaixa`/`exigePdv`/`exigeImpressao` (403 "Recurso do Plano Completo."); captura erro de banco e responde 500 em vez de deixar a requisição sem resposta
   auditoria-operacional.js -> registro sem segredos de eventos de fornecedor/financeiro; separado da auditoria LGPD de 24 meses
