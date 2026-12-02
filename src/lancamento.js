@@ -41,8 +41,13 @@ function prepararRodada(cardapio, itensPayload) {
 // `gravar(client)` grava dentro da transação e devolve { id, numero } do pedido
 // a que os movimentos se amarram. O cache do cardápio só é atualizado depois do
 // COMMIT. Retorna o que `gravar` devolveu.
-async function gravarComBaixa(dir, itens, gravar) {
+//
+// `opcoes.antes(client)`, opcional, roda dentro da transação ANTES da baixa. É
+// por ele que o PDV trava o caixa (ordem caixa → estoque → pedido, a mesma do
+// venderLocal); se lançar, nada é baixado nem gravado.
+async function gravarComBaixa(dir, itens, gravar, opcoes = {}) {
   const { registro, cardapio } = await db.comTransacao(async (client) => {
+    if (opcoes.antes) await opcoes.antes(client);
     const baixa = await store.baixarEstoqueTx(client, dir, itens);
     const gravado = await gravar(client);
     await store.amarrarPedidoTx(client, baixa.movimentoIds, gravado.id, gravado.numero);

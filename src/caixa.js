@@ -123,6 +123,28 @@ function _dataBR(ts) {
   return new Date(ts).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" });
 }
 
+// Regra do PDV para os QUATRO tipos de venda (Balcão, Entrega, Retirada, Comanda):
+// caixa aberto E do dia. Decisão de 2026-11-29; antes só o Balcão conferia, e uma
+// requisição direta criava pedido "a receber" sem caixa nenhum.
+//
+// `conferirCaixaParaVender` é a conferência cedo, fora da transação, só para dar
+// o erro claro. Quem vale é `travarCaixaParaVender`, dentro da transação e ANTES
+// da baixa de estoque (ordem caixa → estoque → pedido): serializa a venda com o
+// `fecharCaixa`, que trava a mesma linha.
+async function conferirCaixaParaVender(dir) {
+  const cx = await caixaAberto(dir);
+  if (!cx) throw new Error("Abra o caixa antes de vender no PDV.");
+  if (cx.vencido) throw new Error("O caixa de " + _dataBR(cx.aberto_em) + " precisa ser fechado antes de vender. Feche o caixa do dia anterior e abra um novo.");
+  return cx;
+}
+
+async function travarCaixaParaVender(client, dir) {
+  const empId = await empresaId(dir);
+  const cx = await _travarCaixaAberto(client, empId);
+  if (cx.vencido) throw new Error("O caixa precisa ser fechado antes de vender. Feche o caixa do dia anterior e abra um novo.");
+  return cx;
+}
+
 async function abrirCaixa(dir, { fundoTroco, operador, obsAbertura }) {
   const empId = await empresaId(dir);
   const fundo = Number(fundoTroco) || 0;
@@ -210,9 +232,7 @@ async function receberPedido(dir, pedidoId, opts) {
 // (store.baixarEstoqueTx). Retorna o pedido salvo (p/ impressão).
 async function venderLocal(dir, venda) {
   const empId = await empresaId(dir);
-  const caixa = await caixaAberto(dir);
-  if (!caixa) throw new Error("Abra o caixa antes de vender no PDV.");
-  if (caixa.vencido) throw new Error("O caixa de " + _dataBR(caixa.aberto_em) + " precisa ser fechado antes de vender. Feche o caixa do dia anterior e abra um novo.");
+  await conferirCaixaParaVender(dir);
   const itens = Array.isArray(venda.itens) ? venda.itens : [];
   if (!itens.length) throw new Error("A venda está vazia.");
   const cliente = (venda.cliente || "").trim() || "Balcão";
@@ -231,17 +251,7 @@ async function venderLocal(dir, venda) {
     // Revalida o caixa DENTRO da transação, travando a linha (FOR UPDATE) — fecha o
     // gap entre o check inicial e o commit: se o caixa foi fechado nesse meio-tempo
     // (corrida com fecharCaixa), a venda inteira é desfeita. Usa o id travado abaixo.
-    const cx = await client.query(
-      `SELECT id,
-              (aberto_em AT TIME ZONE 'America/Sao_Paulo')::date
-                < (now() AT TIME ZONE 'America/Sao_Paulo')::date AS vencido
-         FROM caixas WHERE empresa_id = $1 AND status = 'aberto'
-         ORDER BY id DESC LIMIT 1 FOR UPDATE`,
-      [empId]
-    );
-    if (!cx.rows[0]) throw new Error("O caixa foi fechado. Abra um novo caixa para vender.");
-    if (cx.rows[0].vencido) throw new Error("O caixa precisa ser fechado antes de vender. Feche o caixa do dia anterior e abra um novo.");
-    const caixaId = cx.rows[0].id;
+    const caixaId = (await travarCaixaParaVender(client, dir)).id;
     // Baixa de estoque ATÔMICA: trava o tenant (FOR UPDATE), revalida e
     // decrementa. Se faltar estoque (corrida), lança e a venda inteira é desfeita —
     // nada é cobrado. O lock também serializa o MAX(numero)+1 abaixo.
@@ -744,4 +754,5 @@ module.exports = {
   resumo, lerMovimentoComprovante, fecharCaixa, listarCaixas, detalheCaixa, esquecer,
   // Trava do caixa aberto para quem lança movimento numa transação própria (mesas).
   travarCaixaAberto: _travarCaixaAberto,
+  conferirCaixaParaVender, travarCaixaParaVender,
 };

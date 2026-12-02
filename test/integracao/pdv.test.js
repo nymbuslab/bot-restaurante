@@ -23,6 +23,7 @@ const assert = require("node:assert/strict");
 
 const app = require("./ajuda/app");
 const tenant = require("./ajuda/tenant");
+const db = require("../../src/db");
 
 const PRECO = 10;
 const ID_ITEM = 101;
@@ -94,6 +95,27 @@ test("sem caixa aberto, a venda de balcão é recusada", async () => {
   assert.match(String(r.corpo.erro || ""), /caixa/i, "o erro deveria falar do caixa: " + JSON.stringify(r.corpo));
 });
 
+// Correção nº 6 (2026-12-01): Entrega, Retirada e Comanda gravavam o pedido sem
+// olhar o caixa. A tela já bloqueava; uma requisição direta, não. Decisão de
+// 2026-11-29: a regra (caixa aberto e do dia) vale para os quatro tipos.
+const SEM_CAIXA = [
+  { tipoEntrega: "Retirada", cliente: "Cliente Retirada", telefone: "11999990000" },
+  { tipoEntrega: "Comanda", cliente: "Comanda 12" },
+  { tipoEntrega: "Entrega", cliente: "Cliente Entrega", telefone: "11999990000", endereco: "Rua do Teste, 100" },
+];
+for (const extra of SEM_CAIXA) {
+  test("sem caixa aberto, a venda " + extra.tipoEntrega + " é recusada e não cria pedido", async () => {
+    const antes = (await pedidosDaLoja()).length;
+    const r = await app.pedir("/api/pdv/vender", {
+      token: loja.token,
+      corpo: Object.assign({ itens: [{ id: ID_ITEM, qtd: 1 }] }, extra),
+    });
+    assert.equal(r.status, 400, extra.tipoEntrega + " vendeu sem caixa aberto: " + JSON.stringify(r.corpo));
+    assert.match(String(r.corpo.erro || ""), /caixa/i, "o erro deveria falar do caixa: " + JSON.stringify(r.corpo));
+    assert.equal((await pedidosDaLoja()).length, antes, "a venda recusada criou pedido");
+  });
+}
+
 test("nada foi vendido, então o estoque não se mexeu", async () => {
   assert.equal(await saldoDoItem(), ESTOQUE_INICIAL, "a venda recusada não pode ter baixado estoque");
 });
@@ -163,4 +185,25 @@ test("os pedidos do PDV são marcados com origem pdv", async () => {
 test("o PDV é do Plano Completo: quem está no Essencial não entra", async () => {
   const r = await app.pedir("/api/pdv/vender", { token: essencial.token, corpo: vendaBalcao(1) });
   assert.equal(r.status, 403, "plano essencial conseguiu vender no PDV (status " + r.status + ")");
+});
+
+// Correção nº 6: caixa aberto em dia anterior (vencido) também barra os tipos
+// que não pagam na hora. Envelhece o caixa direto no banco, como em
+// comandas-abertas (T-02.02), porque não há como fazer isso pela API.
+test("com o caixa vencido, Retirada é recusada e o estoque fica intacto", async () => {
+  const emp = await db.query("SELECT id FROM empresas WHERE slug = $1", [loja.slug]);
+  await db.query(
+    "UPDATE caixas SET aberto_em = now() - interval '2 days' WHERE empresa_id = $1 AND status = 'aberto'",
+    [emp.rows[0].id]
+  );
+  const saldoAntes = await saldoDoItem();
+  const pedidosAntes = (await pedidosDaLoja()).length;
+  const r = await app.pedir("/api/pdv/vender", {
+    token: loja.token,
+    corpo: { itens: [{ id: ID_ITEM, qtd: 1 }], tipoEntrega: "Retirada", cliente: "Cliente Retirada", telefone: "11999990000" },
+  });
+  assert.equal(r.status, 400, "vendeu com caixa vencido: " + JSON.stringify(r.corpo));
+  assert.match(String(r.corpo.erro || ""), /precisa ser fechado/i);
+  assert.equal(await saldoDoItem(), saldoAntes, "a venda recusada mexeu no estoque");
+  assert.equal((await pedidosDaLoja()).length, pedidosAntes, "a venda recusada criou pedido");
 });

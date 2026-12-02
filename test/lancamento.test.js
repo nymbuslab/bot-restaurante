@@ -130,3 +130,32 @@ test("gravarComBaixa: erro ao gravar desfaz a baixa e não sincroniza", async ()
     assert.equal(m.ordem.filter((s) => s === "release").length, 1);
   } finally { m.restaurar(); }
 });
+
+// Correção nº 6 (2026-12-01): `antes` roda dentro da transação e ANTES da baixa.
+// É por ele que o PDV trava o caixa, mantendo a ordem caixa → estoque → pedido.
+test("gravarComBaixa: `antes` roda dentro da transação, antes da baixa", async () => {
+  const m = montar();
+  try {
+    await lancamento.gravarComBaixa("/x/loja", [{ id: "a1" }], async () => {
+      m.ordem.push("gravar");
+      return { id: 41, numero: 12 };
+    }, { antes: async (c) => { assert.equal(c, m.client); m.ordem.push("antes"); } });
+    assert.deepEqual(m.ordem.slice(0, 4), ["BEGIN", "antes", "baixa:1", "gravar"]);
+  } finally { m.restaurar(); }
+});
+
+test("gravarComBaixa: erro no `antes` desfaz tudo sem baixar nem gravar", async () => {
+  const m = montar();
+  let gravou = false;
+  try {
+    await assert.rejects(
+      () => lancamento.gravarComBaixa("/x/loja", [{ id: "a1" }], async () => { gravou = true; return { id: 1, numero: 1 }; },
+        { antes: async () => { throw new Error("O caixa foi fechado."); } }),
+      /caixa foi fechado/
+    );
+    assert.equal(gravou, false);
+    assert.ok(!m.ordem.some((s) => s.startsWith("baixa")), "não pode baixar estoque");
+    assert.ok(m.ordem.includes("ROLLBACK"));
+    assert.ok(!m.ordem.some((s) => s.startsWith("sincronizar")));
+  } finally { m.restaurar(); }
+});

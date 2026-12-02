@@ -3061,13 +3061,18 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
         observacao: obs, tipoEntrega, endereco, telefone, taxaEntrega,
       });
     } else {
+      // Entrega/Retirada/Comanda não lançam movimento no caixa, mas exigem caixa
+      // aberto e do dia, como o Balcão (decisão de 2026-11-29). A conferência cedo dá
+      // o erro claro; a trava dentro da transação serializa com o fechamento do caixa.
+      await caixa.conferirCaixaParaVender(req.tenantDir);
       try {
         pedido = await lancamento.gravarComBaixa(req.tenantDir, itens, (clientTx) =>
           pedidos.salvarPedido(req.tenantDir, {
             cliente, telefone, tipoEntrega, endereco,
             pagamento: "", taxaEntrega, itens, total, observacao: obs,
             desconto, origem: "pdv",
-          }, clientTx)
+          }, clientTx),
+          { antes: (clientTx) => caixa.travarCaixaParaVender(clientTx, req.tenantDir) }
         );
       } catch (e) {
         if (e.code === "ESTOQUE") return res.status(409).json({ erro: e.message });
