@@ -28,10 +28,6 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 
 ### Em aberto
 
-- [ ] **(P0) Voltar o link do Supabase CLI para produção** — desde 2026-11-29 o CLI local está ligado
-  ao projeto de teste ("Nymbus-Testes"), usado pela bateria de integração. Um `npx supabase db push`
-  agora aplicaria a migração no banco de teste e deixaria a produção sem ela, sem aviso. Fazer
-  `npx supabase link --project-ref <ref de produção>` antes de qualquer push (comando do dono).
 - [ ] **(P1) Correções restantes do Bloco 1: nº 7, 9 e 10** — lista em
   `.reversa/context/correcoes-pendentes.md`. nº 7: PDV Balcão com total 0 aceita pagamento. nº 9:
   estorno duplicado no financeiro (migrar `financeiro-db.js` para `db.comTransacao` junto). nº 10:
@@ -1119,3 +1115,9 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   do Reversa teve o cabeçalho e as linhas de código atualizados. O checkpoint de 2026-11-29 saiu de Em
   Andamento e o que ainda valia virou item em Próximos Passos (link do Supabase, rotas de estoque,
   merge da branch, transações antigas, decisões herdadas). — 2026-12-01
+
+- [x] **Link do Supabase CLI de volta para produção** — o dono religou o CLI em 2026-12-01 (estava no
+  projeto de teste desde 2026-11-29). Conferido por `npx supabase migration list --remote`: alvo
+  `nymbus-pedidos`, marcado como production. Todas as migrações versionadas já estão aplicadas; a única
+  pendente é a `20261128120000_clientes_cadastro_painel.sql`, que **não** foi enviada de propósito:
+  pertence à entrega 1 de Clientes e precisa subir junto com o código (correção nº 1). — 2026-12-01
