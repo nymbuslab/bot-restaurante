@@ -16,6 +16,9 @@ Pacote `stripe`; lógica em `src/stripe.js` (+ mapa puro em `public/planos.js`, 
     `ativarAssinaturaComSetup({plano})` cria a assinatura no preço escolhido.
   - **Upgrade/downgrade (cliente):** `POST /api/assinatura/plano {plano}` → `stripe.trocarPlano`
     (troca o item de preço com **proration**); botão na aba Assinatura (só com assinatura viva).
+    Rebaixar para o Essencial com frete por raio ou bairro e taxa fixa zerada exige `taxaFixa` no
+    corpo: sem ela a rota responde 409 `precisaTaxaFixa` antes de chamar o Stripe (ver
+    [planos-e-frete.md](planos-e-frete.md), downgrade com frete avançado).
   - **Master:** `PATCH /api/admin/tenants/:slug/plano {plano}` (modal Gerenciar) — com Stripe vivo
     usa `trocarPlano` (proration); cortesia/sem Stripe ajusta só a coluna `plano`.
 

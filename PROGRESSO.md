@@ -4,7 +4,7 @@ titulo: Progresso do Projeto
 proposito: Onde o trabalho parou e onde continuar (etapas operacionais).
 secoes: ["🔄 Em Andamento", "📋 Próximos Passos", "✅ Concluído"]
 manutencao: Skills iniciar-sessao / salvar-contexto / concluir-tarefa. Arquitetura fica no CLAUDE.md.
-atualizado: 2026-12-01
+atualizado: 2026-12-02
 relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 ---
 
@@ -28,10 +28,6 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 
 ### Em aberto
 
-- [ ] **(P2) Converger a feature 001 na extração do Reversa (`/reversa-sync`)** — a correção nº 4 foi
-  entregue em 2026-12-02, mas `_reversa_sdd/` ainda descreve o comportamento antigo (RN-42 "gate ao
-  salvar", lacuna G-03 aberta). Rodar `/reversa-sync` para gravar o adendo em `_reversa_sdd/addenda/`;
-  o `regression-watch.md` da feature lista o que vigiar.
 - [ ] **(P2) Testar de ponta a ponta a troca para o Essencial pedindo a taxa** — a regra está coberta
   por teste unitário (`frete.taxaNoRebaixamento`) e por trava de ordem da rota, e o modal foi conferido
   no navegador, mas a troca real no provedor de pagamento não rodou: exige assinatura viva no ambiente
@@ -61,9 +57,15 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   `db.comTransacao`). nº 10:
   backup sem as contas do Auth (abordagem a decidir). Cada uma com plano e aprovação; rodar
   `/reversa-sync` ao fim do bloco. Já feitas: nº 13, 5, 8, 6 (ver ✅ Concluído).
-- [pode fazer o merge do #20
-- [ ] **(P2) Decisões herdadas da extração do Reversa** — abordagem da nº 4 (downgrade e frete),
-  nº 10 (backup do Auth) e MFA do super-admin (nº 11); gaps G-01 a G-07 em `_reversa_sdd/gaps.md`;
+- [ ] **(P1) Deploy no Fly das correções do PR #19 e da correção nº 4** — o merge do PR #19 já foi
+  feito (2026-12-01) e a nº 4 está na branch `feat/downgrade-frete-avancado` (ainda sem push nem PR).
+  Neste projeto o deploy é manual (`flyctl deploy`; o GitHub Actions só roda testes e backup). Até o
+  deploy, a produção segue sem: a trava de pagamento parcial de mesa, a trava do caixa no
+  estorno/cancelamento, o caixa exigido em todo tipo de venda do PDV, a retenção de estoque de 60
+  meses, a resposta das rotas de estoque quando o banco falha, as dependências corrigidas (inclusive a
+  crítica do `proxy-addr`) e, depois do merge da nº 4, o frete por raio/bairro pausado no Essencial.
+  Nenhuma migração de banco é necessária. Depois do deploy, conferir o `/health` e uma venda no PDV.
+- [ ] **(P2) Decisões herdadas da extração do Reversa** — abordagem da nº 10 (backup do Auth) e MFA do super-admin (nº 11); gaps G-01 a G-07 em `_reversa_sdd/gaps.md`;
   versionar ou não `.reversa/`, `_reversa_sdd/`, `_reversa_docs/` e `_reversa_refactor/` (o
   `.gitignore` com as linhas do Reversa segue sem commit por isso); sobreposição entre
   `docs/arquitetura/` e `_reversa_sdd/`.

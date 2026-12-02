@@ -4,7 +4,7 @@ titulo: Roadmap
 proposito: Direção futura do produto, por prioridade.
 distincao: Futuro aqui; presente no PROGRESSO.md; entregue no CHANGELOG.md.
 manutencao: Revisar ao fim de uma fase ou antes de etapa grande. Não lista o que já foi entregue.
-atualizado: 2026-08-28
+atualizado: 2026-12-02
 relacionados: [PROGRESSO.md, CHANGELOG.md]
 ---
 
@@ -160,6 +160,11 @@ descartável.
     > devolução no cancelamento. Ver [docs/arquitetura/modelo-dados.md](docs/arquitetura/modelo-dados.md) (modelo e regras)
     > e [docs/planos-e-frete.md](docs/planos-e-frete.md) (o que a tela faz e o gate de plano).
     > **Fiscal (NFC-e/SAT) e fiado seguem fora**, e o fiado foi inclusive removido do produto.
+    > **Atualização (2026-11-27):** o **fiado voltou ao escopo** como "A Prazo", dentro de
+    > **Clientes + Contas a Receber**: a dívida vira título separado num razão imutável e o pedido
+    > fica quitado. Plano aprovado em
+    > [docs/sprintx/features/clientes-contas-receber/PLANO.md](docs/sprintx/features/clientes-contas-receber/PLANO.md);
+    > andamento no `PROGRESSO.md`. Fiscal (NFC-e/SAT) segue fora.
   - Fontes (boas práticas BR): Conta Azul, Infovarejo, Comercial Mariano (POP fechamento), Soften,
     Planilha de Fluxo, CR Sistemas, RP Info, Eccosys.
 - [ ] App mobile para o atendente receber pedidos
