@@ -28,6 +28,16 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 
 ### Em aberto
 
+- [ ] **(P1) Agente de impressão: subir Electron 31 → 45 e electron-builder 24 → 26** — sobram 10
+  alertas no `agente-impressora/` (1 crítico, 9 altos), todos na cadeia Electron/electron-builder, e a
+  correção exige versão maior nos dois. O Electron é o que roda no restaurante; o resto é ferramenta de
+  build. Precisa: atualizar, rodar `npm test` do agente, testar impressão REAL (Rede 9100 e Serial
+  COM) num Windows com impressora, e publicar versão nova pela skill `publicar-agente-impressora`.
+  **Atenção no build:** nesta máquina o electron-builder falha ao extrair o `winCodeSign` ("Cannot
+  create symbolic link", falta de privilégio). Rodar o terminal como administrador ou ligar o Modo de
+  Desenvolvedor do Windows antes do `npm run dist`; pular com `--config.win.signAndEditExecutable=false`
+  só serve para teste, porque o `.exe` sai sem ícone e sem versão gravados.
+
 - [ ] **(P1) Correções restantes do Bloco 1: nº 7, 9 e 10** — lista em
   `.reversa/context/correcoes-pendentes.md`. nº 7: PDV Balcão com total 0 aceita pagamento. nº 9:
   estorno duplicado no financeiro (a função `estornar` não tem transação; o resto do arquivo já usa
@@ -1125,3 +1135,16 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   `pool.connect()` fora do `src/db.js` reprova; rotas de estoque com a transação dentro do `try`),
   vista falhando antes. Nenhum teste antigo precisou mudar. `npm test`/`test:ci` 741/741,
   `npm run check` ok, `test:integracao` 124/124. — 2026-12-01
+
+- [x] **Dependências vulneráveis do servidor corrigidas (alerta do Dependabot)** — `npm audit` na raiz
+  tinha 11 pacotes (1 crítico: `proxy-addr`, falsificação de IP com `trust proxy`; altos de DoS em
+  `body-parser`, `compression`, `multer`, `ws`, `sharp`, e vazamento de credencial em redirect no
+  `follow-redirects`). `npm audit fix` sem `--force`: só o lockfile mudou, todas as versões dentro da
+  mesma maior (express 4.22.3, multer 2.5.0, proxy-addr 2.0.8, sharp 0.35.6...). Raiz com **0
+  vulnerabilidades**. Conferido: as 8 variantes Linux do `sharp` seguem no lockfile (Docker do Fly);
+  smoke do `sharp` (gera e lê webp) e do upload com a config do servidor (10 KB passa, 3 MB recusado);
+  `npm test`/`test:ci` 741/741, `npm run check` ok, `test:integracao` 124/124. No agente de impressão,
+  `npm audit fix` sem `--force` tirou 7 dos 17 alertas (só ferramenta de build: cross-spawn, js-yaml,
+  xmldom, brace-expansion, glob/minimatch; `serialport` intocado); testes do agente 18/18 e build do
+  instalador gerado numa pasta temporária. Nenhuma versão nova do agente publicada. Os 10 restantes
+  viraram item P1. Vale em produção com o próximo deploy. — 2026-12-01
