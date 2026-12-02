@@ -187,8 +187,19 @@ item de preço trocado + proration; downgrade de volta) + cadastro escolhendo Co
 - Geoapify fora do ar / sem resultado → frete indisponível com mensagem amigável; não derruba o
   checkout. Restaurante sem `coordEmpresa` ou sem faixas → modo raio se comporta como "configuração
   incompleta" (avisa o restaurante; pro cliente, cai em retirada/bloqueio conforme `foraDaArea`).
-- Downgrade Completo→Essencial com frete por raio ligado: o modo volta a "fixo" no efeito (o
-  `temFreteRaio` passa a `false`); a config de raio fica guardada, mas não é aplicada.
+- **Downgrade Completo→Essencial com frete por raio ou bairro** (implementado em 2026-12-02, correção
+  nº 4, `_reversa_forward/001-downgrade-frete-avancado/`): o frete de cada cobrança é decidido pelo
+  plano NA HORA por `frete.freteEfetivo(config, temFreteRaio(emp))`, nos três pontos do cardápio web
+  (vitrine `GET /api/c/:slug`, `POST /api/c/:slug/frete` e `POST /api/c/:slug/pedido`). Sem acesso,
+  raio/bairro ficam **pausados**: vale a taxa fixa, e a config salva não é tocada (volta a valer no
+  Completo). Modo avançado salvo com **taxa fixa zero** deixa a Entrega **indisponível** (vitrine com
+  `entregaIndisponivel: true`, frete com `motivo: "sem_taxa"`, pedido de Entrega com 409); Retirada
+  segue. Taxa zero escolhida no modo fixo continua entrega grátis. O `PUT /api/config` e o salvar do
+  painel **não trocam mais o modo para fixo** (só pulam a geocodificação sem acesso). A aba Entrega
+  mostra a faixa "frete pausado" com o campo da taxa fixa (amarela quando zerada), e a troca para o
+  Essencial pelo painel pede a taxa quando falta (`POST /api/assinatura/plano` responde 409
+  `precisaTaxaFixa` sem ela; decisão em `frete.taxaNoRebaixamento`). O **PDV não muda**: ele já exige
+  o Completo com a mesma regra (`temPdv` ≡ `temFreteRaio`, travado em `test/frete-porteiros.test.js`).
 - Proration do Stripe: validar faturas no ambiente de teste antes de produção.
 
 ## Fora de escopo (futuro)

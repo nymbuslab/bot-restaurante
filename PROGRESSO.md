@@ -28,6 +28,23 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 
 ### Em aberto
 
+- [ ] **(P2) Converger a feature 001 na extração do Reversa (`/reversa-sync`)** — a correção nº 4 foi
+  entregue em 2026-12-02, mas `_reversa_sdd/` ainda descreve o comportamento antigo (RN-42 "gate ao
+  salvar", lacuna G-03 aberta). Rodar `/reversa-sync` para gravar o adendo em `_reversa_sdd/addenda/`;
+  o `regression-watch.md` da feature lista o que vigiar.
+- [ ] **(P2) Testar de ponta a ponta a troca para o Essencial pedindo a taxa** — a regra está coberta
+  por teste unitário (`frete.taxaNoRebaixamento`) e por trava de ordem da rota, e o modal foi conferido
+  no navegador, mas a troca real no provedor de pagamento não rodou: exige assinatura viva no ambiente
+  de teste do provedor. Fazer à mão no ambiente de teste (o `.env.test` tem chaves de teste) antes ou
+  logo depois do deploy.
+
+- [ ] **(P2) Revogar e apagar chaves de integrações abandonadas** — o `.env` (e o `.env.test`)
+  ainda têm `TELEGRAM_BOT_TOKEN`/`TELEGRAM_BOT_USERNAME` (integração removida em 2026-11-21) e o
+  `.env` tem `STITCH_API_KEY`/`STITCH_PROJECT_ID` (Google Stitch trocado pelo Claude Design em
+  2026-11-25). O token do bot segue válido no Telegram. Revogar o bot no BotFather e a chave do
+  Stitch, depois apagar as linhas dos dois arquivos e dos segredos do Fly, se estiverem lá. Achado em
+  2026-12-01 conferindo os nomes das variáveis (sem ler valores).
+
 - [ ] **(P1) Agente de impressão: subir Electron 31 → 45 e electron-builder 24 → 26** — sobram 10
   alertas no `agente-impressora/` (1 crítico, 9 altos), todos na cadeia Electron/electron-builder, e a
   correção exige versão maior nos dois. O Electron é o que roda no restaurante; o resto é ferramenta de
@@ -44,12 +61,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   `db.comTransacao`). nº 10:
   backup sem as contas do Auth (abordagem a decidir). Cada uma com plano e aprovação; rodar
   `/reversa-sync` ao fim do bloco. Já feitas: nº 13, 5, 8, 6 (ver ✅ Concluído).
-- [ ] **(P1) Deploy no Fly das correções do PR #19** — o merge já foi feito (2026-12-01), mas neste
-  projeto o deploy é manual (`flyctl deploy`; o GitHub Actions só roda testes e backup). Até o deploy,
-  a produção segue sem: a trava de pagamento parcial de mesa, a trava do caixa no estorno/cancelamento,
-  o caixa exigido em todo tipo de venda do PDV, a retenção de estoque de 60 meses, a resposta das rotas
-  de estoque quando o banco falha e as dependências corrigidas (inclusive a crítica do `proxy-addr`).
-  Nenhuma migração de banco é necessária. Depois do deploy, conferir o `/health` e uma venda no PDV.
+- [pode fazer o merge do #20
 - [ ] **(P2) Decisões herdadas da extração do Reversa** — abordagem da nº 4 (downgrade e frete),
   nº 10 (backup do Auth) e MFA do super-admin (nº 11); gaps G-01 a G-07 em `_reversa_sdd/gaps.md`;
   versionar ou não `.reversa/`, `_reversa_sdd/`, `_reversa_docs/` e `_reversa_refactor/` (o
@@ -1157,3 +1169,26 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   nº 13, 5, 8 e 6, a resposta das rotas de estoque, as dependências corrigidas e os ajustes de docs.
   O portão da mergex (E2) barrou a entrega por falta de registro (sem `tasks.md` nem raio da legadox),
   não por teste; o PR foi aberto e mergeado à mão, a pedido do dono. Falta o deploy (item P1). — 2026-12-01
+
+- [x] **Correção nº 4: rebaixar para o Essencial desliga o frete por raio e por bairro** — feature do
+  ciclo forward do Reversa em `_reversa_forward/001-downgrade-frete-avancado/` (26 ações). O frete de
+  cada cobrança passa a ser decidido pelo plano na hora (`frete.freteEfetivo`) nos três pontos do
+  cardápio web; sem o Completo vale a taxa fixa e a config de raio/bairro fica guardada (volta a valer
+  no Completo). Raio/bairro salvo com taxa fixa zero deixa a Entrega indisponível (Retirada segue). O
+  salvar da config (painel e servidor) não troca mais o modo para fixo em silêncio. Painel: faixa
+  "frete pausado" na aba Entrega com o campo da taxa à vista (amarela quando zerada) e aviso + campo
+  de taxa no modal de mudar para o Essencial; servidor responde 409 `precisaTaxaFixa` sem ela. PDV fora
+  por construção (`temPdv` ≡ `temFreteRaio`, travado em teste). Protótipo aprovado no Claude Design
+  (https://claude.ai/artifact/PqPwShJMarH5LGaMU97owa, cópia em `design/canvas/frete-avancado-pausado/`).
+  Consulta de leitura em produção: nenhum restaurante afetado hoje. Testes: 9 unitários novos
+  (`test/frete.test.js`, `test/frete-porteiros.test.js`) e 11 de integração
+  (`test/integracao/frete-plano.test.js`), vistos falhando antes. `npm test`/`test:ci` 751/751,
+  `npm run check` ok, `test:integracao` 135/135.
+
+  **Relatório de testes (resumo; completo em `validacao-visual.md` da feature):** conferido no navegador
+  contra o banco de teste, desktop e celular: faixa normal e amarela na aba Entrega, salvar mantém o
+  modo raio (conferido no banco), cardápio com Entrega desligada, modal de rebaixamento com campo em
+  foco, botão só libera com valor e o bloco some ao cancelar. Heurísticas de Nielsen e percurso de
+  tarefa sem problema crítico ou alto. Diferenças conscientes do protótipo: botão de confirmar do modal
+  segue vermelho e o rótulo em caixa alta (estilos compartilhados do painel). Não validado: troca real
+  no provedor de pagamento (item P2). — 2026-12-02

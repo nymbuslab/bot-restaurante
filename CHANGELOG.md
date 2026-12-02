@@ -4,7 +4,7 @@ titulo: Changelog
 proposito: Marcos entregues com efeito observável (mais recente por último).
 formato: '"## [versão] — título" + bullets em linguagem do usuário. Sem hashes/migrations/arquivos.'
 manutencao: Uma entrada por marco. Registro via skill concluir-tarefa.
-atualizado: 2026-12-01
+atualizado: 2026-12-02
 relacionados: [PROGRESSO.md, ROADMAP.md]
 ---
 
@@ -1191,3 +1191,16 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - O histórico de movimentos do estoque passa a ser guardado por 5 anos, e não mais por 12 meses.
   Nada tinha sido apagado ainda.
 - Valem em produção a partir do próximo deploy.
+
+## [1.2.19] - Frete por raio e por bairro pausado no Plano Essencial - 2026-12-02
+
+- Quem passa do Completo para o Essencial cobra a taxa fixa de entrega no cardápio web. Antes, o frete
+  por raio ou por bairro continuava valendo até alguém salvar a configuração de novo.
+- As faixas de raio e os bairros ficam guardados e voltam a valer sozinhos quando o restaurante volta
+  para o Completo.
+- Na aba Entrega, uma faixa avisa que o frete avançado está pausado, mostra a taxa que vale e traz o
+  campo para ajustar o valor ali mesmo.
+- Se a taxa fixa estiver em branco, as entregas ficam desligadas no cardápio e a retirada continua. O
+  aviso fica amarelo e pede o valor.
+- Ao mudar para o Essencial pelo painel, a confirmação avisa o efeito no frete e pede a taxa fixa
+  quando ela falta.
