@@ -44,9 +44,9 @@ produtos"** — é exatamente essa a lacuna que a feature preenche.
   compatível — **não é esperada migration nova para a leitura**, mas confirmar em EXPLAIN na
   F3 se o filtro por `tipo` também usa esse índice ou pede um composto.
 - `resumo()` clampa `dias` em até 365; `listar()` clampa `limite` em até 100.
-- Retenção: job de limpeza apaga `criado_em < now() - 12 meses` (`limparAntigos`,
-  `src/estoque-db.js:120-131`), agendado em `index.js:120-129` (105s após o boot + a cada
-  24h). Um extrato geral filtrando período muito antigo pode legitimamente devolver "nada"
+- Retenção: job de limpeza apaga `criado_em < now() - 60 meses` (5 anos; era 12 até 2026-11-29)
+  (`limparAntigos` em `src/estoque-db.js`), agendado em `index.js` (`MESES_RETENCAO_ESTOQUE`, 105s
+  após o boot + a cada 24h). Um extrato geral filtrando período muito antigo pode legitimamente devolver "nada"
   por causa da retenção, não por bug.
 
 ## Erros conhecidos e tratamento
