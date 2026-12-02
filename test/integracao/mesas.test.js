@@ -197,3 +197,35 @@ test("Mesas é do Plano Completo: quem está no Essencial não entra", async () 
   const r = await app.pedir("/api/mesas", { token: essencial.token });
   assert.equal(r.status, 403, "plano essencial entrou em Mesas (status " + r.status + ")");
 });
+
+// Correção nº 8 (2026-11-30): dois aparelhos cobrando o valor inteiro que falta,
+// ao mesmo tempo. Antes o "quanto falta" era conferido sem trava e os dois
+// passavam, com o caixa registrando o dobro. Agora exatamente um passa.
+test("dois pagamentos parciais simultâneos não passam do total da mesa", async () => {
+  const outra = await tenant.criarEmpresa("mesas-concorrencia", { plano: "completo" });
+  await tenant.prepararLoja(outra, {
+    cardapio: tenant.cardapioDeUmItem({ idItem: ID_ITEM, nome: "Prato da " + outra.marca, preco: PRECO }),
+  });
+  const criar = await app.pedir("/api/mesas/config", { token: outra.token, corpo: { nomes: ["Mesa 1"], taxaServico: 0 } });
+  assert.equal(criar.status, 200, "falha ao criar mesa: " + JSON.stringify(criar.corpo));
+  const id = (await mesas(outra.token))[0].id;
+  assert.equal((await app.pedir("/api/caixa/abrir", { token: outra.token, corpo: { fundoTroco: 0 } })).status, 200);
+  assert.equal((await app.pedir("/api/mesas/" + id + "/abrir", { token: outra.token, corpo: { pessoas: 2 } })).status, 200);
+  const lancar = await app.pedir("/api/mesas/" + id + "/pedido", { token: outra.token, corpo: { itens: [{ id: ID_ITEM, qtd: 3 }] } });
+  assert.equal(lancar.status, 200, "falha ao lançar: " + JSON.stringify(lancar.corpo));
+
+  const cobrar = () => app.pedir("/api/mesas/" + id + "/receber-parcial", {
+    token: outra.token,
+    corpo: { pagamentos: [{ forma: "Dinheiro", valor: PRECO * 3 }] },
+  });
+  const [a, b] = await Promise.all([cobrar(), cobrar()]);
+  const status = [a.status, b.status].sort();
+  assert.deepEqual(status, [200, 400], "esperava um aceito e um recusado, veio " + JSON.stringify([a.corpo, b.corpo]));
+  const recusado = a.status === 400 ? a : b;
+  assert.match(String(recusado.corpo.erro), /acima do que falta/i);
+
+  const caixa = await app.pedir("/api/caixa", { token: outra.token });
+  const daMesa = caixa.corpo.movimentos.filter((m) => m.forma === "Dinheiro" && m.tipo === "recebimento");
+  const soma = daMesa.reduce((s, m) => s + Number(m.valor), 0);
+  assert.equal(soma, PRECO * 3, "CAIXA REGISTROU " + soma + " para uma conta de " + PRECO * 3);
+});

@@ -129,12 +129,20 @@ test("as rotas que marcam como impresso seguem sem gate", () => {
 });
 
 test("os gates de plano nao deixam a requisicao sem resposta", () => {
-  ["async function exigePdv", "async function exigeCaixa", "async function bloqueiaMesaSeVencido"]
-    .forEach((nome) => {
-      const i = servidor.indexOf(nome);
-      assert.ok(i > -1, nome);
-      const corpo = servidor.slice(i, servidor.indexOf("\n}", i));
-      // Chamados FORA do try das rotas: rejeição solta pendura a requisição.
-      assert.match(corpo, /catch/, nome + " precisa capturar a falha de banco");
-    });
+  // Chamados FORA do try das rotas: rejeição solta pendura a requisição.
+  // exigePdv / exigeCaixa / exigeImpressao saem da fábrica de src/porteiro-plano.js,
+  // e é lá que o catch mora (o comportamento é provado em test/porteiro-plano.test.js).
+  ["exigePdv", "exigeCaixa", "exigeImpressao"].forEach((nome) => {
+    assert.match(servidor, new RegExp("const " + nome + " = porteiroDePlano\\("),
+      nome + " precisa sair da fábrica que captura a falha de banco");
+  });
+  const fabrica = fs.readFileSync(path.join(__dirname, "..", "src", "porteiro-plano.js"), "utf8");
+  const i = fabrica.indexOf("function porteiroDePlano");
+  assert.ok(i > -1, "function porteiroDePlano");
+  assert.match(fabrica.slice(i, fabrica.indexOf("\n}", i)), /catch/, "porteiroDePlano precisa capturar a falha de banco");
+
+  const nome = "async function bloqueiaMesaSeVencido";
+  const j = servidor.indexOf(nome);
+  assert.ok(j > -1, nome);
+  assert.match(servidor.slice(j, servidor.indexOf("\n}", j)), /catch/, nome + " precisa capturar a falha de banco");
 });

@@ -313,7 +313,8 @@ que vêm do WhatsApp.
   restante ainda cobrir o valor já recebido no caixa.
 - **Caixa vencido (virou o dia):** o caixa deve ser fechado ao fim do expediente / ao virar o dia.
   `caixaAberto` calcula `vencido` = `(aberto_em AT TIME ZONE 'America/Sao_Paulo')::date < hoje`. Enquanto
-  vencido, o **PDV fica bloqueado** (`venderLocal` recusa + tela do PDV mostra "Feche o caixa de DD/MM");
+  vencido, o **PDV fica bloqueado em todos os tipos de venda** (no servidor, `caixa.conferirCaixaParaVender` +
+  `travarCaixaParaVender` dentro da transação, desde 2026-12-01; a tela do PDV mostra "Feche o caixa de DD/MM");
   a tela do Caixa exibe um **aviso âmbar** com o botão Fechar. Receber pagamento de pedido **não** é
   bloqueado (pra não travar a conciliação do dia anterior).
 - **Gate:** `empresas.temCaixa(emp)` (= acesso liberado + plano completo) no front (cadeado/upsell) e no
@@ -356,7 +357,7 @@ depende do **tipo de venda** (todos com `origem='pdv'` e **baixa de estoque ATÔ
   Imprime
   **cozinha (se houver item marcado) + cupom**.
 - **Entrega** (sem cobrança agora): pedido nasce **"a receber"** (`recebido_em` nulo), **sem
-  caixa**; vai para **Pedidos** e o recebimento é feito **depois** (botão Receber). Impressão: cozinha
+  movimento no caixa** (mas exige caixa aberto e do dia, como o Balcão); vai para **Pedidos** e o recebimento é feito **depois** (botão Receber). Impressão: cozinha
   (se houver) + cupom (tem os dados da entrega). Na tela Finalizar venda esse tipo **não pede
   pagamento** (o botão vira "Enviar para Pedidos"). **Retirada não é tipo de venda do PDV**: pedidos
   de Retirada continuam nascendo pelo **cardápio web** (mesmo caminho "a receber", impressão só de
@@ -425,7 +426,7 @@ devolução no cancelamento (a venda dava baixa, nenhum dos cinco caminhos de ca
 **Onde mora o código:** `src/estoque-db.js` (único ponto que fala com a tabela), `public/estoque.js`
 (cálculo puro, dual-mode), `src/store.js` (`baixarEstoqueTx`/`devolverEstoqueTx`/`ajustarEstoqueTx`),
 rotas em `src/servidor.js`, tela em `public/app.js` (`carregarEstoque`/`renderEstoque`/`estAbrirGaveta`).
-Tabela `estoque_movimentos` (migration `20260813120000`), retenção de 12 meses no `index.js`.
+Tabela `estoque_movimentos` (migration `20260813120000`), retenção de 60 meses (5 anos) no `index.js`.
 
 ### Fora do escopo desta etapa (futuro)
 

@@ -60,9 +60,7 @@ async function setConfig(dir, dados) {
 // qualquer caminho que salve cardápio fica coberto sem precisar lembrar de nada.
 async function setCardapio(dir, dados) {
   const slug = slugDe(dir);
-  const client = await db.pool.connect();
-  try {
-    await client.query("BEGIN");
+  dados = await db.comTransacao(async (client) => {
     const r = await client.query("SELECT id, cardapio FROM empresas WHERE slug = $1 FOR UPDATE", [slug]);
     if (!r.rows[0]) throw new Error("Tenant não encontrado: " + slug);
     const doBanco = r.rows[0].cardapio || { categorias: [] };
@@ -71,23 +69,16 @@ async function setCardapio(dir, dados) {
     // produto era desfeita ao salvar — e o `diffEstoque` logo abaixo registrava
     // como "ajuste / Editor do produto", com número errado e motivo enganoso.
     // Só o item que o dono editou traz saldo próprio; o resto volta ao do banco.
-    dados = Estoque.preservarSaldos(doBanco, dados);
-    await client.query("UPDATE empresas SET cardapio = $1 WHERE slug = $2", [JSON.stringify(dados), slug]);
-    const movimentos = Estoque.diffEstoque(doBanco, dados);
+    const final = Estoque.preservarSaldos(doBanco, dados);
+    await client.query("UPDATE empresas SET cardapio = $1 WHERE slug = $2", [JSON.stringify(final), slug]);
+    const movimentos = Estoque.diffEstoque(doBanco, final);
     await estoqueDb.registrarTx(client, r.rows[0].id, movimentos, { tipo: "ajuste", obs: "Editor do produto" });
     // Registro-ponte relacional (T-04.01): sincroniza NA MESMA transação, só
     // aditivo (nunca apaga alvo por exclusão/renomeação no jsonb).
-    await catalogoAlvosDb.sincronizarTx(client, r.rows[0].id, dados);
-    await client.query("COMMIT");
-  } catch (e) {
-    // ROLLBACK guardado: se a conexão já caiu (às vezes o próprio motivo do
-    // catch), a rejeição do ROLLBACK mascararia o erro original. Mesmo padrão
-    // de servidor.js, pedidos.js e mesas-db.js.
-    await client.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    client.release();
-  }
+    await catalogoAlvosDb.sincronizarTx(client, r.rows[0].id, final);
+    return final;
+  });
+  // O cache só reflete o que foi CONFIRMADO no banco (depois do COMMIT).
   if (!cache[slug]) cache[slug] = { config: {}, cardapio: dados };
   else cache[slug].cardapio = dados;
   return dados;

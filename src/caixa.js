@@ -123,6 +123,28 @@ function _dataBR(ts) {
   return new Date(ts).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" });
 }
 
+// Regra do PDV para os QUATRO tipos de venda (Balcão, Entrega, Retirada, Comanda):
+// caixa aberto E do dia. Decisão de 2026-11-29; antes só o Balcão conferia, e uma
+// requisição direta criava pedido "a receber" sem caixa nenhum.
+//
+// `conferirCaixaParaVender` é a conferência cedo, fora da transação, só para dar
+// o erro claro. Quem vale é `travarCaixaParaVender`, dentro da transação e ANTES
+// da baixa de estoque (ordem caixa → estoque → pedido): serializa a venda com o
+// `fecharCaixa`, que trava a mesma linha.
+async function conferirCaixaParaVender(dir) {
+  const cx = await caixaAberto(dir);
+  if (!cx) throw new Error("Abra o caixa antes de vender no PDV.");
+  if (cx.vencido) throw new Error("O caixa de " + _dataBR(cx.aberto_em) + " precisa ser fechado antes de vender. Feche o caixa do dia anterior e abra um novo.");
+  return cx;
+}
+
+async function travarCaixaParaVender(client, dir) {
+  const empId = await empresaId(dir);
+  const cx = await _travarCaixaAberto(client, empId);
+  if (cx.vencido) throw new Error("O caixa precisa ser fechado antes de vender. Feche o caixa do dia anterior e abra um novo.");
+  return cx;
+}
+
 async function abrirCaixa(dir, { fundoTroco, operador, obsAbertura }) {
   const empId = await empresaId(dir);
   const fundo = Number(fundoTroco) || 0;
@@ -162,9 +184,7 @@ async function receberPedido(dir, pedidoId, opts) {
   if (!(await caixaAberto(dir))) throw new Error("Abra o caixa antes de receber.");
   // Transação + FOR UPDATE: evita duplo recebimento em caso de corrida/falha
   // (os INSERTs dos movimentos e o UPDATE do pedido viram tudo-ou-nada).
-  const client = await db.pool.connect();
-  try {
-    await client.query("BEGIN");
+  return db.comTransacao(async (client) => {
     const caixa = await _travarCaixaAberto(client, empId);
     const ped = await client.query(
       "SELECT id, recebido_em, total, origem, tipo_entrega FROM pedidos WHERE empresa_id = $1 AND id = $2 FOR UPDATE",
@@ -198,15 +218,8 @@ async function receberPedido(dir, pedidoId, opts) {
       "UPDATE pedidos SET recebido_em = now(), pagamento = $3, pagamento_resumo = $4 WHERE empresa_id = $1 AND id = $2",
       [empId, pedidoId, pdv.formaUnica(pagamentos), resumo]
     );
-    await client.query("COMMIT");
     return { ok: true };
-  } catch (e) {
-    // ROLLBACK guardado: conexão caída não pode mascarar o erro original.
-    await client.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 // PDV — venda no local: cria o pedido (já recebido) e lança UM movimento de
@@ -219,9 +232,7 @@ async function receberPedido(dir, pedidoId, opts) {
 // (store.baixarEstoqueTx). Retorna o pedido salvo (p/ impressão).
 async function venderLocal(dir, venda) {
   const empId = await empresaId(dir);
-  const caixa = await caixaAberto(dir);
-  if (!caixa) throw new Error("Abra o caixa antes de vender no PDV.");
-  if (caixa.vencido) throw new Error("O caixa de " + _dataBR(caixa.aberto_em) + " precisa ser fechado antes de vender. Feche o caixa do dia anterior e abra um novo.");
+  await conferirCaixaParaVender(dir);
   const itens = Array.isArray(venda.itens) ? venda.itens : [];
   if (!itens.length) throw new Error("A venda está vazia.");
   const cliente = (venda.cliente || "").trim() || "Balcão";
@@ -236,23 +247,11 @@ async function venderLocal(dir, venda) {
   const telefone = tipoEntrega === "Balcão" ? "" : String(venda.telefone || "").slice(0, 30);
   const taxaEntrega = ehEntrega ? (Number(venda.taxaEntrega) || 0) : 0;
 
-  const client = await db.pool.connect();
-  try {
-    await client.query("BEGIN");
+  const { novoCardapio, row } = await db.comTransacao(async (client) => {
     // Revalida o caixa DENTRO da transação, travando a linha (FOR UPDATE) — fecha o
     // gap entre o check inicial e o commit: se o caixa foi fechado nesse meio-tempo
     // (corrida com fecharCaixa), a venda inteira é desfeita. Usa o id travado abaixo.
-    const cx = await client.query(
-      `SELECT id,
-              (aberto_em AT TIME ZONE 'America/Sao_Paulo')::date
-                < (now() AT TIME ZONE 'America/Sao_Paulo')::date AS vencido
-         FROM caixas WHERE empresa_id = $1 AND status = 'aberto'
-         ORDER BY id DESC LIMIT 1 FOR UPDATE`,
-      [empId]
-    );
-    if (!cx.rows[0]) throw new Error("O caixa foi fechado. Abra um novo caixa para vender.");
-    if (cx.rows[0].vencido) throw new Error("O caixa precisa ser fechado antes de vender. Feche o caixa do dia anterior e abra um novo.");
-    const caixaId = cx.rows[0].id;
+    const caixaId = (await travarCaixaParaVender(client, dir)).id;
     // Baixa de estoque ATÔMICA: trava o tenant (FOR UPDATE), revalida e
     // decrementa. Se faltar estoque (corrida), lança e a venda inteira é desfeita —
     // nada é cobrado. O lock também serializa o MAX(numero)+1 abaixo.
@@ -276,22 +275,17 @@ async function venderLocal(dir, venda) {
         [caixaId, empId, (p.forma || "Outros"), Number(p.valor) || 0, row.id, cent2(p.valorPago), cent2(p.troco)]
       );
     }
-    await client.query("COMMIT");
-    store.sincronizarCardapio(dir, novoCardapio); // cache reflete o estoque baixado
-    return {
-      id: row.id, numero: row.numero, status: "novo",
-      cliente, telefone, tipoEntrega, endereco,
-      pagamento: pdv.formaUnica(pagamentos), pagamentoResumo: pdv.resumoPagamento(pagamentos), taxaEntrega,
-      itens, total, desconto, observacao: venda.observacao || "",
-      criadoEm: new Date(row.criado_em).toISOString(),
-      recebidoEm: new Date(row.recebido_em).toISOString(),
-    };
-  } catch (e) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    client.release();
-  }
+    return { novoCardapio, row };
+  });
+  store.sincronizarCardapio(dir, novoCardapio); // cache reflete o estoque baixado
+  return {
+    id: row.id, numero: row.numero, status: "novo",
+    cliente, telefone, tipoEntrega, endereco,
+    pagamento: pdv.formaUnica(pagamentos), pagamentoResumo: pdv.resumoPagamento(pagamentos), taxaEntrega,
+    itens, total, desconto, observacao: venda.observacao || "",
+    criadoEm: new Date(row.criado_em).toISOString(),
+    recebidoEm: new Date(row.recebido_em).toISOString(),
+  };
 }
 
 // Estorna um recebimento feito por ENGANO (ex.: forma errada) → o pedido volta a
@@ -301,11 +295,11 @@ async function venderLocal(dir, venda) {
 // que o pedido esteja recebido NESTE caixa.
 async function estornarRecebimento(dir, pedidoId) {
   const empId = await empresaId(dir);
-  const caixa = await caixaAberto(dir);
-  if (!caixa) throw new Error("Sem caixa aberto para estornar.");
-  const client = await db.pool.connect();
-  try {
-    await client.query("BEGIN");
+  // Confere cedo para dar erro claro; quem vale é a releitura travada lá dentro.
+  if (!(await caixaAberto(dir))) throw new Error("Sem caixa aberto para estornar.");
+  return db.comTransacao(async (client) => {
+    // Caixa antes do pedido: mesma ordem de travas do receberPedido.
+    const caixa = await _travarCaixaAberto(client, empId);
     const ped = await client.query(
       "SELECT numero, recebido_em, status FROM pedidos WHERE empresa_id = $1 AND id = $2 FOR UPDATE",
       [empId, pedidoId]
@@ -343,14 +337,8 @@ async function estornarRecebimento(dir, pedidoId) {
       "UPDATE pedidos SET recebido_em = NULL WHERE empresa_id = $1 AND id = $2",
       [empId, pedidoId]
     );
-    await client.query("COMMIT");
     return { ok: true };
-  } catch (e) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 // Cancela um pedido JÁ RECEBIDO mantendo o rastro (anti-fraude): não apaga o
@@ -363,11 +351,11 @@ async function estornarRecebimento(dir, pedidoId) {
 // intocados. `devolver: false` pula a devolução (padrão true, igual pedidos.js).
 async function cancelarRecebido(dir, pedidoId, { devolver = true } = {}) {
   const empId = await empresaId(dir);
-  const caixa = await caixaAberto(dir);
-  if (!caixa) throw new Error("Abra o caixa para cancelar um pedido pago.");
-  const client = await db.pool.connect();
-  try {
-    await client.query("BEGIN");
+  // Confere cedo para dar erro claro; quem vale é a releitura travada lá dentro.
+  if (!(await caixaAberto(dir))) throw new Error("Abra o caixa para cancelar um pedido pago.");
+  const { cardapioNovo, cancelamentos } = await db.comTransacao(async (client) => {
+    // Caixa antes do pedido: mesma ordem de travas do receberPedido.
+    const caixa = await _travarCaixaAberto(client, empId);
     const ped = await client.query(
       "SELECT id, numero, itens, status FROM pedidos WHERE empresa_id = $1 AND id = $2 FOR UPDATE",
       [empId, pedidoId]
@@ -423,17 +411,10 @@ async function cancelarRecebido(dir, pedidoId, { devolver = true } = {}) {
       "UPDATE pedidos SET status = 'cancelado' WHERE empresa_id = $1 AND id = $2",
       [empId, pedidoId]
     );
-    await client.query("COMMIT");
-    if (cardapioNovo) store.sincronizarCardapio(dir, cardapioNovo);
-    return { ok: true, cancelado: true, cancelamentos };
-  } catch (e) {
-    // ROLLBACK guardado: mesmo padrão de pedidos.js — se a conexão já caiu, a
-    // rejeição do ROLLBACK não pode escapar como unhandledRejection.
-    await client.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    client.release();
-  }
+    return { cardapioNovo, cancelamentos };
+  });
+  if (cardapioNovo) store.sincronizarCardapio(dir, cardapioNovo);
+  return { ok: true, cancelado: true, cancelamentos };
 }
 
 async function registrarMovimento(dir, { tipo, valor, descricao }) {
@@ -446,9 +427,7 @@ async function registrarMovimento(dir, { tipo, valor, descricao }) {
   // fora de transação deixava duas sangrias simultâneas lerem o mesmo número e
   // passarem as duas, zerando ou negativando a gaveta. Com a trava do caixa
   // antes da leitura, a segunda espera a primeira e enxerga o saldo já reduzido.
-  const client = await db.pool.connect();
-  try {
-    await client.query("BEGIN");
+  return db.comTransacao(async (client) => {
     const caixa = await _travarCaixaAberto(client, empId);
     // Sangria não pode tirar mais do que o dinheiro em gaveta (senão o esperado em
     // espécie fica negativo — impossível na conferência do fechamento).
@@ -467,14 +446,8 @@ async function registrarMovimento(dir, { tipo, valor, descricao }) {
        VALUES ($1, $2, $3, $4, $5) RETURNING *`,
       [caixa.id, empId, tipo, v, descricao || ""]
     );
-    await client.query("COMMIT");
     return r.rows[0];
-  } catch (e) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 async function _movimentos(caixaId) {
@@ -620,9 +593,7 @@ async function fecharCaixa(dir, { contado, contagem, eletronico }) {
   // Tudo numa transação com a linha do caixa travada (FOR UPDATE): fecha a corrida com
   // uma venda de PDV concorrente. Se ela commitar ANTES, entra no snapshot dos movimentos;
   // se DEPOIS, o FOR UPDATE dela vê status='fechado' e desfaz a venda. Leitura + UPDATE atômicos.
-  const client = await db.pool.connect();
-  try {
-    await client.query("BEGIN");
+  return db.comTransacao(async (client) => {
     const cxRes = await client.query(
       `SELECT * FROM caixas WHERE empresa_id = $1 AND status = 'aberto' ORDER BY id DESC LIMIT 1 FOR UPDATE`,
       [empId]
@@ -727,14 +698,8 @@ async function fecharCaixa(dir, { contado, contagem, eletronico }) {
       [caixa.id, contadoDinheiro, contadoEletronico, diferenca, JSON.stringify(detalhe)]
     );
     if (!upd.rowCount) throw new Error("O caixa já foi fechado.");
-    await client.query("COMMIT");
     return { diferenca, totalEmCaixa: totalCaixa, contadoDinheiro, contadoEletronico, relatorio };
-  } catch (e) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 async function listarCaixas(dir) {
@@ -787,4 +752,7 @@ function esquecer(slug) { delete idCache[slug]; }
 module.exports = {
   caixaAberto, abrirCaixa, receberPedido, venderLocal, estornarRecebimento, cancelarRecebido, registrarMovimento,
   resumo, lerMovimentoComprovante, fecharCaixa, listarCaixas, detalheCaixa, esquecer,
+  // Trava do caixa aberto para quem lança movimento numa transação própria (mesas).
+  travarCaixaAberto: _travarCaixaAberto,
+  conferirCaixaParaVender, travarCaixaParaVender,
 };

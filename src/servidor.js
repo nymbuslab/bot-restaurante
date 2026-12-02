@@ -42,6 +42,8 @@ const texto = require("../public/texto");     // dual-mode Node/browser (padroni
 const variacoesMod = require("../public/variacoes"); // normalizarVariacoes (dual-mode)
 const gruposMod = require("../public/grupos");       // normalizarBiblioteca/resolverGrupos (dual-mode)
 const pdv = require("./pdv");
+const lancamento = require("./lancamento"); // fluxo comum de rodada com baixa de estoque
+const { porteiroDePlano } = require("./porteiro-plano"); // exigeCaixa / exigePdv / exigeImpressao
 const dashboardCalc = require("./dashboard-calc");
 const mesas = require("./mesas");       // lógica pura (total/split/falta)
 const mesasDb = require("./mesas-db");  // CRUD + recebimento parcial/fechamento
@@ -1082,31 +1084,24 @@ app.post("/api/c/:slug/pedido", publicoLimiter, async (req, res) => {
     // (FOR UPDATE), revalida o estoque na versão fresca e decrementa; se faltar
     // estoque (corrida), faz ROLLBACK e o pedido não é salvo. O lock também
     // serializa o MAX(numero)+1 (sem número duplicado).
-    let pedido, novoCardapio;
-    const clientTx = await db.pool.connect();
+    //
+    // Baixa pelos itens RECALCULADOS, os mesmos que o pedido grava. O payload cru
+    // não passou pelos limites do recálculo (aqui o teto de 50 por item), e a
+    // agregação da baixa só garante >= 1 — então `qtd: 60` gravava pedido de 50 e
+    // tirava 60 do estoque. Pior: o cancelamento devolve pelo que foi GRAVADO,
+    // então voltavam 50 e a diferença sumia para sempre, sem rastro.
+    let pedido;
     try {
-      await clientTx.query("BEGIN");
-      // Baixa pelos itens RECALCULADOS, os mesmos que o pedido grava. O payload cru
-      // não passou pelos limites do recálculo (aqui o teto de 50 por item), e a
-      // agregação da baixa só garante >= 1 — então `qtd: 60` gravava pedido de 50 e
-      // tirava 60 do estoque. Pior: o cancelamento devolve pelo que foi GRAVADO,
-      // então voltavam 50 e a diferença sumia para sempre, sem rastro.
-      const baixa = await store.baixarEstoqueTx(clientTx, dir, recalc.itens);
-      novoCardapio = baixa.cardapio;
-      pedido = await pedidos.salvarPedido(dir, {
-        cliente, telefone, chatId, tipoEntrega, endereco, pagamento,
-        taxaEntrega, itens: recalc.itens, total, observacao, trocoPara,
-      }, clientTx);
-      await store.amarrarPedidoTx(clientTx, baixa.movimentoIds, pedido.id, pedido.numero);
-      await clientTx.query("COMMIT");
+      pedido = await lancamento.gravarComBaixa(dir, recalc.itens, (clientTx) =>
+        pedidos.salvarPedido(dir, {
+          cliente, telefone, chatId, tipoEntrega, endereco, pagamento,
+          taxaEntrega, itens: recalc.itens, total, observacao, trocoPara,
+        }, clientTx)
+      );
     } catch (e) {
-      await clientTx.query("ROLLBACK").catch(() => {});
       if (e.code === "ESTOQUE") return res.status(409).json({ erro: e.message });
       throw e;
-    } finally {
-      clientTx.release();
     }
-    store.sincronizarCardapio(dir, novoCardapio); // cache reflete o estoque baixado
 
     confirmarPedidoWeb(emp.slug, dir, pedido).catch((e) => console.error("confirmar pedido web:", e.message));
 
@@ -2128,15 +2123,14 @@ app.post("/api/estoque/movimentos", exigeAuth, exigePermissao("estoque.movimenta
   } else if (num(b.quantidade) <= 0) {
     return res.status(400).json({ erro: "Informe uma quantidade maior que zero." });
   }
-  const client = await db.pool.connect();
   try {
-    await client.query("BEGIN");
-    const r = await store.ajustarEstoqueTx(client, req.tenantDir, {
+    // comTransacao DENTRO do try: se o banco não entregar conexão, a falha vira
+    // resposta em vez de deixar a requisição pendurada (test/transacao-unica).
+    const r = await db.comTransacao((client) => store.ajustarEstoqueTx(client, req.tenantDir, {
       itemId, variacaoId: b.variacaoId ? String(b.variacaoId) : null, tipo,
       quantidade: num(b.quantidade), contado,
       obs: String(b.obs || "").slice(0, 200),
-    });
-    await client.query("COMMIT");
+    }));
     store.sincronizarCardapio(req.tenantDir, r.cardapio);
     // `quantidade` sai do SALDO resultante, não do movimento. Contagem que liga o
     // controle em zero não gera movimento (delta zero), mas o produto passou a ser
@@ -2149,14 +2143,7 @@ app.post("/api/estoque/movimentos", exigeAuth, exigePermissao("estoque.movimenta
       quantidade: saldoAgora && saldoAgora.controlado ? saldoAgora.quantidade : null,
     });
   } catch (e) {
-    // ROLLBACK guardado: se a conexão já caiu (o próprio motivo do catch, às
-    // vezes), a rejeição do ROLLBACK não pode escapar do handler e deixar a
-    // requisição sem resposta (unhandledRejection). Mesmo padrão da baixa de
-    // estoque do pedido (linha ~936).
-    await client.query("ROLLBACK").catch(() => {});
     res.status(400).json({ erro: e.message || "Não foi possível registrar o movimento." });
-  } finally {
-    client.release();
   }
 });
 
@@ -2176,21 +2163,15 @@ app.post("/api/estoque/minimo", exigeAuth, exigePermissao("estoque.movimentar"),
   // Lendo do cache, uma baixa que commitasse entre a leitura e a escrita era
   // sobrescrita, e o `diffEstoque` do setCardapio ainda gravava a diferença como
   // "ajuste" do editor — o estoque sumia e a trilha apontava o motivo errado.
-  const client = await db.pool.connect();
   try {
-    await client.query("BEGIN");
-    const r = await store.definirMinimoTx(client, req.tenantDir, {
+    const r = await db.comTransacao((client) => store.definirMinimoTx(client, req.tenantDir, {
       itemId, variacaoId: b.variacaoId ? String(b.variacaoId) : null, minimo,
-    });
-    await client.query("COMMIT");
+    }));
     store.sincronizarCardapio(req.tenantDir, r.cardapio);
     res.json({ ok: true });
   } catch (e) {
-    await client.query("ROLLBACK").catch(() => {});
     const naoAchou = /não encontrado/i.test(e.message || "");
     res.status(naoAchou ? 404 : 400).json({ erro: e.message || "Não foi possível salvar o mínimo." });
-  } finally {
-    client.release();
   }
 });
 
@@ -2211,21 +2192,15 @@ app.post("/api/estoque/controle", exigeAuth, exigePermissao("estoque.movimentar"
   if (b.ativo !== false) {
     return res.status(400).json({ erro: "Para ligar o controle, faça a contagem inicial do produto." });
   }
-  const client = await db.pool.connect();
   try {
-    await client.query("BEGIN");
-    const r = await store.pararControleTx(client, req.tenantDir, {
+    const r = await db.comTransacao((client) => store.pararControleTx(client, req.tenantDir, {
       itemId, variacaoId: b.variacaoId ? String(b.variacaoId) : null,
-    });
-    await client.query("COMMIT");
+    }));
     store.sincronizarCardapio(req.tenantDir, r.cardapio);
     res.json({ ok: true });
   } catch (e) {
-    await client.query("ROLLBACK").catch(() => {});
     const naoAchou = /não encontrado/i.test(e.message || "");
     res.status(naoAchou ? 404 : 400).json({ erro: e.message || "Não foi possível desligar o controle." });
-  } finally {
-    client.release();
   }
 });
 
@@ -2656,31 +2631,19 @@ async function acrescentarItensPedido(req, res) {
     await store.ensure(req.tenantDir);
     const cardapio = store.getCardapio(req.tenantDir);
 
-    // Recalcula antes de validar: o estoque é conferido sobre o que a rodada vai
-    // realmente tirar, não sobre o payload cru (o porquê está no cardápio web).
-    const recalc = pdv.recalcularVenda(cardapio, b.itens);
-    const { itens, subtotal } = recalc;
-    if (recalc.excedentes.length) {
-      return res.status(400).json({ erro: cardapioWeb.mensagemExcedente(recalc.excedentes) });
-    }
-    const estCheck = estoque.validarEstoque(cardapio, itens);
-    if (!estCheck.ok) return res.status(409).json({ erro: estCheck.erro });
+    // Recalcula e confere o estoque sobre o que a rodada vai realmente tirar.
+    const rodada = lancamento.prepararRodada(cardapio, b.itens);
+    if (rodada.erro) return res.status(rodada.erro.status).json({ erro: rodada.erro.mensagem });
+    const { itens, subtotal } = rodada;
 
-    const client = await db.pool.connect();
     try {
-      await client.query("BEGIN");
-      // Mesmos itens que a rodada grava (ver o porquê na baixa do cardápio web).
-      const { cardapio: novoCardapio, movimentoIds } = await store.baixarEstoqueTx(client, req.tenantDir, itens);
-      await pedidos.acrescentarItens(req.tenantDir, id, { itens, subtotal }, client);
-      await store.amarrarPedidoTx(client, movimentoIds, id, pedidoAtual.numero);
-      await client.query("COMMIT");
-      store.sincronizarCardapio(req.tenantDir, novoCardapio);
+      await lancamento.gravarComBaixa(req.tenantDir, itens, async (client) => {
+        await pedidos.acrescentarItens(req.tenantDir, id, { itens, subtotal }, client);
+        return { id, numero: pedidoAtual.numero };
+      });
     } catch (e) {
-      await client.query("ROLLBACK").catch(() => {});
       if (e.code === "ESTOQUE") return res.status(409).json({ erro: e.message });
       throw e;
-    } finally {
-      client.release();
     }
 
     // Enfileira a via da cozinha SÓ da rodada nova (best-effort, fora da transação).
@@ -2772,22 +2735,10 @@ app.post("/api/pedidos/:id/reimprimir", exigeAuth, exigePermissao("pedidos.ver")
 
 // ---- Caixa (Plano Completo) ----
 // Gate: caixa é recurso de servidor → barra no backend (não só no front).
-// Os três gates abaixo falam com o banco e são chamados FORA do `try` das rotas
-// (`if (!(await exigePdv(req, res))) return;`). O Express 4 não captura rejeição
-// de handler async: se o gate estourasse, a requisição ficava SEM RESPOSTA
-// NENHUMA — a tela girava para sempre em vez de mostrar erro. Capturar aqui
-// dentro cobre os ~25 pontos de uma vez, em vez de embrulhar rota por rota.
-async function exigeCaixa(req, res) {
-  try {
-    const emp = await empresas.buscarPorSlug(req.slug);
-    if (!empresas.temCaixa(emp)) { res.status(403).json({ erro: "Recurso do Plano Completo." }); return false; }
-    return true;
-  } catch (e) {
-    console.error("exigeCaixa:", e && e.message);
-    res.status(500).json({ erro: "Falha ao verificar o seu plano. Tente de novo." });
-    return false;
-  }
-}
+// Os gates de plano (caixa, impressão, PDV) saem da mesma fábrica, que captura a
+// falha do banco e responde 500: chamados FORA do `try` das rotas, um gate que
+// estourasse deixaria a requisição sem resposta (ver src/porteiro-plano.js).
+const exigeCaixa = porteiroDePlano("temCaixa", "exigeCaixa");
 
 app.get("/api/caixa", exigeAuth, exigePermissao("caixa.movimentar"), async (req, res) => {
   if (!(await exigeCaixa(req, res))) return;
@@ -2967,29 +2918,9 @@ app.get("/api/caixa/:id", exigeAuth, exigePermissao("relatorios.ver"), async (re
 // graça, enquanto Caixa e PDV já eram barrados. As rotas que MARCAM como
 // impresso ficam de fora de propósito: são escrituração idempotente, e barrar
 // faria o agente de um tenant recém-rebaixado repetir o mesmo trabalho sem fim.
-async function exigeImpressao(req, res) {
-  try {
-    const emp = await empresas.buscarPorSlug(req.slug);
-    if (!empresas.temImpressao(emp)) { res.status(403).json({ erro: "Recurso do Plano Completo." }); return false; }
-    return true;
-  } catch (e) {
-    console.error("exigeImpressao:", e && e.message);
-    res.status(500).json({ erro: "Falha ao verificar o seu plano. Tente de novo." });
-    return false;
-  }
-}
+const exigeImpressao = porteiroDePlano("temImpressao", "exigeImpressao");
 
-async function exigePdv(req, res) {
-  try {
-    const emp = await empresas.buscarPorSlug(req.slug);
-    if (!empresas.temPdv(emp)) { res.status(403).json({ erro: "Recurso do Plano Completo." }); return false; }
-    return true;
-  } catch (e) {
-    console.error("exigePdv:", e && e.message);
-    res.status(500).json({ erro: "Falha ao verificar o seu plano. Tente de novo." });
-    return false;
-  }
-}
+const exigePdv = porteiroDePlano("temPdv", "exigePdv");
 
 // Bloqueia ATIVIDADE NOVA (abrir mesa / lançar itens) quando o caixa do dia
 // anterior segue aberto (vencido). Fechar/receber/cancelar mesas continua
@@ -3053,15 +2984,9 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
     // realmente tirar, não sobre o payload cru (ver o porquê no cardápio web).
     // `recalcularVenda` é puro e lança em escolha inválida, então o erro de grupo
     // obrigatório passa a vir antes do erro de estoque quando os dois existem.
-    const recalcPdv = pdv.recalcularVenda(cardapio, b.itens);
-    const { itens, subtotal } = recalcPdv;
-    if (recalcPdv.excedentes.length) {
-      return res.status(400).json({ erro: cardapioWeb.mensagemExcedente(recalcPdv.excedentes) });
-    }
-
-    // Estoque (fonte de verdade no servidor) antes de gravar.
-    const estCheck = estoque.validarEstoque(cardapio, itens);
-    if (!estCheck.ok) return res.status(409).json({ erro: estCheck.erro });
+    const rodada = lancamento.prepararRodada(cardapio, b.itens);
+    if (rodada.erro) return res.status(rodada.erro.status).json({ erro: rodada.erro.mensagem });
+    const { itens, subtotal } = rodada;
 
     // Tipo da venda + frete (servidor é a fonte de verdade do frete).
     // Mesma régua da rota do cardápio web: sem isso o nome ia cru para o banco
@@ -3116,25 +3041,22 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
         observacao: obs, tipoEntrega, endereco, telefone, taxaEntrega,
       });
     } else {
-      const clientTx = await db.pool.connect();
+      // Entrega/Retirada/Comanda não lançam movimento no caixa, mas exigem caixa
+      // aberto e do dia, como o Balcão (decisão de 2026-11-29). A conferência cedo dá
+      // o erro claro; a trava dentro da transação serializa com o fechamento do caixa.
+      await caixa.conferirCaixaParaVender(req.tenantDir);
       try {
-        await clientTx.query("BEGIN");
-        // Mesmos itens que o pedido grava (ver o porquê na baixa do cardápio web).
-        const { cardapio: novoCardapio, movimentoIds } = await store.baixarEstoqueTx(clientTx, req.tenantDir, itens);
-        pedido = await pedidos.salvarPedido(req.tenantDir, {
-          cliente, telefone, tipoEntrega, endereco,
-          pagamento: "", taxaEntrega, itens, total, observacao: obs,
-          desconto, origem: "pdv",
-        }, clientTx);
-        await store.amarrarPedidoTx(clientTx, movimentoIds, pedido.id, pedido.numero);
-        await clientTx.query("COMMIT");
-        store.sincronizarCardapio(req.tenantDir, novoCardapio);
+        pedido = await lancamento.gravarComBaixa(req.tenantDir, itens, (clientTx) =>
+          pedidos.salvarPedido(req.tenantDir, {
+            cliente, telefone, tipoEntrega, endereco,
+            pagamento: "", taxaEntrega, itens, total, observacao: obs,
+            desconto, origem: "pdv",
+          }, clientTx),
+          { antes: (clientTx) => caixa.travarCaixaParaVender(clientTx, req.tenantDir) }
+        );
       } catch (e) {
-        await clientTx.query("ROLLBACK").catch(() => {});
         if (e.code === "ESTOQUE") return res.status(409).json({ erro: e.message });
         throw e;
-      } finally {
-        clientTx.release();
       }
     }
 
@@ -3297,46 +3219,32 @@ app.post("/api/mesas/:id/pedido", exigeAuth, exigePermissao("mesas.operar"), asy
     }
     await store.ensure(req.tenantDir);
     const cardapio = store.getCardapio(req.tenantDir);
-    // Recalcula antes de validar: o estoque é conferido sobre o que a rodada vai
-    // realmente tirar (ver o porquê no cardápio web).
-    const recalcMesa = pdv.recalcularVenda(cardapio, b.itens);
-    const { itens, subtotal } = recalcMesa;
-    if (recalcMesa.excedentes.length) {
-      return res.status(400).json({ erro: cardapioWeb.mensagemExcedente(recalcMesa.excedentes) });
-    }
-    const estCheck = estoque.validarEstoque(cardapio, itens);
-    if (!estCheck.ok) return res.status(409).json({ erro: estCheck.erro });
+    // Recalcula e confere o estoque sobre o que a rodada vai realmente tirar.
+    const rodada = lancamento.prepararRodada(cardapio, b.itens);
+    if (rodada.erro) return res.status(rodada.erro.status).json({ erro: rodada.erro.mensagem });
+    const { itens, subtotal } = rodada;
 
-    const client = await db.pool.connect();
-    try {
-      await client.query("BEGIN");
-      // Mesmos itens que a rodada grava (ver o porquê na baixa do cardápio web).
-      const { cardapio: novoCardapio, movimentoIds } = await store.baixarEstoqueTx(client, req.tenantDir, itens);
-      const pedidoMesa = await mesasDb.lancarItens(req.tenantDir, mesaId, {
+    // Sem `catch` próprio de propósito: a corrida de estoque (`e.code === "ESTOQUE"`)
+    // cai no catch externo e responde 400, diferente das outras rotas (409). Unificar
+    // é mudança de comportamento, registrada à parte.
+    await lancamento.gravarComBaixa(req.tenantDir, itens, (client) =>
+      mesasDb.lancarItens(req.tenantDir, mesaId, {
         itens,
         total: subtotal,
         cliente: "Mesa " + mesa.nome,
         observacao: String(b.observacao || "").slice(0, 200),
-      }, client);
-      await store.amarrarPedidoTx(client, movimentoIds, pedidoMesa.id, pedidoMesa.numero);
-      await client.query("COMMIT");
-      store.sincronizarCardapio(req.tenantDir, novoCardapio);
-      // Enfileira a via da cozinha da rodada (best-effort, fora da transação).
-      try {
-        const cozItens = itensDeCozinha(cardapio, itens);
-        if (cozItens.length) {
-          const cfg = store.getConfig(req.tenantDir) || {};
-          const pedCoz = { numero: mesa.nome, criadoEm: new Date().toISOString(), tipoEntrega: "Balcão", itens: cozItens };
-          await impressaoFila.enfileirar(req.tenantDir, "mesa-cozinha", [Comanda.montarCozinha(pedCoz, cfg)]);
-        }
-      } catch (e) { console.error("enfileirar impressão mesa:", e.message); }
-      res.json({ ok: true });
-    } catch (e) {
-      await client.query("ROLLBACK").catch(() => {});
-      throw e;
-    } finally {
-      client.release();
-    }
+      }, client)
+    );
+    // Enfileira a via da cozinha da rodada (best-effort, fora da transação).
+    try {
+      const cozItens = itensDeCozinha(cardapio, itens);
+      if (cozItens.length) {
+        const cfg = store.getConfig(req.tenantDir) || {};
+        const pedCoz = { numero: mesa.nome, criadoEm: new Date().toISOString(), tipoEntrega: "Balcão", itens: cozItens };
+        await impressaoFila.enfileirar(req.tenantDir, "mesa-cozinha", [Comanda.montarCozinha(pedCoz, cfg)]);
+      }
+    } catch (e) { console.error("enfileirar impressão mesa:", e.message); }
+    res.json({ ok: true });
   } catch (e) {
     res.status(400).json({ erro: e.message || "Falha ao lançar o pedido na mesa." });
   }
@@ -3432,13 +3340,10 @@ app.post("/api/mesas/:id/receber-parcial", exigeAuth, exigePermissao("mesas.oper
     if (pags.some((pg) => !formasPag.formaPermitida(cfgParcial.pagamentos, pg.forma))) {
       return res.status(400).json({ erro: "Forma de pagamento inválida." });
     }
-    const pedsP = await mesasDb.pedidosDaMesa(req.tenantDir, mesaId);
-    const resumoP = mesas.calcularTotalMesa(pedsP, mesa.taxaServico);
-    const jaRecebido = await mesasDb.recebidoDaMesa(req.tenantDir, mesaId);
-    const faltaP = Math.max(0, Math.round((resumoP.total - jaRecebido) * 100) / 100);
     const somaNet = Math.round(pags.reduce((s, p) => s + (Number(p.valor) || 0), 0) * 100) / 100;
     if (somaNet <= 0) return res.status(400).json({ erro: "Valor deve ser positivo." });
-    if (somaNet > faltaP + 0.01) return res.status(400).json({ erro: "Valor acima do que falta (R$ " + faltaP.toFixed(2).replace(".", ",") + ")." });
+    // "Valor acima do que falta" é conferido DENTRO de receberParcial, com caixa e
+    // mesa travados; o erro volta pelo catch abaixo como 400, com a mesma mensagem.
     await mesasDb.receberParcial(req.tenantDir, mesaId, pags, mesa.nome);
     const d = await detalheMesa(req.tenantDir, mesaId);
     // Comprovante de pagamento parcial (impressão automática pelo agente; best-effort).

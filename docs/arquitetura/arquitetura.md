@@ -10,7 +10,9 @@ módulo a módulo.
 ```
 index.js              -> sobe o servidor (NÃO inicia o bot) + jobs (higiene de sessões, retenção)
 src/
-  db.js               -> pool Postgres (pg), lê DATABASE_URL do .env
+  db.js               -> pool Postgres (pg), lê DATABASE_URL do .env; `comTransacao(fn)` é o único dono do BEGIN/COMMIT/ROLLBACK/release (todo o código usa ele desde 2026-12-01; `test/transacao-unica.test.js` reprova transação aberta à mão fora daqui); recusa acesso ao banco dentro do runner de testes
+  lancamento.js       -> fluxo comum de toda rodada que baixa estoque (cardápio web, PDV Entrega/Comanda, acréscimo em comanda, rodada de mesa): `prepararRodada` (recalcula e confere estoque, devolve erro com status) e `gravarComBaixa` (baixa + grava + amarra o movimento ao pedido numa transação; opção `antes` roda primeiro, ex.: a trava do caixa no PDV). Não decide resposta HTTP
+  porteiro-plano.js   -> fábrica dos gates de plano `exigeCaixa`/`exigePdv`/`exigeImpressao` (403 "Recurso do Plano Completo."); captura erro de banco e responde 500 em vez de deixar a requisição sem resposta
   auditoria-operacional.js -> registro sem segredos de eventos de fornecedor/financeiro; separado da auditoria LGPD de 24 meses
   supabase.js         -> clients do Supabase (Auth admin/anon + Storage)
   stripe.js           -> assinatura (Stripe): SetupIntent/checkout próprio, webhook, portal, faturas, trocaPlano (upgrade/downgrade)
@@ -35,7 +37,7 @@ src/
   caixa-calc.js       -> PURO: cálculos do caixa (resumo por forma, esperado por forma, total em caixa, diferença) — testado em test/caixa-calc.test.js
   mesas-db.js         -> mesas/comandas no Postgres: sessão por `mesas.aberta_em`; recebimento parcial/final entra em `caixa_movimentos` por `mesa_id`; cancelar mesa paga ou item que deixaria total menor que recebido é bloqueado para não sobrar dinheiro sem pedido válido no caixa
   pdv.js              -> PURO: PDV (vendas no local, Completo) — recalcular venda (kg+opcionais), aplicar desconto (R$/%), validar split, troco, resumo de pagamento — testado em test/pdv.test.js
-  estoque-db.js       -> ÚNICO ponto que fala com a tabela `estoque_movimentos` (trilha do estoque, Completo): grava DENTRO da transação de quem chamou (venda, devolução, ajuste), lista o extrato paginado por cursor de data, soma o resumo do período e aplica a retenção de 12 meses. O SALDO continua no jsonb do cardápio; esta tabela é histórico, não fonte de verdade
+  estoque-db.js       -> ÚNICO ponto que fala com a tabela `estoque_movimentos` (trilha do estoque, Completo): grava DENTRO da transação de quem chamou (venda, devolução, ajuste), lista o extrato paginado por cursor de data, soma o resumo do período e aplica a retenção de 60 meses (5 anos). O SALDO continua no jsonb do cardápio; esta tabela é histórico, não fonte de verdade
 public/
   index.html          -> landing (apresentação + preço + CTAs) · footer institucional (footer.js)
   login.html          -> login (e-mail + senha; roteia restaurante x master)

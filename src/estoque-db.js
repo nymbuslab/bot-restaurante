@@ -155,7 +155,7 @@ async function resumo(dir, { itemId, variacaoId = null, dias = 30 } = {}) {
 
 // Retenção: apaga movimento mais antigo que `meses`. Seguro porque o SALDO não é
 // a soma das linhas — apagar histórico velho não altera número nenhum. Global.
-async function limparAntigos(meses = 12) {
+async function limparAntigos(meses = 60) {
   try {
     const r = await db.query(
       "DELETE FROM estoque_movimentos WHERE criado_em < now() - make_interval(months => $1)",

@@ -4,7 +4,7 @@ titulo: Progresso do Projeto
 proposito: Onde o trabalho parou e onde continuar (etapas operacionais).
 secoes: ["🔄 Em Andamento", "📋 Próximos Passos", "✅ Concluído"]
 manutencao: Skills iniciar-sessao / salvar-contexto / concluir-tarefa. Arquitetura fica no CLAUDE.md.
-atualizado: 2026-11-21
+atualizado: 2026-12-01
 relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 ---
 
@@ -14,21 +14,69 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 
 ## 🔄 Em Andamento
 
-_(nada no momento)_
+- [ ] **Clientes + Contas a Receber + A Prazo (fiado), entrega 1: Cadastro de Clientes** — plano
+  aprovado em 2026-11-27 em `docs/sprintx/features/clientes-contas-receber/PLANO.md` (dívida vira
+  título separado num razão imutável; o pedido fica quitado). Etapa 0 (protótipo) **aprovada** em
+  2026-11-27, pranchetas em `design/canvas/clientes/`. Agora: plano técnico da etapa 1 (banco,
+  backend e tela) aguardando aprovação. Etapas 2 a 6 ficam para entregas seguintes. Iniciado em
+  2026-11-27.
+  **Atenção:** a migração `20261128120000_clientes_cadastro_painel.sql` já está escrita (não versionada)
+  e precisa subir JUNTO com o código de `src/clientes.js` que lê `editado_painel_em`; antes disso a
+  retenção de 12 meses apagaria clientes cadastrados à mão (correção nº 1 da lista do Reversa).
 
 ## 📋 Próximos Passos
 
 ### Em aberto
 
+- [ ] **(P1) Agente de impressão: subir Electron 31 → 45 e electron-builder 24 → 26** — sobram 10
+  alertas no `agente-impressora/` (1 crítico, 9 altos), todos na cadeia Electron/electron-builder, e a
+  correção exige versão maior nos dois. O Electron é o que roda no restaurante; o resto é ferramenta de
+  build. Precisa: atualizar, rodar `npm test` do agente, testar impressão REAL (Rede 9100 e Serial
+  COM) num Windows com impressora, e publicar versão nova pela skill `publicar-agente-impressora`.
+  **Atenção no build:** nesta máquina o electron-builder falha ao extrair o `winCodeSign` ("Cannot
+  create symbolic link", falta de privilégio). Rodar o terminal como administrador ou ligar o Modo de
+  Desenvolvedor do Windows antes do `npm run dist`; pular com `--config.win.signAndEditExecutable=false`
+  só serve para teste, porque o `.exe` sai sem ícone e sem versão gravados.
+
+- [ ] **(P1) Correções restantes do Bloco 1: nº 7, 9 e 10** — lista em
+  `.reversa/context/correcoes-pendentes.md`. nº 7: PDV Balcão com total 0 aceita pagamento. nº 9:
+  estorno duplicado no financeiro (a função `estornar` não tem transação; o resto do arquivo já usa
+  `db.comTransacao`). nº 10:
+  backup sem as contas do Auth (abordagem a decidir). Cada uma com plano e aprovação; rodar
+  `/reversa-sync` ao fim do bloco. Já feitas: nº 13, 5, 8, 6 (ver ✅ Concluído).
+- [ ] **(P1) Merge da branch `refactor/helper-transacao` na `main` e push** — reúne a refatoração
+  (`db.comTransacao`, `lancamento.js`, `porteiro-plano.js`), as correções nº 13, 5, 8 e 6 e os
+  ajustes de docs, tudo com `npm test`, `test:ci` e `test:integracao` verdes. Depois do push, o
+  deploy leva as correções para produção.
+- [ ] **(P2) Decisões herdadas da extração do Reversa** — abordagem da nº 4 (downgrade e frete),
+  nº 10 (backup do Auth) e MFA do super-admin (nº 11); gaps G-01 a G-07 em `_reversa_sdd/gaps.md`;
+  versionar ou não `.reversa/`, `_reversa_sdd/`, `_reversa_docs/` e `_reversa_refactor/` (o
+  `.gitignore` com as linhas do Reversa segue sem commit por isso); sobreposição entre
+  `docs/arquitetura/` e `_reversa_sdd/`.
+
+- [ ] **(P2) Travar o Fly em uma máquina no `fly.toml`** — o `docs/gotchas.md` já avisa para não
+  escalar para 2+ (correção nº 15, 2026-12-01), mas nada impede um `fly deploy`/`fly scale` de subir
+  duas. Avaliar `max_machines_running`/`auto_start_machines` no `fly.toml`. Parado porque mexe em
+  deploy de produção e precisa de decisão do dono.
+
+- [ ] **(P2) Servidor do PDV ainda aceita venda do tipo Retirada** — a Retirada saiu da tela do PDV
+  no commit `0ea57e5` (ela nasce só pelo cardápio web), mas `POST /api/pdv/vender` ainda aceita
+  `tipoEntrega: "Retirada"` vindo de requisição direta. Desde a correção nº 6 (2026-12-01) ela também
+  exige caixa aberto, então não fura o caixa; é só um caminho que a tela não usa. Decidir se o servidor
+  deve recusar (400) ou tratar como Balcão. Atenção: vários testes de integração vendem Retirada pelo
+  PDV (`pdv`, `caixa`, `caixa-comprovantes`, `lancamento-status`) e precisariam migrar para Entrega
+  ou Comanda.
+
+- [ ] **(P2) Fechamento final da mesa não confere pagamento a mais** — `POST /api/mesas/:id/pagar`
+  só recusa pagamento *insuficiente*, e essa conta é feita na rota, fora da trava. Um pagamento em
+  cartão/PIX acima do restante entra inteiro no caixa (no dinheiro o troco já é normalizado). Levantado
+  na correção nº 8 (2026-11-30) e deixado de fora por ser regra de negócio à parte. Decidir se o
+  excedente deve ser recusado e, se sim, mover a validação para dentro de `finalizarFechamento`, como
+  foi feito no `receberParcial`.
+
 - [ ] **(P1) Sprint 05: Compras e confirmação atômica** — rascunho, rateio, parcelas e
   confirmação que atualiza estoque, custo e financeiro num único commit. Depende da
   Sprint 04 (concluída em 2026-09-16). Seguir `docs/estoque-e-custos/sprint-05/`.
-- [ ] **(P2) Decidir o destino dos 3 gaps de "Caixa do dia" listados como P0 no `ROADMAP.md`** —
-  conferência cega opcional (esconder Esperado/Diferença até confirmar a contagem), justificativa
-  obrigatória quando há diferença no fechamento, e limite de gaveta com alerta de sangria. Estão
-  dentro da seção "P3 — Ideias futuras (sem compromisso)" do `ROADMAP.md`, levantados em 2026-06-21
-  e nunca viraram tarefa aqui. Ou entram na fila de verdade, ou o rótulo P0 sai do `ROADMAP.md` pra
-  não confundir leitura futura (achado da revisão de contexto de 2026-11-21).
 
 > **Split de Produtos (4 etapas).** "Produtos" está sendo quebrado nos cadastros que um ERP de restaurante precisa. **1/4 Categorias** ✅, **2/4 Complementos** ✅ e **3/4 Controle de estoque** ✅ estão entregues (ver ✅ Concluído). A 4/4 segue aberta e aparece como "Em breve" no menu Cadastros → Produtos.
 
@@ -53,6 +101,7 @@ _(nada no momento)_
 
 - **Tabela `wa_auth` vazia em todos os tenants é o ESPERADO** — o cliente não usa o bot do WhatsApp porque não tem aparelho dedicado para isso (confirmado pelo dono em 31/08/2026). A operação é toda pelo PDV. Não é queda, não é regressão de deploy, e não precisa de investigação: se um dia voltar a usar, é conectar pela aba Conexão e ler o QR.
 - **Texto que o cliente digita não vira tarefa** — nome de grupo, de produto, de categoria e descrição são conteúdo do restaurante, não do sistema. Ex.: os grupos cadastrados como "Guarnicao" e "Proteina", sem acento. O Title Case do projeto arruma maiúscula e conectivo de propósito, e **não** mexe em acentuação, porque corrigir a escrita de quem digitou seria adivinhar. Levantado e descartado pelo dono em 31/08/2026.
+- **Os 3 gaps de "Caixa do dia" (conferência cega, justificativa obrigatória na diferença, limite de gaveta) seguem como ideia futura sem compromisso** — ficam no `ROADMAP.md`, seção "P3 — Ideias futuras". O rótulo "P0" que confundia a leitura (sugeria prioridade real) foi retirado em 2026-11-22; não virou tarefa.
 - **Item fora do cardápio segue respondendo 409, não 400** — a rota `POST /api/c/:slug/pedido` trata o que `recalcularItens` lança (item inexistente, opcional inválido, variação inválida) como um único conflito de disponibilidade. Dá para argumentar que item inexistente é corpo malformado (400), mas o dono decidiu manter o comportamento atual: zero risco de quebrar quem já integrou com o cardápio web. O teste de integração continua travando o 409 nos três casos, de propósito. Decidido em 02/09/2026.
 
 ### Pendências operacionais (standing)
@@ -1005,3 +1054,97 @@ _(nada no momento)_
   feature removida foi ajustada. **Achado à parte, fora de escopo aqui:** D-03 a D-13 do mesmo
   `00-DECISOES.md` descrevem a Gestão de equipe/PIN, já removida em 2026-11-20 — mesmo tipo de
   staleness, não mexido por não ter sido pedido. — 2026-11-21
+
+- [x] **Correção nº 13: histórico de estoque guardado por 5 anos** — `MESES_RETENCAO_ESTOQUE` em
+  `index.js` passou de 12 para 60 meses, e o padrão de `estoque-db.limparAntigos()` também (uma chamada
+  sem argumento não volta a usar 12). Segue a decisão do dono de 2026-11-29: a regra de cinco anos das
+  invariantes de Compras/Estoque vale para `estoque_movimentos`. Nenhum movimento tinha sido apagado,
+  porque a tabela nasceu em 13/08/2026. ROPA (`docs/lgpd/ropa.md`) e `docs/planos-e-frete.md`
+  atualizados, item 13 marcado em `.reversa/context/correcoes-pendentes.md`. O comentário da migração
+  `20260813120000` (diz 12 meses) ficou como está de propósito: migração aplicada é histórico. Testes
+  novos em `test/estoque-db.test.js` (padrão 60 no `DELETE` e a constante no `index.js`), vistos
+  falhando com 12 antes da correção. `npm test` e `test:ci` 720/720, `npm run check` ok. Vale em
+  produção só depois do próximo deploy, sem pressa: o primeiro corte com 12 meses seria em ago/2027.
+  — 2026-11-29
+
+- [x] **Correção nº 5: estorno e cancelamento de pedido pago travam o caixa** — `estornarRecebimento`
+  e `cancelarRecebido` (`src/caixa.js`) liam o caixa antes da transação; um fechamento simultâneo
+  podia jogar o movimento num turno já conferido e impresso. Agora as duas releem o caixa com
+  `_travarCaixaAberto` (FOR UPDATE) no início da transação, **antes** da trava do pedido (mesma ordem
+  do `receberPedido`, sem risco de deadlock), e usam esse caixa até o fim. Caixa fechado no meio
+  desfaz tudo, com a mensagem "O caixa foi fechado...". A conferência rápida de antes ficou para o
+  erro de sempre. Respostas da API iguais; estorno/cancelamento em caixa vencido segue permitido (fora
+  do escopo). 4 testes novos em `test/caixa-trava.test.js`, vistos falhando antes. `npm test` e
+  `test:ci` 724/724, `npm run check` ok, `npm run test:integracao` 119/119 contra banco real.
+  — 2026-11-29
+
+- [x] **Correção nº 8: pagamento parcial de mesa não passa mais do total** — dois aparelhos cobrando
+  o valor inteiro ao mesmo tempo passavam os dois (provado contra banco real com o código antigo: conta
+  de R$ 30, R$ 60 no caixa). Agora `mesasDb.receberParcial` refaz o "quanto falta" dentro de
+  `db.comTransacao`, travando caixa → mesa (mesa livre é recusada) e recusando com a mesma mensagem de
+  antes ("Valor acima do que falta"). A conta saiu da rota `/api/mesas/:id/receber-parcial` (resposta
+  igual: 400 pelo catch). `finalizarFechamento` também passou a travar o caixa dentro da transação,
+  antes da mesa (mesmo defeito da nº 5). Apoio: `pedidosDaMesa`/`recebidoDaMesa` aceitam `client`
+  opcional; `caixa.js` exporta `travarCaixaAberto`. Testes: 5 unitários novos em
+  `test/mesas-db.test.js` (vistos falhando antes) e 1 de concorrência em `test/integracao/mesas.test.js`;
+  o dublê de um teste antigo de `finalizarFechamento` ganhou a resposta do caixa travado, sem mudar a
+  asserção. `npm test`/`test:ci` 729/729, `npm run check` ok, `test:integracao` 120/120. — 2026-11-30
+
+- [x] **Correção nº 6: PDV confere o caixa em todos os tipos de venda** — Entrega, Retirada e Comanda
+  gravavam o pedido sem olhar o caixa (a tela bloqueava, uma requisição direta não). Agora a regra
+  "caixa aberto e do dia" tem um dono só em `src/caixa.js`: `conferirCaixaParaVender` (erro claro, fora
+  da transação) e `travarCaixaParaVender` (FOR UPDATE dentro da transação, serializa com o
+  `fecharCaixa`). O `venderLocal` (Balcão) passou a usar as duas no lugar da cópia; a única diferença é a
+  mensagem de caixa fechado no meio da venda, que agora termina em "antes de continuar". A rota do PDV
+  chama as duas para os outros tipos, via opção nova `antes` do `lancamento.gravarComBaixa` (roda antes
+  da baixa: ordem caixa → estoque → pedido). Esses tipos seguem sem movimento no caixa. Testes: 7
+  unitários (`test/lancamento.test.js`, `test/caixa-trava.test.js`) e 4 de integração
+  (`test/integracao/pdv.test.js`: sem caixa nos 3 tipos e caixa vencido), todos vistos falhando com o
+  código antigo. `npm test`/`test:ci` 736/736, `npm run check` ok, `test:integracao` 124/124.
+  O `CLAUDE.md` listava a Retirada como tipo do PDV; corrigido (ela saiu da tela no commit `0ea57e5`).
+  — 2026-12-01
+
+- [x] **Docs: arquitetura e gotchas alinhados ao código** — `docs/arquitetura/arquitetura.md` ganhou
+  `src/lancamento.js`, `src/porteiro-plano.js` e o `db.comTransacao` (vindos da refatoração da branch
+  `refactor/helper-transacao`), e a retenção do `estoque-db.js` passou a 60 meses (sobra da nº 13).
+  `docs/gotchas.md` deixou de recomendar 2+ máquinas no Fly: produção roda uma só e o processo guarda
+  estado em memória (correção nº 15, parte de doc). — 2026-12-01
+
+- [x] **Docs: varredura do que ficou para trás nas correções** — `CLAUDE.md` ganhou a convenção de
+  transação (`db.comTransacao`, ordem de travas caixa → mesa/estoque → pedido), tirou a Retirada dos
+  tipos do PDV e caiu de 229 para 202 linhas (texto completo do Reversa movido para `docs/reversa.md`).
+  `modelo-dados.md` e o doc de schema do extrato de estoque passaram a 60 meses. A lista de correções
+  do Reversa teve o cabeçalho e as linhas de código atualizados. O checkpoint de 2026-11-29 saiu de Em
+  Andamento e o que ainda valia virou item em Próximos Passos (link do Supabase, rotas de estoque,
+  merge da branch, transações antigas, decisões herdadas). — 2026-12-01
+
+- [x] **Link do Supabase CLI de volta para produção** — o dono religou o CLI em 2026-12-01 (estava no
+  projeto de teste desde 2026-11-29). Conferido por `npx supabase migration list --remote`: alvo
+  `nymbus-pedidos`, marcado como production. Todas as migrações versionadas já estão aplicadas; a única
+  pendente é a `20261128120000_clientes_cadastro_painel.sql`, que **não** foi enviada de propósito:
+  pertence à entrega 1 de Clientes e precisa subir junto com o código (correção nº 1). — 2026-12-01
+
+- [x] **Transações abertas à mão migradas para `db.comTransacao`** — as 14 que sobravam: `mesas-db.js`
+  (`finalizarFechamento`, `cancelar`, `transferir`, `cancelarItem`), `pedidos.js` (`cancelarPedido`,
+  `cancelarItemPedido`, `acrescentarItens`, que segue aceitando a transação de quem chama),
+  `store.setCardapio`, `financeiro-db.js` (`criarConta`, `registrarMovimento`, `transferir`) e as rotas
+  `/api/estoque/movimentos`, `/minimo` e `/controle`. Nenhuma regra mudou; o cache do cardápio continua
+  sendo atualizado só depois do COMMIT. **Efeito novo:** as três rotas de estoque deixaram de ficar
+  sem resposta quando o banco não entrega conexão (a transação agora fica dentro do `try`), o que fecha
+  o achado da refatoração de 2026-11-29. Guarda nova `test/transacao-unica.test.js` (BEGIN ou
+  `pool.connect()` fora do `src/db.js` reprova; rotas de estoque com a transação dentro do `try`),
+  vista falhando antes. Nenhum teste antigo precisou mudar. `npm test`/`test:ci` 741/741,
+  `npm run check` ok, `test:integracao` 124/124. — 2026-12-01
+
+- [x] **Dependências vulneráveis do servidor corrigidas (alerta do Dependabot)** — `npm audit` na raiz
+  tinha 11 pacotes (1 crítico: `proxy-addr`, falsificação de IP com `trust proxy`; altos de DoS em
+  `body-parser`, `compression`, `multer`, `ws`, `sharp`, e vazamento de credencial em redirect no
+  `follow-redirects`). `npm audit fix` sem `--force`: só o lockfile mudou, todas as versões dentro da
+  mesma maior (express 4.22.3, multer 2.5.0, proxy-addr 2.0.8, sharp 0.35.6...). Raiz com **0
+  vulnerabilidades**. Conferido: as 8 variantes Linux do `sharp` seguem no lockfile (Docker do Fly);
+  smoke do `sharp` (gera e lê webp) e do upload com a config do servidor (10 KB passa, 3 MB recusado);
+  `npm test`/`test:ci` 741/741, `npm run check` ok, `test:integracao` 124/124. No agente de impressão,
+  `npm audit fix` sem `--force` tirou 7 dos 17 alertas (só ferramenta de build: cross-spawn, js-yaml,
+  xmldom, brace-expansion, glob/minimatch; `serialport` intocado); testes do agente 18/18 e build do
+  instalador gerado numa pasta temporária. Nenhuma versão nova do agente publicada. Os 10 restantes
+  viraram item P1. Vale em produção com o próximo deploy. — 2026-12-01

@@ -114,3 +114,24 @@ test("listar: o cursor desempata por id, igual à ordenação", async () => {
     assert.match(q.sql, /\(criado_em, id\) <|criado_em < \$\d+ OR \(criado_em = \$\d+ AND id </i);
   } finally { db.query = antes; }
 });
+
+// Correção nº 13 (2026-11-29): a trilha de estoque segue a regra de cinco anos
+// das invariantes de Compras/Estoque. Antes o job apagava movimento com 12 meses.
+test("limparAntigos: sem argumento, só apaga movimento com mais de 60 meses", async () => {
+  const original = db.query;
+  const calls = [];
+  db.query = async (sql, params) => { calls.push({ sql, params }); return { rowCount: 0 }; };
+  try {
+    await estoqueDb.limparAntigos();
+  } finally {
+    db.query = original;
+  }
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].sql, /DELETE FROM estoque_movimentos/i);
+  assert.deepEqual(calls[0].params, [60]);
+});
+
+test("index.js: o job diário de estoque usa retenção de 60 meses", () => {
+  const fonte = require("node:fs").readFileSync(require.resolve("../index.js"), "utf8");
+  assert.match(fonte, /const MESES_RETENCAO_ESTOQUE = 60;/);
+});

@@ -280,7 +280,7 @@ estoque) e `estoque_movimentos` conta **prateleira**.
 - **Quilo com três casas** (`Math.round(n * 1000) / 1000`), igual à baixa da venda.
 - **Concorrência:** tudo passa pela mesma trava de linha (`SELECT ... FOR UPDATE` na `empresas`)
   que já serializa as vendas; o movimento entra na mesma transação.
-- **Retenção de 12 meses**, faxina diária no `index.js`. Seguro porque o saldo não é a soma das
+- **Retenção de 60 meses (5 anos)**, faxina diária no `index.js` (era 12 até 2026-11-29). Seguro porque o saldo não é a soma das
   linhas: apagar histórico velho não altera número nenhum.
 - **Essencial também gera movimento** pelo editor do produto, mesmo sem ver a tela. Ao subir de
   plano, o histórico já está lá.

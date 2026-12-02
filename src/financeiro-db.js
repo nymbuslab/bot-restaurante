@@ -78,9 +78,7 @@ async function criarConta(dir, { nome, tipo = "geral", saldoInicial = 0 } = {}, 
   }
   const valorInicial = Number(saldoInicial) || 0;
   const empId = await empresaId(dir);
-  const client = await db.pool.connect();
-  try {
-    await client.query("BEGIN");
+  return db.comTransacao(async (client) => {
     // Nasce com saldo ZERO: o valor inicial entra pelo MESMO caminho de
     // qualquer outro movimento (registrarMovimentoTx), que lê o saldo atual e
     // soma — gravar `valorInicial` direto na coluna E TAMBÉM lançar a
@@ -97,14 +95,8 @@ async function criarConta(dir, { nome, tipo = "geral", saldoInicial = 0 } = {}, 
       const fresco = await client.query("SELECT * FROM contas_financeiras WHERE empresa_id = $1 AND id = $2", [empId, conta.id]);
       conta = fresco.rows[0];
     }
-    await client.query("COMMIT");
     return mapConta(conta);
-  } catch (e) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 async function listarContas(dir, { incluirArquivadas = false } = {}) {
@@ -172,18 +164,10 @@ async function registrarMovimentoTx(client, empId, contaId, { tipo, valor, descr
 // Movimento avulso (fora de uma transferência): abre a própria transação.
 async function registrarMovimento(dir, contaId, dados = {}, ator = {}) {
   const empId = await empresaId(dir);
-  const client = await db.pool.connect();
-  try {
-    await client.query("BEGIN");
+  return db.comTransacao(async (client) => {
     const movimento = await registrarMovimentoTx(client, empId, contaId, dados, ator);
-    await client.query("COMMIT");
     return movimento;
-  } catch (e) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 // Extrato de UMA conta, mais recente primeiro (cursor por id, igual ao
@@ -231,9 +215,7 @@ async function transferir(dir, { contaOrigemId, contaDestinoId, valor, descricao
   if (!Number.isFinite(valorNum) || valorNum <= 0) throw erro("VALOR_INVALIDO", "Informe um valor de transferência maior que zero.");
 
   const empId = await empresaId(dir);
-  const client = await db.pool.connect();
-  try {
-    await client.query("BEGIN");
+  return db.comTransacao(async (client) => {
     // Trava as duas linhas em ordem crescente de id ANTES de mexer em
     // qualquer uma — registrarMovimentoTx também trava, mas travar aqui
     // primeiro fixa a ordem determinística mesmo que o menor id seja o
@@ -252,14 +234,8 @@ async function transferir(dir, { contaOrigemId, contaDestinoId, valor, descricao
     const credito = await registrarMovimentoTx(client, empId, destinoId, {
       tipo: "transferencia_credito", valor: Math.abs(valorNum), descricao, vinculoId: debito.id,
     }, ator);
-    await client.query("COMMIT");
     return { debito: Object.assign({}, debito, { vinculoId: debito.id }), credito };
-  } catch (e) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 // Estorno: NUNCA edita o movimento original (imutabilidade do razão, D-17) —

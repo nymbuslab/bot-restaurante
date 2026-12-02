@@ -113,10 +113,11 @@ async function limparIncidentes() {
 setTimeout(limparIncidentes, 105_000);              // 105s após o boot
 setInterval(limparIncidentes, 24 * 60 * 60 * 1000); // a cada 24h
 
-// Retenção do histórico de estoque: apaga movimento com mais de 12 meses. Seguro
+// Retenção do histórico de estoque: apaga movimento com mais de 60 meses (5 anos,
+// a mesma regra das invariantes de Compras/Estoque; decisão de 2026-11-29). Seguro
 // porque o SALDO mora no jsonb do cardápio, não na soma das linhas — apagar
 // histórico velho não altera número nenhum. Global, idempotente. Boot + 24h.
-const MESES_RETENCAO_ESTOQUE = 12;
+const MESES_RETENCAO_ESTOQUE = 60;
 async function limparEstoque() {
   try {
     const n = await estoqueDb.limparAntigos(MESES_RETENCAO_ESTOQUE);

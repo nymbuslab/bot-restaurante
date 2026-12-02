@@ -19,10 +19,9 @@ HTML, CSS, JS e rotas novas quando fizer sentido pro produto. A régua:
   dado falso/inventado**.
 
 Os protótipos são referência **visual**, não código. A ferramenta atual é o
-**Google Stitch**, semeado com os tokens reais de `public/style.css`.
-Projeto `7236747227852373120`, design system `6506830711685967852` (Nymbus Pedidos).
-Exports antigos do Claude Design em `design/canvas/` são histórico; não viram
-código do produto. O stack continua HTML/CSS/JS puro, sem framework.
+**Claude Design** (desde 25/11/2026), semeado com os tokens reais de `public/style.css`.
+As pranchetas ficam versionadas em `design/canvas/` e não viram código do produto.
+Os protótipos feitos no Google Stitch (projeto `7236747227852373120`) são histórico. O stack continua HTML/CSS/JS puro, sem framework.
 As aprovações atuais de Compras/Financeiro estão em
 `docs/estoque-e-custos/prototipos/`.
 

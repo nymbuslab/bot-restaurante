@@ -97,6 +97,9 @@
   flyctl machine destroy <id> -a bot-restaurante --force
   flyctl deploy -a bot-restaurante
   ```
-  Como o app é stateless, recriar não perde dado nenhum. Pós-incidente de 2026-10-16: o
-  redeploy subiu com **2 máquinas** em vez de 1 — manter 2+ reduz o risco de ficar fora do ar
-  por completo quando só um host físico falha.
+  Como o app é stateless no banco, recriar não perde dado nenhum. **Produção roda UMA máquina só**
+  (confirmado pelo dono em 2026-11-29). O redeploy pós-incidente de 2026-10-16 chegou a subir com 2,
+  mas **não escale para 2+**: o processo guarda estado em memória (cache do cardápio, sessões do bot,
+  dedup do webhook Stripe, rate limit) e a restauração de bots no boot conectaria o mesmo número de
+  WhatsApp nas duas, derrubando uma por `connectionReplaced`. Redundância real exige tirar esse estado
+  da memória antes.
