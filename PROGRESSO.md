@@ -44,10 +44,12 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   `db.comTransacao`). nº 10:
   backup sem as contas do Auth (abordagem a decidir). Cada uma com plano e aprovação; rodar
   `/reversa-sync` ao fim do bloco. Já feitas: nº 13, 5, 8, 6 (ver ✅ Concluído).
-- [ ] **(P1) Merge da branch `refactor/helper-transacao` na `main` e push** — reúne a refatoração
-  (`db.comTransacao`, `lancamento.js`, `porteiro-plano.js`), as correções nº 13, 5, 8 e 6 e os
-  ajustes de docs, tudo com `npm test`, `test:ci` e `test:integracao` verdes. Depois do push, o
-  deploy leva as correções para produção.
+- [ ] **(P1) Deploy no Fly das correções do PR #19** — o merge já foi feito (2026-12-01), mas neste
+  projeto o deploy é manual (`flyctl deploy`; o GitHub Actions só roda testes e backup). Até o deploy,
+  a produção segue sem: a trava de pagamento parcial de mesa, a trava do caixa no estorno/cancelamento,
+  o caixa exigido em todo tipo de venda do PDV, a retenção de estoque de 60 meses, a resposta das rotas
+  de estoque quando o banco falha e as dependências corrigidas (inclusive a crítica do `proxy-addr`).
+  Nenhuma migração de banco é necessária. Depois do deploy, conferir o `/health` e uma venda no PDV.
 - [ ] **(P2) Decisões herdadas da extração do Reversa** — abordagem da nº 4 (downgrade e frete),
   nº 10 (backup do Auth) e MFA do super-admin (nº 11); gaps G-01 a G-07 em `_reversa_sdd/gaps.md`;
   versionar ou não `.reversa/`, `_reversa_sdd/`, `_reversa_docs/` e `_reversa_refactor/` (o
@@ -1148,3 +1150,10 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   xmldom, brace-expansion, glob/minimatch; `serialport` intocado); testes do agente 18/18 e build do
   instalador gerado numa pasta temporária. Nenhuma versão nova do agente publicada. Os 10 restantes
   viraram item P1. Vale em produção com o próximo deploy. — 2026-12-01
+
+- [x] **Merge do PR #19 (`refactor/helper-transacao` → `main`)** — commit de merge `4337d06`, em
+  2026-12-01, com os testes do GitHub e o GitGuardian verdes e sem conflito. Leva para a `main` a
+  refatoração das transações (`db.comTransacao`, `lancamento.js`, `porteiro-plano.js`), as correções
+  nº 13, 5, 8 e 6, a resposta das rotas de estoque, as dependências corrigidas e os ajustes de docs.
+  O portão da mergex (E2) barrou a entrega por falta de registro (sem `tasks.md` nem raio da legadox),
+  não por teste; o PR foi aberto e mergeado à mão, a pedido do dono. Falta o deploy (item P1). — 2026-12-01
