@@ -4,7 +4,7 @@ titulo: Changelog
 proposito: Marcos entregues com efeito observável (mais recente por último).
 formato: '"## [versão] — título" + bullets em linguagem do usuário. Sem hashes/migrations/arquivos.'
 manutencao: Uma entrada por marco. Registro via skill concluir-tarefa.
-atualizado: 2026-11-12
+atualizado: 2026-12-01
 relacionados: [PROGRESSO.md, ROADMAP.md]
 ---
 
@@ -1178,3 +1178,16 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
   quando preenchida — ajuda a casar o pedido com a mesa ou a pessoa certa. Antes só o cupom do
   pedido mostrava esse dado.
 - Corrigido: contraste do rodapé e respiro do modal de Termos de Uso na tela de cadastro.
+
+## [1.2.18] - Caixa protegido contra cobrança em dobro e venda sem caixa - 2026-12-01
+
+- Mesa com a conta dividida: se dois aparelhos cobrarem o que falta ao mesmo tempo, só a primeira
+  cobrança passa. A segunda é recusada com "Valor acima do que falta". Antes as duas entravam e o
+  caixa registrava o dobro.
+- Estornar um recebimento ou cancelar um pedido pago no exato instante em que o caixa é fechado não
+  joga mais o movimento num caixa já conferido e impresso. A operação é desfeita e pede um caixa aberto.
+- O PDV passou a exigir caixa aberto e do dia também nas vendas de Entrega e Comanda, e não só no
+  Balcão. A tela já bloqueava; agora o servidor também recusa.
+- O histórico de movimentos do estoque passa a ser guardado por 5 anos, e não mais por 12 meses.
+  Nada tinha sido apagado ainda.
+- Valem em produção a partir do próximo deploy.

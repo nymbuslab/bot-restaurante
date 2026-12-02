@@ -4,7 +4,7 @@ titulo: Progresso do Projeto
 proposito: Onde o trabalho parou e onde continuar (etapas operacionais).
 secoes: ["🔄 Em Andamento", "📋 Próximos Passos", "✅ Concluído"]
 manutencao: Skills iniciar-sessao / salvar-contexto / concluir-tarefa. Arquitetura fica no CLAUDE.md.
-atualizado: 2026-11-27
+atualizado: 2026-12-01
 relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 ---
 
@@ -20,47 +20,41 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   2026-11-27, pranchetas em `design/canvas/clientes/`. Agora: plano técnico da etapa 1 (banco,
   backend e tela) aguardando aprovação. Etapas 2 a 6 ficam para entregas seguintes. Iniciado em
   2026-11-27.
-
-**Checkpoint salvo em 2026-11-29 23:30**
-
-### Feito nesta sessão
-
-- Refatoração do `src/servidor.js` pelo `/reversa-refactor` (contexto `rotas-servidor`), na branch `refactor/helper-transacao`, em 3 commits sem push e sem merge:
-  - `2cdf761`: `db.comTransacao` em `src/db.js`; 6 transações do `src/caixa.js` e 4 rotas do servidor migradas.
-  - `fcb9a0d`: `src/lancamento.js` (`prepararRodada`, `gravarComBaixa`), usado por cardápio web, PDV, acréscimo em comanda e mesa.
-  - `6d8db85`: `src/porteiro-plano.js` gera `exigeCaixa`/`exigePdv`/`exigeImpressao`; a guarda textual de `test/sessao-revogacao.test.js` foi ajustada ao lugar novo do catch (provada falhando sem ele).
-- Nenhuma resposta da API mudou. Validação: `npm test` e `test:ci` 718/718, `test:integracao` 119/119. Testes novos: `db-transacao`, `caixa-transacao`, `lancamento`, `porteiro-plano` e `integracao/lancamento-status`, que fixa os 400/409 que hoje divergem entre as rotas.
-- Registro completo (planos, diffs, provas) em `_reversa_refactor/rotas-servidor/`, com índice em `generated/index.md`. As oportunidades 4 a 6 seguem propostas, com retorno baixo.
-- Projeto Supabase de teste reativado; a bateria de integração voltou a rodar.
-
-### Próximo passo
-
-- **Pausar a refatoração e seguir o Caminho A (Bloco 1).** As nº 13, nº 5, nº 8 e nº 6 foram feitas entre 2026-11-29 e 2026-12-01 (ver ✅ Concluído). Seguem nº 7, 9 e 10, com plano, critérios de aceite e aprovação. Rodar `/reversa-sync` ao fim do bloco.
-- A refatoração facilitou parte do Bloco 1:
-  - nº 9: `financeiro-db.js` ainda tem o bloco de transação copiado e pode migrar para `db.comTransacao` junto com a correção.
-
-### Decisões pendentes
-
-- Merge da branch `refactor/helper-transacao` na `main` (e push).
-- `.reversa/context/correcoes-pendentes.md` está desatualizado: as linhas do `servidor.js`/`caixa.js` mudaram e a nota "allowLegacyEdits: false" não vale mais.
-- Achado novo, fora das 17: `/api/estoque/movimentos`, `/minimo` e `/controle` ficam sem resposta quando o pool não entrega conexão (`db.pool.connect()` fora do `try`). O dono escolheu não mudar isso na refatoração.
-- Se foi usado `supabase link` no projeto de teste, voltar o link do CLI para produção antes do próximo `db push`.
-- Seguem valendo do checkpoint anterior:
-  - nº 1 dentro da etapa 1 de Clientes;
-  - abordagem da nº 4, nº 10 e do MFA (nº 11);
-  - G-01 a G-07 em `_reversa_sdd/gaps.md`;
-  - versionar ou não `.reversa/`, `_reversa_sdd/`, `_reversa_docs/` e agora `_reversa_refactor/`;
-  - sobreposição entre `docs/arquitetura/` e `_reversa_sdd/`.
-
-### Documentação possivelmente afetada
-
-- `docs/arquitetura/arquitetura.md`: os arquivos novos `src/lancamento.js` e `src/porteiro-plano.js` e o `db.comTransacao` não estão na árvore.
-- `CLAUDE.md`: o padrão novo de transação (`db.comTransacao`) e o fluxo de lançamento são candidatos a convenção.
-- Pelas correções, segue o que estava: `docs/gotchas.md`, `docs/lgpd/ropa.md`, `docs/lgpd/lgpd-e-conta.md`, `DEPLOY.md`, `docs/assinatura-stripe.md`, `docs/planos-e-frete.md`.
+  **Atenção:** a migração `20261128120000_clientes_cadastro_painel.sql` já está escrita (não versionada)
+  e precisa subir JUNTO com o código de `src/clientes.js` que lê `editado_painel_em`; antes disso a
+  retenção de 12 meses apagaria clientes cadastrados à mão (correção nº 1 da lista do Reversa).
 
 ## 📋 Próximos Passos
 
 ### Em aberto
+
+- [ ] **(P0) Voltar o link do Supabase CLI para produção** — desde 2026-11-29 o CLI local está ligado
+  ao projeto de teste ("Nymbus-Testes"), usado pela bateria de integração. Um `npx supabase db push`
+  agora aplicaria a migração no banco de teste e deixaria a produção sem ela, sem aviso. Fazer
+  `npx supabase link --project-ref <ref de produção>` antes de qualquer push (comando do dono).
+- [ ] **(P1) Correções restantes do Bloco 1: nº 7, 9 e 10** — lista em
+  `.reversa/context/correcoes-pendentes.md`. nº 7: PDV Balcão com total 0 aceita pagamento. nº 9:
+  estorno duplicado no financeiro (migrar `financeiro-db.js` para `db.comTransacao` junto). nº 10:
+  backup sem as contas do Auth (abordagem a decidir). Cada uma com plano e aprovação; rodar
+  `/reversa-sync` ao fim do bloco. Já feitas: nº 13, 5, 8, 6 (ver ✅ Concluído).
+- [ ] **(P1) Rotas de estoque ficam sem resposta quando o banco não entrega conexão** —
+  `POST /api/estoque/movimentos`, `/minimo` e `/controle` (`src/servidor.js`, por volta das linhas
+  2128, 2176 e 2211) chamam `db.pool.connect()` fora do `try`; se o pool falhar, a requisição fica
+  pendurada e a tela gira para sempre. Correção natural: migrar as três para `db.comTransacao`.
+  Achado na refatoração de 2026-11-29; o dono preferiu não mexer naquela hora.
+- [ ] **(P1) Merge da branch `refactor/helper-transacao` na `main` e push** — reúne a refatoração
+  (`db.comTransacao`, `lancamento.js`, `porteiro-plano.js`), as correções nº 13, 5, 8 e 6 e os
+  ajustes de docs, tudo com `npm test`, `test:ci` e `test:integracao` verdes. Depois do push, o
+  deploy leva as correções para produção.
+- [ ] **(P2) Migrar as transações antigas abertas à mão para `db.comTransacao`** — sobram em
+  `mesas-db.js` (4), `pedidos.js` (3) e `store.js` (1), além das de `financeiro-db.js` (nº 9) e das
+  rotas de estoque (item acima). A convenção já está no `CLAUDE.md`; migrar quando cada arquivo for
+  tocado, não num refactor separado.
+- [ ] **(P2) Decisões herdadas da extração do Reversa** — abordagem da nº 4 (downgrade e frete),
+  nº 10 (backup do Auth) e MFA do super-admin (nº 11); gaps G-01 a G-07 em `_reversa_sdd/gaps.md`;
+  versionar ou não `.reversa/`, `_reversa_sdd/`, `_reversa_docs/` e `_reversa_refactor/` (o
+  `.gitignore` com as linhas do Reversa segue sem commit por isso); sobreposição entre
+  `docs/arquitetura/` e `_reversa_sdd/`.
 
 - [ ] **(P2) Travar o Fly em uma máquina no `fly.toml`** — o `docs/gotchas.md` já avisa para não
   escalar para 2+ (correção nº 15, 2026-12-01), mas nada impede um `fly deploy`/`fly scale` de subir
@@ -1117,3 +1111,11 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   `refactor/helper-transacao`), e a retenção do `estoque-db.js` passou a 60 meses (sobra da nº 13).
   `docs/gotchas.md` deixou de recomendar 2+ máquinas no Fly: produção roda uma só e o processo guarda
   estado em memória (correção nº 15, parte de doc). — 2026-12-01
+
+- [x] **Docs: varredura do que ficou para trás nas correções** — `CLAUDE.md` ganhou a convenção de
+  transação (`db.comTransacao`, ordem de travas caixa → mesa/estoque → pedido), tirou a Retirada dos
+  tipos do PDV e caiu de 229 para 202 linhas (texto completo do Reversa movido para `docs/reversa.md`).
+  `modelo-dados.md` e o doc de schema do extrato de estoque passaram a 60 meses. A lista de correções
+  do Reversa teve o cabeçalho e as linhas de código atualizados. O checkpoint de 2026-11-29 saiu de Em
+  Andamento e o que ainda valia virou item em Próximos Passos (link do Supabase, rotas de estoque,
+  merge da branch, transações antigas, decisões herdadas). — 2026-12-01
