@@ -35,9 +35,8 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 
 ### Próximo passo
 
-- **Pausar a refatoração e seguir o Caminho A (Bloco 1).** As nº 13, nº 5 e nº 8 foram feitas em 2026-11-29/30 (ver ✅ Concluído). Seguem nº 6, 7, 9 e 10, com plano, critérios de aceite e aprovação. Rodar `/reversa-sync` ao fim do bloco.
+- **Pausar a refatoração e seguir o Caminho A (Bloco 1).** As nº 13, nº 5, nº 8 e nº 6 foram feitas entre 2026-11-29 e 2026-12-01 (ver ✅ Concluído). Seguem nº 7, 9 e 10, com plano, critérios de aceite e aprovação. Rodar `/reversa-sync` ao fim do bloco.
 - A refatoração facilitou parte do Bloco 1:
-  - nº 6: a rota `/api/pdv/vender` agora passa por `lancamento.js`.
   - nº 9: `financeiro-db.js` ainda tem o bloco de transação copiado e pode migrar para `db.comTransacao` junto com a correção.
 
 ### Decisões pendentes
@@ -62,6 +61,19 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 ## 📋 Próximos Passos
 
 ### Em aberto
+
+- [ ] **(P2) Travar o Fly em uma máquina no `fly.toml`** — o `docs/gotchas.md` já avisa para não
+  escalar para 2+ (correção nº 15, 2026-12-01), mas nada impede um `fly deploy`/`fly scale` de subir
+  duas. Avaliar `max_machines_running`/`auto_start_machines` no `fly.toml`. Parado porque mexe em
+  deploy de produção e precisa de decisão do dono.
+
+- [ ] **(P2) Servidor do PDV ainda aceita venda do tipo Retirada** — a Retirada saiu da tela do PDV
+  no commit `0ea57e5` (ela nasce só pelo cardápio web), mas `POST /api/pdv/vender` ainda aceita
+  `tipoEntrega: "Retirada"` vindo de requisição direta. Desde a correção nº 6 (2026-12-01) ela também
+  exige caixa aberto, então não fura o caixa; é só um caminho que a tela não usa. Decidir se o servidor
+  deve recusar (400) ou tratar como Balcão. Atenção: vários testes de integração vendem Retirada pelo
+  PDV (`pdv`, `caixa`, `caixa-comprovantes`, `lancamento-status`) e precisariam migrar para Entrega
+  ou Comanda.
 
 - [ ] **(P2) Fechamento final da mesa não confere pagamento a mais** — `POST /api/mesas/:id/pagar`
   só recusa pagamento *insuficiente*, e essa conta é feita na rota, fora da trava. Um pagamento em
@@ -1085,3 +1097,23 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   `test/mesas-db.test.js` (vistos falhando antes) e 1 de concorrência em `test/integracao/mesas.test.js`;
   o dublê de um teste antigo de `finalizarFechamento` ganhou a resposta do caixa travado, sem mudar a
   asserção. `npm test`/`test:ci` 729/729, `npm run check` ok, `test:integracao` 120/120. — 2026-11-30
+
+- [x] **Correção nº 6: PDV confere o caixa em todos os tipos de venda** — Entrega, Retirada e Comanda
+  gravavam o pedido sem olhar o caixa (a tela bloqueava, uma requisição direta não). Agora a regra
+  "caixa aberto e do dia" tem um dono só em `src/caixa.js`: `conferirCaixaParaVender` (erro claro, fora
+  da transação) e `travarCaixaParaVender` (FOR UPDATE dentro da transação, serializa com o
+  `fecharCaixa`). O `venderLocal` (Balcão) passou a usar as duas no lugar da cópia; a única diferença é a
+  mensagem de caixa fechado no meio da venda, que agora termina em "antes de continuar". A rota do PDV
+  chama as duas para os outros tipos, via opção nova `antes` do `lancamento.gravarComBaixa` (roda antes
+  da baixa: ordem caixa → estoque → pedido). Esses tipos seguem sem movimento no caixa. Testes: 7
+  unitários (`test/lancamento.test.js`, `test/caixa-trava.test.js`) e 4 de integração
+  (`test/integracao/pdv.test.js`: sem caixa nos 3 tipos e caixa vencido), todos vistos falhando com o
+  código antigo. `npm test`/`test:ci` 736/736, `npm run check` ok, `test:integracao` 124/124.
+  O `CLAUDE.md` listava a Retirada como tipo do PDV; corrigido (ela saiu da tela no commit `0ea57e5`).
+  — 2026-12-01
+
+- [x] **Docs: arquitetura e gotchas alinhados ao código** — `docs/arquitetura/arquitetura.md` ganhou
+  `src/lancamento.js`, `src/porteiro-plano.js` e o `db.comTransacao` (vindos da refatoração da branch
+  `refactor/helper-transacao`), e a retenção do `estoque-db.js` passou a 60 meses (sobra da nº 13).
+  `docs/gotchas.md` deixou de recomendar 2+ máquinas no Fly: produção roda uma só e o processo guarda
+  estado em memória (correção nº 15, parte de doc). — 2026-12-01
