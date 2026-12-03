@@ -258,7 +258,7 @@ térmica 80mm não-fiscal (Elgin i7/i8, Epson T20x, **Daruma DR700/DR800** e sim
 
 ### Fora do escopo (futuro)
 
-- Abertura de gaveta de dinheiro; largura 58mm; escolher quais vias no app; KDS (tela de cozinha).
+- Abertura de gaveta de dinheiro; largura 58mm; KDS (tela de cozinha).
 - **Auto-update assinado** do agente (hoje a atualização é manual pelo painel — ver acima).
 
 ---

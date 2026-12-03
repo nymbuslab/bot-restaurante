@@ -122,7 +122,8 @@ Sistema de PDV tradicional é caro e engessado para restaurante pequeno.
 
 - App desktop **Nymbus Impressora** (Windows) imprime sozinho na térmica 80mm: delivery, PDV, mesas
   e relatório de caixa.
-- Conecta por Rede (porta 9100) ou Serial (COM). A impressora é configurada no próprio app.
+- Conecta por Rede (porta 9100), Serial (COM) ou USB (fila do Windows). Na Serial, a velocidade é
+  descoberta sozinha. A impressora é configurada no próprio app.
 - Duas vias: cozinha (sem preço) e cupom do cliente (com a marca do restaurante).
 - Reimprimir pelo painel.
 
