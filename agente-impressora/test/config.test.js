@@ -35,3 +35,25 @@ test("normalizarConfig: preserva nome/slug (identidade da sessao) e ignora nao-s
   assert.equal(normalizarConfig({}).nome, "");
   assert.equal(normalizarConfig({ nome: 123 }).nome, "");
 });
+
+const { herdarStatusSerial } = require("../main/config");
+
+test("normalizarConfig: statusSerial so aceita true/false; o resto vira null (nao verificado)", () => {
+  assert.equal(normalizarConfig({}).statusSerial, null);
+  assert.equal(normalizarConfig({ statusSerial: true }).statusSerial, true);
+  assert.equal(normalizarConfig({ statusSerial: false }).statusSerial, false);
+  assert.equal(normalizarConfig({ statusSerial: "sim" }).statusSerial, null);
+});
+
+test("herdarStatusSerial: mesma porta e velocidade herda; mudou, volta a null; explicito vale", () => {
+  const ant = { conexao: "serial", alvo: "COM6", baud: 115200, statusSerial: true };
+  const tela = { conexao: "serial", alvo: "COM6", baud: 115200 };
+  assert.equal(herdarStatusSerial(ant, tela, normalizarConfig(tela)), true);
+  const outraPorta = { ...tela, alvo: "COM3" };
+  assert.equal(herdarStatusSerial(ant, outraPorta, normalizarConfig(outraPorta)), null);
+  const outraVel = { ...tela, baud: 9600 };
+  assert.equal(herdarStatusSerial(ant, outraVel, normalizarConfig(outraVel)), null);
+  const explicito = { ...outraVel, statusSerial: false };
+  assert.equal(herdarStatusSerial(ant, explicito, normalizarConfig(explicito)), false);
+  assert.equal(herdarStatusSerial(undefined, tela, normalizarConfig(tela)), null);
+});

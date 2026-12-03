@@ -25,3 +25,22 @@ test("validarConfigImpressora: serial/usb sem alvo -> erro; com alvo -> ok", () 
   assert.equal(validarConfigImpressora({ conexao: "usb", alvo: "" }).ok, false);
   assert.equal(validarConfigImpressora({ conexao: "usb", alvo: "ELGIN i9" }).ok, true);
 });
+
+const serial = require("../main/impressora/serial");
+const { ajustarSerial } = require("../main/transporte");
+
+test("ajustarSerial: so roda para serial nao verificada com porta escolhida", async () => {
+  let chamadas = 0;
+  serial.descobrirVelocidade = async () => { chamadas++; return { baud: 115200 }; };
+  assert.equal(await ajustarSerial({ conexao: "rede", alvo: "1.2.3.4", statusSerial: null }), null);
+  assert.equal(await ajustarSerial({ conexao: "serial", alvo: "", statusSerial: null }), null);
+  assert.equal(await ajustarSerial({ conexao: "serial", alvo: "COM6", statusSerial: true }), null);
+  assert.equal(await ajustarSerial({ conexao: "serial", alvo: "COM6", statusSerial: false }), null);
+  assert.equal(chamadas, 0);
+  assert.deepEqual(await ajustarSerial({ conexao: "serial", alvo: "COM6", baud: 9600, statusSerial: null }), { baud: 115200, statusSerial: true });
+});
+
+test("ajustarSerial: impressora sem status vira statusSerial false", async () => {
+  serial.descobrirVelocidade = async () => null;
+  assert.deepEqual(await ajustarSerial({ conexao: "serial", alvo: "COM6", statusSerial: null }), { statusSerial: false });
+});

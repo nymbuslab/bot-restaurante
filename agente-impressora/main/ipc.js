@@ -2,6 +2,7 @@ const { ipcMain } = require("electron");
 const auth = require("./auth");
 const config = require("./config");
 const transporte = require("./transporte");
+const serial = require("./impressora/serial");
 const poller = require("./poller");
 const { montarJob } = require("./print-job");
 
@@ -36,15 +37,62 @@ function registrar(janela) {
   ipcMain.handle("auth:sair", () => { poller.parar(); auth.sair(); return true; });
 
   ipcMain.handle("config:carregar", () => config.carregar());
-  ipcMain.handle("config:salvar", (_e, { cfg }) => config.salvar(cfg));
+  // A tela nao manda e-mail/nome/slug: parte da config atual para nao apaga-los. O statusSerial
+  // fica de fora da base para o config.salvar decidir (herda se a porta/velocidade nao mudou).
+  ipcMain.handle("config:salvar", (_e, { cfg }) => {
+    const base = { ...config.carregar() };
+    delete base.statusSerial;
+    return config.salvar({ ...base, ...cfg });
+  });
 
   ipcMain.handle("impressora:listar", (_e, { conexao }) => transporte.listarImpressoras(conexao));
-  ipcMain.handle("impressora:teste", async () => {
+
+  // Tudo que abre a porta pela tela pausa a impressao automatica antes (senao os dois disputam
+  // a porta e um deles leva "porta ocupada") e retoma no fim, mesmo com erro.
+  async function comPollerPausado(fn) {
+    await poller.pausar();
+    try { return await fn(); } finally { poller.retomar(); }
+  }
+  // Erro conhecido vira { ok:false, estado, mensagem } (frase pronta para a tela), em vez do
+  // "Error invoking remote method ..." que o Electron poe na frente de um throw.
+  const falha = (e) => ({ ok: false, estado: (e && e.estado) || "", mensagem: (e && e.message) || "Falha na impressora." });
+
+  ipcMain.handle("impressora:teste", () => comPollerPausado(async () => {
     const cfg = config.carregar();
     const pedido = { numero: 0, cliente: "TESTE", tipoEntrega: "Balcão", itens: [{ nome: "Teste de impressao", qtd: 1, preco: 0 }], total: 0, criadoEm: new Date().toISOString() };
     const buffers = montarJob(pedido, { restaurante: { nome: "Nymbus" } }, cfg, {});
-    await transporte.enviar(buffers, cfg);
-    return true;
+    try { const st = await transporte.enviar(buffers, cfg); return { ok: true, status: st }; }
+    catch (e) { return falha(e); }
+  }));
+
+  // Busca da velocidade pela tela. Achou: grava (statusSerial true). Nao achou: nada e gravado,
+  // a tela abre o assistente das linhas numeradas.
+  ipcMain.handle("impressora:procurar", (_e, { alvo }) => comPollerPausado(async () => {
+    const aoTestar = (n, total) => janelaAtual && janelaAtual.webContents.send("busca", { n, total });
+    try {
+      const achou = await serial.descobrirVelocidade(alvo, { aoTestar });
+      if (!achou) return { ok: true, encontrada: false };
+      const base = { ...config.carregar() };
+      config.salvar({ ...base, conexao: "serial", alvo, baud: achou.baud, statusSerial: true });
+      poller.esquecerEstadoImpressora();
+      log("Impressora encontrada na " + alvo + " (velocidade " + achou.baud + ").");
+      return { ok: true, encontrada: true, baud: achou.baud };
+    } catch (e) { return falha(e); }
+  }));
+
+  ipcMain.handle("impressora:linhas", (_e, { alvo }) => comPollerPausado(async () => {
+    try { return { ok: true, velocidades: await serial.imprimirLinhasDeTeste(alvo) }; }
+    catch (e) { return falha(e); }
+  }));
+
+  // Velocidade escolhida pela pessoa (linha legivel ou campo Avancado): grava sem conferencia
+  // de status (statusSerial false), porque essa impressora nao respondeu ou a escolha e manual.
+  ipcMain.handle("impressora:velocidade", (_e, { alvo, baud }) => {
+    const base = { ...config.carregar() };
+    const cfg = config.salvar({ ...base, conexao: "serial", alvo, baud, statusSerial: false });
+    poller.esquecerEstadoImpressora();
+    log("Velocidade da " + alvo + " definida em " + cfg.baud + ".");
+    return cfg;
   });
 
   ipcMain.handle("poller:iniciar", () => { poller.iniciar(opts); return true; });

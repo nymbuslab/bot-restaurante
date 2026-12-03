@@ -9,7 +9,11 @@ const DEFAULTS = {
   conexao: "rede",          // "rede" | "serial" | "usb"
   alvo: "",                  // rede: "IP:porta" | serial: "COM3" | usb: nome da fila
   baud: 9600,
-  corte: "parcial",          // "parcial" | "total" | "nenhum"
+  // Serial: a impressora responde ao status ESC/POS? null = ainda nao verificado (o poller
+  // descobre a velocidade uma vez), true = responde (o agente confere antes de imprimir),
+  // false = nao responde (imprime sem conferir, como antes da 0.3.0).
+  statusSerial: null,
+  corte: "parcial",         // "parcial" | "total" | "nenhum"
   semAcento: false,
   vias: { cozinha: true, cupom: true },
   copias: 1,
@@ -45,6 +49,7 @@ function normalizarConfig(parcial) {
     conexao: umDe(p.conexao, ["rede", "serial", "usb"], DEFAULTS.conexao),
     alvo: typeof p.alvo === "string" ? p.alvo.trim() : "",
     baud: clamp(p.baud, 1200, 921600, DEFAULTS.baud),
+    statusSerial: p.statusSerial === true ? true : (p.statusSerial === false ? false : null),
     corte: umDe(p.corte, ["parcial", "total", "nenhum"], DEFAULTS.corte),
     semAcento: !!p.semAcento,
     vias: { cozinha, cupom },
@@ -66,11 +71,21 @@ function carregar() {
   return cache;
 }
 
+// A tela nao manda statusSerial: herda o anterior enquanto conexao/porta/velocidade forem as
+// mesmas; mudou qualquer uma, volta a "nao verificado" (null). Quem manda explicito, vale.
+function herdarStatusSerial(anterior, parcial, cfg) {
+  if (parcial && Object.prototype.hasOwnProperty.call(parcial, "statusSerial")) return cfg.statusSerial;
+  const a = anterior || {};
+  const mesma = a.conexao === cfg.conexao && a.alvo === cfg.alvo && a.baud === cfg.baud;
+  return mesma && (a.statusSerial === true || a.statusSerial === false) ? a.statusSerial : null;
+}
+
 function salvar(parcial) {
   const cfg = normalizarConfig(parcial);
+  cfg.statusSerial = herdarStatusSerial(carregar(), parcial, cfg);
   fs.writeFileSync(caminho(), JSON.stringify(cfg, null, 2));
   cache = cfg; // mantem o cache em dia
   return cfg;
 }
 
-module.exports = { DEFAULTS, normalizarConfig, carregar, salvar };
+module.exports = { DEFAULTS, normalizarConfig, herdarStatusSerial, carregar, salvar };

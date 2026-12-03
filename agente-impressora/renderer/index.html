@@ -39,20 +39,29 @@
     </div>
 
     <div class="card">
-      <div id="faixaStatus" class="faixa">Verificando…</div>
-      <h2>Impressora</h2>
-      <p class="card-sub">Escolha a impressora dos pedidos.</p>
-      <div class="acoes-topo">
-        <button id="btnDetectar" class="secundario">Detectar impressoras</button>
-        <button id="btnTeste" class="secundario">Teste de impressão</button>
-        <button id="btnSalvar" class="primario">Salvar</button>
+      <div id="faixaStatus" class="faixa" role="status" aria-live="polite">
+        <span id="faixaIcone" class="faixa-icone" aria-hidden="true"></span>
+        <div><strong id="faixaTitulo">Verificando…</strong><span id="faixaDetalhe" hidden></span></div>
       </div>
-      <label>Tipo de conexão</label>
+      <h2>Impressora</h2>
+      <p class="card-sub">Escolha como a impressora está ligada ao computador.</p>
+      <label for="conexao">Tipo de conexão</label>
       <select id="conexao"><option value="rede">Rede / Wi-Fi</option><option value="serial">Serial (COM)</option><option value="usb">USB</option></select>
-      <div id="campoRede"><label>IP da impressora (ex.: 192.168.0.50)</label><input id="alvoRede" type="text" placeholder="192.168.0.50:9100" /></div>
-      <div id="campoSerialUsb" hidden><label>Impressora</label><select id="alvoLista"></select></div>
-      <div id="campoBaud" hidden><label>Baud</label><input id="baud" type="number" value="9600" /></div>
-      <label>Corte do papel</label>
+      <div id="campoRede"><label for="alvoRede">IP da impressora (ex.: 192.168.0.50)</label><input id="alvoRede" type="text" placeholder="192.168.0.50:9100" /></div>
+      <div id="campoSerialUsb" hidden>
+        <label id="rotuloAlvo" for="alvoLista">Porta da impressora</label>
+        <div class="linha">
+          <select id="alvoLista"></select>
+          <button id="btnAtualizar" class="secundario" type="button" aria-label="Atualizar a lista"><span class="icone" data-icone="atualizar" aria-hidden="true"></span>Atualizar</button>
+        </div>
+      </div>
+      <div id="aviso" class="aviso" hidden></div>
+      <div class="acoes-topo">
+        <button id="btnTeste" class="secundario" type="button">Imprimir teste</button>
+        <button id="btnProcurar" class="secundario" type="button" hidden>Procurar de novo</button>
+        <button id="btnSalvar" class="primario empurra" type="button">Salvar</button>
+      </div>
+      <label for="corte">Corte do papel</label>
       <select id="corte"><option value="parcial">Parcial (picote)</option><option value="total">Total</option><option value="nenhum">Não cortar</option></select>
       <label class="check"><input id="semAcento" type="checkbox" /> Imprimir sem acento</label>
       <fieldset><legend>Vias</legend>
@@ -61,7 +70,16 @@
           <label class="check"><input id="viaCupom" type="checkbox" checked /> Cupom</label>
         </div>
       </fieldset>
-      <label>Cópias por via</label><input id="copias" type="number" min="1" max="10" value="1" />
+      <label for="copias">Cópias por via</label><input id="copias" type="number" min="1" max="10" value="1" />
+      <details id="avancado" class="avancado" hidden>
+        <summary>Avançado</summary>
+        <label for="velocidade">Velocidade da porta</label>
+        <select id="velocidade">
+          <option value="auto">Automática (recomendado)</option>
+          <option value="9600">9600</option><option value="19200">19200</option><option value="38400">38400</option><option value="57600">57600</option><option value="115200">115200</option>
+        </select>
+        <p class="dica">Só mude se o manual da impressora ou o suporte indicar um valor. Daruma costuma usar 115200.</p>
+      </details>
     </div>
 
     <div class="card">

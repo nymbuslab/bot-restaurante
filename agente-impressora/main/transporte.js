@@ -35,9 +35,21 @@ async function enviar(buffers, cfg) {
   if (!v.ok) throw new Error(v.erro);
   if (!buffers || !buffers.length) return;
   const dados = Buffer.concat(buffers.map((b) => Buffer.from(b)));
-  if (cfg.conexao === "rede") { const a = parseAlvoRede(cfg.alvo); await rede.enviar(dados, a.host, a.porta); }
-  else if (cfg.conexao === "serial") await serial.enviar(dados, cfg.alvo, cfg.baud);
-  else if (cfg.conexao === "usb") await usb.enviar(dados, cfg.alvo);
+  if (cfg.conexao === "rede") { const a = parseAlvoRede(cfg.alvo); await rede.enviar(dados, a.host, a.porta); return null; }
+  // Serial que ja respondeu a status: confere antes de mandar (sem papel/tampa/desligada
+  // lanca ErroImpressora e o job NAO sai). Devolve o status lido (ex.: papel acabando) ou null.
+  if (cfg.conexao === "serial") return serial.enviar(dados, cfg.alvo, cfg.baud, { checarStatus: cfg.statusSerial === true });
+  if (cfg.conexao === "usb") { await usb.enviar(dados, cfg.alvo); return null; }
+  return null;
+}
+
+// Serial ainda nao verificada (statusSerial null): descobre a velocidade pelo status ESC/POS.
+// Devolve o que gravar na config ({ baud, statusSerial: true } ou { statusSerial: false }),
+// ou null se nao se aplica. Porta ocupada/inexistente lanca (o chamador tenta depois).
+async function ajustarSerial(cfg) {
+  if (!cfg || cfg.conexao !== "serial" || !cfg.alvo || cfg.statusSerial !== null) return null;
+  const achou = await serial.descobrirVelocidade(cfg.alvo);
+  return achou ? { baud: achou.baud, statusSerial: true } : { statusSerial: false };
 }
 
 async function listarImpressoras(conexao) {
@@ -46,4 +58,4 @@ async function listarImpressoras(conexao) {
   return [];
 }
 
-module.exports = { parseAlvoRede, validarConfigImpressora, enviar, listarImpressoras };
+module.exports = { parseAlvoRede, validarConfigImpressora, enviar, ajustarSerial, listarImpressoras };

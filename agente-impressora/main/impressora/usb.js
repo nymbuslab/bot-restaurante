@@ -2,11 +2,26 @@ const { execFile } = require("child_process");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const { ErroImpressora } = require("./status");
+
+// O PowerShell 5.1 escreve na pagina de codigo do console (OEM) e o Node le como UTF-8: nome de
+// impressora e mensagem de erro com acento chegavam deformados ("Exce??o"), e um nome deformado
+// nao casa com a fila do Windows. Forca a saida em UTF-8 antes de qualquer comando.
+const SAIDA_UTF8 = "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; ";
+
+// Traduz a falha do spooler para a frase do dono do restaurante. 1801 = nome de impressora
+// invalido (a fila nao existe mais ou o nome escolhido nao e o de uma impressora instalada).
+function erroUsb(motivo, fila) {
+  if (/OpenPrinter falhou \(1801\)/.test(motivo)) {
+    return new ErroImpressora("impressora-inexistente", "A impressora \"" + fila + "\" não foi encontrada no Windows. Clique em Atualizar e escolha de novo.");
+  }
+  return new Error("Impressão USB falhou: " + motivo);
+}
 
 // Lista as filas de impressao instaladas no Windows (nome amigavel).
 function listar() {
   return new Promise((resolve) => {
-    execFile("powershell", ["-NoProfile", "-NonInteractive", "-Command", "Get-Printer | Select-Object -ExpandProperty Name"], (err, stdout) => {
+    execFile("powershell", ["-NoProfile", "-NonInteractive", "-Command", SAIDA_UTF8 + "Get-Printer | Select-Object -ExpandProperty Name"], (err, stdout) => {
       if (err) return resolve([]);
       resolve(String(stdout).split(/\r?\n/).map((s) => s.trim()).filter(Boolean).map((nome) => ({ path: nome, fabricante: "" })));
     });
@@ -21,6 +36,7 @@ function listar() {
 // de aspas/injecao). So resolve em sucesso real (senao o poller marcaria impresso sem
 // sair papel -> pedido perdido); qualquer falha do winspool vira erro e o job fica pendente.
 const PS_RAW = `
+${SAIDA_UTF8}
 $ErrorActionPreference = 'Stop'
 $name = $env:NYMBUS_PRINTER
 $dataPath = $env:NYMBUS_DATA
@@ -94,7 +110,7 @@ function enviar(buffer, fila) {
         const saida = String(stdout || "");
         if (err || !/NYMBUS_OK/.test(saida)) {
           const motivo = String(stderr || (err && err.message) || "erro desconhecido").trim().split(/\r?\n/)[0] || "erro desconhecido";
-          return reject(new Error("Impressao USB falhou: " + motivo));
+          return reject(erroUsb(motivo, nome));
         }
         resolve();
       }
@@ -102,4 +118,4 @@ function enviar(buffer, fila) {
   });
 }
 
-module.exports = { listar, enviar };
+module.exports = { listar, enviar, erroUsb };
