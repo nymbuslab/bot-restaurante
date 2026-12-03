@@ -24,28 +24,29 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   e precisa subir JUNTO com o código de `src/clientes.js` que lê `editado_painel_em`; antes disso a
   retenção de 12 meses apagaria clientes cadastrados à mão (correção nº 1 da lista do Reversa).
 
-- [ ] **(P1) Agente de impressão: subir Electron 31 → 45 e electron-builder 24 → 26** — branch
-  `chore/agente-electron-45`, iniciado em 2026-12-03. O Dependabot conta **63 alertas** (29 altos) no
-  `agente-impressora/package-lock.json`, um por aviso de segurança; o `npm audit` mostra os mesmos como
-  10 pacotes (1 crítico, 9 altos). Distribuição: electron 45, tar 14, extract-zip 2, app-builder-lib e
-  builder-util-runtime 2. O Electron vai dentro do `.exe` que roda no restaurante, apesar de estar em
-  `devDependencies`.
-  **Feito (2026-12-03, sem commit):** electron 45.6.0, electron-builder 26.18.1, e `overrides` no
-  `package.json` para `tar` ^8.1.0 e `minimatch@>=9` ^11.0.8 (o electron-builder 26 ainda pede `tar` 7
-  e `minimatch` 10, ambos vulneráveis; a chave com faixa não toca o `minimatch` 3 do `glob@7`).
-  `npm audit`: **0 vulnerabilidades**. `npm test` do agente 18/18. Serial nativa carregando no Electron
-  45 (Node 24, binário N-API, sem recompilar). Smoke do app em dev: janela, ponte do preload com 11
-  métodos e tela de login. `electron-builder --win` gerou o instalador **sem** o erro do `winCodeSign`
-  (no 26 não precisou de administrador), com versão gravada no `.exe`, e o app empacotado abriu.
-  O build sobrescreveu o `dist/Nymbus Impressora Setup 0.2.7.exe` local (fora do git; o publicado no
-  GitHub Releases não mudou). Skill `publicar-agente-impressora` ganhou a nota do `install-electron`.
-  **Falta:** (1) impressão REAL num Windows com impressora, Rede 9100 e Serial COM, inclusive login e
-  refresh guardado pelo `safeStorage` (conferir se quem já tem o 0.2.7 instalado continua logado
-  depois de atualizar); (2) commit e PR; (3) subir para 0.2.8 e publicar pela skill.
-
 ## 📋 Próximos Passos
 
 ### Em aberto
+
+- [ ] **(P1) Agente 0.3.0: descobrir a impressora serial sozinho e checar status antes de imprimir** —
+  em 2026-12-03 a Daruma DR700 de um cliente não imprimia pelo agente e o teste dizia "enviado": a
+  impressora estava em 115200 e o agente manda 9600 por padrão. A porta serial aceita os bytes em
+  qualquer velocidade, então o agente marcaria pedido como impresso sem sair papel, e o dono não tem
+  como adivinhar o "Baud". A DR700 respondeu ao status ESC/POS a 115200 (`DLE EOT 1` -> `16`, online;
+  `DLE EOT 4` -> `1E`, papel perto do fim; `ENQ` -> `16`). Plano em três camadas: (1) ao escolher a
+  COM, testar 115200, 9600, 38400, 19200 e 57600 com `DLE EOT 1` e gravar a que der resposta válida
+  (bits fixos do ESC/POS, duas respostas seguidas), com o Baud indo para "Avançado"; (2) checar status
+  antes de cada impressão e não marcar impresso se offline, sem papel ou com a tampa aberta, mostrando
+  o motivo em português e avisando papel acabando; (3) para impressora que não responde a status,
+  assistente que imprime uma linha numerada por velocidade e pergunta qual saiu legível; mais a
+  confirmação "Saiu certinho?" depois de todo teste e mensagem clara de porta ocupada por outro
+  programa. Falta: plano em etapas com critérios de aceite, protótipo da tela do agente para aprovação,
+  e validar que resposta embaralhada em velocidade errada nunca passa por válida.
+
+- [ ] **(P2) Agente: conferir o que a 0.2.8 não exercitou** — no teste de 2026-12-03 só a Serial (COM)
+  com Daruma DR700 foi vista imprimindo. Não vistos: impressão por Rede (TCP 9100) e se quem atualiza
+  do 0.2.7 para o 0.2.8 continua logado (o refresh token fica cifrado pelo `safeStorage`; se falhar, o
+  app só pede login de novo). Conferir no próximo restaurante que atualizar.
 
 - [ ] **(P1) Correções restantes do Bloco 1: nº 7, 9 e 10** — lista em
   `.reversa/context/correcoes-pendentes.md`. nº 7: PDV Balcão com total 0 aceita pagamento. nº 9:
@@ -1166,3 +1167,18 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   nº 13, 5, 8 e 6, a resposta das rotas de estoque, as dependências corrigidas e os ajustes de docs.
   O portão da mergex (E2) barrou a entrega por falta de registro (sem `tasks.md` nem raio da legadox),
   não por teste; o PR foi aberto e mergeado à mão, a pedido do dono. Falta o deploy (item P1). — 2026-12-01
+- [x] **Agente de impressão 0.2.8: Electron 31 → 45 e electron-builder 24 → 26** — o Dependabot
+  contava 63 alertas (29 altos) no `agente-impressora/package-lock.json`, um por aviso; o `npm audit`
+  mostrava os mesmos como 10 pacotes. O Electron vai dentro do `.exe` que roda no restaurante, apesar
+  de estar em `devDependencies`. Subiram electron 45.6.0 e electron-builder 26.18.1, e o `package.json`
+  ganhou `overrides` para `tar` ^8.1.0 e `minimatch@>=9` ^11.0.8 (o electron-builder 26 ainda pede as
+  versões vulneráveis; a chave com faixa não toca o `minimatch` 3 do `glob@7`). `npm audit` zerado e
+  Dependabot com 0 abertos. Commits `e8ed454` e `5fc9c87` direto na `main`, a pedido do dono. Testes
+  do agente 18/18, serial nativa carregando no Electron 45 (binário N-API), app empacotado abrindo, e o
+  build do electron-builder 26 rodou sem o erro de `winCodeSign` que exigia administrador. **Validado
+  em hardware real:** Daruma DR700 pela COM6 imprimiu depois de acertar o Baud para 115200 (a causa da
+  falha inicial era o Baud, não a atualização). Release **v0.2.8** publicada como latest. A Central de
+  Ajuda (`public/admin.html`) ganhou a orientação do Baud da Daruma. A skill de publicação explica o
+  `npx --no install-electron`, já que o Electron 45 não baixa o binário no `npm install`. Desdobramentos
+  em Próximos Passos: agente 0.3.0 (descoberta da velocidade e status antes de imprimir) e a conferência
+  da Rede 9100 e do login após atualizar. — 2026-12-03
