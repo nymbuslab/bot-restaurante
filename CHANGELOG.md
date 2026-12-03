@@ -1191,3 +1191,18 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - O histórico de movimentos do estoque passa a ser guardado por 5 anos, e não mais por 12 meses.
   Nada tinha sido apagado ainda.
 - Valem em produção a partir do próximo deploy.
+
+## [1.2.20] - Impressora serial que se configura sozinha (agente 0.3.0) - 2026-12-03
+
+- Na conexão Serial, o agente de impressão descobre sozinho a velocidade da impressora. Ninguém precisa
+  mais saber o que é "Baud". Quem já usa o agente tem a configuração corrigida sozinha ao atualizar.
+- Antes de cada impressão o agente confere se a impressora tem papel, está com a tampa fechada e
+  responde. Se não estiver pronta, o pedido espera e sai sozinho quando ela voltar, em vez de ser dado
+  como impresso sem ter saído papel. A tela mostra o motivo: sem papel, tampa aberta, não responde ou
+  porta ocupada por outro programa. Papel acabando gera aviso, sem parar a impressão.
+- Depois do teste de impressão, o agente pergunta se saiu certo. Se não saiu, procura a configuração
+  certa. Para impressoras que não informam o próprio estado, imprime 5 linhas numeradas e a pessoa
+  escolhe a que saiu legível.
+- Mensagens de erro da impressão USB chegam com acento certo e em português claro.
+- Disponível baixando a versão 0.3.0 do agente pelo painel. A dica nova da Central de Ajuda vale a
+  partir do próximo deploy do servidor.

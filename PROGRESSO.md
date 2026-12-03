@@ -28,20 +28,15 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 
 ### Em aberto
 
-- [ ] **(P1) Agente 0.3.0: descobrir a impressora serial sozinho e checar status antes de imprimir** —
-  em 2026-12-03 a Daruma DR700 de um cliente não imprimia pelo agente e o teste dizia "enviado": a
-  impressora estava em 115200 e o agente manda 9600 por padrão. A porta serial aceita os bytes em
-  qualquer velocidade, então o agente marcaria pedido como impresso sem sair papel, e o dono não tem
-  como adivinhar o "Baud". A DR700 respondeu ao status ESC/POS a 115200 (`DLE EOT 1` -> `16`, online;
-  `DLE EOT 4` -> `1E`, papel perto do fim; `ENQ` -> `16`). Plano em três camadas: (1) ao escolher a
-  COM, testar 115200, 9600, 38400, 19200 e 57600 com `DLE EOT 1` e gravar a que der resposta válida
-  (bits fixos do ESC/POS, duas respostas seguidas), com o Baud indo para "Avançado"; (2) checar status
-  antes de cada impressão e não marcar impresso se offline, sem papel ou com a tampa aberta, mostrando
-  o motivo em português e avisando papel acabando; (3) para impressora que não responde a status,
-  assistente que imprime uma linha numerada por velocidade e pergunta qual saiu legível; mais a
-  confirmação "Saiu certinho?" depois de todo teste e mensagem clara de porta ocupada por outro
-  programa. Falta: plano em etapas com critérios de aceite, protótipo da tela do agente para aprovação,
-  e validar que resposta embaralhada em velocidade errada nunca passa por válida.
+- [ ] **(P2) Agente: conferir papel e tampa também na impressora de Rede (TCP 9100)** — a 0.3.0 confere o
+  status só na Serial (decisão do dono em 2026-12-03, por falta de impressora de rede para testar). Na rede, o
+  pedido sem papel ainda é marcado como impresso. Impressoras de rede respondem o mesmo `DLE EOT` pelo socket;
+  falta implementar em `agente-impressora/main/impressora/rede.js` e testar com uma de verdade.
+
+- [ ] **(P2) Agente: Content-Security-Policy na tela do app** — o Electron avisa em modo dev que a tela do
+  agente (`agente-impressora/renderer/index.html`) não tem CSP. Não é defeito novo (já existia na 0.2.x) e o
+  app só carrega arquivos locais, mas uma meta CSP restrita (`default-src 'self'`) fecha a porta para qualquer
+  conteúdo injetado. Conferir se os ícones inline e o `style` dos avisos continuam funcionando.
 
 - [ ] **(P2) Agente: conferir o que a 0.2.8 não exercitou** — no teste de 2026-12-03 só a Serial (COM)
   com Daruma DR700 foi vista imprimindo. Não vistos: impressão por Rede (TCP 9100) e se quem atualiza
@@ -1182,3 +1177,33 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   `npx --no install-electron`, já que o Electron 45 não baixa o binário no `npm install`. Desdobramentos
   em Próximos Passos: agente 0.3.0 (descoberta da velocidade e status antes de imprimir) e a conferência
   da Rede 9100 e do login após atualizar. — 2026-12-03
+- [x] **Agente de impressão 0.3.0: impressora serial que se configura sozinha e status antes de imprimir** —
+  nasceu da Daruma DR700 de um cliente que não imprimia pelo 0.2.8 (impressora em 115200, agente em 9600, e
+  o teste dizia "enviado"). Plano, critérios e decisões em `docs/sprintx/features/agente-impressora-0.3.0/PLANO.md`;
+  protótipo aprovado em `design/canvas/agente-impressora-0.3.0/`. O agente descobre a velocidade da porta pelo
+  status ESC/POS (`DLE EOT`, aceita só duas respostas iguais seguidas), confere papel, tampa e se a impressora
+  responde antes de cada envio e, sem condição, segura o pedido (não imprime, não marca, motivo na faixa, log uma
+  vez só) até ela voltar. Quem atualiza do 0.2.x com a serial errada é corrigido sozinho, uma vez. Impressora que
+  não responde a status é configurada por 5 linhas numeradas ("qual saiu legível?"). Tela nova: lista de portas
+  automática, "Saiu certinho no papel?" depois do teste, velocidade em "Avançado", faixa com o estado da
+  impressora. USB com saída UTF-8 (fim do "Exce??o") e erro 1801 traduzido. De quebra, o Salvar da tela deixou
+  de apagar e-mail/nome/slug da config. Central de Ajuda e `docs/planos-e-frete.md` atualizados. Release
+  **v0.3.0**. — 2026-12-03
+
+  ### Relatório de testes: Agente 0.3.0 (2026-12-03)
+  **Funcionalidade:** 43 testes novos no agente (status 11, serial 15, poller e impressora 12, pausa 1, config 2,
+  transporte 2), suíte do agente 61/61. Prova de falha feita em cinco pontos (aceitar lixo, aceitar uma resposta
+  só, enviar sem papel, não pausar o ciclo, pausa sem esperar o ciclo em curso): todos fizeram teste falhar.
+  **Critérios de aceite:** 15/15 com cobertura. 1, 2, 3, 6, 8 a 12 e 15 por teste automático; 4, 5, 7 e 14 pela
+  bancada de tela; 13 (rede inalterada) por teste. Em hardware: o dono rodou o roteiro na DR700 real (busca,
+  teste, tampa aberta, impressora desligada, sem papel, porta ocupada) e respondeu "deu certo", sem detalhar passo
+  a passo nem quantos caracteres estranhos a busca solta.
+  **Usabilidade (A+B):** tela fotografada numa bancada Electron com ponte simulada, 11 estados, 765 px e 480 px.
+  Problemas: crítico 0, alto 0, médio 2, baixo 1, todos corrigidos antes de entregar.
+  - [médio] botão "Procurar de novo" repetido na caixa de erro e na fileira → corrigido (só na fileira).
+  - [médio] caixa verde "Impressora encontrada" ao lado da faixa vermelha "sem papel" → corrigido (verde só logo
+    depois da busca; na abertura a caixa é neutra).
+  - [baixo] nota da busca como caixa dentro de caixa → corrigido (texto simples).
+  **Não testado:** impressão por Rede 9100 e USB com impressora real; login preservado ao atualizar do 0.2.8
+  (o dono não relatou problema).
+  **Teste com usuários (C):** não se aplica nesta feature.

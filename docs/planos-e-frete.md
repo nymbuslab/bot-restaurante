@@ -230,7 +230,11 @@ térmica 80mm não-fiscal (Elgin i7/i8, Epson T20x, **Daruma DR700/DR800** e sim
 - **Transportes (escolhidos no próprio app):**
   - **USB** — envio RAW pela fila de impressão do Windows (winspool `WritePrinter`, datatype RAW).
   - **Rede / Wi-Fi** — TCP na porta **9100** (`IP[:porta]`).
-  - **Serial (COM)** — porta COM + baud.
+  - **Serial (COM)** — porta COM. Desde o agente 0.3.0 a velocidade é descoberta sozinha pelo status
+    ESC/POS (`DLE EOT`), e o agente confere papel, tampa e se a impressora responde antes de cada envio
+    (sem condição, o pedido espera e não é marcado como impresso). Impressora que não responde a status
+    é configurada por linhas numeradas; ajuste manual em "Avançado". Plano em
+    `docs/sprintx/features/agente-impressora-0.3.0/PLANO.md`.
 - **Vias:** **cozinha** (itens/opcionais/variações/observações, **sem preços**) e **cupom** (cliente,
   endereço, pagamento, total). Cada via corta no fim.
 - **Corte do papel:** comando **legado Epson** — `ESC m` (parcial, **padrão**) / `ESC i` (total) —

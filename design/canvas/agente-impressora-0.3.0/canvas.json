@@ -1,0 +1,18 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-03T16:30:00Z" },
+  "title": "Agente de Impressão 0.3.0: impressora que se configura sozinha",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 765, "h": 1060, "title": "1. Impressora encontrada (tela principal)" },
+    "Busca.dc.html": { "x": 845, "y": 0, "w": 765, "h": 760, "title": "2. Procurando a impressora" },
+    "PosTeste.dc.html": { "x": 1690, "y": 0, "w": 765, "h": 760, "title": "3. Depois do teste: saiu certinho?" },
+    "NaoResponde.dc.html": { "x": 0, "y": 1180, "w": 765, "h": 860, "title": "4. Impressora não responde: linhas numeradas" },
+    "Nenhuma.dc.html": { "x": 845, "y": 1180, "w": 765, "h": 960, "title": "5. Nenhuma linha legível" },
+    "Faixas.dc.html": { "x": 1690, "y": 1180, "w": 765, "h": 700, "title": "6. Faixa de status da impressora" }
+  },
+  "order": ["Main.dc.html", "Busca.dc.html", "PosTeste.dc.html", "NaoResponde.dc.html", "Nenhuma.dc.html", "Faixas.dc.html"],
+  "notes": {},
+  "designSystems": []
+}

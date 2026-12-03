@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Faixa de status da impressora</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#A589EA}a:hover{color:#c4b0f2}
+.fx{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-radius:12px;font-size:13px;border:1px solid #2A2E3F}
+.fx svg{flex:none;margin-top:1px}
+.fx strong{display:block;font-weight:700}
+.fx span{display:block;font-weight:400;margin-top:2px;color:#E7E9EE}
+.ok{background:rgba(31,157,85,.14);border-color:rgba(31,157,85,.35);color:#7ee2a8}
+.av{background:rgba(183,121,31,.15);border-color:rgba(183,121,31,.35);color:#f0c674}
+.er{background:rgba(197,48,58,.15);border-color:rgba(197,48,58,.35);color:#f1a0a6}
+.rot{margin:18px 0 6px;color:#9AA0AE;font-size:12px}
+</style>
+</helmet>
+<div style="width: 765px; min-height: 700px; box-sizing: border-box; background: #0F1117; color: #E7E9EE; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; padding: 28px 62px">
+  <section style="background: #1A1D27; border: 1px solid #2A2E3F; border-radius: 16px; padding: 20px">
+    <h2 style="margin: 0 0 2px; font-size: 16px; font-weight: 700">Faixa no topo do cartão Impressora</h2>
+    <p style="margin: 0; color: #9AA0AE; font-size: 13px">Hoje ela só fala do servidor. Passa a falar da impressora também.</p>
+
+    <p class="rot">Tudo certo</p>
+    <div class="fx ok" role="status">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+      <div><strong>Impressora ativa, aguardando pedidos</strong></div>
+    </div>
+
+    <p class="rot">Papel perto do fim (imprime normalmente)</p>
+    <div class="fx av" role="status">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+      <div><strong>Papel acabando</strong><span>Troque a bobina em breve. Os pedidos continuam saindo.</span></div>
+    </div>
+
+    <p class="rot">Impressão pausada (o pedido espera e sai sozinho quando resolver)</p>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div class="fx er" role="alert">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V2h12v7"/></svg>
+        <div><strong>Impressora sem papel</strong><span>Coloque uma bobina nova. Os pedidos estão esperando e saem sozinhos.</span></div>
+      </div>
+      <div class="fx er" role="alert">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+        <div><strong>Tampa da impressora aberta</strong><span>Feche a tampa. Os pedidos estão esperando e saem sozinhos.</span></div>
+      </div>
+      <div class="fx er" role="alert">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
+        <div><strong>Impressora não responde</strong><span>Confira se está ligada e se o cabo está conectado. Os pedidos estão esperando.</span></div>
+      </div>
+      <div class="fx er" role="alert">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+        <div><strong>A COM6 está sendo usada por outro programa</strong><span>Feche o outro sistema que usa a impressora. Os pedidos estão esperando.</span></div>
+      </div>
+    </div>
+
+    <p class="rot">Sem internet (já existe hoje, só muda o texto)</p>
+    <div class="fx av" role="status">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="m2 2 20 20"/></svg>
+      <div><strong>Sem conexão com o servidor</strong><span>Tentando de novo. Confira a internet deste computador.</span></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":765,"height":700}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

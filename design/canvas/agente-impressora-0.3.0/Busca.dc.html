@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Procurando a impressora</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#A589EA}a:hover{color:#c4b0f2}
+.campo{display:block;width:100%;box-sizing:border-box;padding:11px 12px;background:#0F131A;border:1px solid #2A2E3F;border-radius:10px;color:#E7E9EE;font:14px "Segoe UI",system-ui,sans-serif}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:10px;border:1px solid transparent;font:600 14px "Segoe UI",system-ui,sans-serif;cursor:pointer;min-height:44px;box-sizing:border-box}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.prim{background:#6344BC;color:#fff}
+.sec{background:#222734;color:#E7E9EE;border-color:#2A2E3F}
+.rot{display:block;margin:14px 0 6px;color:#9AA0AE;font-size:12px}
+@keyframes girar{to{transform:rotate(360deg)}}
+.gira{animation:girar 1s linear infinite}
+@media (prefers-reduced-motion: reduce){.gira{animation-duration:3s}}
+</style>
+</helmet>
+<div style="width: 765px; min-height: 760px; box-sizing: border-box; background: #0F1117; color: #E7E9EE; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; padding: 28px 62px">
+  <section style="background: #1A1D27; border: 1px solid #2A2E3F; border-radius: 16px; padding: 20px">
+    <div role="status" style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px; font-weight: 700; font-size: 13px; margin-bottom: 18px; background: #222734; border: 1px solid #2A2E3F; color: #E7E9EE">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+      <span>Configurando a impressora</span>
+    </div>
+
+    <h2 style="margin: 0 0 2px; font-size: 16px; font-weight: 700">Impressora</h2>
+    <p style="margin: 0; color: #9AA0AE; font-size: 13px">Escolha como a impressora está ligada ao computador.</p>
+
+    <label class="rot" for="conexao">Tipo de conexão</label>
+    <select id="conexao" class="campo" disabled><option>Serial (COM)</option></select>
+
+    <label class="rot" for="porta">Porta da impressora</label>
+    <div style="display: flex; gap: 8px">
+      <select id="porta" class="campo" style="flex: 1" disabled><option>COM6 (Daruma)</option></select>
+      <button class="btn sec" type="button" disabled aria-label="Atualizar a lista de portas">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        Atualizar
+      </button>
+    </div>
+
+    <div role="status" aria-live="polite" style="display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 12px 14px; background: #20242F; border: 1px solid #2A2E3F; border-radius: 10px">
+      <svg class="gira" aria-hidden="true" style="flex: none; margin-top: 1px; color: #A589EA" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg>
+      <div style="flex: 1">
+        <strong style="display: block; font-size: 14px">Procurando a impressora na COM6</strong>
+        <span style="display: block; color: #9AA0AE; font-size: 13px; margin-top: 2px">Conferindo a velocidade 2 de 5. Leva até 10 segundos. Se sair um ou dois caracteres estranhos no papel, é normal.</span>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px">
+      <button class="btn sec" type="button" disabled>Imprimir teste</button>
+      <button class="btn sec" type="button" disabled>
+        <svg class="gira" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg>
+        Procurando…
+      </button>
+      <button class="btn prim" type="button" disabled style="margin-left: auto">Salvar</button>
+    </div>
+
+    <div style="margin-top: 20px; padding: 12px 14px; border: 1px dashed #2A2E3F; border-radius: 10px; color: #9AA0AE; font-size: 13px">
+      Durante a busca a impressão automática fica pausada por alguns segundos. Os pedidos que chegarem esperam e saem logo depois.
+    </div>
+  </section>
+
+  <section style="margin-top: 24px; background: #1A1D27; border: 1px solid #2A2E3F; border-radius: 16px; padding: 20px">
+    <h2 style="margin: 0 0 12px; font-size: 16px; font-weight: 700">Se a porta estiver ocupada</h2>
+    <div role="alert" style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; background: rgba(197,48,58,.15); border: 1px solid rgba(197,48,58,.35); border-radius: 10px; color: #f1a0a6">
+      <svg aria-hidden="true" style="flex: none; margin-top: 1px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+      <div style="flex: 1">
+        <strong style="display: block; font-size: 14px">A COM6 está sendo usada por outro programa</strong>
+        <span style="display: block; font-size: 13px; margin-top: 2px; color: #E7E9EE">Feche o outro sistema que usa a impressora e clique em Procurar de novo.</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 10px; margin-top: 12px">
+      <button class="btn prim" type="button">Procurar de novo</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":765,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
