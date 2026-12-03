@@ -55,6 +55,11 @@ cd agente-impressora
 npm install            # garante electron / electron-builder / serialport
 npm run dist           # = node copy-shared.js && electron-builder
 ```
+Desde o Electron 45 o `npm install` **não baixa mais o binário** do Electron. O `npm run dist`
+não precisa dele (o electron-builder baixa o próprio zip), mas `npm start` e testes que abrem o
+app precisam: rode `npx --no install-electron` uma vez depois do install. O `package.json` tem
+`overrides` para `tar` 8 e `minimatch` 11, que fecham alertas do Dependabot na cadeia do
+electron-builder; não remova sem rodar `npm audit` de novo.
 `copy-shared.js` copia `public/comanda.js` + `public/serial-escpos.js` para `vendor/`
 (o electron-builder só empacota o que está sob o app root, então esses módulos puros
 compartilhados precisam ser vendorizados). Saída:

@@ -24,19 +24,28 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   e precisa subir JUNTO com o código de `src/clientes.js` que lê `editado_painel_em`; antes disso a
   retenção de 12 meses apagaria clientes cadastrados à mão (correção nº 1 da lista do Reversa).
 
+- [ ] **(P1) Agente de impressão: subir Electron 31 → 45 e electron-builder 24 → 26** — branch
+  `chore/agente-electron-45`, iniciado em 2026-12-03. O Dependabot conta **63 alertas** (29 altos) no
+  `agente-impressora/package-lock.json`, um por aviso de segurança; o `npm audit` mostra os mesmos como
+  10 pacotes (1 crítico, 9 altos). Distribuição: electron 45, tar 14, extract-zip 2, app-builder-lib e
+  builder-util-runtime 2. O Electron vai dentro do `.exe` que roda no restaurante, apesar de estar em
+  `devDependencies`.
+  **Feito (2026-12-03, sem commit):** electron 45.6.0, electron-builder 26.18.1, e `overrides` no
+  `package.json` para `tar` ^8.1.0 e `minimatch@>=9` ^11.0.8 (o electron-builder 26 ainda pede `tar` 7
+  e `minimatch` 10, ambos vulneráveis; a chave com faixa não toca o `minimatch` 3 do `glob@7`).
+  `npm audit`: **0 vulnerabilidades**. `npm test` do agente 18/18. Serial nativa carregando no Electron
+  45 (Node 24, binário N-API, sem recompilar). Smoke do app em dev: janela, ponte do preload com 11
+  métodos e tela de login. `electron-builder --win` gerou o instalador **sem** o erro do `winCodeSign`
+  (no 26 não precisou de administrador), com versão gravada no `.exe`, e o app empacotado abriu.
+  O build sobrescreveu o `dist/Nymbus Impressora Setup 0.2.7.exe` local (fora do git; o publicado no
+  GitHub Releases não mudou). Skill `publicar-agente-impressora` ganhou a nota do `install-electron`.
+  **Falta:** (1) impressão REAL num Windows com impressora, Rede 9100 e Serial COM, inclusive login e
+  refresh guardado pelo `safeStorage` (conferir se quem já tem o 0.2.7 instalado continua logado
+  depois de atualizar); (2) commit e PR; (3) subir para 0.2.8 e publicar pela skill.
+
 ## 📋 Próximos Passos
 
 ### Em aberto
-
-- [ ] **(P1) Agente de impressão: subir Electron 31 → 45 e electron-builder 24 → 26** — sobram 10
-  alertas no `agente-impressora/` (1 crítico, 9 altos), todos na cadeia Electron/electron-builder, e a
-  correção exige versão maior nos dois. O Electron é o que roda no restaurante; o resto é ferramenta de
-  build. Precisa: atualizar, rodar `npm test` do agente, testar impressão REAL (Rede 9100 e Serial
-  COM) num Windows com impressora, e publicar versão nova pela skill `publicar-agente-impressora`.
-  **Atenção no build:** nesta máquina o electron-builder falha ao extrair o `winCodeSign` ("Cannot
-  create symbolic link", falta de privilégio). Rodar o terminal como administrador ou ligar o Modo de
-  Desenvolvedor do Windows antes do `npm run dist`; pular com `--config.win.signAndEditExecutable=false`
-  só serve para teste, porque o `.exe` sai sem ícone e sem versão gravados.
 
 - [ ] **(P1) Correções restantes do Bloco 1: nº 7, 9 e 10** — lista em
   `.reversa/context/correcoes-pendentes.md`. nº 7: PDV Balcão com total 0 aceita pagamento. nº 9:
