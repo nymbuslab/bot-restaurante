@@ -45,6 +45,11 @@ async function entrar() {
 
   const lembrar = !!document.getElementById("lembrar")?.checked;
 
+  async function lerErro(resp, padrao) {
+    const d = await resp.json().catch(() => ({}));
+    return d.erro || padrao;
+  }
+
   try {
     // 1) Tenta login de restaurante (Supabase Auth). A sessão (refresh token)
     //    fica num cookie httpOnly setado pelo servidor — nada vai pro storage.
@@ -60,7 +65,13 @@ async function entrar() {
       return;
     }
 
-    // 2) Não é restaurante → tenta a conta master (mesma tela, auth isolada).
+    // Limite de tentativas ou erro do servidor: mostra a mensagem real e não tenta master.
+    if (r.status === 429 || r.status >= 500) {
+      falhar(await lerErro(r, "Erro ao conectar ao servidor."));
+      return;
+    }
+
+    // 2) Não é restaurante (401) → tenta a conta master (mesma tela, auth isolada).
     //    O token master vai para sessionStorage["tokenAdmin"] (chave própria,
     //    diferente do "token" do restaurante) e cai direto no painel master.
     const ra = await fetch("/api/admin/login", {
@@ -76,8 +87,8 @@ async function entrar() {
       return;
     }
 
-    // 3) Ambos falharam.
-    falhar();
+    // 3) Ambos falharam: prioriza mensagem de limite/servidor, senão credenciais.
+    falhar(await lerErro(ra, "E-mail ou senha incorretos."));
   } catch (e) {
     falhar("Erro ao conectar ao servidor.");
   }

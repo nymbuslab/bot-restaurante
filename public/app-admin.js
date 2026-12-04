@@ -345,12 +345,12 @@ async function entrar() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, senha }),
     });
-    if (r.status === 503) {
-      erro.textContent = "Painel master não configurado no servidor.";
-      return;
-    }
     if (!r.ok) {
       const d = await r.json().catch(() => ({}));
+      if (r.status === 503) {
+        erro.textContent = d.erro || "Painel master não configurado no servidor.";
+        return;
+      }
       erro.textContent = d.erro || "E-mail ou senha incorretos.";
       return;
     }
