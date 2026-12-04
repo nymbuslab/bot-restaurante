@@ -21,7 +21,7 @@ src/
   servidor.js         -> Express: API REST multi-tenant + serve /public + cardápio web (GET /c/:slug, GET/POST /api/c/:slug, POST /api/c/:slug/frete) + PDV (POST /api/pdv/vender, gate exigePdv) + agente de impressão (/api/agente/login·refresh·pendentes·:numero/impresso + FILA genérica /api/agente/fila·:id/impresso) + reimprimir pedido/caixa (POST /api/pedidos/:id/reimprimir, POST /api/caixa/movimento/:id/reimprimir) + download do agente (GET /downloads/nymbus-impressora.exe) + controle de estoque (GET /api/estoque, GET /api/estoque/movimentos, POST /api/estoque/movimentos, POST /api/estoque/minimo, POST /api/estoque/controle (só o DESLIGAR: ligar é a contagem inicial) — todas no gate exigePdv do Plano Completo)
   impressao-fila.js   -> fila de impressão GENÉRICA (tabela impressao_fila): o servidor renderiza o TEXTO das vias e enfileira (PDV/Mesas/Caixa/reimpressão); comprovantes avulsos do caixa (`caixa-comprovante`) entram aqui conforme `config.impressao.caixa`, mas a reimpressão manual do movimento re-enfileira mesmo com o toggle automático desligado; o agente busca, imprime e marca. Delivery NÃO usa (segue pelo polling de `pedidos`)
   empresas.js         -> CRUD de tenants na tabela `empresas` + Supabase Auth (cadastro/login)
-  clientes.js         -> clientes por empresa: cadastro em background (bot/checkout, chave empresa_id+telefone) para o bot reconhecer/saudar o cliente que volta + `exportar`/`removerInativos` (LGPD). Isolado por empresa_id. (O cadastro admin no painel e o fiado foram removidos.)
+  clientes.js         -> clientes por empresa: cadastro em background (bot/checkout, chave empresa_id+telefone) para o bot reconhecer/saudar o cliente que volta + `exportar`/`removerInativos` (LGPD). Isolado por empresa_id. Também o cadastro manual no painel (tela Clientes: PF/PJ, CPF/CNPJ, endereço, `obter`/`criar`/`atualizar`/`excluir`, `id` uuid); quem foi editado no painel não entra no `removerInativos`. A Prazo/fiado volta pelo plano `docs/sprintx/features/clientes-contas-receber/`.
   wa-auth.js          -> sessão Baileys persistida no Postgres (tabela wa_auth) — stateless
   multi-bot.js        -> gerencia um socket WhatsApp (Baileys) por tenant (Map slug→socket)
   fluxo.js            -> bot: saudação envia o LINK limpo do cardápio web (/c/:slug); estados MENU/ATENDENTE
@@ -47,7 +47,7 @@ public/
   admin-master.html   -> painel super-admin (gestão de tenants + assinatura + Config Master)
   termos.html / privacidade.html -> páginas legais (LGPD); identidade injetada de /api/plataforma/publico
   app.js, app-admin.js, footer.js, style.css -> lógica dos painéis, footer e estilos
-  endereco-cep.js     -> util: máscara/busca de CEP (ViaCEP) + composição de endereço
+  endereco-cep.js     -> util: máscara/busca de CEP (pelo `/api/cep`; ViaCEP no servidor) + composição de endereço
   dinheiro.js         -> util: máscara monetária (centavos primeiro) + formatação BR
   texto.js            -> PURO (dual-mode Node/browser): padroniza nomes (Title Case PT-BR: tituloPt + padronizarNomesCardapio, que alcança categoria, item, variação e a biblioteca via padronizarGrupos) — no editor (blur) E no servidor ao salvar (PUT /api/cardapio, que na mesma passada APAGA do item os campos antigos `composicao`/`opcionais`) — testado em test/texto.test.js
   relatorio-caixa.js  -> PURO (dual-mode Node/browser): monta o relatório de fechamento de caixa 80mm — usado NO SERVIDOR por src/caixa.js — testado em test/relatorio-caixa.test.js

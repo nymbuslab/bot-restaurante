@@ -4,7 +4,7 @@ titulo: Progresso do Projeto
 proposito: Onde o trabalho parou e onde continuar (etapas operacionais).
 secoes: ["🔄 Em Andamento", "📋 Próximos Passos", "✅ Concluído"]
 manutencao: Skills iniciar-sessao / salvar-contexto / concluir-tarefa. Arquitetura fica no CLAUDE.md.
-atualizado: 2026-12-01
+atualizado: 2026-12-04
 relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 ---
 
@@ -14,19 +14,17 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 
 ## 🔄 Em Andamento
 
-- [ ] **Clientes + Contas a Receber + A Prazo (fiado), entrega 1: Cadastro de Clientes** — plano
-  aprovado em 2026-11-27 em `docs/sprintx/features/clientes-contas-receber/PLANO.md` (dívida vira
-  título separado num razão imutável; o pedido fica quitado). Etapa 0 (protótipo) **aprovada** em
-  2026-11-27, pranchetas em `design/canvas/clientes/`. Agora: plano técnico da etapa 1 (banco,
-  backend e tela) aguardando aprovação. Etapas 2 a 6 ficam para entregas seguintes. Iniciado em
-  2026-11-27.
-  **Atenção:** a migração `20261128120000_clientes_cadastro_painel.sql` já está escrita (não versionada)
-  e precisa subir JUNTO com o código de `src/clientes.js` que lê `editado_painel_em`; antes disso a
-  retenção de 12 meses apagaria clientes cadastrados à mão (correção nº 1 da lista do Reversa).
+_(nada no momento)_
 
 ## 📋 Próximos Passos
 
 ### Em aberto
+
+- [ ] **(P1) Validar salvar, editar e excluir cliente com o servidor reiniciado** — já visto em navegador real em 2026-12-04 (Playwright, 7 larguras de 320 a 1440px): login, lista, modal, CEP real pelo `/api/cep`, validação de campos e aviso de descarte. Falta ver rodando: criar, editar, salvar e excluir com ID UUID, duplicidade 409 na tela, persistência depois de recarregar e permissões. Parado porque o `npm start` local guarda HTML e código do servidor em memória e não foi reiniciado depois das correções.
+- [ ] **(P1) Abrir a próxima etapa de Clientes/Contas a Receber** — confirmar no `docs/sprintx/features/clientes-contas-receber/PLANO.md` qual das etapas 2 a 6 vem primeiro e registrar escopo e aprovação antes de implementar. A etapa 1 (cadastro) já foi entregue; o plano ainda tem Contas a Receber e A Prazo.
+- [ ] **(P2) Auditar as outras telas com tabela de colunas fixas no tablet com menu aberto** — Pedidos, Caixa, Mesas, Relatórios e Configurações. O padrão antigo só troca tabela por cartões abaixo de 640px de TELA; em 768px com o menu lateral aberto a tabela pode esmagar colunas, como aconteceu em Produtos → Itens (corrigido com container query em 2026-12-04). Ninguém olhou as demais ainda.
+- [ ] **(P2) Painel lateral de Mesas causa rolagem horizontal em 768px às vezes** — o `#mesasPainel` (gaveta escondida fora da tela) aumentou a largura da página para 952px durante o teste de Clientes. Fora do escopo daquela tarefa; causa não investigada.
+- [ ] **(P2) Validação visual sem tocar em dado real** — o servidor local usa o `.env` de produção, e um clique de teste já gravou dados (14 categorias "Nova categoria", removidas em 2026-12-04). Decidir entre subir o painel com o `.env.test` (banco descartável) para testes no navegador ou limitar os testes a fluxos que não gravam. Precisa de decisão do dono.
 
 - [ ] **(P2) Agente: conferir papel e tampa também na impressora de Rede (TCP 9100)** — a 0.3.0 confere o
   status só na Serial (decisão do dono em 2026-12-03, por falta de impressora de rede para testar). Na rede, o
@@ -1207,3 +1205,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
   **Não testado:** impressão por Rede 9100 e USB com impressora real; login preservado ao atualizar do 0.2.8
   (o dono não relatou problema).
   **Teste com usuários (C):** não se aplica nesta feature.
+
+- [x] **Clientes + Contas a Receber + A Prazo (fiado), entrega 1: Cadastro de Clientes** — tela Cadastros → Clientes entregue no painel (PF/PJ, CPF/CNPJ validado, telefone, endereço por CEP, limite/regra de vencimento e campos de “Venda A Prazo” gravados com a seção oculta na UI até a etapa 3), usando a tabela `clientes` compartilhada com bot/checkout. Correções aplicadas: CRUD e checagem de duplicidade passaram a tratar `clientes.id` como UUID (sem `Number(id)`/`::bigint`), e o login passou a exibir a mensagem real do servidor em limite de tentativas (429) em vez de “E-mail ou senha incorretos.” — 2026-12-04 (`npm run -s check` OK; `node --test test/clientes.test.js test/validacao.test.js` 20 pass; `npm test` 745 pass; validação visual/E2E real em navegador/tenant pendente)
+
+- [x] **Clientes e Produtos sem quebra de layout no celular e no tablet + revisão de acessibilidade do cadastro de clientes** — **Clientes:** lápis de editar visível, filtros sem empurrar a página, lista vira linhas empilhadas quando a tabela fica estreita (container query), modal largo em 2 colunas sem buracos, X discreto, editar abre o cliente certo (ID UUID no front). **Produtos:** a tabela de Itens vira cartões pela largura da própria tabela (em 768px com o menu lateral a coluna Produto zerava e a lixeira saía da tela); abas do editor de item, topo e busca de Itens e filtros de Complementos sem empurrar a página em 320px. **Acessibilidade (Web Interface Guidelines):** CEP do cadastro passa pelo `EnderecoCep`/`/api/cep` (a busca direta no ViaCEP era bloqueada pela CSP e falhava sempre), foco no primeiro campo com erro, aviso antes de descartar o que foi digitado, foco devolvido ao fechar, `aria-invalid`/`aria-describedby`/`aria-live`, `aria-pressed` nos filtros, foco visível nos chips de tipo e `autocomplete="off"`. **Incidente:** a validação automática criou por engano 14 categorias "Nova categoria" vazias no tenant de teste (o servidor local aponta para produção); removidas na mesma sessão pela tela de Categorias e conferidas após recarregar. — 2026-12-04 (`npm run check` OK; `npm run test:ci` 745 pass; Playwright em 320/375/414/768/1024/1280/1440: nenhuma tela de Clientes/Produtos rola na horizontal; salvar/editar/excluir com UUID não vistos rodando porque o servidor local não foi reiniciado)

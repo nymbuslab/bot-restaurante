@@ -4,7 +4,7 @@ titulo: Changelog
 proposito: Marcos entregues com efeito observável (mais recente por último).
 formato: '"## [versão] — título" + bullets em linguagem do usuário. Sem hashes/migrations/arquivos.'
 manutencao: Uma entrada por marco. Registro via skill concluir-tarefa.
-atualizado: 2026-12-01
+atualizado: 2026-12-04
 relacionados: [PROGRESSO.md, ROADMAP.md]
 ---
 
@@ -1206,3 +1206,13 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - Mensagens de erro da impressão USB chegam com acento certo e em português claro.
 - Disponível baixando a versão 0.3.0 do agente pelo painel. A dica nova da Central de Ajuda vale a
   partir do próximo deploy do servidor.
+
+## [1.2.21] - Cadastro de clientes e telas que cabem no celular e no tablet - 2026-12-04
+
+- Nova tela Clientes no painel: cadastre pessoa física ou jurídica com telefone, CPF ou CNPJ,
+  endereço preenchido pelo CEP e observações. Quem pede pelo WhatsApp já aparece na lista.
+- Ao fechar o cadastro com algo digitado, o painel pergunta antes de descartar.
+- A lista de produtos e a de clientes viram cartões quando falta espaço, inclusive no tablet com o
+  menu aberto. Antes a coluna do nome sumia e a lixeira saía da tela.
+- Nenhuma tela de Produtos ou Clientes empurra mais a página para o lado no celular.
+- Vale em produção a partir do próximo deploy.

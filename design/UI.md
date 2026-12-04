@@ -48,7 +48,7 @@ produto: **Dashboard**, **Pedidos**, **PDV**, **Mesas**, **Caixa**, **Cadastros/
 (Categorias, Complementos, Controle de estoque e Insumos em construção), **Configurações**,
 **Prévia**, **Assinatura** e o acordeão **Relatórios** (com o item real **Estoque** — extrato
 geral, ver tela 12 — ao lado de Vendas Geral/Vendas por Item/Compras/DRE, ainda "Em breve").
-Itens planejados como Clientes, Fornecedores e Financeiro podem aparecer bloqueados/
+Itens planejados como Fornecedores e Financeiro podem aparecer bloqueados/
 desabilitados até existirem de verdade.
 
 - Desktop: sidebar fixa à esquerda; item ativo em roxo (`--accent-fg` + indicador).

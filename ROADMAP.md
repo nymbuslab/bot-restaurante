@@ -160,6 +160,10 @@ descartável.
     > devolução no cancelamento. Ver [docs/arquitetura/modelo-dados.md](docs/arquitetura/modelo-dados.md) (modelo e regras)
     > e [docs/planos-e-frete.md](docs/planos-e-frete.md) (o que a tela faz e o gate de plano).
     > **Fiscal (NFC-e/SAT) e fiado seguem fora**, e o fiado foi inclusive removido do produto.
+    > **Atualização (2026-12-04):** o **A Prazo (fiado)** voltou ao escopo com **Contas a Receber**, em
+    > plano aprovado pelo dono em 2026-11-27 ([docs/sprintx/features/clientes-contas-receber/PLANO.md](docs/sprintx/features/clientes-contas-receber/PLANO.md)).
+    > A etapa 1 (cadastro de clientes no painel) foi entregue; as etapas seguintes vêm uma de cada vez.
+    > Fiscal (NFC-e/SAT) segue fora.
   - Fontes (boas práticas BR): Conta Azul, Infovarejo, Comercial Mariano (POP fechamento), Soften,
     Planilha de Fluxo, CR Sistemas, RP Info, Eccosys.
 - [ ] App mobile para o atendente receber pedidos

@@ -196,7 +196,7 @@ A tipografia não usa uma progressão livre: existem exatamente 14 valores permi
 
 ## Layout
 
-Grid de 3 colunas acima de 1024px, 2 colunas até 1024px, 1 coluna até 640px — aplicado a cards de métrica e grades de cardápio. Abaixo de 640px, a sidebar vira gaveta off-canvas e uma barra fixa inferior com 4 atalhos assume a navegação primária; tabelas viram cards por linha com rótulo embutido em vez de colunas.
+Grid de 3 colunas acima de 1024px, 2 colunas até 1024px, 1 coluna até 640px — aplicado a cards de métrica e grades de cardápio. Abaixo de 640px, a sidebar vira gaveta off-canvas e uma barra fixa inferior com 4 atalhos assume a navegação primária; tabelas viram cards por linha com rótulo embutido em vez de colunas. As tabelas de Itens e de Clientes fazem essa troca pela largura da própria tabela (container query), para não esmagar colunas no tablet com o menu lateral aberto.
 
 Espaçamento em escala fechada de 7 degraus (4/8/12/16/20/24/32px) — qualquer `margin`/`padding` solto fora dessa lista é sinal de que faltou usar o token. Entre seções do painel, 22–26px; gap de grid, 16px; padding de card, 16–24px.
 

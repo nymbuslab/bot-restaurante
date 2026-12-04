@@ -26,8 +26,8 @@ Para padronização entre onboarding e painel, dois utils carregados por `<scrip
 scripts das telas (em `cadastro.html` e `admin.html`):
 
 - **`endereco-cep.js`** (`window.EnderecoCep`): endereço **estruturado** (CEP, logradouro, número,
-  bairro, complemento, cidade, UF) com **autofill via ViaCEP** (`viacep.com.br`, direto do
-  navegador). `comporEndereco(...)` monta a string única `config.restaurante.endereco` que
+  bairro, complemento, cidade, UF) com **autofill pelo nosso `/api/cep`** (cache no banco + ViaCEP
+  no servidor; a CSP não libera o ViaCEP direto no navegador). Usado também no cadastro de Clientes. `comporEndereco(...)` monta a string única `config.restaurante.endereco` que
   painel/pedido/bot já consomem; os campos estruturados também ficam em `config.restaurante`.
   No painel, endereço legado (só string) é preservado e mostrado como dica até preencher o CEP.
 - **`dinheiro.js`** (`window.Dinheiro`): **padrão monetário único** da plataforma. Máscara
