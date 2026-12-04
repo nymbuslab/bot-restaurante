@@ -1,0 +1,39 @@
+{
+  "name": "dashboard",
+  "path": "src/dashboard-calc.js",
+  "purpose": "Dashboard de vendas com agregados calculados no banco (fuso BR) e montagem pura; projeção relacional itens_venda mantida por trigger",
+  "primary_files": ["src/dashboard-calc.js", "src/pedidos.js", "src/servidor.js", "supabase/migrations/20260704120000_itens_venda.sql", "public/app.js"],
+  "functions": [
+    { "name": "montarDashboard", "file": "src/dashboard-calc.js", "params": ["raw", "cardapio"], "returns": "{hojeBR,vendas,labels,serieDia,serieMes,top10,ranking,visao}", "confidence": "confirmed" },
+    { "name": "dashboardRaw", "file": "src/pedidos.js", "params": ["dir"], "returns": "Promise<raw>", "confidence": "confirmed" },
+    { "name": "contarPedidosComItem", "file": "src/pedidos.js", "params": ["dir", "itemId"], "returns": "Promise<number>", "confidence": "confirmed" },
+    { "name": "sync_itens_venda", "file": "supabase/migrations/20260704120000_itens_venda.sql", "params": ["NEW pedido"], "returns": "trigger", "confidence": "confirmed" }
+  ],
+  "entities": [
+    { "name": "ItemVenda", "fields": [
+      { "name": "empresa_id", "type": "uuid", "required": true },
+      { "name": "pedido_id", "type": "bigint", "required": true },
+      { "name": "numero", "type": "integer", "required": false },
+      { "name": "origem", "type": "web|pdv|mesa", "required": false },
+      { "name": "item_id", "type": "bigint", "required": false },
+      { "name": "descricao", "type": "text", "required": true },
+      { "name": "unidade", "type": "un|kg", "required": true },
+      { "name": "qtd", "type": "numeric", "required": true },
+      { "name": "preco_unit", "type": "numeric", "required": true },
+      { "name": "adicionais", "type": "numeric", "required": true },
+      { "name": "subtotal", "type": "numeric", "required": true }
+    ], "confidence": "confirmed" }
+  ],
+  "business_rules": [
+    { "description": "Faturamento = total − frete de pedidos não cancelados, por data de criação", "location": "src/pedidos.js:463-486", "confidence": "confirmed" },
+    { "description": "Canal por origem: mesa, pdv → Balcão, web → WhatsApp", "location": "src/pedidos.js:488-498", "confidence": "confirmed" },
+    { "description": "Forma mais usada pela contagem de recebimentos no caixa (split conta duas vezes)", "location": "src/pedidos.js:499-517", "confidence": "confirmed" },
+    { "description": "Top 10 por descrição; ranking por categoria atual do cardápio", "location": "src/dashboard-calc.js:71-93", "confidence": "confirmed" },
+    { "description": "itens_venda reprojetada por trigger a cada mudança de itens", "location": "supabase/migrations/20260704120000_itens_venda.sql", "confidence": "confirmed" },
+    { "description": "Id de item não numérico faz o trigger falhar e derruba a gravação do pedido", "location": "supabase/migrations/20260704120000_itens_venda.sql:56,94", "confidence": "inferred" },
+    { "description": "Taxa de serviço de mesa não entra no faturamento do dashboard", "location": "src/mesas.js:21-32; src/pedidos.js:463-486", "confidence": "inferred" }
+  ],
+  "dependencies": ["pedidos-e-clientes", "caixa", "cardapio", "mesas-e-comandas"],
+  "algorithms": ["séries temporais com âncora determinística", "agregação SQL com FILTER", "projeção por trigger"],
+  "complexity": "low"
+}

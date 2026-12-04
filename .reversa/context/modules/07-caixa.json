@@ -1,0 +1,73 @@
+{
+  "name": "caixa",
+  "path": "src/caixa.js",
+  "purpose": "Caixa do turno (Plano Completo): abertura com fundo, recebimento de pedidos a receber com split, sangria/suprimento, estorno e cancelamento com rastro, fechamento com conferência por forma e relatório 80mm montado no servidor",
+  "primary_files": ["src/caixa.js", "src/caixa-calc.js", "public/relatorio-caixa.js", "public/comprovante-caixa.js", "src/servidor.js", "public/app.js"],
+  "functions": [
+    { "name": "caixaAberto", "file": "src/caixa.js", "params": ["dir"], "returns": "Promise<caixa+vencido|null>", "confidence": "confirmed" },
+    { "name": "_travarCaixaAberto", "file": "src/caixa.js", "params": ["client", "empId"], "returns": "Promise<caixa>", "confidence": "confirmed" },
+    { "name": "abrirCaixa", "file": "src/caixa.js", "params": ["dir", "{fundoTroco,operador,obsAbertura}"], "returns": "Promise<caixa>", "confidence": "confirmed" },
+    { "name": "receberPedido", "file": "src/caixa.js", "params": ["dir", "pedidoId", "{pagamentos|forma,valor}"], "returns": "Promise<{ok}>", "confidence": "confirmed" },
+    { "name": "venderLocal", "file": "src/caixa.js", "params": ["dir", "venda"], "returns": "Promise<pedido>", "confidence": "confirmed" },
+    { "name": "estornarRecebimento", "file": "src/caixa.js", "params": ["dir", "pedidoId"], "returns": "Promise<{ok}>", "confidence": "confirmed" },
+    { "name": "cancelarRecebido", "file": "src/caixa.js", "params": ["dir", "pedidoId", "{devolver}"], "returns": "Promise<{ok,cancelado,cancelamentos}>", "confidence": "confirmed" },
+    { "name": "registrarMovimento", "file": "src/caixa.js", "params": ["dir", "{tipo,valor,descricao}"], "returns": "Promise<movimento>", "confidence": "confirmed" },
+    { "name": "resumo", "file": "src/caixa.js", "params": ["dir"], "returns": "Promise<{caixa,pedidosAReceber,pedidosAReceberAntigos,mesasAbertas,resumo,movimentos}>", "confidence": "confirmed" },
+    { "name": "lerMovimentoComprovante", "file": "src/caixa.js", "params": ["dir", "movimentoId"], "returns": "Promise<obj|null>", "confidence": "confirmed" },
+    { "name": "fecharCaixa", "file": "src/caixa.js", "params": ["dir", "{contado|contagem,eletronico}"], "returns": "Promise<{diferenca,totalEmCaixa,contadoDinheiro,contadoEletronico,relatorio}>", "confidence": "confirmed" },
+    { "name": "listarCaixas", "file": "src/caixa.js", "params": ["dir"], "returns": "Promise<caixa[] (3)>", "confidence": "confirmed" },
+    { "name": "detalheCaixa", "file": "src/caixa.js", "params": ["dir", "id"], "returns": "Promise<obj|null>", "confidence": "confirmed" },
+    { "name": "resumoCaixa", "file": "src/caixa-calc.js", "params": ["caixa", "movimentos"], "returns": "resumo", "confidence": "confirmed" },
+    { "name": "totalEmCaixa", "file": "src/caixa-calc.js", "params": ["caixa", "resumo"], "returns": "number", "confidence": "confirmed" },
+    { "name": "esperadoPorForma", "file": "src/caixa-calc.js", "params": ["resumo", "formas"], "returns": "{forma:number}", "confidence": "confirmed" },
+    { "name": "totalContagem", "file": "src/caixa-calc.js", "params": ["contagem"], "returns": "number", "confidence": "confirmed" },
+    { "name": "montarRelatorioFechamento", "file": "public/relatorio-caixa.js", "params": ["d"], "returns": "string 48 colunas", "confidence": "confirmed" },
+    { "name": "estadoCaixa", "file": "public/relatorio-caixa.js", "params": ["totalOperador", "totalConferencia"], "returns": "{estado,diferenca}", "confidence": "confirmed" },
+    { "name": "montarComprovanteCaixa", "file": "public/comprovante-caixa.js", "params": ["d"], "returns": "string", "confidence": "confirmed" }
+  ],
+  "entities": [
+    { "name": "Caixa", "fields": [
+      { "name": "id", "type": "bigint", "required": true },
+      { "name": "empresa_id", "type": "uuid", "required": true },
+      { "name": "aberto_em", "type": "timestamptz", "required": true },
+      { "name": "fechado_em", "type": "timestamptz", "required": false },
+      { "name": "fundo_troco", "type": "numeric(10,2)", "required": true },
+      { "name": "status", "type": "aberto|fechado", "required": true },
+      { "name": "operador", "type": "text", "required": false },
+      { "name": "obs_abertura", "type": "text", "required": false },
+      { "name": "contado_dinheiro", "type": "numeric(10,2)", "required": false },
+      { "name": "contado_eletronico", "type": "numeric(10,2)", "required": false },
+      { "name": "diferenca", "type": "numeric(10,2)", "required": false },
+      { "name": "detalhe_fechamento", "type": "jsonb", "required": false }
+    ], "confidence": "confirmed" },
+    { "name": "CaixaMovimento", "fields": [
+      { "name": "id", "type": "bigint", "required": true },
+      { "name": "caixa_id", "type": "bigint", "required": true },
+      { "name": "empresa_id", "type": "uuid", "required": true },
+      { "name": "tipo", "type": "recebimento|sangria|suprimento|estorno|cancelamento", "required": true },
+      { "name": "forma_pagamento", "type": "text", "required": false },
+      { "name": "valor", "type": "numeric(10,2)", "required": true },
+      { "name": "valor_pago", "type": "numeric", "required": false },
+      { "name": "troco", "type": "numeric", "required": false },
+      { "name": "pedido_id", "type": "bigint", "required": false },
+      { "name": "mesa_id", "type": "bigint", "required": false },
+      { "name": "descricao", "type": "text", "required": false }
+    ], "confidence": "confirmed" }
+  ],
+  "business_rules": [
+    { "description": "Um caixa aberto por empresa (índice único parcial)", "location": "supabase/migrations/20260620120000_caixa.sql; src/caixa.js:126-144", "confidence": "confirmed" },
+    { "description": "Caixa vencido = aberto em dia BR anterior; bloqueia PDV e recebimento de Comanda", "location": "src/caixa.js:90-100,180,224", "confidence": "confirmed" },
+    { "description": "Soma do split precisa bater com o total do pedido (±0,01)", "location": "src/caixa.js:183-186", "confidence": "confirmed" },
+    { "description": "Pedido de mesa só se recebe na aba Mesas", "location": "src/caixa.js:176", "confidence": "confirmed" },
+    { "description": "Sangria limitada ao dinheiro esperado na gaveta, com trava do caixa", "location": "src/caixa.js:439-478", "confidence": "confirmed" },
+    { "description": "Estorno e cancelamento deduzem o líquido por forma neste caixa (sem dedução dupla)", "location": "src/caixa.js:317-331,378-392", "confidence": "confirmed" },
+    { "description": "Fechamento recusa mesa aberta e qualquer pedido a receber de qualquer data", "location": "src/caixa.js:633-642", "confidence": "confirmed" },
+    { "description": "Relatório de fechamento montado no servidor e guardado para reimpressão", "location": "src/caixa.js:676-720", "confidence": "confirmed" },
+    { "description": "Espécie esperada = fundo + dinheiro recebido + suprimento − sangria − dinheiro cancelado", "location": "src/caixa-calc.js:35", "confidence": "confirmed" },
+    { "description": "valor_pago = valor + troco e troco ≥ 0 exigidos no banco quando informados", "location": "supabase/migrations/20260704130000_caixa_valor_pago_troco.sql", "confidence": "confirmed" },
+    { "description": "Estorno e cancelamento usam o caixa lido fora da transação (janela com fechamento concorrente)", "location": "src/caixa.js:302-308,364-370", "confidence": "inferred" }
+  ],
+  "dependencies": ["pedidos-e-clientes", "pdv", "mesas-e-comandas", "estoque-e-insumos", "impressao", "assinatura-e-planos", "autenticacao-e-empresas"],
+  "algorithms": ["resumo por forma com bruto e cancelado separados", "líquido por forma via SUM CASE + HAVING", "trava pessimista FOR UPDATE", "soma de cédulas em centavos inteiros"],
+  "complexity": "high"
+}

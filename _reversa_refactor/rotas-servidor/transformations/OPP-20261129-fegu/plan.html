@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Plano OPP-20261129-fegu: porteiros de plano</title>
+<style>
+  :root { --bg:#14161a; --card:#1c1f25; --line:#2c313a; --txt:#e6e8eb; --mut:#9aa3ad; --ok:#4fb477; --acc:#6aa7e8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:940px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  h2 { font-size:17px; margin:32px 0 10px; color:var(--acc); }
+  p.sub { color:var(--mut); margin:0 0 24px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px 18px; margin-bottom:14px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mut); font-weight:600; }
+  code, pre { font-family:ui-monospace, "Cascadia Code", Consolas, monospace; font-size:13px; }
+  pre { background:#0f1114; border:1px solid var(--line); border-radius:6px; padding:12px; overflow:auto; margin:8px 0; }
+  ul li { margin-bottom:6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Porteiros de plano</h1>
+  <p class="sub">OPP-20261129-fegu · contexto rotas-servidor · verbo restructure · Fowler: <strong>Parameterize Function</strong> + <strong>Move Function</strong> (para <code>src/porteiro-plano.js</code>)</p>
+
+  <h2>Smell</h2>
+  <section>
+    <p><code>exigeCaixa</code>, <code>exigePdv</code> e <code>exigeImpressao</code> em <code>src/servidor.js</code> são idênticos byte a byte depois de trocar o nome (comparação mecânica: <code>diff</code> vazio). Juntos atendem 66 chamadas. Nenhum teste unitário alcança o caminho de erro (500), porque o <code>servidor.js</code> só exporta <code>iniciar</code>.</p>
+<pre>async function exigeX(req, res) {
+  try {
+    const emp = await empresas.buscarPorSlug(req.slug);
+    if (!empresas.temX(emp)) { res.status(403).json({ erro: "Recurso do Plano Completo." }); return false; }
+    return true;
+  } catch (e) {
+    console.error("exigeX:", e && e.message);
+    res.status(500).json({ erro: "Falha ao verificar o seu plano. Tente de novo." });
+    return false;
+  }
+}</pre>
+  </section>
+
+  <h2>Depois</h2>
+  <section>
+<pre>// src/porteiro-plano.js
+function porteiroDePlano(predicado, rotulo) {
+  return async function (req, res) {
+    try {
+      const emp = await empresas.buscarPorSlug(req.slug);
+      if (!empresas[predicado](emp)) { res.status(403).json({ erro: "Recurso do Plano Completo." }); return false; }
+      return true;
+    } catch (e) {
+      console.error(rotulo + ":", e && e.message);
+      res.status(500).json({ erro: "Falha ao verificar o seu plano. Tente de novo." });
+      return false;
+    }
+  };
+}
+
+// src/servidor.js (mesmos nomes, as 66 chamadas não mudam)
+const exigeCaixa = porteiroDePlano("temCaixa", "exigeCaixa");
+const exigePdv = porteiroDePlano("temPdv", "exigePdv");
+const exigeImpressao = porteiroDePlano("temImpressao", "exigeImpressao");</pre>
+    <ul>
+      <li>O predicado vai pelo <strong>nome</strong> e é lido em <code>empresas</code> na hora da chamada, igual a hoje. Assim, um dublê em <code>empresas.temPdv</code> ou <code>empresas.buscarPorSlug</code> continua valendo.</li>
+      <li>Os três nomes ficam. O comentário de <code>exigeImpressao</code>, que explica por que ele existe separado do PDV, vai junto.</li>
+      <li>As funções viram <code>const</code>. Elas só são chamadas dentro dos handlers, depois que o módulo termina de carregar, então trocar de declaração não muda a ordem de execução.</li>
+      <li><code>bloqueiaMesaSeVencido</code> fica fora: a semântica dele é invertida (<code>true</code> = bloqueou).</li>
+    </ul>
+  </section>
+
+  <h2>Sequência</h2>
+  <section>
+    <table>
+      <tr><th>Passo</th><th>O que muda</th><th>Rede</th></tr>
+      <tr><td>CHG-001</td><td>Cria <code>src/porteiro-plano.js</code> + teste unitário: liberado devolve <code>true</code> sem responder; plano barrado → 403 com a mensagem exata; falha no banco → 500 com a mensagem exata, log com o rótulo e <code>false</code>; dublê trocado depois de criar o porteiro é respeitado</td><td>novo <code>test/porteiro-plano.test.js</code></td></tr>
+      <tr><td>CHG-002</td><td>Troca as três declarações em <code>src/servidor.js</code> pelas três <code>const</code></td><td><code>npm test</code>, <code>test:ci</code> e <code>test:integracao</code>, que já cobre o 403 de PDV, mesas, comandas, estoque, caixa e impressão com tenant do Essencial</td></tr>
+    </table>
+  </section>
+
+  <h2>Fica de fora</h2>
+  <section>
+    <ul>
+      <li>Os quatro predicados de <code>src/empresas.js</code> (<code>temFreteRaio</code>, <code>temCaixa</code>, <code>temPdv</code>, <code>temImpressao</code>) também são iguais, mas a separação é intencional e documentada ali: cada recurso pode mudar de plano sozinho.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

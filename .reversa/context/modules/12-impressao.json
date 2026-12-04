@@ -1,0 +1,55 @@
+{
+  "name": "impressao",
+  "path": "src/impressao-fila.js",
+  "purpose": "Impressão térmica 80mm automática (Plano Completo) por agente desktop Electron: delivery montado no agente a partir de pedidos web, demais fluxos por fila genérica com texto pronto do servidor; claim atômico e idempotência",
+  "primary_files": ["src/impressao-fila.js", "src/pedidos.js", "src/servidor.js", "public/comanda.js", "public/serial-escpos.js", "agente-impressora/main/poller.js", "agente-impressora/main/print-job.js", "agente-impressora/main/transporte.js"],
+  "functions": [
+    { "name": "enfileirar", "file": "src/impressao-fila.js", "params": ["dir", "tipo", "vias", "client"], "returns": "Promise<id|null>", "confidence": "confirmed" },
+    { "name": "pendentes", "file": "src/impressao-fila.js", "params": ["dir", "agenteId"], "returns": "Promise<trabalho[]>", "confidence": "confirmed" },
+    { "name": "marcarImpresso", "file": "src/impressao-fila.js", "params": ["dir", "id"], "returns": "Promise<boolean>", "confidence": "confirmed" },
+    { "name": "limparAntigos", "file": "src/impressao-fila.js", "params": ["dias"], "returns": "Promise<number>", "confidence": "confirmed" },
+    { "name": "contarPendentesGlobal", "file": "src/impressao-fila.js", "params": [], "returns": "Promise<number>", "confidence": "confirmed" },
+    { "name": "pendentes (delivery)", "file": "src/pedidos.js", "params": ["dir", "agenteId"], "returns": "Promise<pedido[]>", "confidence": "confirmed" },
+    { "name": "montarCozinha", "file": "public/comanda.js", "params": ["pedido", "config"], "returns": "string", "confidence": "confirmed" },
+    { "name": "montarCupom", "file": "public/comanda.js", "params": ["pedido", "config", "extras"], "returns": "string", "confidence": "confirmed" },
+    { "name": "montarPreConta", "file": "public/comanda.js", "params": ["mesa", "pedidos", "opts", "config"], "returns": "string", "confidence": "confirmed" },
+    { "name": "montarComprovante", "file": "public/comanda.js", "params": ["mesa", "opts", "config"], "returns": "string", "confidence": "confirmed" },
+    { "name": "montarEscPos", "file": "public/serial-escpos.js", "params": ["texto", "opts"], "returns": "Uint8Array", "confidence": "confirmed" },
+    { "name": "umCiclo", "file": "agente-impressora/main/poller.js", "params": ["opts"], "returns": "Promise<ms>", "confidence": "confirmed" },
+    { "name": "enviar", "file": "agente-impressora/main/transporte.js", "params": ["buffers", "cfg"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "resolverAssetAgente", "file": "src/servidor.js", "params": [], "returns": "Promise<{url,versao}>", "confidence": "confirmed" }
+  ],
+  "entities": [
+    { "name": "ImpressaoFila", "fields": [
+      { "name": "id", "type": "bigserial", "required": true },
+      { "name": "empresa_id", "type": "uuid", "required": true },
+      { "name": "tipo", "type": "text", "required": true },
+      { "name": "vias", "type": "jsonb string[]", "required": true },
+      { "name": "impresso_em", "type": "timestamptz", "required": false },
+      { "name": "reservado_em", "type": "timestamptz", "required": false },
+      { "name": "reservado_por", "type": "text", "required": false }
+    ], "confidence": "confirmed" },
+    { "name": "AgenteConfig", "fields": [
+      { "name": "conexao", "type": "rede|serial|usb", "required": true },
+      { "name": "alvo", "type": "string", "required": true },
+      { "name": "baud", "type": "number", "required": false },
+      { "name": "corte", "type": "string", "required": false },
+      { "name": "semAcento", "type": "boolean", "required": false },
+      { "name": "vias", "type": "{cozinha,cupom}", "required": false },
+      { "name": "copias", "type": "number", "required": false }
+    ], "confidence": "confirmed" }
+  ],
+  "business_rules": [
+    { "description": "Delivery web impresso pelo agente montando a comanda; demais fluxos pela fila com texto do servidor", "location": "src/impressao-fila.js:1-7", "confidence": "confirmed" },
+    { "description": "Claim atômico com SKIP LOCKED e reserva de 30 s", "location": "src/impressao-fila.js:49-68; src/pedidos.js:212-232", "confidence": "confirmed" },
+    { "description": "Confirmação idempotente; agente não reimprime o que já saiu no papel", "location": "agente-impressora/main/poller.js:27-31,99-117", "confidence": "confirmed" },
+    { "description": "Leitura da fila exige Plano Completo; confirmação não exige de propósito", "location": "src/servidor.js:457-492", "confidence": "confirmed" },
+    { "description": "Agente guarda refresh no corpo (cofre do SO), diferente do cookie do painel", "location": "src/servidor.js:432-455", "confidence": "confirmed" },
+    { "description": "Vias de um trabalho numa única conexão com a impressora", "location": "agente-impressora/main/transporte.js:29-41", "confidence": "confirmed" },
+    { "description": "Trabalhos impressos apagados após 7 dias; pendentes nunca", "location": "src/impressao-fila.js:85-91", "confidence": "confirmed" },
+    { "description": "Pendentes sem janela de tempo: histórico inteiro sai ao ligar o agente", "location": "src/pedidos.js:219-229", "confidence": "inferred" }
+  ],
+  "dependencies": ["pedidos-e-clientes", "pdv", "mesas-e-comandas", "caixa", "assinatura-e-planos", "autenticacao-e-empresas", "infraestrutura"],
+  "algorithms": ["lease com SKIP LOCKED", "backoff exponencial", "encoder ESC/POS"],
+  "complexity": "medium"
+}

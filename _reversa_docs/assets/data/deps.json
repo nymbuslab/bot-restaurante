@@ -1,0 +1,920 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-29T20:40:10+00:00",
+  "nodes": [
+    {
+      "id": "agente-impressora/main/api.js"
+    },
+    {
+      "id": "agente-impressora/main/auth.js"
+    },
+    {
+      "id": "agente-impressora/main/config.js"
+    },
+    {
+      "id": "agente-impressora/main/impressora/rede.js"
+    },
+    {
+      "id": "agente-impressora/main/impressora/serial.js"
+    },
+    {
+      "id": "agente-impressora/main/impressora/usb.js"
+    },
+    {
+      "id": "agente-impressora/main/ipc.js"
+    },
+    {
+      "id": "agente-impressora/main/main.js"
+    },
+    {
+      "id": "agente-impressora/main/poller.js"
+    },
+    {
+      "id": "agente-impressora/main/print-job.js"
+    },
+    {
+      "id": "agente-impressora/main/transporte.js"
+    },
+    {
+      "id": "agente-impressora/renderer/app.js"
+    },
+    {
+      "id": "agente-impressora/renderer/preload.js"
+    },
+    {
+      "id": "ecosystem.config.js"
+    },
+    {
+      "id": "index.js"
+    },
+    {
+      "id": "public/a11y.js"
+    },
+    {
+      "id": "public/app-admin.js"
+    },
+    {
+      "id": "public/app.js"
+    },
+    {
+      "id": "public/busca.js"
+    },
+    {
+      "id": "public/cadastro.js"
+    },
+    {
+      "id": "public/cardapio.js"
+    },
+    {
+      "id": "public/checkout.js"
+    },
+    {
+      "id": "public/comanda.js"
+    },
+    {
+      "id": "public/comprovante-caixa.js"
+    },
+    {
+      "id": "public/dinheiro.js"
+    },
+    {
+      "id": "public/endereco-cep.js"
+    },
+    {
+      "id": "public/estoque.js"
+    },
+    {
+      "id": "public/extrato-estoque.js"
+    },
+    {
+      "id": "public/footer.js"
+    },
+    {
+      "id": "public/grupos.js"
+    },
+    {
+      "id": "public/horario.js"
+    },
+    {
+      "id": "public/insumos.js"
+    },
+    {
+      "id": "public/landing.js"
+    },
+    {
+      "id": "public/legal-embed.js"
+    },
+    {
+      "id": "public/login.js"
+    },
+    {
+      "id": "public/pagamentos.js"
+    },
+    {
+      "id": "public/paginacao-pedidos.js"
+    },
+    {
+      "id": "public/planos.js"
+    },
+    {
+      "id": "public/privacidade.js"
+    },
+    {
+      "id": "public/redefinir-senha.js"
+    },
+    {
+      "id": "public/relatorio-caixa.js"
+    },
+    {
+      "id": "public/serial-escpos.js"
+    },
+    {
+      "id": "public/termos.js"
+    },
+    {
+      "id": "public/texto.js"
+    },
+    {
+      "id": "public/variacoes.js"
+    },
+    {
+      "id": "scripts/backup.js"
+    },
+    {
+      "id": "scripts/check-syntax.js"
+    },
+    {
+      "id": "scripts/converter-complementos.js"
+    },
+    {
+      "id": "scripts/normalizar-pagamentos.js"
+    },
+    {
+      "id": "scripts/restaurar-backup.js"
+    },
+    {
+      "id": "scripts/setup-storage.js"
+    },
+    {
+      "id": "scripts/test-ci.js"
+    },
+    {
+      "id": "scripts/test-integracao.js"
+    },
+    {
+      "id": "src/assets.js"
+    },
+    {
+      "id": "src/auditoria-operacional.js"
+    },
+    {
+      "id": "src/auditoria.js"
+    },
+    {
+      "id": "src/caixa-calc.js"
+    },
+    {
+      "id": "src/caixa.js"
+    },
+    {
+      "id": "src/cardapio-web.js"
+    },
+    {
+      "id": "src/catalogo-alvos-db.js"
+    },
+    {
+      "id": "src/cep.js"
+    },
+    {
+      "id": "src/clientes.js"
+    },
+    {
+      "id": "src/dashboard-calc.js"
+    },
+    {
+      "id": "src/db.js"
+    },
+    {
+      "id": "src/email.js"
+    },
+    {
+      "id": "src/empresas.js"
+    },
+    {
+      "id": "src/estoque-db.js"
+    },
+    {
+      "id": "src/financeiro-db.js"
+    },
+    {
+      "id": "src/fluxo.js"
+    },
+    {
+      "id": "src/fornecedores-db.js"
+    },
+    {
+      "id": "src/frete.js"
+    },
+    {
+      "id": "src/impressao-fila.js"
+    },
+    {
+      "id": "src/incidentes.js"
+    },
+    {
+      "id": "src/mesas-db.js"
+    },
+    {
+      "id": "src/mesas.js"
+    },
+    {
+      "id": "src/multi-bot.js"
+    },
+    {
+      "id": "src/pdv.js"
+    },
+    {
+      "id": "src/pedidos.js"
+    },
+    {
+      "id": "src/plataforma.js"
+    },
+    {
+      "id": "src/servidor.js"
+    },
+    {
+      "id": "src/sessoes.js"
+    },
+    {
+      "id": "src/store.js"
+    },
+    {
+      "id": "src/stripe.js"
+    },
+    {
+      "id": "src/supabase.js"
+    },
+    {
+      "id": "src/validacao.js"
+    },
+    {
+      "id": "src/wa-auth.js"
+    },
+    {
+      "id": "testar-bot.js"
+    }
+  ],
+  "edges": [
+    {
+      "source": "agente-impressora/main/auth.js",
+      "target": "agente-impressora/main/api.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/ipc.js",
+      "target": "agente-impressora/main/auth.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/ipc.js",
+      "target": "agente-impressora/main/config.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/ipc.js",
+      "target": "agente-impressora/main/poller.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/ipc.js",
+      "target": "agente-impressora/main/print-job.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/ipc.js",
+      "target": "agente-impressora/main/transporte.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/main.js",
+      "target": "agente-impressora/main/api.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/main.js",
+      "target": "agente-impressora/main/auth.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/main.js",
+      "target": "agente-impressora/main/config.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/main.js",
+      "target": "agente-impressora/main/ipc.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/main.js",
+      "target": "agente-impressora/main/poller.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/poller.js",
+      "target": "agente-impressora/main/api.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/poller.js",
+      "target": "agente-impressora/main/auth.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/poller.js",
+      "target": "agente-impressora/main/config.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/poller.js",
+      "target": "agente-impressora/main/print-job.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/poller.js",
+      "target": "agente-impressora/main/transporte.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/transporte.js",
+      "target": "agente-impressora/main/impressora/rede.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/transporte.js",
+      "target": "agente-impressora/main/impressora/serial.js",
+      "weight": 1
+    },
+    {
+      "source": "agente-impressora/main/transporte.js",
+      "target": "agente-impressora/main/impressora/usb.js",
+      "weight": 1
+    },
+    {
+      "source": "index.js",
+      "target": "src/auditoria.js",
+      "weight": 1
+    },
+    {
+      "source": "index.js",
+      "target": "src/clientes.js",
+      "weight": 1
+    },
+    {
+      "source": "index.js",
+      "target": "src/empresas.js",
+      "weight": 1
+    },
+    {
+      "source": "index.js",
+      "target": "src/estoque-db.js",
+      "weight": 1
+    },
+    {
+      "source": "index.js",
+      "target": "src/impressao-fila.js",
+      "weight": 1
+    },
+    {
+      "source": "index.js",
+      "target": "src/incidentes.js",
+      "weight": 1
+    },
+    {
+      "source": "index.js",
+      "target": "src/multi-bot.js",
+      "weight": 1
+    },
+    {
+      "source": "index.js",
+      "target": "src/pedidos.js",
+      "weight": 1
+    },
+    {
+      "source": "index.js",
+      "target": "src/servidor.js",
+      "weight": 1
+    },
+    {
+      "source": "index.js",
+      "target": "src/sessoes.js",
+      "weight": 1
+    },
+    {
+      "source": "index.js",
+      "target": "src/store.js",
+      "weight": 1
+    },
+    {
+      "source": "index.js",
+      "target": "src/wa-auth.js",
+      "weight": 1
+    },
+    {
+      "source": "public/variacoes.js",
+      "target": "public/estoque.js",
+      "weight": 1
+    },
+    {
+      "source": "scripts/converter-complementos.js",
+      "target": "public/grupos.js",
+      "weight": 1
+    },
+    {
+      "source": "scripts/converter-complementos.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "scripts/normalizar-pagamentos.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "scripts/restaurar-backup.js",
+      "target": "src/validacao.js",
+      "weight": 1
+    },
+    {
+      "source": "scripts/setup-storage.js",
+      "target": "src/supabase.js",
+      "weight": 1
+    },
+    {
+      "source": "src/auditoria-operacional.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/auditoria.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/caixa.js",
+      "target": "public/pagamentos.js",
+      "weight": 1
+    },
+    {
+      "source": "src/caixa.js",
+      "target": "public/relatorio-caixa.js",
+      "weight": 1
+    },
+    {
+      "source": "src/caixa.js",
+      "target": "src/caixa-calc.js",
+      "weight": 1
+    },
+    {
+      "source": "src/caixa.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/caixa.js",
+      "target": "src/pdv.js",
+      "weight": 1
+    },
+    {
+      "source": "src/caixa.js",
+      "target": "src/store.js",
+      "weight": 1
+    },
+    {
+      "source": "src/cardapio-web.js",
+      "target": "public/estoque.js",
+      "weight": 1
+    },
+    {
+      "source": "src/cardapio-web.js",
+      "target": "public/grupos.js",
+      "weight": 1
+    },
+    {
+      "source": "src/cardapio-web.js",
+      "target": "public/variacoes.js",
+      "weight": 1
+    },
+    {
+      "source": "src/catalogo-alvos-db.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/cep.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/clientes.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/empresas.js",
+      "target": "src/auditoria.js",
+      "weight": 1
+    },
+    {
+      "source": "src/empresas.js",
+      "target": "src/clientes.js",
+      "weight": 1
+    },
+    {
+      "source": "src/empresas.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/empresas.js",
+      "target": "src/estoque-db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/empresas.js",
+      "target": "src/impressao-fila.js",
+      "weight": 1
+    },
+    {
+      "source": "src/empresas.js",
+      "target": "src/pedidos.js",
+      "weight": 1
+    },
+    {
+      "source": "src/empresas.js",
+      "target": "src/store.js",
+      "weight": 1
+    },
+    {
+      "source": "src/empresas.js",
+      "target": "src/supabase.js",
+      "weight": 1
+    },
+    {
+      "source": "src/estoque-db.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/financeiro-db.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/fluxo.js",
+      "target": "public/horario.js",
+      "weight": 1
+    },
+    {
+      "source": "src/fluxo.js",
+      "target": "src/clientes.js",
+      "weight": 1
+    },
+    {
+      "source": "src/fluxo.js",
+      "target": "src/store.js",
+      "weight": 1
+    },
+    {
+      "source": "src/fornecedores-db.js",
+      "target": "src/catalogo-alvos-db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/fornecedores-db.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/frete.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/impressao-fila.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/incidentes.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/mesas-db.js",
+      "target": "src/caixa.js",
+      "weight": 1
+    },
+    {
+      "source": "src/mesas-db.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/mesas-db.js",
+      "target": "src/pdv.js",
+      "weight": 1
+    },
+    {
+      "source": "src/mesas-db.js",
+      "target": "src/store.js",
+      "weight": 1
+    },
+    {
+      "source": "src/multi-bot.js",
+      "target": "src/fluxo.js",
+      "weight": 1
+    },
+    {
+      "source": "src/multi-bot.js",
+      "target": "src/sessoes.js",
+      "weight": 1
+    },
+    {
+      "source": "src/multi-bot.js",
+      "target": "src/wa-auth.js",
+      "weight": 1
+    },
+    {
+      "source": "src/pdv.js",
+      "target": "public/grupos.js",
+      "weight": 1
+    },
+    {
+      "source": "src/pdv.js",
+      "target": "public/pagamentos.js",
+      "weight": 1
+    },
+    {
+      "source": "src/pdv.js",
+      "target": "public/variacoes.js",
+      "weight": 1
+    },
+    {
+      "source": "src/pedidos.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/pedidos.js",
+      "target": "src/store.js",
+      "weight": 1
+    },
+    {
+      "source": "src/plataforma.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "public/comanda.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "public/comprovante-caixa.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "public/estoque.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "public/grupos.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "public/pagamentos.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "public/texto.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "public/variacoes.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/assets.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/auditoria-operacional.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/auditoria.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/caixa.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/cardapio-web.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/cep.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/clientes.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/dashboard-calc.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/email.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/empresas.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/estoque-db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/financeiro-db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/fluxo.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/fornecedores-db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/frete.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/impressao-fila.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/incidentes.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/mesas-db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/mesas.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/multi-bot.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/pdv.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/pedidos.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/plataforma.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/sessoes.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/store.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/stripe.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/supabase.js",
+      "weight": 1
+    },
+    {
+      "source": "src/servidor.js",
+      "target": "src/validacao.js",
+      "weight": 1
+    },
+    {
+      "source": "src/store.js",
+      "target": "public/estoque.js",
+      "weight": 1
+    },
+    {
+      "source": "src/store.js",
+      "target": "src/catalogo-alvos-db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/store.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/store.js",
+      "target": "src/estoque-db.js",
+      "weight": 1
+    },
+    {
+      "source": "src/stripe.js",
+      "target": "public/planos.js",
+      "weight": 1
+    },
+    {
+      "source": "src/stripe.js",
+      "target": "src/email.js",
+      "weight": 1
+    },
+    {
+      "source": "src/stripe.js",
+      "target": "src/empresas.js",
+      "weight": 1
+    },
+    {
+      "source": "src/stripe.js",
+      "target": "src/multi-bot.js",
+      "weight": 1
+    },
+    {
+      "source": "src/wa-auth.js",
+      "target": "src/db.js",
+      "weight": 1
+    },
+    {
+      "source": "testar-bot.js",
+      "target": "src/empresas.js",
+      "weight": 1
+    },
+    {
+      "source": "testar-bot.js",
+      "target": "src/fluxo.js",
+      "weight": 1
+    },
+    {
+      "source": "testar-bot.js",
+      "target": "src/sessoes.js",
+      "weight": 1
+    }
+  ],
+  "cycles": []
+}

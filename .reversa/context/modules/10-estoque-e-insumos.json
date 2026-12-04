@@ -1,0 +1,63 @@
+{
+  "name": "estoque-e-insumos",
+  "path": "public/estoque.js",
+  "purpose": "Controle de estoque de produto (Plano Completo) com saldo no jsonb do cardápio, baixa/devolução atômicas sob trava da empresa e trilha relacional em estoque_movimentos; insumos e ficha técnica como fundação inerte",
+  "primary_files": ["public/estoque.js", "src/store.js", "src/estoque-db.js", "public/extrato-estoque.js", "public/insumos.js", "src/servidor.js"],
+  "functions": [
+    { "name": "statusEstoque", "file": "public/estoque.js", "params": ["item"], "returns": "{controlado,esgotado,baixo,quantidade,minimo,unidade}", "confidence": "confirmed" },
+    { "name": "validarEstoque", "file": "public/estoque.js", "params": ["cardapio", "itensPayload"], "returns": "{ok,erro}", "confidence": "confirmed" },
+    { "name": "calcularBaixa", "file": "public/estoque.js", "params": ["cardapio", "itensPayload"], "returns": "{cardapio,movimentos}", "confidence": "confirmed" },
+    { "name": "calcularDevolucao", "file": "public/estoque.js", "params": ["cardapio", "itensPayload"], "returns": "{cardapio,movimentos}", "confidence": "confirmed" },
+    { "name": "preservarSaldos", "file": "public/estoque.js", "params": ["cardapioBanco", "cardapioNovo"], "returns": "cardapio", "confidence": "confirmed" },
+    { "name": "diffEstoque", "file": "public/estoque.js", "params": ["antes", "depois"], "returns": "movimento[]", "confidence": "confirmed" },
+    { "name": "setCardapio", "file": "src/store.js", "params": ["dir", "dados"], "returns": "Promise<cardapio>", "confidence": "confirmed" },
+    { "name": "baixarEstoqueTx", "file": "src/store.js", "params": ["client", "dir", "itensPayload", "ctx"], "returns": "Promise<{cardapio,movimentoIds}>", "confidence": "confirmed" },
+    { "name": "devolverEstoqueTx", "file": "src/store.js", "params": ["client", "dir", "itensPayload", "ctx"], "returns": "Promise<cardapio>", "confidence": "confirmed" },
+    { "name": "ajustarEstoqueTx", "file": "src/store.js", "params": ["client", "dir", "{itemId,variacaoId,tipo,quantidade,contado,obs}"], "returns": "Promise<{cardapio,movimento}>", "confidence": "confirmed" },
+    { "name": "amarrarPedidoTx", "file": "src/store.js", "params": ["client", "movimentoIds", "pedidoId", "numero"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "registrarTx", "file": "src/estoque-db.js", "params": ["client", "empId", "movimentos", "ctx"], "returns": "Promise<id[]>", "confidence": "confirmed" },
+    { "name": "listarGeral", "file": "src/estoque-db.js", "params": ["dir", "filtros"], "returns": "Promise<movimento[]>", "confidence": "confirmed" },
+    { "name": "limparAntigos", "file": "src/estoque-db.js", "params": ["meses"], "returns": "Promise<number>", "confidence": "confirmed" },
+    { "name": "calcularConsumo", "file": "public/insumos.js", "params": ["itens", "cardapio"], "returns": "{insumoId,delta}[]", "confidence": "confirmed" }
+  ],
+  "entities": [
+    { "name": "EstoqueMovimento", "fields": [
+      { "name": "id", "type": "bigserial", "required": true },
+      { "name": "empresa_id", "type": "uuid", "required": true },
+      { "name": "item_id", "type": "text", "required": true },
+      { "name": "variacao_id", "type": "text", "required": false },
+      { "name": "tipo", "type": "venda|devolucao|entrada|perda|contagem|ajuste", "required": true },
+      { "name": "quantidade", "type": "numeric", "required": true },
+      { "name": "saldo_depois", "type": "numeric", "required": true },
+      { "name": "descricao", "type": "text", "required": true },
+      { "name": "unidade", "type": "un|kg", "required": true },
+      { "name": "pedido_id", "type": "bigint", "required": false },
+      { "name": "numero", "type": "integer", "required": false },
+      { "name": "obs", "type": "text", "required": false }
+    ], "confidence": "confirmed" },
+    { "name": "Insumo", "fields": [
+      { "name": "id", "type": "bigserial", "required": true },
+      { "name": "empresa_id", "type": "uuid", "required": true },
+      { "name": "nome", "type": "text", "required": true },
+      { "name": "unidade", "type": "un|kg|l", "required": true },
+      { "name": "saldo", "type": "numeric(14,3)", "required": true },
+      { "name": "minimo", "type": "numeric(14,3)", "required": true },
+      { "name": "custo", "type": "numeric(12,4)", "required": false },
+      { "name": "arquivado", "type": "boolean", "required": true }
+    ], "confidence": "confirmed" }
+  ],
+  "business_rules": [
+    { "description": "Saldo de produto no jsonb do cardápio; trilha em estoque_movimentos na mesma transação", "location": "src/store.js:108-141; supabase/migrations/20260813120000_estoque_movimentos.sql", "confidence": "confirmed" },
+    { "description": "Saldo de produto nunca fica negativo", "location": "public/estoque.js:230-260", "confidence": "confirmed" },
+    { "description": "Salvar cardápio preserva saldos do banco, exceto no item editado", "location": "public/estoque.js:150-188; src/store.js:61-94", "confidence": "confirmed" },
+    { "description": "Contagem liga o controle mesmo contando zero; entrada/perda exigem controle ligado", "location": "src/store.js:230-252", "confidence": "confirmed" },
+    { "description": "Item com variações controla por variação; movimento sem variacaoId é recusado", "location": "src/store.js:226-228", "confidence": "confirmed" },
+    { "description": "Movimento amarrado ao pedido por chave primária", "location": "src/store.js:266-272", "confidence": "confirmed" },
+    { "description": "Trilha guardada por cinco anos por regra do produto; o código hoje apaga com 12 meses", "location": "src/estoque-db.js:158-169; index.js:116-129", "confidence": "confirmed" },
+    { "description": "Insumo pode ter saldo negativo e nunca é apagado (inerte)", "location": "supabase/migrations/20260816210000_insumos.sql", "confidence": "confirmed" },
+    { "description": "Nenhuma venda baixa insumo: não existe camada de banco nem rota de insumos", "location": "public/insumos.js:4-6; src/ (ausência de insumos-db.js)", "confidence": "confirmed" }
+  ],
+  "dependencies": ["cardapio", "pdv", "cardapio-web-publico", "mesas-e-comandas", "pedidos-e-clientes", "fornecedores-e-financeiro", "assinatura-e-planos"],
+  "algorithms": ["agregação do pedido por item e variação", "preservação de saldo por intenção de edição", "diff de estados para ajuste", "cursor composto (criado_em, id)"],
+  "complexity": "high"
+}

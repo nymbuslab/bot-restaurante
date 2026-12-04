@@ -1,0 +1,57 @@
+{
+  "name": "mesas-e-comandas",
+  "path": "src/mesas-db.js",
+  "purpose": "Salão presencial (Plano Completo): mesas com sessão por aberta_em, rodadas acumuladas num pedido, taxa de serviço, rateio por pessoa, pagamento parcial e final no caixa, transferência e junção de contas; comandas abertas do PDV sem filtro de data",
+  "primary_files": ["src/mesas.js", "src/mesas-db.js", "src/servidor.js", "src/pedidos.js", "public/comanda.js", "public/app.js"],
+  "functions": [
+    { "name": "calcularTotalMesa", "file": "src/mesas.js", "params": ["pedidos", "taxaServicoPct"], "returns": "{subtotal,taxaServico,total}", "confidence": "confirmed" },
+    { "name": "dividirIgualitario", "file": "src/mesas.js", "params": ["total", "nPessoas"], "returns": "{pessoa,valor}[]", "confidence": "confirmed" },
+    { "name": "precoLinha", "file": "src/mesas.js", "params": ["item"], "returns": "number", "confidence": "confirmed" },
+    { "name": "listar", "file": "src/mesas-db.js", "params": ["dir"], "returns": "Promise<mesa[]>", "confidence": "confirmed" },
+    { "name": "criarEmLote", "file": "src/mesas-db.js", "params": ["dir", "nomes"], "returns": "Promise<mesa[]>", "confidence": "confirmed" },
+    { "name": "abrir", "file": "src/mesas-db.js", "params": ["dir", "id", "taxaServico", "pessoas"], "returns": "Promise<mesa|null>", "confidence": "confirmed" },
+    { "name": "lancarItens", "file": "src/mesas-db.js", "params": ["dir", "mesaId", "{itens,total,cliente,observacao}", "client"], "returns": "Promise<{id,numero}>", "confidence": "confirmed" },
+    { "name": "receberParcial", "file": "src/mesas-db.js", "params": ["dir", "mesaId", "pagamentos", "nomeMesa"], "returns": "Promise<{recebido}>", "confidence": "confirmed" },
+    { "name": "finalizarFechamento", "file": "src/mesas-db.js", "params": ["dir", "mesaId", "{pagamentos}", "nomeMesa"], "returns": "Promise<mesa>", "confidence": "confirmed" },
+    { "name": "cancelar", "file": "src/mesas-db.js", "params": ["dir", "id", "{devolver}"], "returns": "Promise<mesa|null>", "confidence": "confirmed" },
+    { "name": "cancelarItem", "file": "src/mesas-db.js", "params": ["dir", "mesaId", "pedidoId", "itemIdx", "{devolver}"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "transferir", "file": "src/mesas-db.js", "params": ["dir", "origemId", "destinoId", "pedidoIds"], "returns": "Promise<{ok,juntou}>", "confidence": "confirmed" },
+    { "name": "recebidoDaMesa", "file": "src/mesas-db.js", "params": ["dir", "mesaId"], "returns": "Promise<number>", "confidence": "confirmed" },
+    { "name": "detalheMesa", "file": "src/servidor.js", "params": ["dir", "mesaId"], "returns": "Promise<obj|null>", "confidence": "confirmed" },
+    { "name": "bloqueiaMesaSeVencido", "file": "src/servidor.js", "params": ["req", "res", "acao"], "returns": "Promise<boolean>", "confidence": "confirmed" },
+    { "name": "estadoOperacionalComandas", "file": "src/servidor.js", "params": ["req"], "returns": "Promise<{caixaAberto,caixaVencido,permissoes}>", "confidence": "confirmed" },
+    { "name": "listarComandasAbertas", "file": "src/pedidos.js", "params": ["dir"], "returns": "Promise<pedido[]>", "confidence": "confirmed" }
+  ],
+  "entities": [
+    { "name": "Mesa", "fields": [
+      { "name": "id", "type": "bigint", "required": true },
+      { "name": "empresa_id", "type": "uuid", "required": true },
+      { "name": "nome", "type": "varchar(20)", "required": true },
+      { "name": "status", "type": "livre|ocupada|pediu_conta|fechando", "required": true },
+      { "name": "taxa_servico", "type": "numeric(5,2)", "required": false },
+      { "name": "pessoas", "type": "integer", "required": true },
+      { "name": "total_consumido", "type": "numeric(10,2)", "required": false },
+      { "name": "qr_code_token", "type": "text", "required": false },
+      { "name": "ordem", "type": "integer", "required": false },
+      { "name": "aberta_em", "type": "timestamptz", "required": false },
+      { "name": "fechada_em", "type": "timestamptz", "required": false }
+    ], "confidence": "confirmed" }
+  ],
+  "business_rules": [
+    { "description": "Sessão da mesa recortada por aberta_em em todas as consultas", "location": "src/mesas-db.js:37", "confidence": "confirmed" },
+    { "description": "Uma comanda (pedido) por sessão, acumulando rodadas", "location": "src/mesas-db.js:533-589", "confidence": "confirmed" },
+    { "description": "Taxa de serviço padrão 10%, fotografada na abertura", "location": "src/servidor.js:3163-3167; src/mesas-db.js:135-146", "confidence": "confirmed" },
+    { "description": "Caixa vencido: não abre mesa nem lança; recebe, fecha e cancela", "location": "src/servidor.js:2997-3011", "confidence": "confirmed" },
+    { "description": "Pagar só a partir de pediu_conta ou fechando", "location": "src/servidor.js:3470-3475", "confidence": "confirmed" },
+    { "description": "Parcial limitado ao que falta; final exige recebido + agora ≥ total", "location": "src/servidor.js:3437-3440,3490-3493", "confidence": "confirmed" },
+    { "description": "Cancelar mesa recusado se a sessão já tem recebimento", "location": "src/mesas-db.js:354-365", "confidence": "confirmed" },
+    { "description": "Cancelar item não pode deixar o total abaixo do recebido", "location": "src/mesas-db.js:623-642", "confidence": "confirmed" },
+    { "description": "Juntar contas funde itens e apaga os pedidos de origem", "location": "src/mesas-db.js:461-472", "confidence": "confirmed" },
+    { "description": "Comandas abertas sem filtro de data, mais antigas primeiro", "location": "src/pedidos.js:162-175", "confidence": "confirmed" },
+    { "description": "Acréscimo em comanda exige caixa aberto e não vencido", "location": "src/servidor.js:2712-2724", "confidence": "confirmed" },
+    { "description": "Pagamento parcial concorrente pode exceder o total (falta lida sem trava)", "location": "src/servidor.js:3434-3441; src/mesas-db.js:228-255", "confidence": "inferred" }
+  ],
+  "dependencies": ["caixa", "pdv", "pedidos-e-clientes", "estoque-e-insumos", "impressao", "lgpd-auditoria-e-email", "assinatura-e-planos"],
+  "algorithms": ["rateio em centavos com distribuição do resto", "recorte de sessão por timestamp", "merge de comandas"],
+  "complexity": "high"
+}

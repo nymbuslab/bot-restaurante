@@ -1,0 +1,63 @@
+{
+  "name": "frete-e-endereco",
+  "path": "src/frete.js",
+  "purpose": "Frete fixo, por raio (Haversine + faixas) e por bairro, com fonte única para cardápio web, PDV e painel; CEP via ViaCEP e geocodificação via Geoapify, ambos com cache global no banco",
+  "primary_files": ["src/frete.js", "src/cep.js", "public/endereco-cep.js", "src/servidor.js", "src/empresas.js"],
+  "functions": [
+    { "name": "calcularDistanciaKm", "file": "src/frete.js", "params": ["lat1", "lon1", "lat2", "lon2"], "returns": "number (km)", "confidence": "confirmed" },
+    { "name": "encontrarFaixa", "file": "src/frete.js", "params": ["distKm", "faixas"], "returns": "faixa|null", "confidence": "confirmed" },
+    { "name": "montarEnderecoCompleto", "file": "src/frete.js", "params": ["e"], "returns": "string", "confidence": "confirmed" },
+    { "name": "normalizar", "file": "src/frete.js", "params": ["s"], "returns": "string", "confidence": "confirmed" },
+    { "name": "normalizarNome", "file": "src/frete.js", "params": ["s"], "returns": "string", "confidence": "confirmed" },
+    { "name": "encontrarBairro", "file": "src/frete.js", "params": ["nomeCliente", "faixas"], "returns": "{nome,valor}|null", "confidence": "confirmed" },
+    { "name": "resolverFreteBairro", "file": "src/frete.js", "params": ["f", "bairroCliente"], "returns": "{entrega_disponivel,valor_frete,foraDaArea,bairro}", "confidence": "confirmed" },
+    { "name": "resolverFreteBairroEntre", "file": "src/frete.js", "params": ["f", "candidatos"], "returns": "{entrega_disponivel,valor_frete,foraDaArea,bairro}", "confidence": "confirmed" },
+    { "name": "freteDeConfig", "file": "src/frete.js", "params": ["config"], "returns": "FreteNormalizado", "confidence": "confirmed" },
+    { "name": "calcularFreteRaio", "file": "src/frete.js", "params": ["coordEmpresa", "coordCliente", "faixas"], "returns": "{entrega_disponivel,distancia_km,valor_frete}", "confidence": "confirmed" },
+    { "name": "geocodificar", "file": "src/frete.js", "params": ["enderecoCompleto"], "returns": "Promise<{lat,lon}|null>", "confidence": "confirmed" },
+    { "name": "buscarCep", "file": "src/cep.js", "params": ["cepBruto"], "returns": "Promise<{logradouro,bairro,cidade,uf}|null>", "confidence": "confirmed" },
+    { "name": "resolverBairroDoFrete", "file": "src/servidor.js", "params": ["f", "campos"], "returns": "Promise<resultado bairro>", "confidence": "confirmed" },
+    { "name": "calcularFretePdv", "file": "src/servidor.js", "params": ["dir", "tipoEntrega", "enderecoCampos"], "returns": "Promise<{taxa,entrega_disponivel,distancia?,foraDaArea?,incompleto?}>", "confidence": "confirmed" },
+    { "name": "comporEndereco", "file": "public/endereco-cep.js", "params": ["{logradouro,numero,bairro,complemento,cidade,uf,cep}"], "returns": "string", "confidence": "confirmed" },
+    { "name": "ligarBuscaCep", "file": "public/endereco-cep.js", "params": ["ids"], "returns": "void", "confidence": "confirmed" }
+  ],
+  "entities": [
+    { "name": "FreteConfig", "fields": [
+      { "name": "modo", "type": "fixo|raio|bairro", "required": true },
+      { "name": "taxaFixa", "type": "number", "required": false },
+      { "name": "raio.faixas", "type": "{ini,fim,valor}[]", "required": false },
+      { "name": "raio.foraDaArea", "type": "retirada|bloqueia", "required": false },
+      { "name": "raio.coordEmpresa", "type": "{lat,lon}", "required": false },
+      { "name": "raio.enderecoBase", "type": "string", "required": false },
+      { "name": "bairro.faixas", "type": "{nome,valor}[]", "required": false },
+      { "name": "bairro.foraDaArea", "type": "retirada|bloqueia", "required": false }
+    ], "confidence": "confirmed" },
+    { "name": "Cep", "fields": [
+      { "name": "cep", "type": "text PK", "required": true },
+      { "name": "logradouro", "type": "text", "required": true },
+      { "name": "bairro", "type": "text", "required": true },
+      { "name": "cidade", "type": "text", "required": true },
+      { "name": "uf", "type": "text", "required": true }
+    ], "confidence": "confirmed" },
+    { "name": "GeoCache", "fields": [
+      { "name": "endereco_norm", "type": "text PK", "required": true },
+      { "name": "lat", "type": "double", "required": true },
+      { "name": "lon", "type": "double", "required": true }
+    ], "confidence": "confirmed" }
+  ],
+  "business_rules": [
+    { "description": "Distância em linha reta (Haversine, R=6371 km)", "location": "src/frete.js:17-25", "confidence": "confirmed" },
+    { "description": "Vale a primeira faixa que contém a distância, limites inclusivos", "location": "src/frete.js:29-39", "confidence": "confirmed" },
+    { "description": "Bairro comparado sem acento, sem caixa e por igualdade exata", "location": "src/frete.js:57-74", "confidence": "confirmed" },
+    { "description": "Bairro do CEP tem prioridade sobre o digitado, que serve de reserva", "location": "src/frete.js:86-93; src/servidor.js:857-867", "confidence": "confirmed" },
+    { "description": "Fora da área: padrão oferecer retirada; opção de bloquear", "location": "src/frete.js:97,121,127", "confidence": "confirmed" },
+    { "description": "Taxa fixa cai no campo legado atendimento.taxaEntrega", "location": "src/frete.js:110-111", "confidence": "confirmed" },
+    { "description": "Frete raio/bairro só ao salvar com Plano Completo; sem isso vira fixo", "location": "src/servidor.js:1803", "confidence": "confirmed" },
+    { "description": "No raio, geocodifica endereço da base do CEP mais o número digitado", "location": "src/servidor.js:896-898,972-973,1066-1067", "confidence": "confirmed" },
+    { "description": "Caches de CEP e geocodificação só gravam sucesso e são globais", "location": "src/cep.js:12-52; src/frete.js:147-186", "confidence": "confirmed" },
+    { "description": "Sem chave Geoapify a geocodificação devolve null e o raio fica indisponível", "location": "src/frete.js:149", "confidence": "confirmed" }
+  ],
+  "dependencies": ["cardapio", "cardapio-web-publico", "pdv", "assinatura-e-planos", "autenticacao-e-empresas"],
+  "algorithms": ["Haversine", "escolha de faixa por intervalo", "normalização de nome sem acento", "cache-first com gravação só de sucesso"],
+  "complexity": "medium"
+}

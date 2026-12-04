@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glossário | Nymbus Pedidos</title>
+
+    <!-- Meta-tags do Reversa para auto-discovery -->
+    <meta name="reversa-category" content="diagram">
+    <meta name="reversa-template" content="glossario">
+    <meta name="reversa-source-md" content="../_reversa_sdd/domain.md">
+    <meta name="reversa-producer-agent" content="reversa-docs-storyteller">
+    <meta name="reversa-generated-at" content="2026-11-29T20:35:03+00:00">
+    <meta name="reversa-schema-version" content="1">
+
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/site.css">
+    
+</head>
+<body class="sem-sidebar" data-style="premium" data-page="glossario">
+
+    <header class="reversa-doc-header">
+        <a class="reversa-doc-logo" href="index.html" aria-label="Início">
+            <span class="seal" aria-hidden="true"><!-- MINI_SEAL_SVG --></span>
+            <span class="project-name">Nymbus Pedidos</span>
+        </a>
+        <nav class="reversa-doc-nav" aria-label="Seções da documentação">
+            <!-- NAV_LINKS -->
+        </nav>
+        <div class="reversa-doc-toolbar">
+            <button type="button" class="theme-toggle" aria-label="Alternar tema">
+                <span class="theme-toggle-label">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="reversa-doc-main" role="main">
+        <div class="reversa-doc-payload">
+            <h1 class="reversa-doc-title">Glossário</h1>
+            
+<p class="lead">As palavras que aparecem no sistema e nas conversas sobre ele, explicadas em uma ou duas frases. Comece a digitar para filtrar.</p>
+<label for="busca-termos" class="visually-hidden">Buscar termo</label>
+<input type="search" id="busca-termos" class="busca" placeholder="Buscar termo, por exemplo caixa, comanda, frete..." autocomplete="off">
+<p class="vazio" id="contagem-termos" aria-live="polite"></p>
+<div class="termos" id="grade-termos"></div>
+<h2 style="margin-top:48px">Quem usa o sistema</h2>
+<div class="cards" id="grade-atores"></div>
+
+        </div>
+    </main>
+
+    <aside class="reversa-doc-sidebar" aria-label="Controles" data-page="glossario">
+        
+    </aside>
+
+    <footer class="reversa-doc-footer">
+        <span class="reversa-doc-footer-text">
+            Gerado por Reversa em <time datetime="2026-11-29T20:35:03+00:00">29/11/2026 17:35</time>
+        </span>
+        <span class="reversa-doc-footer-sep" aria-hidden="true">·</span>
+        <a href="../_reversa_sdd/domain.md" class="reversa-doc-source-link">Fonte em markdown</a>
+    </footer>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/nav.js"></script>
+    <script src="assets/js/sidebar.js"></script>
+    
+<script>
+(function () {
+  var G = (window.RV_DATA && window.RV_DATA.glossary) || {}, T = G.concepts || [], A = G.atores || [];
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var grade = document.getElementById("grade-termos"), cont = document.getElementById("contagem-termos");
+  grade.innerHTML = T.map(function (t) { return '<article class="termo" id="termo-' + t.slug + '" data-busca="' + esc((t.term + " " + t.definition).toLowerCase()) + '"><h3>' + esc(t.term) + "</h3><p>" + esc(t.definition) + "</p></article>"; }).join("");
+  document.getElementById("grade-atores").innerHTML = A.map(function (a) { return '<div class="card"><h3>' + esc(a.nome) + "</h3><p>" + esc(a.quem) + "</p></div>"; }).join("");
+  function sem(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  function filtrar(q) {
+    q = sem(q.trim().toLowerCase()); var n = 0;
+    grade.querySelectorAll(".termo").forEach(function (el) { var ok = !q || sem(el.dataset.busca).indexOf(q) >= 0; el.hidden = !ok; if (ok) n++; });
+    cont.textContent = q ? (n ? n + " termo(s) encontrado(s)." : "Nenhum termo encontrado. Tente outra palavra.") : T.length + " termos.";
+  }
+  document.getElementById("busca-termos").addEventListener("input", function (e) { filtrar(e.target.value); });
+  filtrar("");
+})();
+</script>
+
+</body>
+</html>

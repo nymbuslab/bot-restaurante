@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impressão | Nymbus Pedidos</title>
+
+    <!-- Meta-tags do Reversa para auto-discovery -->
+    <meta name="reversa-category" content="diagram">
+    <meta name="reversa-template" content="feature">
+    <meta name="reversa-source-md" content="../../_reversa_sdd/impressao/requirements.md">
+    <meta name="reversa-producer-agent" content="reversa-docs-storyteller">
+    <meta name="reversa-generated-at" content="2026-11-29T20:35:03+00:00">
+    <meta name="reversa-schema-version" content="1">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/site.css">
+    
+    <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+</head>
+<body class="sem-sidebar" data-style="premium" data-page="feature-impressao">
+
+    <header class="reversa-doc-header">
+        <a class="reversa-doc-logo" href="../index.html" aria-label="Início">
+            <span class="seal" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" class="seal-mini" role="img" aria-label="Selo do projeto"><defs><radialGradient id="gm" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1a1a2a"/><stop offset="100%" stop-color="#0a0a14"/></radialGradient></defs><circle cx="32.0" cy="32.0" r="31.4" fill="url(#gm)" stroke="#c0c0c8" stroke-width="1.2"/><circle cx="31.5" cy="37.6" r="6.2" fill="none" stroke="#c0c0c8" stroke-opacity="0.72" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="12.6" fill="none" stroke="#c0c0c8" stroke-opacity="0.62" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="16.5" fill="none" stroke="#c0c0c8" stroke-opacity="0.51" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="22.4" fill="none" stroke="#c0c0c8" stroke-opacity="0.40" stroke-width="1.71"/><circle cx="31.5" cy="37.6" r="27.3" fill="none" stroke="#c0c0c8" stroke-opacity="0.29" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="6.3" fill="none" stroke="#f4d03f" stroke-opacity="0.72" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="11.5" fill="none" stroke="#f4d03f" stroke-opacity="0.62" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="18.0" fill="none" stroke="#f4d03f" stroke-opacity="0.51" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="23.0" fill="none" stroke="#f4d03f" stroke-opacity="0.40" stroke-width="1.71"/><circle cx="34.3" cy="33.9" r="27.6" fill="none" stroke="#f4d03f" stroke-opacity="0.29" stroke-width="1.07"/><circle cx="32.0" cy="32.0" r="4.5" fill="#c0c0c8"/><circle cx="32.0" cy="32.0" r="28.8" fill="none" stroke="#f4d03f" stroke-opacity=".35" stroke-dasharray="2 3" stroke-width="1.0"/></svg></span>
+            <span class="project-name">Nymbus Pedidos</span>
+        </a>
+        <nav class="reversa-doc-nav" aria-label="Seções da documentação">
+            <a href="../index.html" data-page-id="index">Visão geral</a>
+            <a href="../arquitetura.html" data-page-id="arquitetura">Arquitetura 3D</a>
+            <a href="../modulos.html" data-page-id="modulos">Ligações</a>
+            <a href="../metricas.html" data-page-id="metricas">Métricas</a>
+            <a href="../timeline.html" data-page-id="timeline">Decisões</a>
+            <a href="../glossario.html" data-page-id="glossario">Glossário</a>
+            <a href="../deck.html" data-page-id="deck">Apresentação</a>
+            <a href="../features/index.html" data-page-id="features" aria-current="page" class="is-active">Áreas do sistema</a>
+        </nav>
+        <div class="reversa-doc-toolbar">
+            <button type="button" class="theme-toggle" aria-label="Alternar tema">
+                <span class="theme-toggle-label">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="reversa-doc-main" role="main">
+        <div class="reversa-doc-payload">
+            <h1 class="reversa-doc-title">Impressão</h1>
+            <p class="kicker" style="font-family:var(--reversa-font-heading);text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--reversa-accent)">Plano Completo</p>
+<section class="tldr"><h2>Em poucas palavras</h2><p>Impressão 80 mm automática do Plano Completo por um agente desktop (Electron) instalado no Windows da loja. O servidor enfileira o texto pronto das vias de PDV, mesas, caixa e reimpressão; o agente também imprime o delivery dos pedidos web, montando o texto localmente. O caminho pelo navegador foi removido. <span class="conf c-verde" title="Confirmado no código">●</span></p></section>
+<div class="legenda-conf"><span><span class="conf c-verde">●</span> confirmado no código</span><span><span class="conf c-amarelo">●</span> deduzido, pode estar errado</span><span><span class="conf c-vermelho">●</span> lacuna, precisa de decisão</span></div>
+<section class="prosa"><h2>O que esta área faz</h2><ul><li>Montar as vias (puro, dual-mode) <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Enfileirar trabalhos e expor a fila e os pedidos web pendentes ao agente <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Claim atômico e confirmação idempotente <span class="conf c-verde" title="Confirmado no código">●</span></li><li>App desktop: login, poll, transporte ESC/POS (rede, serial, USB), config local <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Distribuir o instalador e avisar versão nova <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Limpar trabalhos impressos antigos <span class="conf c-verde" title="Confirmado no código">●</span></li></ul></section>
+<section class="alertas prosa"><h3>Pontos de atenção</h3><ul><li><span class="conf c-amarelo" title="Inferido">●</span> Fila sem janela de tempo: ao ligar o agente sai o histórico pendente.</li><li><span class="conf c-amarelo" title="Inferido">●</span> Reserva fixa de 30 s pode duplicar via em impressora lenta com dois agentes.</li><li><span class="conf c-amarelo" title="Inferido">●</span> Confirmação não confere <code>reservado_por</code>.</li></ul></section>
+<h2 style="margin-top:36px">Especificação completa</h2>
+<details class="bloco" open><summary>Regras e requisitos</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>Impressão 80 mm automática do Plano Completo por um agente desktop (Electron) instalado no Windows da loja. O servidor enfileira o texto pronto das vias de PDV, mesas, caixa e reimpressão; o agente também imprime o delivery dos pedidos web, montando o texto localmente. O caminho pelo navegador foi removido. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Montar as vias (puro, dual-mode) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Enfileirar trabalhos e expor a fila e os pedidos web pendentes ao agente <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Claim atômico e confirmação idempotente <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">App desktop: login, poll, transporte ESC/POS (rede, serial, USB), config local <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Distribuir o instalador e avisar versão nova <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Limpar trabalhos impressos antigos <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class="">Impressão exige Plano Completo e acesso liberado na busca e na reimpressão (<code>exigeImpressao</code>) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Confirmar impressão <strong>não</strong> exige plano (tenant rebaixado não pode repetir o mesmo trabalho) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Delivery pendente = <code>impresso_em IS NULL AND status &lt;&gt; 'cancelado' AND origem = 'web'</code>, em ordem de número <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Claim: <code>FOR UPDATE SKIP LOCKED LIMIT 50</code>; reserva vence em 30 s; o mesmo agente pode refazer as suas <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Confirmação só grava se ainda nulo <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Agente guarda o que já saiu no papel e falhou só na confirmação, e confirma sem reimprimir <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Todas as vias de um trabalho numa única conexão (cada via com init e corte) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Ciclo de 3 s; falha de rede com backoff <code>5 s × 2^(n−1)</code> até 60 s; 401 sem sessão volta ao login <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Tipos da fila: <code>pdv</code>, <code>mesa-cozinha</code>, <code>mesa-conta</code>, <code>mesa-comprovante</code>, <code>mesa-comprovante-parcial</code>, <code>comanda-pre-conta</code>, <code>caixa</code>, <code>caixa-comprovante</code>, <code>reimpressao</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Limpeza: impressos com mais de 7 dias; pendentes nunca <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Falha de enfileirar nunca desfaz a operação de negócio <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Fila sem janela de tempo; reserva fixa de 30 s; confirmação não confere quem reservou.</li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Montar vias (cozinha, cupom, comanda, pré-conta, comprovante, relatório)</td><td>Must</td><td>48 colunas, testes de snapshot</td></tr><tr><td>RF-02</td><td>Enfileirar</td><td>Must</td><td>trabalho com <code>vias[]</code> não vazias</td></tr><tr><td>RF-03</td><td>Claim e confirmação (caso de uso)</td><td>Must</td><td>dois agentes não imprimem o mesmo trabalho</td></tr><tr><td>RF-04</td><td>App desktop</td><td>Must</td><td>imprime por rede 9100, COM e fila do Windows</td></tr><tr><td>RF-05</td><td>Reimprimir pedido e comprovante</td><td>Should</td><td>via escolhida; janela anti-repetição no caixa</td></tr><tr><td>RF-06</td><td>Download e versão publicada</td><td>Should</td><td><code>.exe</code> da última release; painel avisa desatualizado</td></tr><tr><td>RF-07</td><td>Limpeza de 7 dias</td><td>Could</td><td>pendentes intocados</td></tr></tbody></table></div>
+<h3>Requisitos Não Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Requisito inferido</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Disponibilidade</td><td>backoff exponencial até 60 s</td><td><code>agente-impressora/main/poller.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Concorrência</td><td><code>SKIP LOCKED</code> + reserva de 30 s</td><td><code>src/impressao-fila.js</code>, <code>src/pedidos.js:212-245</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Segurança</td><td>refresh do agente no cofre do SO</td><td><code>agente-impressora/main/auth.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Privacidade</td><td>RLS deny-all na fila (texto tem nome e endereço)</td><td><code>20260716120000_rls_hardening_2</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Performance</td><td>cache de 10 min do lookup da release</td><td><code>src/servidor.js:432-540</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado dois agentes da mesma loja fazendo poll ao mesmo tempo
+Quando há 3 trabalhos pendentes
+Então cada trabalho é reservado por um agente só
+
+Dado um agente que imprimiu e caiu antes de confirmar
+Quando passam 30 segundos
+Então outro agente pode reservar o trabalho
+
+Dado um restaurante rebaixado para o Essencial com trabalhos reservados
+Quando o agente confirma a impressão
+Então a confirmação é aceita</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>Vias, fila, claim, agente</td><td>Must</td><td>toda a operação presencial</td></tr><tr><td>Reimpressão, download</td><td>Should</td><td>suporte</td></tr><tr><td>Limpeza</td><td>Could</td><td>higiene</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/impressao-fila.js</code></td><td><code>enfileirar</code>, <code>pendentes</code>, <code>marcarImpresso</code>, <code>limparAntigos</code>, <code>contarPendentesGlobal</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/pedidos.js:212-245</code></td><td><code>pendentes</code>, <code>marcarImpresso</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/comanda.js</code></td><td><code>montarCozinha</code>, <code>montarCupom</code>, <code>montarComanda</code>, <code>montarPreConta</code>, <code>montarComprovante</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/relatorio-caixa.js</code>, <code>comprovante-caixa.js</code>, <code>serial-escpos.js</code></td><td>impressos e ESC/POS</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>agente-impressora/main/*</code></td><td><code>main</code>, <code>auth</code>, <code>api</code>, <code>poller</code>, <code>print-job</code>, <code>transporte</code>, <code>impressora/{rede,serial,usb}</code>, <code>config</code>, <code>ipc</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/servidor.js:432-540, 2970</code></td><td>rotas do agente, download, <code>exigeImpressao</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div></div></details>
+<details class="bloco"><summary>Como funciona por dentro</summary><div class="prosa"><h3>Interface</h3>
+<p>Ver <span class="ref">contracts.md</span>. Resumo:</p>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Caminho</th><th>Gate</th></tr></thead><tbody><tr><td>GET</td><td><code>/api/agente/pendentes</code></td><td><code>exigeAuth</code> + <code>exigeImpressao</code></td></tr><tr><td>GET</td><td><code>/api/agente/fila</code></td><td><code>exigeAuth</code> + <code>exigeImpressao</code></td></tr><tr><td>POST</td><td><code>/api/agente/pedidos/:numero/impresso</code></td><td><code>exigeAuth</code> + <code>pedidos.ver</code></td></tr><tr><td>POST</td><td><code>/api/agente/fila/:id/impresso</code></td><td><code>exigeAuth</code> + <code>pedidos.ver</code></td></tr><tr><td>GET</td><td><code>/api/agente/versao-publicada</code></td><td>pública</td></tr><tr><td>GET</td><td><code>/downloads/nymbus-impressora.exe</code></td><td>pública, rate limit 15/15 min</td></tr><tr><td>POST</td><td><code>/api/pedidos/:id/reimprimir</code></td><td><code>exigeImpressao</code></td></tr><tr><td>POST</td><td><code>/api/caixa/movimento/:id/reimprimir</code></td><td><code>temCaixa</code> + <code>exigeImpressao</code></td></tr></tbody></table></div>
+<h3>Fluxo Principal</h3>
+<p>Ver <span class="ref">imprimir-pela-fila/design.md</span>.</p>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Delivery:</strong> o agente busca <code>GET /api/config</code> e <code>GET /api/cardapio/link</code> a cada 5 min e monta a comanda com <code>Comanda.montarComanda</code>; aplica vias (cozinha/cupom) e cópias da config local. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><strong>Download:</strong> proxy do asset <code>.exe</code> da última release de <code>nymbuslab/bot-restaurante</code>, lookup em cache por 10 min. <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Dependências</h3>
+<p>Postgres, <code>comanda.js</code>, <code>relatorio-caixa.js</code>, <code>comprovante-caixa.js</code>, <code>serial-escpos.js</code>, GitHub Releases; no agente: Electron 31, <code>serialport</code> 12, cofre do SO. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Agente único canal</td><td>ADR-009</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Texto pronto no servidor para a fila genérica</td><td><code>src/impressao-fila.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Confirmação sem gate de plano</td><td><code>src/servidor.js</code> rotas <code>impresso</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>AGENTE_ID</code> novo por sessão do app</td><td><code>agente-impressora/main/</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<ul><li class="">Servidor: <code>impressao_fila</code> e colunas de impressão em <code>pedidos</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Agente: config local <code>{conexao, alvo, baud, corte, semAcento, vias, copias}</code>, conjunto local de "impresso, falta confirmar", refresh no cofre. <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Observabilidade</h3>
+<p><code>contarPendentesGlobal()</code> no diagnóstico do master (fila cheia = agente parado). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Fila sem janela de tempo: ao ligar o agente sai o histórico pendente.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Reserva fixa de 30 s pode duplicar via em impressora lenta com dois agentes.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Confirmação não confere <code>reservado_por</code>.</li></ul>
+<h3>Arquivos do agente desktop</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Papel</th><th>Conf.</th></tr></thead><tbody><tr><td><code>agente-impressora/main/main.js</code></td><td>processo principal do Electron, janela e ciclo de vida</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>agente-impressora/main/impressora/rede.js</code></td><td>envio TCP para <code>IP:9100</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>agente-impressora/main/impressora/serial.js</code></td><td>envio pela porta COM (<code>serialport</code>)</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>agente-impressora/main/impressora/usb.js</code></td><td>envio pela fila de impressão do Windows</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>agente-impressora/renderer/index.html</code>, <code>preload.js</code>, <code>style.css</code></td><td>tela de login e configuração, ponte IPC isolada</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div></div></details>
+<details class="bloco"><summary>Tarefas para reconstruir ou corrigir</summary><div class="prosa"><h3>Pré-requisitos</h3>
+<ul><li class=""><span class="cb">☐</span> Migrações <code>20260626120000_pedido_impresso</code>, <code>20260629120000_impressao_fila</code>, <code>20260705130000_impressao_claim</code></li><li class=""><span class="cb">☐</span> Repositório GitHub com releases do agente (skill <code>publicar-agente-impressora</code>)</li></ul>
+<h3>Tarefas</h3>
+<ul><li class=""><span class="cb">☐</span> T-01, Impressos puros dual-mode (48 colunas)</li><li class="sub">Origem no legado: <code>public/comanda.js</code>, <code>relatorio-caixa.js</code>, <code>comprovante-caixa.js</code></li><li class="sub">Critério de pronto: testes de snapshot (<code>test/comanda*.test.js</code>)</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-02, Fila genérica: enfileirar, limpar e contar</li><li class="sub">Origem no legado: <code>src/impressao-fila.js</code></li><li class="sub">Critério de pronto: vias vazias descartadas</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-03, Caso de uso imprimir-pela-fila</li><li class="sub">Origem no legado: ver <span class="ref">imprimir-pela-fila/tasks.md</span></li><li class="sub">Critério de pronto: tarefas daquele caso</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-04, ESC/POS e transportes (rede, serial, USB)</li><li class="sub">Origem no legado: <code>public/serial-escpos.js</code>, <code>agente-impressora/main/transporte.js</code>, <code>impressora/*</code></li><li class="sub">Critério de pronto: <code>agente-impressora/test/transporte.test.js</code></li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-05, App desktop: login próprio, cofre, config, renderer</li><li class="sub">Origem no legado: <code>agente-impressora/main/{main,auth,config,ipc}.js</code>, <code>renderer/</code></li><li class="sub">Critério de pronto: reinício do app mantém a sessão</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-06, Reimpressão de pedido e de comprovante</li><li class="sub">Origem no legado: <code>src/servidor.js:2754-2771</code> e rota de comprovante</li><li class="sub">Critério de pronto: Essencial → 403</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-07, Download por proxy e versão publicada</li><li class="sub">Origem no legado: <code>src/servidor.js:432-540</code></li><li class="sub">Critério de pronto: lookup cacheado por 10 min</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Tarefas de Teste</h3>
+<ul><li class=""><span class="cb">☐</span> TT-01, Claim disjunto com dois agentes</li><li class=""><span class="cb">☐</span> TT-02, Reserva vencida</li><li class=""><span class="cb">☐</span> TT-03, Suíte do agente (<code>npm test</code> em <code>agente-impressora/</code>)</li></ul>
+<h3>Ordem Sugerida</h3>
+<p>T-01 → T-02 → T-03 → T-04 → T-05 → T-06 → T-07.</p>
+<h3>Lacunas Pendentes (<span class="conf c-vermelho" title="Lacuna, precisa de validação">●</span>)</h3>
+<ul><li class="">Janela de tempo para pendentes antigos (item "para avaliar").</li></ul></div></details>
+<details class="bloco"><summary>Contratos (formatos de dados e mensagens)</summary><div class="prosa"><p>Autenticação por <code>Authorization: Bearer &lt;JWT do dono&gt;</code>; o agente se identifica pela query <code>?agente=&lt;id&gt;</code> nas rotas de busca (<code>src/servidor.js:460, 480</code>); o id é um UUID por sessão do app, gravado em <code>reservado_por</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3><code>POST /api/agente/login</code></h3>
+<p>Entrada <code>{email, senha}</code> → <code>{token, refresh, slug, nome}</code>. Rate limit de login. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3><code>POST /api/agente/refresh</code></h3>
+<p>Entrada <code>{refresh}</code> → <code>{token, refresh}</code> (rotacionado). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3><code>GET /api/agente/pendentes?agente=&lt;id&gt;</code></h3>
+<p>Pedidos web a imprimir, até 50, já reservados para o agente por 30 s. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<pre class="lang-json"><code>[ { &quot;id&quot;: 1, &quot;numero&quot;: 123, &quot;cliente&quot;: &quot;&quot;, &quot;telefone&quot;: &quot;&quot;, &quot;endereco&quot;: &quot;&quot;, &quot;tipoEntrega&quot;: &quot;Entrega&quot;,
+    &quot;pagamento&quot;: &quot;PIX&quot;, &quot;trocoPara&quot;: null, &quot;itens&quot;: [], &quot;total&quot;: 0, &quot;taxaEntrega&quot;: 0,
+    &quot;observacao&quot;: &quot;&quot;, &quot;criadoEm&quot;: &quot;2026-11-29T12:00:00Z&quot; } ]</code></pre>
+<p>Formato de <code>Pedido</code> igual ao de <code>mapRow</code> (camelCase). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3><code>GET /api/agente/fila?agente=&lt;id&gt;</code></h3>
+<p>Trabalhos da fila genérica, até 50, reservados por 30 s. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<pre class="lang-json"><code>[ { &quot;id&quot;: 10, &quot;tipo&quot;: &quot;pdv&quot;, &quot;vias&quot;: [&quot;&lt;texto 48 colunas&gt;&quot;, &quot;&lt;texto&gt;&quot;], &quot;criadoEm&quot;: &quot;...&quot; } ]</code></pre>
+<h3><code>POST /api/agente/pedidos/:numero/impresso</code> e <code>POST /api/agente/fila/:id/impresso</code></h3>
+<p>Sem corpo → <code>{ok:true}</code>; idempotente (só grava se <code>impresso_em</code> nulo). Sem gate de plano. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3><code>GET /api/agente/versao-publicada</code></h3>
+<p><code>{versao: "x.y.z"}</code> da última release. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Texto das vias</h3>
+<ul><li class="">48 colunas, quebra de linha <code>\n</code>; o agente converte para ESC/POS (<code>montarEscPos</code>) com init e corte por via; opção "sem acento" remove diacríticos. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Corte padrão <code>parcial</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Config local do agente</h3>
+<p><code>{conexao: "rede"|"serial"|"usb", alvo: "IP[:porta]"|"COMx"|"&lt;fila Windows&gt;", baud?, corte, semAcento, vias: {cozinha, cupom}, copias}</code>; <code>vias</code> e <code>copias</code> só no delivery. <span class="conf c-verde" title="Confirmado no código">●</span></p></div></details>
+<details class="bloco"><summary>Caso de uso: imprimir pela fila</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>O agente da loja busca a cada 3 s o que há para imprimir, reserva, imprime e confirma. Dois agentes na mesma loja nunca imprimem o mesmo trabalho, e um agente que cai libera a reserva em 30 s. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Buscar e reservar atomicamente <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Imprimir todas as vias numa conexão <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Confirmar sem reimprimir em caso de falha só na confirmação <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<p>Ver a unit <span class="ref">impressao/requirements.md</span>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Claim de até 50</td><td>Must</td><td>linhas disjuntas entre agentes</td></tr><tr><td>RF-02</td><td>Impressão por trabalho</td><td>Must</td><td>todas as vias numa conexão</td></tr><tr><td>RF-03</td><td>Confirmação idempotente</td><td>Must</td><td>confirmar duas vezes não muda nada</td></tr><tr><td>RF-04</td><td>Recuperação de falha de confirmação</td><td>Must</td><td>ciclo seguinte confirma sem imprimir</td></tr><tr><td>RF-05</td><td>Backoff</td><td>Should</td><td>rede fora espera 5, 10, 20, 40, 60 s</td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado um trabalho impresso cuja confirmação falhou por rede
+Quando o próximo ciclo roda
+Então o agente confirma sem imprimir de novo
+
+Dado a API fora do ar
+Quando o agente tenta 4 vezes seguidas
+Então espera 5, 10, 20 e 40 segundos entre as tentativas</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>RF-01 a RF-04</td><td>Must</td><td>via duplicada ou perdida</td></tr><tr><td>RF-05</td><td>Should</td><td>resiliência</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/pedidos.js:212-245</code>, <code>src/impressao-fila.js</code></td><td><code>pendentes</code>, <code>marcarImpresso</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>agente-impressora/main/poller.js</code>, <code>print-job.js</code>, <code>api.js</code></td><td>ciclo, trabalho, chamadas</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Como funciona</h3>
+<h3>Interface</h3>
+<p><code>GET /api/agente/pendentes?agente=</code>, <code>GET /api/agente/fila?agente=</code>, <code>POST .../impresso</code> (ver <span class="ref">../contracts.md</span>). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Fluxo Principal</h3>
+<pre class="mermaid-src"><span class="code-label">Diagrama (código Mermaid)</span><code>sequenceDiagram
+    participant A as Agente
+    participant S as Servidor
+    participant DB as Postgres
+    participant I as Impressora
+    loop a cada 3 s
+        A-&gt;&gt;S: GET /api/agente/fila?agente=ID
+        S-&gt;&gt;DB: UPDATE impressao_fila SET reservado_em=now(), reservado_por=ID WHERE id IN (SELECT ... impresso_em IS NULL AND (reservado_em IS NULL OR reservado_em &lt; now()-30s OR reservado_por=ID) FOR UPDATE SKIP LOCKED LIMIT 50) RETURNING *
+        S--&gt;&gt;A: trabalhos
+        A-&gt;&gt;A: já impresso localmente? então só confirma
+        A-&gt;&gt;I: init + via1 + corte + via2 + corte (uma conexão)
+        A-&gt;&gt;S: POST /api/agente/fila/:id/impresso
+        S-&gt;&gt;DB: UPDATE ... SET impresso_em=now() WHERE id=$1 AND impresso_em IS NULL
+    end</code></pre>
+<p>O SQL do claim acima é a forma lógica; o texto exato <span class="conf c-amarelo" title="Inferido">●</span>. Mesma mecânica para <code>pedidos</code> (delivery), com o filtro <code>origem='web' AND status &lt;&gt; 'cancelado'</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Falha de rede:</strong> backoff <code>5 s × 2^(n−1)</code> até 60 s. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><strong>401 com sessão limpa:</strong> volta à tela de login. <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Dependências</h3>
+<p>Ver unit. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Claim por <code>SKIP LOCKED</code> em vez de fila externa</td><td>migração <code>20260705130000_impressao_claim</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p>Conjunto local de ids impressos aguardando confirmação. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p>Logs do app desktop; contador global no master. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Reserva de 30 s fixa; confirmação não confere <code>reservado_por</code>.</li></ul></div></details>
+        </div>
+    </main>
+
+    <aside class="reversa-doc-sidebar" aria-label="Controles" data-page="feature-impressao">
+        
+    </aside>
+
+    <footer class="reversa-doc-footer">
+        <span class="reversa-doc-footer-text">
+            Gerado por Reversa em <time datetime="2026-11-29T20:35:03+00:00">29/11/2026 17:35</time>
+        </span>
+        <span class="reversa-doc-footer-sep" aria-hidden="true">·</span>
+        <a href="../../_reversa_sdd/impressao/requirements.md" class="reversa-doc-source-link">Fonte em markdown</a>
+    </footer>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/nav.js"></script>
+    <script src="../assets/js/sidebar.js"></script>
+    
+</body>
+</html>

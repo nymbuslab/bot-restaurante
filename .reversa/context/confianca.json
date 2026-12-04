@@ -1,0 +1,1169 @@
+{
+  "soma": {
+    "verde": 2362,
+    "amarelo": 302,
+    "vermelho": 20
+  },
+  "total": 2684,
+  "confianca": 93.6,
+  "units": [
+    {
+      "unit": "assinatura-e-planos",
+      "faltando": []
+    },
+    {
+      "unit": "assinatura-e-planos/processar-webhook",
+      "faltando": []
+    },
+    {
+      "unit": "autenticacao-e-empresas",
+      "faltando": []
+    },
+    {
+      "unit": "autenticacao-e-empresas/login-e-sessao",
+      "faltando": []
+    },
+    {
+      "unit": "bot-whatsapp",
+      "faltando": []
+    },
+    {
+      "unit": "caixa",
+      "faltando": []
+    },
+    {
+      "unit": "caixa/fechar-caixa",
+      "faltando": []
+    },
+    {
+      "unit": "caixa/receber-e-estornar",
+      "faltando": []
+    },
+    {
+      "unit": "cardapio",
+      "faltando": []
+    },
+    {
+      "unit": "cardapio-web-publico",
+      "faltando": []
+    },
+    {
+      "unit": "cardapio-web-publico/fazer-pedido-web",
+      "faltando": []
+    },
+    {
+      "unit": "dashboard",
+      "faltando": []
+    },
+    {
+      "unit": "estoque-e-insumos",
+      "faltando": []
+    },
+    {
+      "unit": "estoque-e-insumos/movimentar-estoque",
+      "faltando": []
+    },
+    {
+      "unit": "fornecedores-e-financeiro",
+      "faltando": []
+    },
+    {
+      "unit": "frete-e-endereco",
+      "faltando": []
+    },
+    {
+      "unit": "impressao",
+      "faltando": []
+    },
+    {
+      "unit": "impressao/imprimir-pela-fila",
+      "faltando": []
+    },
+    {
+      "unit": "infraestrutura",
+      "faltando": []
+    },
+    {
+      "unit": "lgpd-auditoria-e-email",
+      "faltando": []
+    },
+    {
+      "unit": "lgpd-auditoria-e-email/excluir-conta",
+      "faltando": []
+    },
+    {
+      "unit": "mesas-e-comandas",
+      "faltando": []
+    },
+    {
+      "unit": "mesas-e-comandas/atender-mesa",
+      "faltando": []
+    },
+    {
+      "unit": "mesas-e-comandas/comanda-aberta",
+      "faltando": []
+    },
+    {
+      "unit": "pdv",
+      "faltando": []
+    },
+    {
+      "unit": "pdv/vender-no-pdv",
+      "faltando": []
+    },
+    {
+      "unit": "pedidos-e-clientes",
+      "faltando": []
+    },
+    {
+      "unit": "pedidos-e-clientes/cancelar-pedido",
+      "faltando": []
+    },
+    {
+      "unit": "super-admin-e-plataforma",
+      "faltando": []
+    }
+  ],
+  "porSpec": [
+    {
+      "spec": "adrs/001-baileys-no-lugar-do-whatsapp-web-js.md",
+      "verde": 3,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 88
+    },
+    {
+      "spec": "adrs/002-postgres-e-auth-no-supabase.md",
+      "verde": 4,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 5,
+      "conf": 90
+    },
+    {
+      "spec": "adrs/003-app-stateless.md",
+      "verde": 3,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 88
+    },
+    {
+      "spec": "adrs/004-jwt-validado-localmente.md",
+      "verde": 3,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 88
+    },
+    {
+      "spec": "adrs/005-cardapio-web-substitui-pedido-conversacional.md",
+      "verde": 4,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 5,
+      "conf": 90
+    },
+    {
+      "spec": "adrs/006-servidor-e-a-fonte-de-verdade-do-preco.md",
+      "verde": 3,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 88
+    },
+    {
+      "spec": "adrs/007-dois-planos-com-porteiros-por-recurso.md",
+      "verde": 2,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 75
+    },
+    {
+      "spec": "adrs/008-super-admin-no-supabase-auth.md",
+      "verde": 2,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 75
+    },
+    {
+      "spec": "adrs/009-impressao-so-pelo-agente-desktop.md",
+      "verde": 3,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 88
+    },
+    {
+      "spec": "adrs/010-regras-do-caixa-do-turno.md",
+      "verde": 2,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 3,
+      "conf": 83
+    },
+    {
+      "spec": "adrs/011-sessao-compartilhada-e-rate-limit-por-ip-real.md",
+      "verde": 2,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 75
+    },
+    {
+      "spec": "adrs/012-estoque-no-jsonb-com-trilha-relacional.md",
+      "verde": 2,
+      "amarelo": 4,
+      "vermelho": 0,
+      "total": 6,
+      "conf": 67
+    },
+    {
+      "spec": "adrs/013-biblioteca-de-grupos-de-opcoes.md",
+      "verde": 4,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 100
+    },
+    {
+      "spec": "adrs/014-remocao-do-fiado.md",
+      "verde": 2,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 3,
+      "conf": 83
+    },
+    {
+      "spec": "adrs/015-remocao-de-equipe-e-telegram.md",
+      "verde": 2,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 75
+    },
+    {
+      "spec": "adrs/016-rls-deny-all-com-conexao-privilegiada.md",
+      "verde": 3,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 88
+    },
+    {
+      "spec": "adrs/017-financeiro-separado-com-razao-imutavel.md",
+      "verde": 2,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 3,
+      "conf": 83
+    },
+    {
+      "spec": "adrs/018-instancia-unica-no-fly-e-deploy-manual.md",
+      "verde": 3,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 5,
+      "conf": 80
+    },
+    {
+      "spec": "adrs/019-pedido-sem-ciclo-de-status.md",
+      "verde": 2,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 75
+    },
+    {
+      "spec": "adrs/README.md",
+      "verde": 19,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 19,
+      "conf": 100
+    },
+    {
+      "spec": "architecture.md",
+      "verde": 57,
+      "amarelo": 9,
+      "vermelho": 0,
+      "total": 66,
+      "conf": 93
+    },
+    {
+      "spec": "assinatura-e-planos/contracts.md",
+      "verde": 9,
+      "amarelo": 3,
+      "vermelho": 0,
+      "total": 12,
+      "conf": 88
+    },
+    {
+      "spec": "assinatura-e-planos/design.md",
+      "verde": 8,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 9,
+      "conf": 94
+    },
+    {
+      "spec": "assinatura-e-planos/processar-webhook/design.md",
+      "verde": 6,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 8,
+      "conf": 88
+    },
+    {
+      "spec": "assinatura-e-planos/processar-webhook/requirements.md",
+      "verde": 12,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 13,
+      "conf": 96
+    },
+    {
+      "spec": "assinatura-e-planos/processar-webhook/tasks.md",
+      "verde": 3,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 88
+    },
+    {
+      "spec": "assinatura-e-planos/requirements.md",
+      "verde": 25,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 26,
+      "conf": 98
+    },
+    {
+      "spec": "assinatura-e-planos/tasks.md",
+      "verde": 8,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 9,
+      "conf": 94
+    },
+    {
+      "spec": "autenticacao-e-empresas/design.md",
+      "verde": 16,
+      "amarelo": 3,
+      "vermelho": 1,
+      "total": 20,
+      "conf": 88
+    },
+    {
+      "spec": "autenticacao-e-empresas/login-e-sessao/design.md",
+      "verde": 6,
+      "amarelo": 3,
+      "vermelho": 0,
+      "total": 9,
+      "conf": 83
+    },
+    {
+      "spec": "autenticacao-e-empresas/login-e-sessao/requirements.md",
+      "verde": 12,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 12,
+      "conf": 100
+    },
+    {
+      "spec": "autenticacao-e-empresas/login-e-sessao/tasks.md",
+      "verde": 4,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 100
+    },
+    {
+      "spec": "autenticacao-e-empresas/requirements.md",
+      "verde": 28,
+      "amarelo": 1,
+      "vermelho": 1,
+      "total": 30,
+      "conf": 95
+    },
+    {
+      "spec": "autenticacao-e-empresas/tasks.md",
+      "verde": 10,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 10,
+      "conf": 100
+    },
+    {
+      "spec": "bot-whatsapp/contracts.md",
+      "verde": 13,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 13,
+      "conf": 100
+    },
+    {
+      "spec": "bot-whatsapp/design.md",
+      "verde": 14,
+      "amarelo": 2,
+      "vermelho": 1,
+      "total": 17,
+      "conf": 88
+    },
+    {
+      "spec": "bot-whatsapp/requirements.md",
+      "verde": 27,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 27,
+      "conf": 100
+    },
+    {
+      "spec": "bot-whatsapp/tasks.md",
+      "verde": 8,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 8,
+      "conf": 100
+    },
+    {
+      "spec": "c4-components.md",
+      "verde": 25,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 27,
+      "conf": 96
+    },
+    {
+      "spec": "c4-containers.md",
+      "verde": 14,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 14,
+      "conf": 100
+    },
+    {
+      "spec": "c4-context.md",
+      "verde": 13,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 13,
+      "conf": 100
+    },
+    {
+      "spec": "caixa/design.md",
+      "verde": 8,
+      "amarelo": 3,
+      "vermelho": 0,
+      "total": 11,
+      "conf": 86
+    },
+    {
+      "spec": "caixa/fechar-caixa/design.md",
+      "verde": 8,
+      "amarelo": 3,
+      "vermelho": 0,
+      "total": 11,
+      "conf": 86
+    },
+    {
+      "spec": "caixa/fechar-caixa/requirements.md",
+      "verde": 17,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 17,
+      "conf": 100
+    },
+    {
+      "spec": "caixa/fechar-caixa/tasks.md",
+      "verde": 4,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 5,
+      "conf": 90
+    },
+    {
+      "spec": "caixa/receber-e-estornar/design.md",
+      "verde": 7,
+      "amarelo": 3,
+      "vermelho": 0,
+      "total": 10,
+      "conf": 85
+    },
+    {
+      "spec": "caixa/receber-e-estornar/requirements.md",
+      "verde": 12,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 12,
+      "conf": 100
+    },
+    {
+      "spec": "caixa/receber-e-estornar/tasks.md",
+      "verde": 3,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 3,
+      "conf": 100
+    },
+    {
+      "spec": "caixa/requirements.md",
+      "verde": 35,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 37,
+      "conf": 97
+    },
+    {
+      "spec": "caixa/tasks.md",
+      "verde": 8,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 8,
+      "conf": 100
+    },
+    {
+      "spec": "cardapio/design.md",
+      "verde": 8,
+      "amarelo": 3,
+      "vermelho": 1,
+      "total": 12,
+      "conf": 79
+    },
+    {
+      "spec": "cardapio/requirements.md",
+      "verde": 37,
+      "amarelo": 1,
+      "vermelho": 1,
+      "total": 39,
+      "conf": 96
+    },
+    {
+      "spec": "cardapio/tasks.md",
+      "verde": 9,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 9,
+      "conf": 100
+    },
+    {
+      "spec": "cardapio-web-publico/contracts.md",
+      "verde": 12,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 12,
+      "conf": 100
+    },
+    {
+      "spec": "cardapio-web-publico/design.md",
+      "verde": 7,
+      "amarelo": 3,
+      "vermelho": 1,
+      "total": 11,
+      "conf": 77
+    },
+    {
+      "spec": "cardapio-web-publico/fazer-pedido-web/design.md",
+      "verde": 20,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 21,
+      "conf": 98
+    },
+    {
+      "spec": "cardapio-web-publico/fazer-pedido-web/requirements.md",
+      "verde": 11,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 11,
+      "conf": 100
+    },
+    {
+      "spec": "cardapio-web-publico/fazer-pedido-web/tasks.md",
+      "verde": 4,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 100
+    },
+    {
+      "spec": "cardapio-web-publico/requirements.md",
+      "verde": 29,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 29,
+      "conf": 100
+    },
+    {
+      "spec": "cardapio-web-publico/tasks.md",
+      "verde": 6,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 6,
+      "conf": 100
+    },
+    {
+      "spec": "code-analysis.md",
+      "verde": 423,
+      "amarelo": 80,
+      "vermelho": 6,
+      "total": 509,
+      "conf": 91
+    },
+    {
+      "spec": "dashboard/design.md",
+      "verde": 6,
+      "amarelo": 5,
+      "vermelho": 0,
+      "total": 11,
+      "conf": 77
+    },
+    {
+      "spec": "dashboard/requirements.md",
+      "verde": 23,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 24,
+      "conf": 98
+    },
+    {
+      "spec": "dashboard/tasks.md",
+      "verde": 4,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 5,
+      "conf": 90
+    },
+    {
+      "spec": "data-dictionary.md",
+      "verde": 208,
+      "amarelo": 8,
+      "vermelho": 0,
+      "total": 216,
+      "conf": 98
+    },
+    {
+      "spec": "dependencies.md",
+      "verde": 0,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 0,
+      "conf": null
+    },
+    {
+      "spec": "domain.md",
+      "verde": 168,
+      "amarelo": 7,
+      "vermelho": 2,
+      "total": 177,
+      "conf": 97
+    },
+    {
+      "spec": "erd-complete.md",
+      "verde": 15,
+      "amarelo": 0,
+      "vermelho": 1,
+      "total": 16,
+      "conf": 94
+    },
+    {
+      "spec": "estoque-e-insumos/design.md",
+      "verde": 11,
+      "amarelo": 4,
+      "vermelho": 0,
+      "total": 15,
+      "conf": 87
+    },
+    {
+      "spec": "estoque-e-insumos/movimentar-estoque/design.md",
+      "verde": 7,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 8,
+      "conf": 94
+    },
+    {
+      "spec": "estoque-e-insumos/movimentar-estoque/requirements.md",
+      "verde": 10,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 11,
+      "conf": 95
+    },
+    {
+      "spec": "estoque-e-insumos/movimentar-estoque/tasks.md",
+      "verde": 3,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 3,
+      "conf": 100
+    },
+    {
+      "spec": "estoque-e-insumos/requirements.md",
+      "verde": 30,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 32,
+      "conf": 97
+    },
+    {
+      "spec": "estoque-e-insumos/tasks.md",
+      "verde": 6,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 6,
+      "conf": 100
+    },
+    {
+      "spec": "fornecedores-e-financeiro/design.md",
+      "verde": 8,
+      "amarelo": 3,
+      "vermelho": 0,
+      "total": 11,
+      "conf": 86
+    },
+    {
+      "spec": "fornecedores-e-financeiro/requirements.md",
+      "verde": 28,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 29,
+      "conf": 98
+    },
+    {
+      "spec": "fornecedores-e-financeiro/tasks.md",
+      "verde": 6,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 6,
+      "conf": 100
+    },
+    {
+      "spec": "frete-e-endereco/design.md",
+      "verde": 7,
+      "amarelo": 4,
+      "vermelho": 0,
+      "total": 11,
+      "conf": 82
+    },
+    {
+      "spec": "frete-e-endereco/requirements.md",
+      "verde": 23,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 25,
+      "conf": 96
+    },
+    {
+      "spec": "frete-e-endereco/tasks.md",
+      "verde": 6,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 8,
+      "conf": 88
+    },
+    {
+      "spec": "impressao/contracts.md",
+      "verde": 11,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 11,
+      "conf": 100
+    },
+    {
+      "spec": "impressao/design.md",
+      "verde": 15,
+      "amarelo": 3,
+      "vermelho": 0,
+      "total": 18,
+      "conf": 92
+    },
+    {
+      "spec": "impressao/imprimir-pela-fila/design.md",
+      "verde": 8,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 10,
+      "conf": 90
+    },
+    {
+      "spec": "impressao/imprimir-pela-fila/requirements.md",
+      "verde": 7,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 7,
+      "conf": 100
+    },
+    {
+      "spec": "impressao/imprimir-pela-fila/tasks.md",
+      "verde": 4,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 100
+    },
+    {
+      "spec": "impressao/requirements.md",
+      "verde": 29,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 30,
+      "conf": 98
+    },
+    {
+      "spec": "impressao/tasks.md",
+      "verde": 7,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 7,
+      "conf": 100
+    },
+    {
+      "spec": "infraestrutura/design.md",
+      "verde": 18,
+      "amarelo": 3,
+      "vermelho": 0,
+      "total": 21,
+      "conf": 93
+    },
+    {
+      "spec": "infraestrutura/requirements.md",
+      "verde": 30,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 31,
+      "conf": 98
+    },
+    {
+      "spec": "infraestrutura/tasks.md",
+      "verde": 8,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 9,
+      "conf": 94
+    },
+    {
+      "spec": "inventory.md",
+      "verde": 0,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 0,
+      "conf": null
+    },
+    {
+      "spec": "lgpd-auditoria-e-email/design.md",
+      "verde": 8,
+      "amarelo": 3,
+      "vermelho": 0,
+      "total": 11,
+      "conf": 86
+    },
+    {
+      "spec": "lgpd-auditoria-e-email/excluir-conta/design.md",
+      "verde": 5,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 7,
+      "conf": 86
+    },
+    {
+      "spec": "lgpd-auditoria-e-email/excluir-conta/requirements.md",
+      "verde": 10,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 11,
+      "conf": 95
+    },
+    {
+      "spec": "lgpd-auditoria-e-email/excluir-conta/tasks.md",
+      "verde": 4,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 100
+    },
+    {
+      "spec": "lgpd-auditoria-e-email/requirements.md",
+      "verde": 23,
+      "amarelo": 3,
+      "vermelho": 0,
+      "total": 26,
+      "conf": 94
+    },
+    {
+      "spec": "lgpd-auditoria-e-email/tasks.md",
+      "verde": 6,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 7,
+      "conf": 93
+    },
+    {
+      "spec": "mesas-e-comandas/atender-mesa/design.md",
+      "verde": 7,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 8,
+      "conf": 94
+    },
+    {
+      "spec": "mesas-e-comandas/atender-mesa/requirements.md",
+      "verde": 9,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 9,
+      "conf": 100
+    },
+    {
+      "spec": "mesas-e-comandas/atender-mesa/tasks.md",
+      "verde": 6,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 6,
+      "conf": 100
+    },
+    {
+      "spec": "mesas-e-comandas/comanda-aberta/design.md",
+      "verde": 8,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 10,
+      "conf": 90
+    },
+    {
+      "spec": "mesas-e-comandas/comanda-aberta/requirements.md",
+      "verde": 13,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 13,
+      "conf": 100
+    },
+    {
+      "spec": "mesas-e-comandas/comanda-aberta/tasks.md",
+      "verde": 4,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 100
+    },
+    {
+      "spec": "mesas-e-comandas/design.md",
+      "verde": 9,
+      "amarelo": 5,
+      "vermelho": 0,
+      "total": 14,
+      "conf": 82
+    },
+    {
+      "spec": "mesas-e-comandas/requirements.md",
+      "verde": 29,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 31,
+      "conf": 97
+    },
+    {
+      "spec": "mesas-e-comandas/tasks.md",
+      "verde": 6,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 7,
+      "conf": 93
+    },
+    {
+      "spec": "pdv/design.md",
+      "verde": 9,
+      "amarelo": 3,
+      "vermelho": 0,
+      "total": 12,
+      "conf": 88
+    },
+    {
+      "spec": "pdv/requirements.md",
+      "verde": 25,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 27,
+      "conf": 96
+    },
+    {
+      "spec": "pdv/tasks.md",
+      "verde": 5,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 5,
+      "conf": 100
+    },
+    {
+      "spec": "pdv/vender-no-pdv/design.md",
+      "verde": 16,
+      "amarelo": 4,
+      "vermelho": 0,
+      "total": 20,
+      "conf": 90
+    },
+    {
+      "spec": "pdv/vender-no-pdv/requirements.md",
+      "verde": 7,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 7,
+      "conf": 100
+    },
+    {
+      "spec": "pdv/vender-no-pdv/tasks.md",
+      "verde": 6,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 6,
+      "conf": 100
+    },
+    {
+      "spec": "pedidos-e-clientes/cancelar-pedido/design.md",
+      "verde": 4,
+      "amarelo": 3,
+      "vermelho": 0,
+      "total": 7,
+      "conf": 79
+    },
+    {
+      "spec": "pedidos-e-clientes/cancelar-pedido/requirements.md",
+      "verde": 12,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 13,
+      "conf": 96
+    },
+    {
+      "spec": "pedidos-e-clientes/cancelar-pedido/tasks.md",
+      "verde": 4,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 4,
+      "conf": 100
+    },
+    {
+      "spec": "pedidos-e-clientes/design.md",
+      "verde": 12,
+      "amarelo": 5,
+      "vermelho": 1,
+      "total": 18,
+      "conf": 81
+    },
+    {
+      "spec": "pedidos-e-clientes/requirements.md",
+      "verde": 31,
+      "amarelo": 2,
+      "vermelho": 1,
+      "total": 34,
+      "conf": 94
+    },
+    {
+      "spec": "pedidos-e-clientes/tasks.md",
+      "verde": 9,
+      "amarelo": 0,
+      "vermelho": 1,
+      "total": 10,
+      "conf": 90
+    },
+    {
+      "spec": "permissions.md",
+      "verde": 22,
+      "amarelo": 10,
+      "vermelho": 0,
+      "total": 32,
+      "conf": 84
+    },
+    {
+      "spec": "questions.md",
+      "verde": 0,
+      "amarelo": 0,
+      "vermelho": 1,
+      "total": 1,
+      "conf": 0
+    },
+    {
+      "spec": "state-machines.md",
+      "verde": 38,
+      "amarelo": 13,
+      "vermelho": 0,
+      "total": 51,
+      "conf": 87
+    },
+    {
+      "spec": "super-admin-e-plataforma/design.md",
+      "verde": 7,
+      "amarelo": 4,
+      "vermelho": 0,
+      "total": 11,
+      "conf": 82
+    },
+    {
+      "spec": "super-admin-e-plataforma/requirements.md",
+      "verde": 27,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 29,
+      "conf": 97
+    },
+    {
+      "spec": "super-admin-e-plataforma/tasks.md",
+      "verde": 5,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 6,
+      "conf": 92
+    },
+    {
+      "spec": "traceability/code-spec-matrix.md",
+      "verde": 141,
+      "amarelo": 18,
+      "vermelho": 0,
+      "total": 159,
+      "conf": 94
+    },
+    {
+      "spec": "traceability/spec-impact-matrix.md",
+      "verde": 19,
+      "amarelo": 1,
+      "vermelho": 0,
+      "total": 20,
+      "conf": 98
+    },
+    {
+      "spec": "user-stories/cliente-final.md",
+      "verde": 12,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 12,
+      "conf": 100
+    },
+    {
+      "spec": "user-stories/dono-gestao-e-conta.md",
+      "verde": 16,
+      "amarelo": 2,
+      "vermelho": 0,
+      "total": 18,
+      "conf": 94
+    },
+    {
+      "spec": "user-stories/dono-operacao-da-loja.md",
+      "verde": 19,
+      "amarelo": 0,
+      "vermelho": 0,
+      "total": 19,
+      "conf": 100
+    },
+    {
+      "spec": "user-stories/super-admin.md",
+      "verde": 7,
+      "amarelo": 0,
+      "vermelho": 1,
+      "total": 8,
+      "conf": 88
+    }
+  ]
+}

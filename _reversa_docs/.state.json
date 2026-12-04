@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-11-29T20:03:36+00:00",
+  "completedAgents": [
+    "mapper",
+    "analyst",
+    "storyteller",
+    "publisher"
+  ],
+  "pendingAgents": [],
+  "pages": {
+    "arquitetura.html": {
+      "status": "created",
+      "agent": "reversa-docs-mapper",
+      "hash": "sha256:681e87058e6341527f0d7a9fbef8e206b967a32110f520c08c2ce8dca02caac4"
+    },
+    "modulos.html": {
+      "status": "created",
+      "agent": "reversa-docs-mapper",
+      "hash": "sha256:2cd33fa459b49bcc1ade9ebf20f6a9c1a8c913bc54328fcced45646bdbdad694"
+    },
+    "metricas.html": {
+      "status": "created",
+      "agent": "reversa-docs-analyst",
+      "hash": "sha256:026be1466ec800936c77c5123155a90c618ff7da93878bfad310535652327d9a"
+    },
+    "timeline.html": {
+      "status": "created",
+      "agent": "reversa-docs-analyst",
+      "hash": "sha256:d34d44bac87d07ec626c28235aef880735bb28a03e40c09c6a63ee68aa925e1a"
+    },
+    "glossario.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:8b30ae649a9c9b70f5f505e44ae1bb538d18db07edd7a711471506346af12ba3"
+    },
+    "features/pedidos-e-clientes.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:0007c4617c6e856a1fb4e9ae105e6f402bf29ffb8024fbae6b7d5dfe2a51c003"
+    },
+    "features/cardapio-web-publico.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:1c99b1b391d11748c939f7373b550ee59b52581ffa1010f9c93b07d8ad545b8c"
+    },
+    "features/bot-whatsapp.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:6fd9b5cf46ffc7582383dd36ebe7ae3a3a31008fdcdd3a992841cc70d4415e8b"
+    },
+    "features/cardapio.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:aaa004fb6c5fac088403eb6da2c9863e736641c443f30784c41a820a56c8a349"
+    },
+    "features/caixa.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:d9bd6088ad73c0333e63aad4bb2664aac83ab2e6e0b1ced49bc75f7a94da727b"
+    },
+    "features/pdv.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:a9dbac399e3e0496ff1327a194b45a12d0f029752e451b56ef4c3b10d7c2370e"
+    },
+    "features/mesas-e-comandas.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:b2bccbaf8ace541c31f754cf18fe7e21b6d77acd99e8917dc3756c84fcfbef3e"
+    },
+    "features/estoque-e-insumos.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:61aff16385b1fdd3c74b5b4312983d73ee0eefc1f234669d2cd962d075a66e31"
+    },
+    "features/frete-e-endereco.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:6fc5b8f32a24da83e63993a6021fdf6f4f5f635e536822325046eaa08f1f9c6f"
+    },
+    "features/impressao.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:fd0090ecb3ef455166cec081a93ce1328f939c0ccf2435afd1b38904482fdefc"
+    },
+    "features/assinatura-e-planos.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:ccfa0ba2de97a4ff369ac5a085a6d5cdf7852d017cc8bbe56e5820ed3e75eb3f"
+    },
+    "features/dashboard.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:c00c5981285b87fdac6fe6f6855170fec302312474dc9de93bfb06f4486aae33"
+    },
+    "features/fornecedores-e-financeiro.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:88c43fe26f03678d63901d10b7792c1b4a3db6a51b2b2d31348efbbfe906df3d"
+    },
+    "features/autenticacao-e-empresas.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:e3268171b2f390fe344a53acf5e8be2c7b819d6a512b517f49ca0c6e5908391e"
+    },
+    "features/lgpd-auditoria-e-email.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:91c1ac65a5bcf62abdd3ae9ba5b43064d0084d9d2cab7a1c3fad87f49da9fcb8"
+    },
+    "features/super-admin-e-plataforma.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:5f0638bdd801db5900941f5fb345de42607eab79bf81777483381c2d18ed7728"
+    },
+    "features/infraestrutura.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:b66fc2103f8b09e54ce6d7b85aa8b63762ebed2d1c4bd69f93bd8fdbebd005bc"
+    },
+    "features/index.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:a7a4c333e941856fa872dce60baa7f685880e028a01354381c238e0a3ec4d4db"
+    },
+    "deck.html": {
+      "status": "created",
+      "agent": "reversa-docs-storyteller",
+      "hash": "sha256:ff3bdc9771ac88d086c1e6542ea2c2f5b1249e06925ea89a96b3acccd00171c1"
+    },
+    "index.html": {
+      "status": "created",
+      "agent": "reversa-docs-publisher",
+      "hash": "sha256:0555f2486c54c0dee81bb8111e018cf210d99a73c399a3cad3d69aaefa69ead9"
+    }
+  },
+  "pagesGenerated": [
+    "index.html",
+    "arquitetura.html",
+    "modulos.html",
+    "metricas.html",
+    "timeline.html",
+    "glossario.html",
+    "features/pedidos-e-clientes.html",
+    "features/cardapio-web-publico.html",
+    "features/bot-whatsapp.html",
+    "features/cardapio.html",
+    "features/caixa.html",
+    "features/pdv.html",
+    "features/mesas-e-comandas.html",
+    "features/estoque-e-insumos.html",
+    "features/frete-e-endereco.html",
+    "features/impressao.html",
+    "features/assinatura-e-planos.html",
+    "features/dashboard.html",
+    "features/fornecedores-e-financeiro.html",
+    "features/autenticacao-e-empresas.html",
+    "features/lgpd-auditoria-e-email.html",
+    "features/super-admin-e-plataforma.html",
+    "features/infraestrutura.html",
+    "features/index.html",
+    "deck.html"
+  ],
+  "pagesOmitted": [
+    {
+      "page": "topologia.html",
+      "reason": "architecture.md descreve uma topologia so (monolito atual), sem variante moderna ou hibrida para comparar"
+    }
+  ],
+  "lastCheckpoint": "2026-11-29T20:42:10.336Z",
+  "auxiliaryHtmls": [],
+  "auxiliaryHtmlsDiscovered": 0,
+  "auxiliaryDiscoveryAborted": false,
+  "cdnFallbackUsed": true,
+  "cdnFallbackDetails": [
+    {
+      "lib": "highcharts",
+      "primary": "code.highcharts.com",
+      "used": "cdn.jsdelivr.net"
+    },
+    {
+      "lib": "highcharts-accessibility",
+      "primary": "code.highcharts.com",
+      "used": "cdn.jsdelivr.net"
+    },
+    {
+      "lib": "highcharts-exporting",
+      "primary": "code.highcharts.com",
+      "used": "cdn.jsdelivr.net"
+    },
+    {
+      "lib": "highcharts-treemap",
+      "primary": "code.highcharts.com",
+      "used": "cdn.jsdelivr.net"
+    },
+    {
+      "lib": "highcharts-sankey",
+      "primary": "code.highcharts.com",
+      "used": "cdn.jsdelivr.net"
+    },
+    {
+      "lib": "highcharts-timeline",
+      "primary": "code.highcharts.com",
+      "used": "cdn.jsdelivr.net"
+    }
+  ],
+  "vendorMissing": [],
+  "brokenLinks": [],
+  "seal": {
+    "pattern": "wave-interference",
+    "palette": "premium",
+    "implementation": "SVG estático em Python (p5.js via CDN quebraria o uso offline)"
+  },
+  "backup": ".backup-20261129-174010",
+  "dataJsBytes": 88488,
+  "pipelineDurationMs": 2314336,
+  "smokeTestFailed": false,
+  "smokeTestErrors": [],
+  "browserTest": {
+    "engine": "chromium (playwright-cli)",
+    "via": "file://",
+    "paginas": 25,
+    "falhas": 0,
+    "errosJs": 0,
+    "larguraCelular": "390/390 sem rolagem horizontal",
+    "ajustesVisuais": [
+      "titulo redundante na visao geral",
+      "cor dos controles deslizantes",
+      "camera do 3D",
+      "ilhas do mapa presas no quadro",
+      "altura do sankey",
+      "grade e cabecalho no celular"
+    ]
+  }
+}

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caixa | Nymbus Pedidos</title>
+
+    <!-- Meta-tags do Reversa para auto-discovery -->
+    <meta name="reversa-category" content="diagram">
+    <meta name="reversa-template" content="feature">
+    <meta name="reversa-source-md" content="../../_reversa_sdd/caixa/requirements.md">
+    <meta name="reversa-producer-agent" content="reversa-docs-storyteller">
+    <meta name="reversa-generated-at" content="2026-11-29T20:35:03+00:00">
+    <meta name="reversa-schema-version" content="1">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/site.css">
+    
+</head>
+<body class="sem-sidebar" data-style="premium" data-page="feature-caixa">
+
+    <header class="reversa-doc-header">
+        <a class="reversa-doc-logo" href="../index.html" aria-label="Início">
+            <span class="seal" aria-hidden="true"><!-- MINI_SEAL_SVG --></span>
+            <span class="project-name">Nymbus Pedidos</span>
+        </a>
+        <nav class="reversa-doc-nav" aria-label="Seções da documentação">
+            <!-- NAV_LINKS -->
+        </nav>
+        <div class="reversa-doc-toolbar">
+            <button type="button" class="theme-toggle" aria-label="Alternar tema">
+                <span class="theme-toggle-label">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="reversa-doc-main" role="main">
+        <div class="reversa-doc-payload">
+            <h1 class="reversa-doc-title">Caixa</h1>
+            <p class="kicker" style="font-family:var(--reversa-font-heading);text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--reversa-accent)">Plano Completo</p>
+<section class="tldr"><h2>Em poucas palavras</h2><p>Caixa do turno do Plano Completo: abre com fundo de troco, recebe pedidos a receber, registra sangria e suprimento, estorna e cancela com rastro, e fecha com conferência por forma de pagamento e relatório 80 mm montado no servidor. <span class="conf c-verde" title="Confirmado no código">●</span></p></section>
+<div class="legenda-conf"><span><span class="conf c-verde">●</span> confirmado no código</span><span><span class="conf c-amarelo">●</span> deduzido, pode estar errado</span><span><span class="conf c-vermelho">●</span> lacuna, precisa de decisão</span></div>
+<section class="prosa"><h2>O que esta área faz</h2><ul><li>Abrir e manter no máximo um caixa por empresa <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Calcular <code>vencido</code> no fuso BR <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Receber pedidos, vender Balcão (com o PDV), estornar, cancelar pago <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Sangria e suprimento com comprovante opcional <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Resumo, extrato do turno e pendências <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Fechar com conferência e guardar o relatório <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Histórico dos últimos fechamentos <span class="conf c-verde" title="Confirmado no código">●</span></li></ul></section>
+<section class="alertas prosa"><h3>Pontos de atenção</h3><p>Esta área aparece em 1 das correções pendentes registradas na extração (nº 5).</p><ul><li><span class="conf c-amarelo" title="Inferido">●</span> Estorno/cancelamento/recebimento de mesa fora da trava do caixa.</li><li><span class="conf c-amarelo" title="Inferido">●</span> Contagens de mesas e pedidos a receber no fechamento fora da transação.</li><li><span class="conf c-amarelo" title="Inferido">●</span> Histórico só com 3 caixas na tela.</li></ul></section>
+<h2 style="margin-top:36px">Especificação completa</h2>
+<details class="bloco" open><summary>Regras e requisitos</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>Caixa do turno do Plano Completo: abre com fundo de troco, recebe pedidos a receber, registra sangria e suprimento, estorna e cancela com rastro, e fecha com conferência por forma de pagamento e relatório 80 mm montado no servidor. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Abrir e manter no máximo um caixa por empresa <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Calcular <code>vencido</code> no fuso BR <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Receber pedidos, vender Balcão (com o PDV), estornar, cancelar pago <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Sangria e suprimento com comprovante opcional <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Resumo, extrato do turno e pendências <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Fechar com conferência e guardar o relatório <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Histórico dos últimos fechamentos <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class="">Um caixa aberto por empresa (índice único parcial); corrida traduzida para "Já existe um caixa aberto." <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Fundo de troco ≥ 0 <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>vencido = (aberto_em AT TIME ZONE 'America/Sao_Paulo')::date &lt; hoje BR</code>; não é status no banco <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Vencido bloqueia venda Balcão e recebimento de Comanda; Entrega/Retirada continuam recebíveis <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Receber: soma dos pagamentos = <code>pedidos.total</code> (±0,01); um movimento <code>recebimento</code> por forma; grava <code>recebido_em</code>, <code>pagamento</code>, <code>pagamento_resumo</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Forma conferida contra a lista normalizada <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Sangria limitada ao dinheiro em gaveta <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Estorno e cancelamento valem só para recebimento <strong>deste</strong> caixa e usam o líquido por forma (<code>Σ recebimento − Σ(estorno + cancelamento)</code>, <code>HAVING &gt; 0</code>) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Venda Balcão não é estornável (corrige-se cancelando) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>esperadoEspecie = fundo + recebidoDinheiro + suprimentos − sangrias − canceladoDinheiro</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>totalEmCaixa = fundo + suprimentos + totalRecebido − sangrias − cancelamentos</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">"Dinheiro" é a única forma da gaveta (<code>trim().toLowerCase() === "dinheiro"</code>); forma vazia vira "Outros" <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Fechamento recusa mesa não livre e qualquer pedido a receber de qualquer data (sem <code>mesa_id</code>) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>diferenca = (contadoDinheiro + contadoEletronico) − totalEmCaixa</code>; veredito <code>CONFERIDO</code>/<code>SOBROU</code>/<code>FALTOU</code> com tolerância de meio centavo <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Duplo clique em fechar grava uma vez (<code>AND status='aberto'</code> + <code>rowCount</code>) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Banco exige <code>valor_pago = valor + troco</code> e <code>troco ≥ 0</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Histórico: 3 últimos fechados <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Estorno, cancelamento e recebimentos de mesa leem o caixa fora da trava (correção pendente nº 5).</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Sangria, suprimento e estorno não olham o vencido.</li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Abrir caixa</td><td>Must</td><td>segundo aberto → 409</td></tr><tr><td>RF-02</td><td>Receber pedido (ver caso de uso)</td><td>Must</td><td>soma diferente do total → 400</td></tr><tr><td>RF-03</td><td>Estornar recebimento</td><td>Must</td><td>pedido volta a "a receber"</td></tr><tr><td>RF-04</td><td>Sangria e suprimento</td><td>Must</td><td>sangria acima da gaveta → 400</td></tr><tr><td>RF-05</td><td>Resumo com extrato e <code>estornavel</code></td><td>Must</td><td>Balcão sem botão de estorno</td></tr><tr><td>RF-06</td><td>Fechar (ver caso de uso)</td><td>Must</td><td>com pedido a receber de ontem → recusa</td></tr><tr><td>RF-07</td><td>Reimprimir comprovante de movimento</td><td>Should</td><td>janela anti-repetição por (slug, movimento)</td></tr><tr><td>RF-08</td><td>Histórico e detalhe</td><td>Should</td><td>detalhe de outro tenant → 404</td></tr></tbody></table></div>
+<h3>Requisitos Não Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Requisito inferido</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Consistência</td><td><code>_travarCaixaAberto</code> (FOR UPDATE) em receber, sangria, venda, fechar</td><td><code>src/caixa.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Disponibilidade</td><td><code>exigeCaixa</code> captura erro e responde 500 (Express 4 não captura async)</td><td><code>src/servidor.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Segurança</td><td>toda query com <code>empresa_id</code>; detalhe confere a empresa</td><td><code>src/caixa.js</code> <code>detalheCaixa</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Integridade</td><td>CHECK <code>valor_pago</code>/<code>troco</code></td><td>migração <code>20260704130000</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado um caixa aberto com fundo 100,00, recebimento Dinheiro 50,00 e sangria 30,00
+Quando consulto o resumo
+Então o esperado em espécie é 120,00
+
+Dado um caixa aberto ontem
+Quando tento vender no Balcão
+Então a venda é recusada com o aviso de fechar o caixa do dia anterior
+
+Dado um caixa aberto ontem e um pedido de Entrega a receber
+Quando recebo o pedido
+Então o recebimento entra
+
+Dado dois cliques simultâneos em Fechar
+Quando as duas requisições chegam
+Então só uma grava o fechamento e o relatório</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>Abrir, receber, fechar</td><td>Must</td><td>dinheiro do restaurante</td></tr><tr><td>Estorno e cancelamento</td><td>Must</td><td>correção de erro</td></tr><tr><td>Sangria e suprimento</td><td>Must</td><td>operação diária</td></tr><tr><td>Reimpressão e histórico</td><td>Should</td><td>conferência posterior</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/caixa.js</code></td><td><code>caixaAberto</code>, <code>_travarCaixaAberto</code>, <code>abrirCaixa</code>, <code>receberPedido</code>, <code>venderLocal</code>, <code>estornarRecebimento</code>, <code>cancelarRecebido</code>, <code>registrarMovimento</code>, <code>resumo</code>, <code>lerMovimentoComprovante</code>, <code>fecharCaixa</code>, <code>listarCaixas</code>, <code>detalheCaixa</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/caixa-calc.js</code></td><td><code>resumoCaixa</code>, <code>esperadoPorForma</code>, <code>totalContagem</code>, <code>diferencaPorForma</code>, <code>contagemPorForma</code>, <code>esperadoEletronico</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/relatorio-caixa.js</code></td><td><code>montarRelatorioFechamento</code>, <code>estadoCaixa</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/comprovante-caixa.js</code></td><td>comprovantes</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/servidor.js:2773-2958</code></td><td>rotas</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/app.js ~3818-4600</code></td><td>telas</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div></div></details>
+<details class="bloco"><summary>Como funciona por dentro</summary><div class="prosa"><h3>Interface</h3>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Caminho</th><th>Permissão</th><th>Gate</th><th>Entrada</th><th>Saída</th></tr></thead><tbody><tr><td>GET</td><td><code>/api/caixa</code></td><td><code>caixa.movimentar</code></td><td><code>temCaixa</code></td><td></td><td><code>{caixa, resumo, extrato, pendencias, vencido}</code></td></tr><tr><td>POST</td><td><code>/api/caixa/abrir</code></td><td><code>caixa.abrir</code></td><td><code>temCaixa</code></td><td><code>{fundoTroco, operador?, obsAbertura?}</code></td><td>caixa</td></tr><tr><td>POST</td><td><code>/api/caixa/receber/:pedidoId</code></td><td><code>caixa.movimentar</code></td><td><code>temCaixa</code></td><td><code>{pagamentos:[{forma, valor, valorPago?}]}</code> ou <code>{forma, valor}</code></td><td><code>{ok}</code></td></tr><tr><td>POST</td><td><code>/api/caixa/estornar/:pedidoId</code></td><td><code>caixa.movimentar</code></td><td><code>temCaixa</code></td><td></td><td><code>{ok}</code></td></tr><tr><td>POST</td><td><code>/api/caixa/movimento</code></td><td><code>caixa.movimentar</code></td><td><code>temCaixa</code></td><td><code>{tipo: "sangria"|"suprimento", valor, descricao}</code></td><td>movimento</td></tr><tr><td>POST</td><td><code>/api/caixa/movimento/:id/reimprimir</code></td><td><code>caixa.movimentar</code></td><td><code>temCaixa</code> + <code>exigeImpressao</code></td><td></td><td><code>{ok}</code></td></tr><tr><td>POST</td><td><code>/api/caixa/fechar</code></td><td><code>caixa.fechar</code></td><td><code>temCaixa</code></td><td><code>{contado: {forma: valor}}</code> (legado: <code>contagem</code>, <code>eletronico</code>)</td><td><code>{relatorio, diferenca}</code></td></tr><tr><td>GET</td><td><code>/api/caixa/historico</code></td><td><code>relatorios.ver</code></td><td><code>temCaixa</code></td><td></td><td>3 últimos</td></tr><tr><td>GET</td><td><code>/api/caixa/:id</code></td><td><code>relatorios.ver</code></td><td><code>temCaixa</code></td><td></td><td>detalhe</td></tr></tbody></table></div>
+<h3>Fluxo Principal</h3>
+<p>Ver <span class="ref">receber-e-estornar/design.md</span> e <span class="ref">fechar-caixa/design.md</span>. Abertura: pré-check de caixa aberto → INSERT → violação <code>23505</code> traduzida.</p>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Venda Balcão (<code>venderLocal</code>):</strong> recusa vencido; transação com caixa <code>FOR UPDATE</code> + <code>baixarEstoqueTx</code>; INSERT do pedido recebido (<code>origem='pdv'</code>, <code>tipo_entrega='Balcão'</code>); um movimento por forma; amarra estoque. (Detalhe em <code>pdv/</code>.)</li><li class=""><strong>Sangria:</strong> dentro de <code>_travarCaixaAberto</code>; calcula a gaveta e recusa se <code>valor</code> excede.</li></ul>
+<h3>Dependências</h3>
+<p><code>src/pdv.js</code> (<code>normalizarPagamentos</code>), <code>store</code> (estoque), <code>pagamentos.js</code>, <code>relatorio-caixa.js</code>, <code>comprovante-caixa.js</code>, <code>impressao-fila</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Receber nasce no Pedido, não no Caixa</td><td><code>docs/planos-e-frete.md</code>; rotas</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Vencido por cálculo</td><td><code>src/caixa.js:87-112</code>; ADR-010</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Relatório montado no servidor e guardado em <code>detalhe_fechamento.relatorio</code></td><td><code>fecharCaixa</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Vendas brutas por forma no cálculo, líquidas no relatório</td><td><code>caixa-calc.js</code>, <code>relatorio-caixa.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<ul><li class=""><code>caixas</code> (status <code>aberto</code>/<code>fechado</code>, fundo, contados, diferença, <code>detalhe_fechamento</code>) e <code>caixa_movimentos</code> (imutáveis). <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Janela anti-repetição de reimpressão em memória por <code>(slug, movimento)</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Observabilidade</h3>
+<p>Relatório guardado permite reabrir o fechamento; <code>console.error</code> nas falhas. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Estorno/cancelamento/recebimento de mesa fora da trava do caixa.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Contagens de mesas e pedidos a receber no fechamento fora da transação.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Histórico só com 3 caixas na tela.</li></ul></div></details>
+<details class="bloco"><summary>Tarefas para reconstruir ou corrigir</summary><div class="prosa"><h3>Pré-requisitos</h3>
+<ul><li class=""><span class="cb">☐</span> Tabelas <code>caixas</code>, <code>caixa_movimentos</code> e <code>pedidos.recebido_em</code> (migrações <code>20260620*</code>, <code>20260704130000</code>, <code>20260830150000</code>)</li><li class=""><span class="cb">☐</span> Índice único parcial <code>caixas_um_aberto_por_empresa</code></li><li class=""><span class="cb">☐</span> Unit <code>pdv</code> (<code>normalizarPagamentos</code>) e <code>impressao</code></li></ul>
+<h3>Tarefas</h3>
+<ul><li class=""><span class="cb">☐</span> T-01, Cálculos puros do caixa</li><li class="sub">Origem no legado: <code>src/caixa-calc.js</code></li><li class="sub">Critério de pronto: <code>esperadoPorForma</code> soma igual a <code>totalEmCaixa</code></li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-02, <code>caixaAberto</code> com <code>vencido</code> e <code>_travarCaixaAberto</code></li><li class="sub">Origem no legado: <code>src/caixa.js:87-120</code></li><li class="sub">Critério de pronto: caixa aberto às 23:59 BRT vira vencido às 00:00 BRT</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-03, Abrir caixa com tradução da corrida</li><li class="sub">Origem no legado: <code>src/caixa.js</code> <code>abrirCaixa</code></li><li class="sub">Critério de pronto: duas aberturas simultâneas, uma falha com mensagem amigável</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-04, Caso de uso receber-e-estornar</li><li class="sub">Origem no legado: ver <span class="ref">receber-e-estornar/tasks.md</span></li><li class="sub">Critério de pronto: tarefas daquele caso</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-05, Sangria e suprimento com comprovante opcional</li><li class="sub">Origem no legado: <code>src/caixa.js</code> <code>registrarMovimento</code>; <code>src/servidor.js</code> <code>/api/caixa/movimento</code></li><li class="sub">Critério de pronto: sangria acima da gaveta recusada</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-06, Resumo com extrato e pendências</li><li class="sub">Origem no legado: <code>src/caixa.js</code> <code>resumo</code></li><li class="sub">Critério de pronto: <code>estornavel</code> falso para Balcão e para pedido cancelado</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-07, Caso de uso fechar-caixa</li><li class="sub">Origem no legado: ver <span class="ref">fechar-caixa/tasks.md</span></li><li class="sub">Critério de pronto: tarefas daquele caso</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-08, Histórico, detalhe e reimpressão de comprovante</li><li class="sub">Origem no legado: <code>src/caixa.js</code> <code>listarCaixas</code>, <code>detalheCaixa</code>, <code>lerMovimentoComprovante</code></li><li class="sub">Critério de pronto: cancelamento com várias formas reagrupado no comprovante</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Tarefas de Teste</h3>
+<ul><li class=""><span class="cb">☐</span> TT-01, Integração abrir → receber → estornar → fechar (já existe em <code>test/integracao/</code>)</li><li class=""><span class="cb">☐</span> TT-02, Gaveta com sangria, suprimento e cancelamento em dinheiro</li><li class=""><span class="cb">☐</span> TT-03, Vencido: Balcão recusa, Entrega recebe</li></ul>
+<h3>Ordem Sugerida</h3>
+<p>T-01 → T-02 → T-03 → T-04 → T-05 → T-06 → T-07 → T-08.</p>
+<h3>Lacunas Pendentes (<span class="conf c-vermelho" title="Lacuna, precisa de validação">●</span>)</h3>
+<p>Nenhuma; correção nº 5 descrita nos casos de uso.</p></div></details>
+<details class="bloco"><summary>Caso de uso: fechar o caixa</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>No fim do turno, o operador conta o dinheiro e confere cada forma eletrônica. O servidor recusa o fechamento se houver mesa ocupada ou pedido a receber, calcula a diferença, monta o relatório 80 mm, guarda-o e manda imprimir. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Bloquear fechamento com pendências <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Conferência por forma: esperado × contado × diferença <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Relatório guardado e impresso <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class="">Recusa com mesa não <code>livre</code> ("Feche as mesas na aba Mesas") <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Recusa com qualquer pedido <code>recebido_em IS NULL</code>, não cancelado, sem <code>mesa_id</code>, <strong>de qualquer data</strong> (OC-2026-0001) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Contado: <code>contado: {forma: valor}</code>, negativo vira 0; legado <code>contagem</code> (cédulas) + <code>eletronico[]</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>diferenca = round2((contadoDinheiro + contadoEletronico) − totalEmCaixa)</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Formas no relatório = configuradas ∪ recebidas ∪ lançadas na conferência <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Veredito por <code>estadoCaixa(totalOperador, totalConferencia)</code> com tolerância de meio centavo <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Vendas líquidas por forma; cancelamentos e estornos em seção própria <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Fecha uma vez só, mesmo com duplo clique <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Falha da fila de impressão não desfaz o fechamento <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Bloqueios de pendência</td><td>Must</td><td>mesa ocupada → 409; pedido a receber de ontem → 409</td></tr><tr><td>RF-02</td><td>Conferência e diferença</td><td>Must</td><td>contado igual ao esperado → <code>CONFERIDO</code></td></tr><tr><td>RF-03</td><td>Relatório guardado</td><td>Must</td><td><code>detalhe_fechamento.relatorio</code> preenchido</td></tr><tr><td>RF-04</td><td>Impressão do relatório</td><td>Should</td><td>trabalho <code>caixa</code> na fila</td></tr><tr><td>RF-05</td><td>Idempotência</td><td>Must</td><td>segundo fechamento → erro sem regravar</td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado um caixa com esperado 500,00 (Dinheiro 300,00 e PIX 200,00)
+Quando informo Dinheiro 290,00 e PIX 200,00
+Então a diferença é −10,00 e o veredito é FALTOU
+
+Dado um pedido de Retirada de três dias atrás ainda a receber
+Quando tento fechar
+Então o fechamento é recusado e o resumo avisa o pedido antigo
+
+Dado o fechamento gravado e a fila de impressão fora do ar
+Quando a rota termina
+Então o caixa fica fechado mesmo assim</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>RF-01, RF-02, RF-03, RF-05</td><td>Must</td><td>conferência de dinheiro</td></tr><tr><td>RF-04</td><td>Should</td><td>relatório pode ser reimpresso</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/caixa.js</code></td><td><code>fecharCaixa</code>, <code>_contarAReceberTotal</code> (~600-700)</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/caixa-calc.js</code></td><td><code>resumoCaixa</code>, <code>diferencaPorForma</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/relatorio-caixa.js</code></td><td><code>montarRelatorioFechamento</code>, <code>estadoCaixa</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>docs/runx/</code> OC-2026-0001</td><td>origem da regra</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Como funciona</h3>
+<h3>Interface</h3>
+<p><code>POST /api/caixa/fechar</code> com <code>{contado: {"Dinheiro": 290, "PIX": 200}, observacao?}</code> → <code>{relatorio, diferenca, estado}</code>; 409 com pendência ou caixa já fechado. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<p><code>detalhe_fechamento</code> gravado <span class="conf c-verde" title="Confirmado no código">●</span>: <code>{contadoPorForma, esperadoPorForma, eletronicoPorForma, esperado, contado, relatorio}</code>.</p>
+<h3>Fluxo Principal</h3>
+<ol><li class=""><code>BEGIN</code> → caixa <code>FOR UPDATE</code> (<code>status='aberto'</code>).</li><li class="">Conta mesas não livres (<code>db.query</code>, fora da transação <span class="conf c-amarelo" title="Inferido">●</span>) → &gt; 0 recusa.</li><li class=""><code>_contarAReceberTotal</code> (fora da transação <span class="conf c-amarelo" title="Inferido">●</span>) → &gt; 0 recusa.</li><li class="">Lê os movimentos <strong>dentro</strong> da transação.</li><li class=""><code>resumoCaixa(caixa, movs)</code> → esperado por forma.</li><li class="">Normaliza o contado (fluxo novo ou legado).</li><li class=""><code>diferenca</code>, <code>estadoCaixa</code>, <code>montarRelatorioFechamento</code> (48 colunas).</li><li class=""><code>UPDATE caixas SET status='fechado', fechado_em=now(), contado_dinheiro, contado_eletronico, diferenca, detalhe_fechamento WHERE id=$1 AND status='aberto'</code> → <code>rowCount = 0</code> → erro.</li><li class=""><code>COMMIT</code>; a rota enfileira <code>tipo 'caixa'</code> com o relatório (best-effort).</li></ol>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Venda concorrente:</strong> a que commitou antes da trava entra no relatório; a que vier depois encontra <code>status='fechado'</code> e é desfeita. <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Dependências</h3>
+<p><code>caixa-calc.js</code>, <code>relatorio-caixa.js</code>, <code>impressao-fila</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Pendências de qualquer data bloqueiam</td><td>commit de 2026-09-12; ADR-010</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Relatório no servidor</td><td><code>fecharCaixa</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p><code>caixas.detalhe_fechamento</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p>Relatório guardado é a trilha do fechamento. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Contagens de pendências fora da transação: pedido a receber criado no intervalo não barra o fechamento.</li></ul></div></details>
+<details class="bloco"><summary>Caso de uso: receber e estornar pedido</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>O pagamento de um pedido a receber é registrado na aba Pedidos, no caixa aberto. Um recebimento errado (forma trocada) é estornado, e o pedido volta a "a receber" para ser recebido de novo. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Registrar o pagamento, inclusive dividido entre formas <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Desfazer um recebimento errado sem perder o rastro <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class="">Receber exige caixa aberto; Comanda exige caixa <strong>não vencido</strong> (D-09) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Pagamentos normalizados por <code>pdv.normalizarPagamentos</code> (troco só no dinheiro) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Soma = <code>pedidos.total</code> ±0,01; cada forma passa por <code>formaPermitida</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Grava <code>recebido_em = now()</code>, <code>pagamento</code> (forma única ou vazio no split), <code>pagamento_resumo</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Estorno: só recebimento deste caixa; insere <code>estorno</code> do líquido por forma; pedido volta a <code>recebido_em = NULL</code>; estoque intocado <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Estorno de venda Balcão não é permitido <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Receber com uma forma</td><td>Must</td><td>1 movimento, <code>recebido_em</code> preenchido</td></tr><tr><td>RF-02</td><td>Receber com split e troco</td><td>Must</td><td>movimento de dinheiro com <code>valor_pago</code> e <code>troco</code></td></tr><tr><td>RF-03</td><td>Estornar</td><td>Must</td><td>movimento <code>estorno</code> igual ao líquido; pedido a receber</td></tr><tr><td>RF-04</td><td>Reestornar o mesmo pedido</td><td>Must</td><td>sem líquido positivo → recusa</td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado um pedido de 45,00 a receber
+Quando recebo 30,00 em Dinheiro com valorPago 50,00 e 15,00 em PIX
+Então entram dois movimentos, o de Dinheiro com troco 20,00, e o pedido fica recebido com pagamento vazio
+
+Dado um pedido recebido em PIX neste caixa
+Quando estorno
+Então entra um estorno de PIX pelo valor e o pedido volta a &quot;a receber&quot;
+
+Dado uma Comanda e o caixa vencido
+Quando tento receber
+Então o recebimento é recusado</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>Todos</td><td>Must</td><td>dinheiro</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/caixa.js</code></td><td><code>receberPedido</code> (178-215), <code>estornarRecebimento</code> (302-340)</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/pdv.js</code></td><td><code>normalizarPagamentos</code>, <code>formaUnica</code>, <code>resumoPagamento</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/servidor.js</code></td><td><code>/api/caixa/receber/:id</code>, <code>/api/caixa/estornar/:id</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Como funciona</h3>
+<h3>Interface</h3>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Caminho</th><th>Entrada</th><th>Saída</th><th>Status</th></tr></thead><tbody><tr><td>POST</td><td><code>/api/caixa/receber/:pedidoId</code></td><td><code>{pagamentos:[{forma, valor, valorPago?}]}</code></td><td><code>{ok}</code></td><td>200, 400, 403, 404, 409</td></tr><tr><td>POST</td><td><code>/api/caixa/estornar/:pedidoId</code></td><td></td><td><code>{ok}</code></td><td>200, 400, 409</td></tr></tbody></table></div>
+<p><code>pagamento_resumo</code> gravado <span class="conf c-verde" title="Confirmado no código">●</span>: <code>[{forma, valor, valorPago, troco}]</code>.</p>
+<h3>Fluxo Principal (receber)</h3>
+<ol><li class="">Rota: <code>temCaixa</code>; cada forma por <code>formaPermitida</code>.</li><li class=""><code>normalizarPagamentos(pags)</code>: dinheiro <code>valorPago = max(valor, valorPago)</code>, <code>troco = valorPago − valor</code>; outras <code>valorPago = valor</code>, <code>troco = 0</code>.</li><li class=""><code>BEGIN</code> → <code>_travarCaixaAberto(client, empId)</code> → pedido <code>FOR UPDATE</code> (a receber, não cancelado).</li><li class="">Comanda do PDV com caixa vencido → recusa.</li><li class=""><code>|Σ valor − total| &gt; 0,01</code> → recusa.</li><li class="">Um INSERT <code>caixa_movimentos (tipo='recebimento', forma, valor, valor_pago, troco, pedido_id)</code> por forma.</li><li class=""><code>UPDATE pedidos SET recebido_em=now(), pagamento=formaUnica, pagamento_resumo=...</code> → <code>COMMIT</code>.</li></ol>
+<h3>Fluxos Alternativos (estornar)</h3>
+<ol><li class=""><code>caixaAberto(dir)</code> <strong>fora</strong> da transação <span class="conf c-amarelo" title="Inferido">●</span>.</li><li class=""><code>BEGIN</code> → pedido <code>FOR UPDATE</code> (recebido, não cancelado, não Balcão).</li><li class="">Líquido por forma neste caixa: <code>SELECT forma, SUM(recebimento) − SUM(estorno + cancelamento) … HAVING &gt; 0</code>; vazio → recusa.</li><li class="">INSERT <code>estorno</code> por forma → <code>UPDATE pedidos SET recebido_em = NULL</code> (<code>src/caixa.js:343</code>) → <code>COMMIT</code>. <span class="conf c-verde" title="Confirmado no código">●</span> <strong><code>pagamento</code> e <code>pagamento_resumo</code> não são limpos</strong>: o pedido volta a "a receber" ainda mostrando a forma antiga até o próximo recebimento sobrescrever (<code>src/caixa.js:198</code>). [Revisão]</li></ol>
+<h3>Dependências</h3>
+<p><code>pdv.js</code>, <code>pagamentos.js</code>, Postgres. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Split não grava forma única</td><td><code>pdv.formaUnica</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Estorno pelo líquido, nunca dupla dedução</td><td><code>src/caixa.js</code>; commit <code>fix(caixa): prende estorno no recebimento certo do extrato</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p>Nenhum. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p>Extrato do turno mostra cada movimento. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Estorno lê o caixa fora da trava; corrigir com <code>_travarCaixaAberto</code> (correção nº 5).</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Pedido estornado mantém <code>pagamento</code>/<code>pagamento_resumo</code> antigos: o selo e o filtro de pagamento da aba Pedidos podem mostrar a forma errada até o novo recebimento. [Revisão]</li></ul></div></details>
+        </div>
+    </main>
+
+    <aside class="reversa-doc-sidebar" aria-label="Controles" data-page="feature-caixa">
+        
+    </aside>
+
+    <footer class="reversa-doc-footer">
+        <span class="reversa-doc-footer-text">
+            Gerado por Reversa em <time datetime="2026-11-29T20:35:03+00:00">29/11/2026 17:35</time>
+        </span>
+        <span class="reversa-doc-footer-sep" aria-hidden="true">·</span>
+        <a href="../../_reversa_sdd/caixa/requirements.md" class="reversa-doc-source-link">Fonte em markdown</a>
+    </footer>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/nav.js"></script>
+    <script src="../assets/js/sidebar.js"></script>
+    
+</body>
+</html>

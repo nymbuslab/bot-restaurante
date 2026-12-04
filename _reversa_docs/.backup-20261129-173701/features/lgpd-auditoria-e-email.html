@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacidade e e-mails | Nymbus Pedidos</title>
+
+    <!-- Meta-tags do Reversa para auto-discovery -->
+    <meta name="reversa-category" content="diagram">
+    <meta name="reversa-template" content="feature">
+    <meta name="reversa-source-md" content="../../_reversa_sdd/lgpd-auditoria-e-email/requirements.md">
+    <meta name="reversa-producer-agent" content="reversa-docs-storyteller">
+    <meta name="reversa-generated-at" content="2026-11-29T20:35:03+00:00">
+    <meta name="reversa-schema-version" content="1">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/site.css">
+    
+</head>
+<body class="sem-sidebar" data-style="premium" data-page="feature-lgpd-auditoria-e-email">
+
+    <header class="reversa-doc-header">
+        <a class="reversa-doc-logo" href="../index.html" aria-label="Início">
+            <span class="seal" aria-hidden="true"><!-- MINI_SEAL_SVG --></span>
+            <span class="project-name">Nymbus Pedidos</span>
+        </a>
+        <nav class="reversa-doc-nav" aria-label="Seções da documentação">
+            <!-- NAV_LINKS -->
+        </nav>
+        <div class="reversa-doc-toolbar">
+            <button type="button" class="theme-toggle" aria-label="Alternar tema">
+                <span class="theme-toggle-label">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="reversa-doc-main" role="main">
+        <div class="reversa-doc-payload">
+            <h1 class="reversa-doc-title">Privacidade e e-mails</h1>
+            <p class="kicker" style="font-family:var(--reversa-font-heading);text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--reversa-accent)">Os dois planos</p>
+<section class="tldr"><h2>Em poucas palavras</h2><p>Direitos do titular (exportar e excluir a conta), retenção automática de dados, duas trilhas de auditoria sem dado pessoal e e-mail transacional pelo Resend. <span class="conf c-verde" title="Confirmado no código">●</span></p></section>
+<div class="legenda-conf"><span><span class="conf c-verde">●</span> confirmado no código</span><span><span class="conf c-amarelo">●</span> deduzido, pode estar errado</span><span><span class="conf c-vermelho">●</span> lacuna, precisa de decisão</span></div>
+<section class="prosa"><h2>O que esta área faz</h2><ul><li>Exportar os dados do restaurante <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Excluir a conta com segurança financeira <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Rodar a retenção diária <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Registrar eventos na auditoria global e na operacional <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Enviar e-mails transacionais sem quebrar fluxos <span class="conf c-verde" title="Confirmado no código">●</span></li></ul></section>
+<section class="alertas prosa"><h3>Pontos de atenção</h3><p>Esta área aparece em 2 das correções pendentes registradas na extração (nº 12, 13).</p><ul><li><span class="conf c-amarelo" title="Inferido">●</span> <code>MESES_RETENCAO_ESTOQUE = 12</code> contra a decisão de 60.</li><li><span class="conf c-amarelo" title="Inferido">●</span> Exportação incompleta e sem paginação.</li><li><span class="conf c-amarelo" title="Inferido">●</span> Assuntos de e-mail fora da voz da marca.</li></ul></section>
+<h2 style="margin-top:36px">Especificação completa</h2>
+<details class="bloco" open><summary>Regras e requisitos</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>Direitos do titular (exportar e excluir a conta), retenção automática de dados, duas trilhas de auditoria sem dado pessoal e e-mail transacional pelo Resend. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Exportar os dados do restaurante <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Excluir a conta com segurança financeira <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Rodar a retenção diária <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Registrar eventos na auditoria global e na operacional <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Enviar e-mails transacionais sem quebrar fluxos <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class="">Aceite de Termos e Privacidade obrigatório no cadastro (ver <code>autenticacao-e-empresas</code>) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Exportar: JSON com empresa, assinatura, config, cardápio, todos os pedidos e clientes; trilha <code>dados_exportados</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Excluir: <code>confirmacao === "EXCLUIR"</code> + senha; Stripe cancelado antes (502 aborta); bot desconectado; exclusão em cascata + Auth + imagens; trilha <code>conta_excluida</code>; e-mail; cookie derrubado <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Retenção (boot escalonado + 24 h) <span class="conf c-verde" title="Confirmado no código">●</span>:</li></ul>
+<div class="tabela"><table><thead><tr><th>Dado</th><th>Prazo</th><th>Ação</th></tr></thead><tbody><tr><td><code>wa_auth</code> <code>session:*</code></td><td>90 dias inativas</td><td>apaga</td></tr><tr><td>Pedidos</td><td>12 meses</td><td>anonimiza</td></tr><tr><td>Clientes</td><td>12 meses inativos</td><td>apaga</td></tr><tr><td><code>auditoria</code></td><td>24 meses</td><td>apaga</td></tr><tr><td><code>impressao_fila</code> impressos</td><td>7 dias</td><td>apaga</td></tr><tr><td><code>incidentes</code></td><td>90 dias</td><td>apaga</td></tr><tr><td><code>estoque_movimentos</code></td><td><strong>60 meses (decidido)</strong>; hoje 12 <span class="conf c-amarelo" title="Inferido">●</span></td><td>apaga</td></tr></tbody></table></div>
+<ul><li class="">Jobs engolem e logam o erro <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>auditoria</code>: global, <code>slug</code> em texto sem FK, <code>detalhe</code> sem PII, nunca lança <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>auditoria_operacional</code>: por <code>empresa_id</code>, ator, detalhe por lista branca (<code>funcionarioId</code>, <code>dispositivoId</code>, <code>perfil</code>, <code>ativo</code>, <code>permissao</code>, <code>rota</code>, <code>metodo</code>, <code>tentativas</code>; strings ≤ 180) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">E-mail: Resend por <code>fetch</code>; sem <code>RESEND_API_KEY</code> vira no-op com aviso no boot; <code>EMAIL_FROM</code> com fallback; <code>esc()</code> em todo dado interpolado; sempre <code>.catch</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Exportação sem caixa, mesas, estoque, fornecedores, financeiro e trilhas (correção pendente nº 12); lê todos os pedidos de uma vez.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Assuntos de e-mail com emoji e travessão (fora da voz da marca).</li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Exportar dados</td><td>Must</td><td>arquivo JSON com as seções listadas e trilha gravada</td></tr><tr><td>RF-02</td><td>Excluir conta (caso de uso)</td><td>Must</td><td>nada do tenant sobra, exceto a auditoria global</td></tr><tr><td>RF-03</td><td>Retenção diária</td><td>Must</td><td>tabela acima, com estoque em 60 meses</td></tr><tr><td>RF-04</td><td>Auditoria global e operacional</td><td>Must</td><td>detalhe sem PII</td></tr><tr><td>RF-05</td><td>E-mails transacionais</td><td>Should</td><td>6 modelos; no-op sem chave</td></tr><tr><td>RF-06</td><td>Exportação completa</td><td>Should</td><td>inclui as áreas faltantes</td></tr></tbody></table></div>
+<h3>Requisitos Não Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Requisito inferido</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Privacidade</td><td>lista branca na auditoria operacional</td><td><code>src/auditoria-operacional.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Disponibilidade</td><td>e-mail e auditoria best-effort</td><td><code>src/email.js</code>, <code>src/auditoria.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Segurança</td><td>rate limit <code>conta</code> 10/15 min</td><td><code>src/servidor.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado um pedido criado há 13 meses
+Quando a retenção roda
+Então o pedido continua com número, itens e total, sem nome, telefone e endereço
+
+Dado RESEND_API_KEY ausente
+Quando um cadastro termina
+Então o cadastro conclui e nenhum erro aparece ao usuário</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>Exportar, excluir, retenção, auditoria</td><td>Must</td><td>LGPD</td></tr><tr><td>E-mail</td><td>Should</td><td>no-op aceitável</td></tr><tr><td>Exportação completa</td><td>Should</td><td>lacuna conhecida</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/auditoria.js</code>, <code>src/auditoria-operacional.js</code></td><td><code>registrar</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/email.js</code></td><td>modelos e envio</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>index.js:29-143</code></td><td>jobs de retenção</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/servidor.js:1834-1935</code></td><td>rotas de conta</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/termos.<em></code>, <code>privacidade.</em></code>, <code>legal-embed.js</code></td><td>páginas legais</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>docs/lgpd/</code></td><td>ROPA, subprocessadores, incidentes</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div></div></details>
+<details class="bloco"><summary>Como funciona por dentro</summary><div class="prosa"><h3>Interface</h3>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Caminho</th><th>Permissão</th><th>Saída</th></tr></thead><tbody><tr><td>GET</td><td><code>/api/conta/exportar</code></td><td><code>conta.credenciais</code></td><td>JSON <code>{exportadoEm, empresa, assinatura, config, cardapio, pedidos, clientes}</code></td></tr><tr><td>DELETE</td><td><code>/api/conta</code></td><td><code>conta.excluir</code> + <code>contaLimiter</code></td><td><code>{ok}</code></td></tr></tbody></table></div>
+<div class="tabela"><table><thead><tr><th>Símbolo</th><th>Assinatura</th><th>Observação</th></tr></thead><tbody><tr><td><code>auditoria.registrar</code></td><td><code>(evento, slug, detalhe)</code></td><td>nunca lança</td></tr><tr><td><code>auditoriaOperacional.registrar</code></td><td><code>(empresaId, ator, evento, detalhe)</code></td><td>lista branca</td></tr><tr><td><code>email.enviar*</code></td><td><code>(destino, dados)</code></td><td>Promise com <code>.catch</code> no chamador</td></tr></tbody></table></div>
+<p>Modelos de e-mail <span class="conf c-verde" title="Confirmado no código">●</span>: boas-vindas, redefinição de senha, assinatura confirmada, aviso de segurança, cancelamento, conta excluída.</p>
+<h3>Fluxo Principal</h3>
+<p>Exclusão: ver <span class="ref">excluir-conta/design.md</span>. Retenção: <code>index.js</code> agenda cada job com atraso escalonado no boot e repetição de 24 h; cada um chama a função do repositório com a constante de prazo e loga <code>rowCount</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Sem chave do Resend:</strong> <code>enviar</code> retorna sem chamar a rede. <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Dependências</h3>
+<p>Resend (<code>RESEND_API_KEY</code>, <code>EMAIL_FROM</code>), Postgres, <code>pedidos</code>, <code>clientes</code>, <code>estoque-db</code>, <code>impressao-fila</code>, <code>incidentes</code>, <code>wa-auth</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Pedido anonimiza, cliente apaga</td><td>jobs</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Auditoria global sem FK sobrevive à exclusão</td><td><code>src/auditoria.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p>Constantes de prazo em <code>index.js</code> (<code>DIAS_INATIVO_SESSAO</code>, <code>MESES_RETENCAO_PEDIDOS</code>, <code>MESES_RETENCAO_CLIENTES</code>, <code>MESES_RETENCAO_AUDITORIA</code>, <code>DIAS_RETENCAO_FILA_IMPRESSAO</code>, <code>DIAS_RETENCAO_INCIDENTES</code>, <code>MESES_RETENCAO_ESTOQUE</code>). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p>Log de quantas linhas cada job afetou. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> <code>MESES_RETENCAO_ESTOQUE = 12</code> contra a decisão de 60.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Exportação incompleta e sem paginação.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Assuntos de e-mail fora da voz da marca.</li></ul></div></details>
+<details class="bloco"><summary>Tarefas para reconstruir ou corrigir</summary><div class="prosa"><h3>Pré-requisitos</h3>
+<ul><li class=""><span class="cb">☐</span> Tabelas <code>auditoria</code>, <code>auditoria_operacional</code>; envs do Resend (opcionais)</li></ul>
+<h3>Tarefas</h3>
+<ul><li class=""><span class="cb">☐</span> T-01, Auditorias global e operacional</li><li class="sub">Origem no legado: <code>src/auditoria.js</code>, <code>src/auditoria-operacional.js</code></li><li class="sub">Critério de pronto: chave fora da lista branca descartada</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-02, Módulo de e-mail com no-op e <code>esc()</code></li><li class="sub">Origem no legado: <code>src/email.js</code></li><li class="sub">Critério de pronto: HTML com <code>&lt;script&gt;</code> no nome sai escapado</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-03, Exportação</li><li class="sub">Origem no legado: <code>src/servidor.js</code> <code>/api/conta/exportar</code></li><li class="sub">Critério de pronto: <code>chat_id</code> ausente nos clientes</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-04, Caso de uso excluir-conta</li><li class="sub">Origem no legado: ver <span class="ref">excluir-conta/tasks.md</span></li><li class="sub">Critério de pronto: tarefas daquele caso</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-05, Jobs de retenção com estoque em 60 meses</li><li class="sub">Origem no legado: <code>index.js:29-143</code></li><li class="sub">Critério de pronto: tabela de prazos do <code>requirements.md</code></li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span> (correção pendente nº 13)</li><li class=""><span class="cb">☐</span> T-06, Exportação completa (caixa, mesas, estoque, fornecedores, financeiro, trilhas)</li><li class="sub">Origem no legado: ausente</li><li class="sub">Critério de pronto: cada área presente no JSON</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span> (correção pendente nº 12)</li><li class=""><span class="cb">☐</span> T-07, Assuntos de e-mail na voz da marca (sem emoji, sem travessão)</li><li class="sub">Origem no legado: <code>src/email.js:66-105</code></li><li class="sub">Critério de pronto: revisão pela skill <code>copy-nymbus</code></li><li class="sub">Confiança: <span class="conf c-amarelo" title="Inferido">●</span> (item "para avaliar")</li></ul>
+<h3>Tarefas de Teste</h3>
+<ul><li class=""><span class="cb">☐</span> TT-01, Anonimização preserva número, itens e total</li><li class=""><span class="cb">☐</span> TT-02, E-mail sem chave</li></ul>
+<h3>Ordem Sugerida</h3>
+<p>T-01 → T-02 → T-03 → T-04 → T-05 → T-06 → T-07.</p>
+<h3>Lacunas Pendentes (<span class="conf c-vermelho" title="Lacuna, precisa de validação">●</span>)</h3>
+<p>Nenhuma.</p></div></details>
+<details class="bloco"><summary>Caso de uso: excluir a conta do restaurante</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>O dono pede a exclusão definitiva da conta. O sistema confirma a intenção e a senha, cancela a cobrança antes de qualquer outra coisa, desliga o bot e apaga tudo do tenant, deixando só a trilha de auditoria global. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Confirmar intenção e identidade <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Não deixar cobrança órfã <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Apagar dados, sessão do WhatsApp, usuário e imagens <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class=""><code>confirmacao === "EXCLUIR"</code> e <code>senhaAtual</code> correta <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Stripe cancelado antes; falha → 502 e nada é apagado <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Ordem: Stripe → bot → <code>empresas.excluir</code> → auditoria <code>conta_excluida</code> → e-mail → limpar cookies <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>empresas.excluir</code> apaga a linha antes do usuário do Auth; falha no Auth deixa usuário órfão logado para reconciliação <span class="conf c-amarelo" title="Inferido">●</span></li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Confirmação dupla</td><td>Must</td><td>texto errado ou senha errada → recusa</td></tr><tr><td>RF-02</td><td>Cancelar cobrança antes</td><td>Must</td><td>Stripe fora → 502, conta intacta</td></tr><tr><td>RF-03</td><td>Apagar tudo</td><td>Must</td><td>nenhuma linha com o <code>empresa_id</code> sobra</td></tr><tr><td>RF-04</td><td>Recadastro possível</td><td>Should</td><td>auto-reparo cobre usuário órfão</td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado o Stripe indisponível
+Quando o dono confirma a exclusão
+Então recebe 502 e a conta continua ativa
+
+Dado a confirmação &quot;excluir&quot; em minúsculas
+Quando envio
+Então a exclusão é recusada</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>Todos</td><td>Must</td><td>LGPD e cobrança</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/servidor.js:1834-1935</code></td><td><code>DELETE /api/conta</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/empresas.js</code></td><td><code>excluir</code>, <code>conferirSenha</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/stripe.js</code></td><td><code>cancelarAssinatura</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Como funciona</h3>
+<h3>Interface</h3>
+<p><code>DELETE /api/conta</code> com <code>{senhaAtual, confirmacao: "EXCLUIR"}</code> → 200 <code>{ok}</code>; 400 confirmação; 401 senha; 429; 502 Stripe. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Fluxo Principal</h3>
+<pre class="mermaid-src"><span class="code-label">Diagrama (código Mermaid)</span><code>flowchart TD
+    A[DELETE /api/conta] --&gt; B{confirmacao = EXCLUIR?}
+    B --&gt;|não| X1[400]
+    B --&gt; C{senha confere?}
+    C --&gt;|não| X2[401]
+    C --&gt; D{tem assinatura?}
+    D --&gt;|sim| E[stripe.cancelarAssinatura]
+    E --&gt;|falha| X3[502, nada apagado]
+    E --&gt; F[multiBot.desconectar]
+    D --&gt;|não| F
+    F --&gt; G[empresas.excluir: linha + cascades, wa_auth, usuário Auth, caches, imagens]
+    G --&gt; H[auditoria conta_excluida]
+    H --&gt; I[e-mail conta excluída]
+    I --&gt; J[limpa cookies, 200]</code></pre>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Falha ao apagar o usuário do Auth:</strong> linha já foi; usuário órfão logado; recadastro usa o auto-reparo. <span class="conf c-amarelo" title="Inferido">●</span></li></ul>
+<h3>Dependências</h3>
+<p><code>empresas</code>, <code>stripe</code>, <code>multi-bot</code>, <code>store.esquecer</code>, Storage, <code>auditoria</code>, <code>email</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Cobrança cancelada antes de apagar</td><td>rota</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p>Nenhum. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p><code>conta_excluida</code> na auditoria global (sobrevive). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Ordem linha → Auth sem transação entre os dois.</li></ul></div></details>
+        </div>
+    </main>
+
+    <aside class="reversa-doc-sidebar" aria-label="Controles" data-page="feature-lgpd-auditoria-e-email">
+        
+    </aside>
+
+    <footer class="reversa-doc-footer">
+        <span class="reversa-doc-footer-text">
+            Gerado por Reversa em <time datetime="2026-11-29T20:35:03+00:00">29/11/2026 17:35</time>
+        </span>
+        <span class="reversa-doc-footer-sep" aria-hidden="true">·</span>
+        <a href="../../_reversa_sdd/lgpd-auditoria-e-email/requirements.md" class="reversa-doc-source-link">Fonte em markdown</a>
+    </footer>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/nav.js"></script>
+    <script src="../assets/js/sidebar.js"></script>
+    
+</body>
+</html>

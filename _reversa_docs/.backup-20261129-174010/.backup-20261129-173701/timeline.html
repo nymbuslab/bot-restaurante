@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Como chegamos até aqui | Nymbus Pedidos</title>
+
+    <!-- Meta-tags do Reversa para auto-discovery -->
+    <meta name="reversa-category" content="diagram">
+    <meta name="reversa-template" content="timeline">
+    <meta name="reversa-source-md" content="">
+    <meta name="reversa-producer-agent" content="reversa-docs-analyst">
+    <meta name="reversa-generated-at" content="2026-11-29T20:22:06+00:00">
+    <meta name="reversa-schema-version" content="1">
+
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/site.css">
+    <script src="assets/vendor/highcharts.js"></script>
+    <script src="assets/vendor/highcharts-accessibility.js"></script>
+    <script src="assets/vendor/highcharts-timeline.js"></script>
+</head>
+<body class="sem-sidebar" data-style="premium" data-page="timeline">
+
+    <header class="reversa-doc-header">
+        <a class="reversa-doc-logo" href="index.html" aria-label="Início">
+            <span class="seal" aria-hidden="true"><!-- MINI_SEAL_SVG --></span>
+            <span class="project-name">Nymbus Pedidos</span>
+        </a>
+        <nav class="reversa-doc-nav" aria-label="Seções da documentação">
+            <!-- NAV_LINKS -->
+        </nav>
+        <div class="reversa-doc-toolbar">
+            <button type="button" class="theme-toggle" aria-label="Alternar tema">
+                <span class="theme-toggle-label">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="reversa-doc-main" role="main">
+        <div class="reversa-doc-payload">
+            <h1 class="reversa-doc-title">Como chegamos até aqui</h1>
+            
+<p class="lead">As decisões que moldaram o sistema, em ordem. Elas foram reconstruídas do histórico do código (931 alterações registradas entre junho e novembro de 2026). Clique num ponto do gráfico para ler a decisão completa.</p>
+<article class="grafico"><div id="g-timeline" style="height:420px"></div></article>
+<aside class="tldr" id="detalhe-evento" aria-live="polite" style="margin-top:20px"><h2>Detalhe</h2><p>Clique num ponto da linha do tempo para ver o contexto e o que mudou.</p></aside>
+<h2 style="margin-top:40px">Todas as decisões</h2>
+<div class="linha" id="linha-eventos"></div>
+
+        </div>
+    </main>
+
+    <aside class="reversa-doc-sidebar" aria-label="Controles" data-page="timeline">
+        
+    </aside>
+
+    <footer class="reversa-doc-footer">
+        <span class="reversa-doc-footer-text">
+            Gerado por Reversa em <time datetime="2026-11-29T20:22:06+00:00">29/11/2026 17:22</time>
+        </span>
+    </footer>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/nav.js"></script>
+    <script src="assets/js/sidebar.js"></script>
+    
+<script>
+if (window.Highcharts) Highcharts.setOptions({
+  lang: { decimalPoint: ",", thousandsSep: ".", contextButtonTitle: "Exportar", downloadPNG: "Baixar PNG", downloadSVG: "Baixar SVG", viewFullscreen: "Tela cheia", exitFullscreen: "Sair da tela cheia", printChart: "Imprimir" },
+  chart: { backgroundColor: "transparent", style: { fontFamily: "Inter, system-ui, sans-serif" } },
+  title: { style: { color: "#eaeaea" } }, credits: { enabled: false },
+  xAxis: { labels: { style: { color: "#9b9ba3" } }, lineColor: "#2a2a38", tickColor: "#2a2a38", gridLineColor: "#1f1f2c" },
+  yAxis: { labels: { style: { color: "#9b9ba3" } }, gridLineColor: "#1f1f2c", title: { style: { color: "#9b9ba3" } } },
+  legend: { itemStyle: { color: "#eaeaea" }, itemHoverStyle: { color: "#d4af37" } },
+  tooltip: { backgroundColor: "rgba(15,15,24,.96)", borderColor: "#d4af37", style: { color: "#eaeaea" } },
+  exporting: { buttons: { contextButton: { theme: { fill: "transparent" }, symbolStroke: "#9b9ba3" } } }
+});
+</script>
+<script>
+(function () {
+  var E = (window.RV_DATA && window.RV_DATA.timeline && window.RV_DATA.timeline.events) || [];
+  var meses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  function dataBR(d) { var p = d.split("-"); return +p[2] + " de " + meses[+p[1] - 1] + " de " + p[0]; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function detalhe(e) {
+    return "<h2>" + dataBR(e.data) + " · ADR-" + e.id + "</h2><h3 style='font-size:22px;margin:4px 0 10px'>" + esc(e.titulo) + "</h3>" +
+      "<p><strong>Por que:</strong> " + esc(e.contexto) + "</p><p style='margin-top:10px'><strong>O que mudou:</strong> " + esc(e.decisao) + "</p>" +
+      (e.consequencias.length ? "<ul>" + e.consequencias.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : "");
+  }
+  var box = document.getElementById("detalhe-evento");
+  document.getElementById("linha-eventos").innerHTML = E.map(function (e) {
+    return '<div class="evento" id="adr-' + e.id + '"><time datetime="' + e.data + '">' + dataBR(e.data) + '</time><span class="tag">' + e.tipo + '</span>' +
+      "<h3>" + esc(e.titulo) + "</h3><p>" + esc(e.contexto) + "</p></div>";
+  }).join("") || '<p class="vazio">Nenhuma decisão encontrada.</p>';
+  if (!window.Highcharts || !E.length) { document.getElementById("g-timeline").innerHTML = '<p class="vazio">Gráfico indisponível.</p>'; return; }
+  var cor = { "decisão": "#d4af37", "remoção": "#e36f5b", "incidente": "#c97bd6" };
+  Highcharts.chart("g-timeline", {
+    chart: { type: "timeline", inverted: false }, title: { text: null }, xAxis: { visible: false }, yAxis: { visible: false }, legend: { enabled: false },
+    tooltip: { formatter: function () { return "<b>" + dataBR(this.point.data) + "</b><br>" + esc(this.point.titulo); } },
+    plotOptions: { series: { cursor: "pointer", point: { events: { click: function () { box.innerHTML = detalhe(this.options); box.scrollIntoView({ behavior: "smooth", block: "nearest" }); } } } } },
+    series: [{ dataLabels: { allowOverlap: false, color: "#eaeaea", backgroundColor: "#14141e", borderColor: "#2a2a38", connectorColor: "#2a2a38",
+        style: { textOutline: "none", fontWeight: "400", fontSize: "12px" },
+        format: '<span style="color:{point.color}">●</span> <b>{point.label}</b><br>{point.description}' },
+      marker: { symbol: "circle", radius: 7 },
+      data: E.map(function (e) { return Object.assign({}, e, { name: e.titulo, label: dataBR(e.data).replace(/ de 2026$/, ""), description: e.titulo, color: cor[e.tipo] }); }) }]
+  });
+})();
+</script>
+
+</body>
+</html>

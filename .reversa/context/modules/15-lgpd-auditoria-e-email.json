@@ -1,0 +1,46 @@
+{
+  "name": "lgpd-auditoria-e-email",
+  "path": "src/auditoria.js",
+  "purpose": "Direitos do titular (exportar e excluir conta), retenção automática por jobs diários, trilhas de auditoria global e por empresa sem PII, e e-mail transacional via Resend",
+  "primary_files": ["src/auditoria.js", "src/auditoria-operacional.js", "src/email.js", "index.js", "src/servidor.js", "src/pedidos.js", "src/clientes.js"],
+  "functions": [
+    { "name": "registrar", "file": "src/auditoria.js", "params": ["evento", "slug", "detalhe"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "limparAntigos", "file": "src/auditoria.js", "params": ["meses"], "returns": "Promise<number>", "confidence": "confirmed" },
+    { "name": "registrar (operacional)", "file": "src/auditoria-operacional.js", "params": ["executor", "{empresaId,ator,evento,detalhe}"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "detalheSeguro", "file": "src/auditoria-operacional.js", "params": ["detalhe"], "returns": "obj", "confidence": "confirmed" },
+    { "name": "enviar", "file": "src/email.js", "params": ["{to,subject,html}"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "boasVindas", "file": "src/email.js", "params": ["to", "nome"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "resetSenha", "file": "src/email.js", "params": ["to", "link"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "avisoSeguranca", "file": "src/email.js", "params": ["to", "oQue"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "anonimizarAntigos", "file": "src/pedidos.js", "params": ["meses"], "returns": "Promise<number>", "confidence": "confirmed" },
+    { "name": "removerInativos", "file": "src/clientes.js", "params": ["meses"], "returns": "Promise<number>", "confidence": "confirmed" }
+  ],
+  "entities": [
+    { "name": "Auditoria", "fields": [
+      { "name": "evento", "type": "text", "required": true },
+      { "name": "slug", "type": "text", "required": false },
+      { "name": "detalhe", "type": "jsonb", "required": true },
+      { "name": "criado_em", "type": "timestamptz", "required": true }
+    ], "confidence": "confirmed" },
+    { "name": "AuditoriaOperacional", "fields": [
+      { "name": "empresa_id", "type": "uuid", "required": true },
+      { "name": "ator_tipo", "type": "dono|funcionario|sistema", "required": true },
+      { "name": "ator_id", "type": "text", "required": false },
+      { "name": "evento", "type": "text", "required": true },
+      { "name": "detalhe", "type": "jsonb", "required": true }
+    ], "confidence": "confirmed" }
+  ],
+  "business_rules": [
+    { "description": "Exclusão exige senha atual e EXCLUIR; cancela o Stripe antes e aborta se falhar", "location": "src/servidor.js:1906-1938", "confidence": "confirmed" },
+    { "description": "Exportação devolve empresa, assinatura, config, cardápio, pedidos e clientes", "location": "src/servidor.js:1873-1901", "confidence": "confirmed" },
+    { "description": "Pedidos anonimizados após 12 meses; clientes inativos apagados após 12 meses", "location": "index.js:44-71", "confidence": "confirmed" },
+    { "description": "Auditoria global com slug sem FK, retenção 24 meses, sem PII", "location": "src/auditoria.js; index.js:73-85", "confidence": "confirmed" },
+    { "description": "Auditoria operacional com lista branca de chaves", "location": "src/auditoria-operacional.js:2-9", "confidence": "confirmed" },
+    { "description": "E-mail vira no-op sem RESEND_API_KEY", "location": "src/email.js:9-15", "confidence": "confirmed" },
+    { "description": "Exportação não inclui caixa, mesas, estoque, financeiro, equipe", "location": "src/servidor.js:1877-1894", "confidence": "confirmed" },
+    { "description": "Histórico de estoque deve ser guardado por cinco anos (confirmado pelo dono em 2026-11-29); o código ainda apaga com 12 meses", "location": "index.js:116-129; PROGRESSO.md", "confidence": "confirmed" }
+  ],
+  "dependencies": ["autenticacao-e-empresas", "pedidos-e-clientes", "assinatura-e-planos", "bot-whatsapp", "infraestrutura"],
+  "algorithms": ["jobs diários escalonados no boot", "filtro de detalhe por lista branca"],
+  "complexity": "low"
+}

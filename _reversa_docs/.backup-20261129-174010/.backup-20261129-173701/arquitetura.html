@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arquitetura em 3D | Nymbus Pedidos</title>
+
+    <!-- Meta-tags do Reversa para auto-discovery -->
+    <meta name="reversa-category" content="diagram">
+    <meta name="reversa-template" content="arquitetura">
+    <meta name="reversa-source-md" content="">
+    <meta name="reversa-producer-agent" content="reversa-docs-mapper">
+    <meta name="reversa-generated-at" content="2026-11-29T20:03:36+00:00">
+    <meta name="reversa-schema-version" content="1">
+
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/site.css">
+    <script src="assets/vendor/three.min.js"></script>
+    <script src="assets/vendor/OrbitControls.js"></script>
+</head>
+<body data-style="premium" data-page="arquitetura">
+
+    <header class="reversa-doc-header">
+        <a class="reversa-doc-logo" href="index.html" aria-label="Início">
+            <span class="seal" aria-hidden="true"><!-- MINI_SEAL_SVG --></span>
+            <span class="project-name">Nymbus Pedidos</span>
+        </a>
+        <nav class="reversa-doc-nav" aria-label="Seções da documentação">
+            <!-- NAV_LINKS -->
+        </nav>
+        <div class="reversa-doc-toolbar">
+            <button type="button" class="theme-toggle" aria-label="Alternar tema">
+                <span class="theme-toggle-label">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="reversa-doc-main" role="main">
+        <div class="reversa-doc-payload">
+            <h1 class="reversa-doc-title">Arquitetura em 3D</h1>
+            
+<p class="lead">Cada prédio é um arquivo do sistema. Quanto mais alto, mais linhas de código. Os prédios ficam agrupados em bairros, um por área do negócio, e a cor mostra a qual área cada um pertence. Arraste para girar, role para aproximar e passe o mouse sobre um prédio para ver o nome.</p>
+<div class="kpis" id="kpis-3d"></div>
+<div class="palco" id="palco-3d">
+  <div class="carregando" id="carregando-3d">Montando a cidade...</div>
+  <div class="dica" id="dica-3d" role="status"></div>
+</div>
+<div class="legenda-areas" id="legenda-3d" aria-label="Áreas do sistema"></div>
+<details class="bloco"><summary>Como ler esta cidade</summary><div>
+<ul>
+<li><strong>Os três arranha-céus</strong> são o painel do restaurante (<code>public/app.js</code>), o servidor que recebe todas as chamadas (<code>src/servidor.js</code>) e o cardápio online. Eles concentram muita coisa num arquivo só, o que torna mudanças mais arriscadas.</li>
+<li><strong>Bairros com muitos prédios baixos</strong>, como Caixa e Estoque, são áreas onde a regra foi dividida em peças pequenas e testáveis.</li>
+<li><strong>A cor "Complexidade"</strong> (controle ao lado) pinta de vermelho os arquivos com mais decisões dentro, que são os que pedem mais cuidado numa alteração.</li>
+</ul></div></details>
+
+        </div>
+    </main>
+
+    <aside class="reversa-doc-sidebar" aria-label="Controles" data-page="arquitetura">
+        
+<h2 class="sidebar-titulo">Controles</h2>
+<label>Altura dos prédios
+  <input type="range" id="ctl-altura" min="0.3" max="3" step="0.1" value="1">
+</label>
+<label>Cor
+  <select id="ctl-cor"><option value="area">Por área</option><option value="complexidade">Por complexidade</option></select>
+</label>
+<label>Girar sozinho
+  <select id="ctl-girar"><option value="sim">Sim</option><option value="nao">Não</option></select>
+</label>
+
+    </aside>
+
+    <footer class="reversa-doc-footer">
+        <span class="reversa-doc-footer-text">
+            Gerado por Reversa em <time datetime="2026-11-29T20:03:36+00:00">29/11/2026 17:03</time>
+        </span>
+    </footer>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/nav.js"></script>
+    <script src="assets/js/sidebar.js"></script>
+    
+<script>
+(function () {
+  var palco = document.getElementById("palco-3d"), dica = document.getElementById("dica-3d");
+  var dados = (window.RV_DATA && window.RV_DATA.modules && window.RV_DATA.modules.modules) || [];
+  if (!window.THREE || !dados.length) { document.getElementById("carregando-3d").textContent = "Não foi possível montar a cidade (dados ou biblioteca ausentes)."; return; }
+  var totalLoc = dados.reduce(function (s, m) { return s + m.loc; }, 0);
+  var areas = {}; dados.forEach(function (m) { (areas[m.area] = areas[m.area] || []).push(m); });
+  var nomesAreas = Object.keys(areas).sort(function (a, b) { return areas[b].reduce(function(s,m){return s+m.loc},0) - areas[a].reduce(function(s,m){return s+m.loc},0); });
+  document.getElementById("kpis-3d").innerHTML =
+    '<div class="kpi"><strong>' + dados.length + '</strong><span>arquivos de código</span></div>' +
+    '<div class="kpi"><strong>' + totalLoc.toLocaleString("pt-BR") + '</strong><span>linhas de código</span></div>' +
+    '<div class="kpi"><strong>' + nomesAreas.length + '</strong><span>áreas do negócio</span></div>';
+
+  var cena = new THREE.Scene(); cena.fog = new THREE.Fog(0x0a0a14, 160, 420);
+  var cam = new THREE.PerspectiveCamera(45, palco.clientWidth / palco.clientHeight, 1, 2000);
+  var render = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  render.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); render.setSize(palco.clientWidth, palco.clientHeight);
+  palco.appendChild(render.domElement);
+  var ctl = new THREE.OrbitControls(cam, render.domElement); ctl.enableDamping = true; ctl.autoRotate = true; ctl.autoRotateSpeed = 0.5;
+  cena.add(new THREE.AmbientLight(0xffffff, 0.45));
+  var sol = new THREE.DirectionalLight(0xfff1c9, 0.9); sol.position.set(80, 160, 60); cena.add(sol);
+  var aro = new THREE.DirectionalLight(0x8fa7e6, 0.35); aro.position.set(-120, 60, -80); cena.add(aro);
+
+  // bairros em grade, prédios em grade dentro de cada bairro
+  var colunas = Math.ceil(Math.sqrt(nomesAreas.length)), passo = 2.6, folga = 6, predios = [], maxLoc = 1, maxCx = 1;
+  dados.forEach(function (m) { maxLoc = Math.max(maxLoc, m.loc); maxCx = Math.max(maxCx, m.complexity); });
+  var lados = nomesAreas.map(function (a) { return Math.ceil(Math.sqrt(areas[a].length)); });
+  var celula = Math.max.apply(null, lados) * passo + folga;
+  nomesAreas.forEach(function (a, i) {
+    var cx = (i % colunas - (colunas - 1) / 2) * celula, cz = (Math.floor(i / colunas) - (Math.ceil(nomesAreas.length / colunas) - 1) / 2) * celula;
+    var lado = lados[i], cor = new THREE.Color(areas[a][0].color);
+    var chao = new THREE.Mesh(new THREE.BoxGeometry(lado * passo + 2, 0.4, lado * passo + 2), new THREE.MeshStandardMaterial({ color: cor, transparent: true, opacity: 0.18 }));
+    chao.position.set(cx, -0.2, cz); cena.add(chao);
+    areas[a].sort(function (x, y) { return y.loc - x.loc; }).forEach(function (m, j) {
+      var h = Math.max(0.6, Math.sqrt(m.loc / maxLoc) * 60);
+      var mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(m.color), roughness: 0.55, metalness: 0.15, emissive: new THREE.Color(m.color), emissiveIntensity: 0.08 });
+      var b = new THREE.Mesh(new THREE.BoxGeometry(passo * 0.78, 1, passo * 0.78), mat);
+      b.scale.y = h; b.position.set(cx + (j % lado - (lado - 1) / 2) * passo, h / 2, cz + (Math.floor(j / lado) - (lado - 1) / 2) * passo);
+      b.userData = { m: m, h: h }; cena.add(b); predios.push(b);
+    });
+  });
+  var raio = celula * colunas * 0.9; cam.position.set(raio, raio * 0.75, raio); ctl.target.set(0, 8, 0);
+  document.getElementById("carregando-3d").remove();
+
+  function pintar(modo) {
+    predios.forEach(function (b) {
+      var m = b.userData.m, c;
+      if (modo === "complexidade") { var t = Math.min(1, m.complexity / Math.max(40, maxCx * 0.35)); c = new THREE.Color().setHSL(0.33 - 0.33 * t, 0.65, 0.5); }
+      else c = new THREE.Color(m.color);
+      b.material.color.copy(c); b.material.emissive.copy(c);
+    });
+  }
+  document.getElementById("ctl-cor").addEventListener("change", function (e) { pintar(e.target.value); });
+  document.getElementById("ctl-altura").addEventListener("input", function (e) {
+    var k = parseFloat(e.target.value); predios.forEach(function (b) { b.scale.y = b.userData.h * k; b.position.y = b.scale.y / 2; });
+  });
+  document.getElementById("ctl-girar").addEventListener("change", function (e) { ctl.autoRotate = e.target.value === "sim"; });
+
+  var leg = document.getElementById("legenda-3d");
+  leg.innerHTML = nomesAreas.map(function (a) { return '<span data-area="' + a + '"><i style="background:' + areas[a][0].color + '"></i>' + a + " (" + areas[a].length + ")</span>"; }).join("");
+  leg.addEventListener("click", function (e) {
+    var s = e.target.closest("span[data-area]"); if (!s) return; s.classList.toggle("apagada");
+    var off = s.classList.contains("apagada"); predios.forEach(function (b) { if (b.userData.m.area === s.dataset.area) b.visible = !off; });
+  });
+
+  var ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), sobre = null;
+  render.domElement.addEventListener("pointermove", function (e) {
+    var r = render.domElement.getBoundingClientRect(); mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1; mouse.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+    ray.setFromCamera(mouse, cam); var hit = ray.intersectObjects(predios.filter(function (b) { return b.visible; }))[0];
+    if (sobre && (!hit || hit.object !== sobre)) { sobre.material.emissiveIntensity = 0.08; sobre = null; }
+    if (hit) {
+      sobre = hit.object; sobre.material.emissiveIntensity = 0.6; var m = sobre.userData.m;
+      dica.innerHTML = "<strong>" + m.id + "</strong><br>" + m.area + "<br>" + m.loc.toLocaleString("pt-BR") + " linhas · complexidade " + m.complexity;
+      dica.style.display = "block"; dica.style.left = Math.min(r.width - 290, e.clientX - r.left + 14) + "px"; dica.style.top = (e.clientY - r.top + 14) + "px";
+    } else dica.style.display = "none";
+  });
+  render.domElement.addEventListener("pointerleave", function () { dica.style.display = "none"; });
+  window.addEventListener("resize", function () { cam.aspect = palco.clientWidth / palco.clientHeight; cam.updateProjectionMatrix(); render.setSize(palco.clientWidth, palco.clientHeight); });
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { ctl.autoRotate = false; document.getElementById("ctl-girar").value = "nao"; }
+  (function laco() { requestAnimationFrame(laco); ctl.update(); render.render(cena, cam); })();
+})();
+</script>
+
+</body>
+</html>

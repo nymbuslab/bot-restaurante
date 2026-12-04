@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Plano OPP-20261129-3k4x: pipeline de lançamento com baixa de estoque</title>
+<style>
+  :root { --bg:#14161a; --card:#1c1f25; --line:#2c313a; --txt:#e6e8eb; --mut:#9aa3ad; --ok:#4fb477; --warn:#d9a43a; --bad:#d9574a; --acc:#6aa7e8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  h2 { font-size:17px; margin:32px 0 10px; color:var(--acc); }
+  p.sub { color:var(--mut); margin:0 0 24px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px 18px; margin-bottom:14px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mut); font-weight:600; }
+  code, pre { font-family:ui-monospace, "Cascadia Code", Consolas, monospace; font-size:13px; }
+  pre { background:#0f1114; border:1px solid var(--line); border-radius:6px; padding:12px; overflow:auto; margin:8px 0; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:600; }
+  .ok { background:rgba(79,180,119,.15); color:var(--ok); }
+  .warn { background:rgba(217,164,58,.15); color:var(--warn); }
+  .bad { background:rgba(217,87,74,.15); color:var(--bad); }
+  ul li { margin-bottom:6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pipeline de lançamento com baixa de estoque</h1>
+  <p class="sub">OPP-20261129-3k4x · contexto rotas-servidor · verbo restructure · Fowler: <strong>Extract Function</strong> + <strong>Move Function</strong> (para <code>src/lancamento.js</code>) · depende da OPP 1 (aplicada em 2cdf761)</p>
+
+  <h2>Smell</h2>
+  <section>
+    <p>Toda venda do sistema passa por quatro cópias do mesmo fluxo. Os comentários do código mostram que bugs de estoque já foram corrigidos rota por rota (baixa pelo payload cru, validação antes do recálculo), que é o sintoma clássico da duplicação.</p>
+    <table>
+      <tr><th>Rota</th><th>Passo 1: recálculo + teto</th><th>Passo 2: estoque antes</th><th>Passo 3: baixa + grava + amarra</th><th>Corrida (ESTOQUE)</th></tr>
+      <tr><td><code>POST /api/c/:slug/pedido</code></td><td><code>cardapioWeb.recalcularItens</code> (lança → 409), carrinho vazio, só-no-local no meio</td><td><strong>400</strong></td><td>sim</td><td>409</td></tr>
+      <tr><td><code>POST /api/pdv/vender</code> (exceto Balcão)</td><td><code>pdv.recalcularVenda</code></td><td>409</td><td>sim</td><td>409</td></tr>
+      <tr><td><code>acrescentarItensPedido</code></td><td><code>pdv.recalcularVenda</code></td><td>409</td><td>sim</td><td>409</td></tr>
+      <tr><td><code>POST /api/mesas/:id/pedido</code></td><td><code>pdv.recalcularVenda</code></td><td>409</td><td>sim</td><td><strong>400</strong></td></tr>
+    </table>
+    <p>Os passos 1 e 2 do cardápio web são diferentes de verdade (outra função de recálculo, outra ordem, outro status), então o web só usa o passo 3.</p>
+  </section>
+
+  <h2>Novo módulo src/lancamento.js</h2>
+  <section>
+<pre>// Passos 1 e 2 das rotas internas (PDV, comanda, mesa). Pode lançar, como
+// recalcularVenda já lança hoje: o catch de cada rota continua tratando.
+function prepararRodada(cardapio, itensPayload) {
+  const r = pdv.recalcularVenda(cardapio, itensPayload);
+  if (r.excedentes.length) return { erro: { status: 400, mensagem: cardapioWeb.mensagemExcedente(r.excedentes) } };
+  const est = estoque.validarEstoque(cardapio, r.itens);
+  if (!est.ok) return { erro: { status: 409, mensagem: est.erro } };
+  return { itens: r.itens, subtotal: r.subtotal };
+}
+
+// Passo 3 das quatro rotas. `gravar(client)` devolve { id, numero }.
+async function gravarComBaixa(dir, itens, gravar) {
+  const { registro, cardapio } = await db.comTransacao(async (client) => {
+    const baixa = await store.baixarEstoqueTx(client, dir, itens);
+    const registro = await gravar(client);
+    await store.amarrarPedidoTx(client, baixa.movimentoIds, registro.id, registro.numero);
+    return { registro, cardapio: baixa.cardapio };
+  });
+  store.sincronizarCardapio(dir, cardapio); // só depois do COMMIT, como hoje
+  return registro;
+}</pre>
+    <p>Nenhum dos dois decide a resposta HTTP. O <code>e.code === "ESTOQUE"</code> continua sendo convertido em 409 no catch de cada rota, e a mesa continua sem essa conversão (400). O status de <code>prepararRodada</code> vem do jeito que é hoje nas três rotas que o usam.</p>
+  </section>
+
+  <h2>Sequência em passos pequenos</h2>
+  <section>
+    <table>
+      <tr><th>Passo</th><th>O que muda</th><th>Rede</th></tr>
+      <tr><td>CHG-001</td><td>Caracterização HTTP dos status que hoje divergem: web com estoque insuficiente → 400; mesa com estoque insuficiente → 409; PDV e mesa acima do teto de 99 → 400; nenhum deles mexe no saldo</td><td>novo <code>test/integracao/lancamento-status.test.js</code>, rodado verde no código ATUAL antes de qualquer mudança</td></tr>
+      <tr><td>CHG-002</td><td>Cria <code>src/lancamento.js</code> + testes unitários (ordem baixa → gravar → amarrar → commit → sincronizar; ESTOQUE relançado sem sincronizar; erro de <code>gravar</code> não sincroniza; os dois retornos de erro de <code>prepararRodada</code>)</td><td>novo <code>test/lancamento.test.js</code></td></tr>
+      <tr><td>CHG-003</td><td>As quatro rotas passam a chamar os helpers</td><td><code>npm test</code> + <code>npm run test:ci</code> + <code>npm run test:integracao</code> completa (113 + os novos)</td></tr>
+    </table>
+  </section>
+
+  <h2>Fica de fora</h2>
+  <section>
+    <ul>
+      <li><code>caixa.venderLocal</code> (Balcão): a baixa fica dentro de uma transação maior, que trava o caixa e lança os movimentos. Encaixar no helper exigiria outro formato. Pode ser uma oportunidade própria.</li>
+      <li>Unificar os status 400/409 entre as rotas: muda o que a API responde, então fica no <code>/reversa-debugger</code>.</li>
+      <li>A via da cozinha depois do lançamento é a OPP 4.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

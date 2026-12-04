@@ -1,0 +1,71 @@
+{
+  "name": "cardapio",
+  "path": "src/store.js",
+  "purpose": "Config e cardápio do tenant em jsonb na linha empresas com cache em memória; normalização no servidor; regras puras dual-mode de grupos de opções, variações, horário e formas de pagamento",
+  "primary_files": ["src/store.js", "src/validacao.js", "src/assets.js", "public/grupos.js", "public/variacoes.js", "public/horario.js", "public/pagamentos.js", "public/texto.js", "scripts/converter-complementos.js"],
+  "functions": [
+    { "name": "ensure", "file": "src/store.js", "params": ["dir"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "getConfig|getCardapio", "file": "src/store.js", "params": ["dir"], "returns": "object (síncrono, lança com cache frio)", "confidence": "confirmed" },
+    { "name": "setConfig", "file": "src/store.js", "params": ["dir", "dados"], "returns": "Promise<object>", "confidence": "confirmed" },
+    { "name": "setCardapio", "file": "src/store.js", "params": ["dir", "dados"], "returns": "Promise<object>", "confidence": "confirmed" },
+    { "name": "normalizarConteudoCardapio", "file": "src/servidor.js", "params": ["cardapio"], "returns": "object", "confidence": "confirmed" },
+    { "name": "normalizarConfigServidor", "file": "src/servidor.js", "params": ["body"], "returns": "void (muta)", "confidence": "confirmed" },
+    { "name": "validarConfig|validarCardapio", "file": "src/validacao.js", "params": ["body"], "returns": "string|null", "confidence": "confirmed" },
+    { "name": "tipoImagemPorAssinatura", "file": "src/validacao.js", "params": ["buf"], "returns": "{ext,mime}|null", "confidence": "confirmed" },
+    { "name": "normalizarBiblioteca", "file": "public/grupos.js", "params": ["lista"], "returns": "Grupo[]", "confidence": "confirmed" },
+    { "name": "resolverGrupos", "file": "public/grupos.js", "params": ["item", "biblioteca"], "returns": "GrupoResolvido[]", "confidence": "confirmed" },
+    { "name": "avaliarEscolhas", "file": "public/grupos.js", "params": ["resolvidos", "escolhas"], "returns": "{valido,pendencias,addUnit,composicao,opcionais}", "confidence": "confirmed" },
+    { "name": "converterCardapio", "file": "public/grupos.js", "params": ["cardapio", "novoId"], "returns": "{grupos,categorias,itens,criados,reusados,sufixados}", "confidence": "confirmed" },
+    { "name": "avaliarVariacoes", "file": "public/variacoes.js", "params": ["item", "escolhas"], "returns": "{valido,selecoes,pendencias,addUnit}", "confidence": "confirmed" },
+    { "name": "abertoAgora", "file": "public/horario.js", "params": ["config", "agora?"], "returns": "boolean", "confidence": "confirmed" },
+    { "name": "proximaAbertura|textoHorario", "file": "public/horario.js", "params": ["config|horarios", "agora?"], "returns": "string", "confidence": "confirmed" },
+    { "name": "normalizarFormasPagamento", "file": "public/pagamentos.js", "params": ["lista"], "returns": "string[]", "confidence": "confirmed" }
+  ],
+  "entities": [
+    { "name": "Cardapio", "fields": [
+      { "name": "categorias", "type": "Categoria[]", "required": true },
+      { "name": "grupos", "type": "Grupo[]", "required": false }
+    ], "confidence": "confirmed" },
+    { "name": "ItemCardapio", "fields": [
+      { "name": "id", "type": "number", "required": true },
+      { "name": "nome", "type": "string", "required": true },
+      { "name": "preco", "type": "number", "required": true },
+      { "name": "unidade", "type": "un|kg", "required": false },
+      { "name": "disponivel", "type": "boolean", "required": false },
+      { "name": "estoque", "type": "number", "required": false },
+      { "name": "estoqueMinimo", "type": "number", "required": false },
+      { "name": "variacoes", "type": "Variacao[]", "required": false },
+      { "name": "grupos", "type": "VinculoGrupo[]", "required": false }
+    ], "confidence": "confirmed" },
+    { "name": "Grupo", "fields": [
+      { "name": "id", "type": "string", "required": true },
+      { "name": "nome", "type": "string", "required": true },
+      { "name": "tipo", "type": "composicao|complemento", "required": true },
+      { "name": "padrao", "type": "{obrigatorio,min,max}", "required": true },
+      { "name": "opcoes", "type": "{id,nome,preco}[]", "required": true }
+    ], "confidence": "confirmed" },
+    { "name": "Variacao", "fields": [
+      { "name": "id", "type": "string", "required": true },
+      { "name": "nome", "type": "string", "required": true },
+      { "name": "preco", "type": "number", "required": true },
+      { "name": "estoque", "type": "number", "required": false },
+      { "name": "estoqueMinimo", "type": "number", "required": false }
+    ], "confidence": "confirmed" }
+  ],
+  "business_rules": [
+    { "description": "Cardápio salvo preserva saldos do banco em itens não editados (venda concorrente não é desfeita)", "location": "src/store.js:74", "confidence": "confirmed" },
+    { "description": "Diff de estoque ao salvar cardápio vira movimento de ajuste", "location": "src/store.js:76-77", "confidence": "confirmed" },
+    { "description": "Item com variações não tem estoque próprio; variações sem id ganham id", "location": "src/servidor.js:1968-1976", "confidence": "confirmed" },
+    { "description": "Campos legados composicao/opcionais do item são apagados ao salvar", "location": "src/servidor.js:1982-1983", "confidence": "confirmed" },
+    { "description": "Formas de pagamento restritas a Dinheiro, PIX, Cartão de Crédito e Cartão de Débito", "location": "public/pagamentos.js:18", "confidence": "confirmed" },
+    { "description": "Frete raio/bairro sem Plano Completo vira fixo", "location": "src/servidor.js:1793-1797", "confidence": "confirmed" },
+    { "description": "Composição sem preço e 1 por opção; complemento pago com qtd até 99", "location": "public/grupos.js:82,152", "confidence": "confirmed" },
+    { "description": "Regra do vínculo do item vence o padrão do grupo", "location": "public/grupos.js:102-103", "confidence": "confirmed" },
+    { "description": "Horário sempre em America/Sao_Paulo; fechar 00:00 = meia-noite do fim do dia", "location": "public/horario.js:34-54", "confidence": "confirmed" },
+    { "description": "Imagem até 2MB e validada por magic bytes", "location": "src/servidor.js:2471-2490", "confidence": "confirmed" },
+    { "description": "Limites de payload: config 256KB, cardápio 512KB, 200 categorias, 500 itens, 100 variações", "location": "src/validacao.js:10-14", "confidence": "confirmed" }
+  ],
+  "dependencies": ["estoque-e-insumos", "frete-e-endereco", "autenticacao-e-empresas", "pedidos-e-clientes"],
+  "algorithms": ["preservarSaldos + diffEstoque", "resolução e avaliação de grupos", "conversão legado para biblioteca com dedupe", "janela de horário que vira a noite"],
+  "complexity": "high"
+}

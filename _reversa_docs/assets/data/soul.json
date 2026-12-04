@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "fonte": "domain.md",
+  "sections": {
+    "Propósito": "SaaS multi-tenant de gestão para restaurantes pequenos e médios no Brasil. Cada restaurante (tenant) recebe pedidos online por um cardápio web divulgado pelo bot de WhatsApp, vende no balcão e no salão (PDV, comandas, mesas), controla o caixa do turno e o estoque de produto, e paga uma assinatura mensal sem comissão por pedido."
+  },
+  "concepts": [
+    {
+      "term": "Tenant / empresa",
+      "definition": "um restaurante. Linha em empresas, identificado pelo slug",
+      "slug": "tenant-empresa"
+    },
+    {
+      "term": "Slug",
+      "definition": "chave do tenant gerada do nome (minúsculas, sem acento, -, até 30, sufixo -2, -3 se repetir). Aparece na URL pública /c/:slug",
+      "slug": "slug"
+    },
+    {
+      "term": "tenantDir",
+      "definition": "data/tenants/{slug}: só uma chave, nada é gravado em disco (herança da era em arquivo)",
+      "slug": "tenantdir"
+    },
+    {
+      "term": "Plano",
+      "definition": "essencial (R$ 79) ou completo (R$ 99)",
+      "slug": "plano"
+    },
+    {
+      "term": "Acesso liberado",
+      "definition": "tenant ativo e assinatura em trialing, active ou cortesia",
+      "slug": "acesso-liberado"
+    },
+    {
+      "term": "Cortesia",
+      "definition": "acesso gratuito dado pelo master; o Stripe fica pausado e o webhook não sobrescreve",
+      "slug": "cortesia"
+    },
+    {
+      "term": "Suspensão",
+      "definition": "ativo = false, decidida pelo master; não entra nem com assinatura paga",
+      "slug": "suspens-o"
+    },
+    {
+      "term": "Porteiro (gate)",
+      "definition": "função que libera um recurso: temFreteRaio, temCaixa, temPdv, temImpressao (todas = acesso liberado + Plano Completo)",
+      "slug": "porteiro-gate"
+    },
+    {
+      "term": "Cardápio",
+      "definition": "jsonb na linha da empresa: categorias, itens, variações, biblioteca de grupos",
+      "slug": "card-pio"
+    },
+    {
+      "term": "Item",
+      "definition": "produto vendável; unidade un ou kg; pode ser disponivel, arquivado, apenasLocal, destaque, cozinha",
+      "slug": "item"
+    },
+    {
+      "term": "Variação",
+      "definition": "opção de tamanho/sabor com preço próprio e estoque próprio (sempre un)",
+      "slug": "varia-o"
+    },
+    {
+      "term": "Grupo (biblioteca)",
+      "definition": "lista reutilizável de opções. Composição (o que vai no prato, sem preço) ou complemento (acréscimo pago, com quantidade)",
+      "slug": "grupo-biblioteca"
+    },
+    {
+      "term": "Vínculo",
+      "definition": "item.grupos[]: liga o item a um grupo e pode sobrescrever a regra (obrigatório, mín, máx)",
+      "slug": "v-nculo"
+    },
+    {
+      "term": "Apenas local",
+      "definition": "item que só se vende no balcão/salão; recusado na entrega",
+      "slug": "apenas-local"
+    },
+    {
+      "term": "Pesado no balcão",
+      "definition": "item kg: aparece no cardápio web mas só é vendido no PDV",
+      "slug": "pesado-no-balc-o"
+    },
+    {
+      "term": "Pedido",
+      "definition": "registro único para todos os canais em pedidos, com itens em jsonb",
+      "slug": "pedido"
+    },
+    {
+      "term": "Origem / canal",
+      "definition": "web (cardápio web, exibido como \"WhatsApp\"), pdv (Balcão), mesa",
+      "slug": "origem-canal"
+    },
+    {
+      "term": "Tipo de entrega / tipo de venda",
+      "definition": "Entrega, Retirada (web e PDV), Balcão, Comanda (só PDV)",
+      "slug": "tipo-de-entrega-tipo-de-venda"
+    },
+    {
+      "term": "A receber",
+      "definition": "pedido com recebido_em IS NULL e não cancelado",
+      "slug": "a-receber"
+    },
+    {
+      "term": "Receber",
+      "definition": "registrar o pagamento de um pedido no caixa aberto; nasce na aba Pedidos",
+      "slug": "receber"
+    },
+    {
+      "term": "Comanda (PDV)",
+      "definition": "pedido origem='pdv', tipo_entrega='Comanda', aberto a receber, que aceita acréscimos",
+      "slug": "comanda-pdv"
+    },
+    {
+      "term": "Mesa",
+      "definition": "mesa física do salão com sessão (abertura, rodadas, taxa de serviço, pagamento)",
+      "slug": "mesa"
+    },
+    {
+      "term": "Sessão da mesa",
+      "definition": "tudo que foi lançado desde aberta_em; a mesma mesa atende clientes diferentes no dia",
+      "slug": "sess-o-da-mesa"
+    },
+    {
+      "term": "Rodada",
+      "definition": "lançamento de itens numa mesa; acumula no pedido aberto da sessão (*open check*)",
+      "slug": "rodada"
+    },
+    {
+      "term": "Pré-conta",
+      "definition": "impresso não fiscal com o consumo, antes de pagar",
+      "slug": "pr-conta"
+    },
+    {
+      "term": "Caixa (turno)",
+      "definition": "abertura com fundo de troco, movimentos, fechamento com conferência",
+      "slug": "caixa-turno"
+    },
+    {
+      "term": "Caixa vencido",
+      "definition": "caixa ainda aberto de um dia anterior (fuso BR). Calculado, não é status",
+      "slug": "caixa-vencido"
+    },
+    {
+      "term": "Fundo de troco",
+      "definition": "dinheiro na gaveta na abertura",
+      "slug": "fundo-de-troco"
+    },
+    {
+      "term": "Sangria / suprimento",
+      "definition": "retirada / reforço de dinheiro na gaveta",
+      "slug": "sangria-suprimento"
+    },
+    {
+      "term": "Estorno",
+      "definition": "desfaz um recebimento errado; o pedido volta a \"a receber\"",
+      "slug": "estorno"
+    },
+    {
+      "term": "Cancelamento (de pago)",
+      "definition": "desistência de pedido já pago; devolve estoque e o pedido vira cancelado",
+      "slug": "cancelamento-de-pago"
+    },
+    {
+      "term": "Conferência",
+      "definition": "contagem por forma de pagamento no fechamento: esperado × contado × diferença",
+      "slug": "confer-ncia"
+    },
+    {
+      "term": "Veredito",
+      "definition": "CONFERIDO, SOBROU, FALTOU no relatório do fechamento",
+      "slug": "veredito"
+    },
+    {
+      "term": "Split",
+      "definition": "pagamento dividido entre formas",
+      "slug": "split"
+    },
+    {
+      "term": "Frete fixo / raio / bairro",
+      "definition": "três modos de taxa de entrega; raio e bairro só no Completo",
+      "slug": "frete-fixo-raio-bairro"
+    },
+    {
+      "term": "Faixa",
+      "definition": "intervalo {ini, fim, valor} em km (raio) ou {nome, valor} (bairro)",
+      "slug": "faixa"
+    },
+    {
+      "term": "Fora da área",
+      "definition": "política quando o endereço não casa: retirada (oferece retirar) ou bloqueia",
+      "slug": "fora-da-rea"
+    },
+    {
+      "term": "Alvo (catálogo)",
+      "definition": "registro relacional de cada coisa que pode ter código, fornecedor ou saldo: produto sem variação ou cada variação",
+      "slug": "alvo-cat-logo"
+    },
+    {
+      "term": "Movimento de estoque",
+      "definition": "venda, devolucao, entrada, perda, contagem, ajuste",
+      "slug": "movimento-de-estoque"
+    },
+    {
+      "term": "Insumo / ficha técnica",
+      "definition": "ingrediente e receita do produto. Existem no schema e em código puro, mas nenhuma venda os consome",
+      "slug": "insumo-ficha-t-cnica"
+    },
+    {
+      "term": "Conta financeira",
+      "definition": "geral, banco, caixinha, fornecedor; razão imutável, separada do caixa do PDV",
+      "slug": "conta-financeira"
+    },
+    {
+      "term": "Fila de impressão",
+      "definition": "impressao_fila, trabalhos com o texto pronto das vias, consumidos pelo agente",
+      "slug": "fila-de-impress-o"
+    },
+    {
+      "term": "Via",
+      "definition": "texto de 48 colunas de um impresso: cozinha, cupom, comanda, pré-conta, comprovante, relatório",
+      "slug": "via"
+    },
+    {
+      "term": "Claim",
+      "definition": "reserva atômica de 30 s de um trabalho de impressão por uma sessão do agente",
+      "slug": "claim"
+    },
+    {
+      "term": "Avisar cliente",
+      "definition": "mensagem de \"pedido pronto\" (entrega ou retirada) pelo WhatsApp, carimba avisado_em",
+      "slug": "avisar-cliente"
+    },
+    {
+      "term": "Atendente",
+      "definition": "estado da conversa em que o bot fica em silêncio para um humano responder",
+      "slug": "atendente"
+    }
+  ]
+}

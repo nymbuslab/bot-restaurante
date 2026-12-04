@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fornecedores e financeiro | Nymbus Pedidos</title>
+
+    <!-- Meta-tags do Reversa para auto-discovery -->
+    <meta name="reversa-category" content="diagram">
+    <meta name="reversa-template" content="feature">
+    <meta name="reversa-source-md" content="../../_reversa_sdd/fornecedores-e-financeiro/requirements.md">
+    <meta name="reversa-producer-agent" content="reversa-docs-storyteller">
+    <meta name="reversa-generated-at" content="2026-11-29T20:35:03+00:00">
+    <meta name="reversa-schema-version" content="1">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/site.css">
+    
+</head>
+<body class="sem-sidebar" data-style="premium" data-page="feature-fornecedores-e-financeiro">
+
+    <header class="reversa-doc-header">
+        <a class="reversa-doc-logo" href="../index.html" aria-label="Início">
+            <span class="seal" aria-hidden="true"><!-- MINI_SEAL_SVG --></span>
+            <span class="project-name">Nymbus Pedidos</span>
+        </a>
+        <nav class="reversa-doc-nav" aria-label="Seções da documentação">
+            <!-- NAV_LINKS -->
+        </nav>
+        <div class="reversa-doc-toolbar">
+            <button type="button" class="theme-toggle" aria-label="Alternar tema">
+                <span class="theme-toggle-label">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="reversa-doc-main" role="main">
+        <div class="reversa-doc-payload">
+            <h1 class="reversa-doc-title">Fornecedores e financeiro</h1>
+            <p class="kicker" style="font-family:var(--reversa-font-heading);text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--reversa-accent)">Plano Completo (ainda sem tela)</p>
+<section class="tldr"><h2>Em poucas palavras</h2><p>Fundação do ERP (Sprints 01 a 04 do programa de estoque e custos): registro-ponte relacional do catálogo, cadastro de fornecedores com identificadores e vínculos, e financeiro com razão imutável separado do caixa do PDV. Em produção <strong>sem tela</strong>, só API. Plano Completo (<code>temPdv</code>). <span class="conf c-verde" title="Confirmado no código">●</span></p></section>
+<div class="legenda-conf"><span><span class="conf c-verde">●</span> confirmado no código</span><span><span class="conf c-amarelo">●</span> deduzido, pode estar errado</span><span><span class="conf c-vermelho">●</span> lacuna, precisa de decisão</span></div>
+<section class="prosa"><h2>O que esta área faz</h2><ul><li>Manter um alvo relacional por produto sem variação e por variação <span class="conf c-verde" title="Confirmado no código">●</span></li><li>CRUD de fornecedores com arquivamento, vínculos e códigos <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Código interno e GTIN por alvo <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Contas financeiras, movimentos, transferências, estornos e conciliação <span class="conf c-verde" title="Confirmado no código">●</span></li></ul></section>
+<section class="alertas prosa"><h3>Pontos de atenção</h3><p>Esta área aparece em 1 das correções pendentes registradas na extração (nº 9).</p><ul><li><span class="conf c-amarelo" title="Inferido">●</span> Estorno duplicado concorrente; tipo livre no movimento avulso (correção nº 9, antes da tela).</li><li><span class="conf c-amarelo" title="Inferido">●</span> Alvos órfãos acumulam.</li></ul></section>
+<h2 style="margin-top:36px">Especificação completa</h2>
+<details class="bloco" open><summary>Regras e requisitos</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>Fundação do ERP (Sprints 01 a 04 do programa de estoque e custos): registro-ponte relacional do catálogo, cadastro de fornecedores com identificadores e vínculos, e financeiro com razão imutável separado do caixa do PDV. Em produção <strong>sem tela</strong>, só API. Plano Completo (<code>temPdv</code>). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Manter um alvo relacional por produto sem variação e por variação <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">CRUD de fornecedores com arquivamento, vínculos e códigos <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Código interno e GTIN por alvo <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Contas financeiras, movimentos, transferências, estornos e conciliação <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class="">Alvo: produto sem variações → <code>produto</code>; com variações → um <code>variacao</code> por opção (o pai não vira alvo) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Sincronização <strong>só aditiva</strong>, dentro da transação de <code>setCardapio</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Fornecedor nasce só com nome; documento só dígitos, <code>cnpj</code> se &gt; 11 dígitos, senão <code>cpf</code>; documento único entre ativos <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Atualização faz merge campo a campo; arquivar é soft delete <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Vínculo <code>(empresa, fornecedor, alvo)</code> único com <code>codigo_fornecedor</code>; sugestão = fornecedores ativos já vinculados ao alvo <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Código interno e GTIN únicos por empresa <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">FKs compostas <code>(empresa_id, id)</code> impedem cruzar tenants <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Conta: <code>geral</code>, <code>banco</code>, <code>caixinha</code>, <code>fornecedor</code>; nasce com saldo 0 e o saldo inicial vira <code>implantacao</code> na mesma transação; arquivada não aceita movimento <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Saldo na coluna, atualizado com a conta <code>FOR UPDATE</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Razão imutável; estorno é linha nova de sinal oposto com <code>estorno_de</code>; estorno de estorno e segundo estorno recusados (<code>ESTORNO_DUPLICADO</code>, 409) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Transferência: débito + crédito na mesma transação, contas travadas em ordem crescente de id, par ligado por <code>vinculo_id</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Conciliação só mexe em metadado <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Ator gravado em cada movimento; criação de conta, transferência e estorno vão para <code>auditoria_operacional</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Erros de negócio com <code>.codigo</code>: 404, 409, 400; 500 genérico <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Estorno concorrente duplica (sem índice único em <code>estorno_de</code>); tipo do movimento avulso vem do cliente (correção pendente nº 9).</li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Sincronizar alvos</td><td>Must</td><td>produto novo vira alvo; removido continua</td></tr><tr><td>RF-02</td><td>CRUD de fornecedor</td><td>Must</td><td>documento duplicado entre ativos → 409</td></tr><tr><td>RF-03</td><td>Vínculos e sugestões</td><td>Should</td><td>sugestão ignora arquivado</td></tr><tr><td>RF-04</td><td>Identificadores</td><td>Should</td><td>GTIN repetido → 409</td></tr><tr><td>RF-05</td><td>Contas e saldo inicial</td><td>Must</td><td>saldo = implantação</td></tr><tr><td>RF-06</td><td>Movimento avulso</td><td>Must</td><td>restringir a <code>pagamento</code> (decidido como correção)</td></tr><tr><td>RF-07</td><td>Transferência</td><td>Must</td><td>soma dos saldos não muda</td></tr><tr><td>RF-08</td><td>Estorno</td><td>Must</td><td>segundo estorno → 409, inclusive em corrida</td></tr><tr><td>RF-09</td><td>Conciliação</td><td>Could</td><td>não altera valor</td></tr></tbody></table></div>
+<h3>Requisitos Não Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Requisito inferido</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Consistência</td><td>trava de conta e ordem de travamento anti-deadlock</td><td><code>src/financeiro-db.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Segurança</td><td>FKs compostas por tenant</td><td>migrações <code>20260916*</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Escalabilidade</td><td>um INSERT por alvo a cada salvamento do cardápio</td><td><code>catalogo-alvos-db.sincronizarTx</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado as contas A (100,00) e B (0,00)
+Quando transfiro 40,00 de A para B
+Então A fica 60,00, B fica 40,00 e os dois movimentos têm o mesmo vinculo_id
+
+Dado um movimento já estornado
+Quando peço um novo estorno dele
+Então recebo 409 ESTORNO_DUPLICADO
+
+Dado um fornecedor da empresa X
+Quando a empresa Y tenta vinculá-lo a um alvo seu
+Então o banco rejeita pela FK composta</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>Alvos</td><td>Must</td><td>chamado em todo salvamento do cardápio</td></tr><tr><td>Financeiro e fornecedores</td><td>Should</td><td>sem tela; fundação</td></tr><tr><td>Conciliação</td><td>Could</td><td>metadado</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/catalogo-alvos-db.js</code></td><td><code>sincronizarTx</code>, <code>buscarId</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/fornecedores-db.js</code></td><td><code>criar</code>, <code>atualizar</code>, <code>arquivar</code>, <code>vincularAlvo</code>, <code>desvincularAlvo</code>, <code>sugestoesParaAlvo</code>, <code>definirIdentificadores</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/financeiro-db.js</code></td><td>contas, <code>registrarMovimentoTx</code>, <code>transferir</code>, <code>estornar</code>, <code>conciliar</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/auditoria-operacional.js</code></td><td><code>registrar</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/servidor.js:2236-2465</code></td><td>rotas</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>docs/estoque-e-custos/</code></td><td>plano e decisões D-16..D-18</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div></div></details>
+<details class="bloco"><summary>Como funciona por dentro</summary><div class="prosa"><h3>Interface</h3>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Caminho</th><th>Permissão</th></tr></thead><tbody><tr><td>GET, POST</td><td><code>/api/fornecedores</code></td><td><code>fornecedores.gerenciar</code></td></tr><tr><td>GET, PUT</td><td><code>/api/fornecedores/:id</code></td><td><code>fornecedores.gerenciar</code></td></tr><tr><td>POST</td><td><code>/api/fornecedores/:id/arquivar</code></td><td><code>fornecedores.gerenciar</code></td></tr><tr><td>POST, DELETE</td><td><code>/api/fornecedores/:id/vincular</code></td><td><code>fornecedores.gerenciar</code></td></tr><tr><td>GET</td><td><code>/api/fornecedores/sugestoes</code></td><td><code>fornecedores.gerenciar</code></td></tr><tr><td>GET, PUT</td><td><code>/api/catalogo/identificadores</code></td><td><code>fornecedores.gerenciar</code></td></tr><tr><td>GET, POST</td><td><code>/api/financeiro/contas</code></td><td><code>financeiro.ver</code> / <code>financeiro.gerenciar</code></td></tr><tr><td>GET</td><td><code>/api/financeiro/contas/:id</code>, <code>/:id/movimentos</code></td><td><code>financeiro.ver</code></td></tr><tr><td>POST</td><td><code>/api/financeiro/contas/:id/arquivar</code>, <code>/:id/movimentos</code></td><td><code>financeiro.gerenciar</code></td></tr><tr><td>POST</td><td><code>/api/financeiro/transferencias</code></td><td><code>financeiro.gerenciar</code></td></tr><tr><td>POST</td><td><code>/api/financeiro/movimentos/:id/estornar</code>, <code>/:id/conciliar</code></td><td><code>financeiro.gerenciar</code></td></tr></tbody></table></div>
+<p>Todas com <code>exigePdv</code>. Alvo identificado por <code>{tipo, produtoId, variacaoId?}</code>; ausente → <code>ALVO_NAO_ENCONTRADO</code> (404). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Fluxo Principal (transferência)</h3>
+<ol><li class="">Valida contas distintas, valor &gt; 0.</li><li class=""><code>BEGIN</code> → trava as duas contas em ordem crescente de id (<code>FOR UPDATE</code>) → nenhuma arquivada.</li><li class="">INSERT débito (<code>transferencia_debito</code>, valor negativo, <code>saldo_depois</code>) → <code>vinculo_id = id</code> do débito (self-link).</li><li class="">INSERT crédito (<code>transferencia_credito</code>, <code>vinculo_id</code> = débito).</li><li class="">UPDATE dos dois saldos → <code>auditoria_operacional</code> → <code>COMMIT</code>.</li></ol>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Estorno:</strong> confere "já estornado" (hoje <strong>fora</strong> da transação <span class="conf c-amarelo" title="Inferido">●</span>) → <code>registrarMovimentoTx</code> com valor oposto e <code>estorno_de</code> → auditoria.</li><li class=""><strong>Criar conta com saldo inicial:</strong> INSERT conta (saldo 0) + movimento <code>implantacao</code> na mesma transação.</li></ul>
+<h3>Dependências</h3>
+<p>Postgres, <code>auditoria-operacional</code>, <code>store.setCardapio</code> (chama <code>sincronizarTx</code>). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Financeiro separado do caixa</td><td>D-16; ADR-017</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Razão imutável</td><td>D-17</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Conciliação só metadado</td><td>D-18</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Alvos aditivos</td><td><code>catalogo-alvos-db.js</code>; D-02/D-26</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p>Tabelas <code>catalogo_alvos</code>, <code>catalogo_identificadores</code>, <code>fornecedores</code>, <code>fornecedor_alvos</code>, <code>contas_financeiras</code>, <code>financeiro_movimentos</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p><code>auditoria_operacional</code> com lista branca de chaves. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Estorno duplicado concorrente; tipo livre no movimento avulso (correção nº 9, antes da tela).</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Alvos órfãos acumulam.</li></ul></div></details>
+<details class="bloco"><summary>Tarefas para reconstruir ou corrigir</summary><div class="prosa"><h3>Pré-requisitos</h3>
+<ul><li class=""><span class="cb">☐</span> Migrações <code>20260916100000_catalogo_alvos</code>, <code>20260916110000_fornecedores</code>, <code>20260916120000_financeiro</code></li></ul>
+<h3>Tarefas</h3>
+<ul><li class=""><span class="cb">☐</span> T-01, <code>sincronizarTx</code> aditivo dentro de <code>setCardapio</code></li><li class="sub">Origem no legado: <code>src/catalogo-alvos-db.js</code></li><li class="sub">Critério de pronto: remover produto do cardápio não apaga o alvo</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-02, Fornecedores (CRUD, arquivar, vínculos, sugestões, identificadores)</li><li class="sub">Origem no legado: <code>src/fornecedores-db.js</code>; rotas <code>src/servidor.js:2236-2360</code></li><li class="sub">Critério de pronto: erros mapeados 404/409/400</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-03, Contas com implantação e arquivamento</li><li class="sub">Origem no legado: <code>src/financeiro-db.js</code></li><li class="sub">Critério de pronto: saldo inicial não duplica</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-04, <code>registrarMovimentoTx</code>, transferência e conciliação</li><li class="sub">Origem no legado: <code>src/financeiro-db.js</code></li><li class="sub">Critério de pronto: transferências cruzadas A→B e B→A simultâneas não travam</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-05, Estorno com checagem dentro da transação e índice único em <code>estorno_de</code></li><li class="sub">Origem no legado: <code>src/financeiro-db.js:268-282</code> (checagem fora)</li><li class="sub">Critério de pronto: dois estornos simultâneos → um 409</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span> (correção pendente nº 9)</li><li class=""><span class="cb">☐</span> T-06, Movimento avulso aceita só tipos de lançamento manual</li><li class="sub">Origem no legado: <code>POST /api/financeiro/contas/:id/movimentos</code></li><li class="sub">Critério de pronto: <code>estorno</code>, <code>implantacao</code> e <code>transferencia_*</code> recusados pela rota</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span> (correção pendente nº 9)</li></ul>
+<h3>Tarefas de Teste</h3>
+<ul><li class=""><span class="cb">☐</span> TT-01, Integração de financeiro (já existe)</li><li class=""><span class="cb">☐</span> TT-02, Isolamento por FK composta</li><li class=""><span class="cb">☐</span> TT-03, Estorno concorrente</li></ul>
+<h3>Ordem Sugerida</h3>
+<p>T-01 → T-02 → T-03 → T-04 → T-05 → T-06; T-05 e T-06 antes de qualquer tela de financeiro.</p>
+<h3>Lacunas Pendentes (<span class="conf c-vermelho" title="Lacuna, precisa de validação">●</span>)</h3>
+<p>Nenhuma.</p></div></details>
+        </div>
+    </main>
+
+    <aside class="reversa-doc-sidebar" aria-label="Controles" data-page="feature-fornecedores-e-financeiro">
+        
+    </aside>
+
+    <footer class="reversa-doc-footer">
+        <span class="reversa-doc-footer-text">
+            Gerado por Reversa em <time datetime="2026-11-29T20:35:03+00:00">29/11/2026 17:35</time>
+        </span>
+        <span class="reversa-doc-footer-sep" aria-hidden="true">·</span>
+        <a href="../../_reversa_sdd/fornecedores-e-financeiro/requirements.md" class="reversa-doc-source-link">Fonte em markdown</a>
+    </footer>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/nav.js"></script>
+    <script src="../assets/js/sidebar.js"></script>
+    
+</body>
+</html>

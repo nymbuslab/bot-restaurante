@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápio online | Nymbus Pedidos</title>
+
+    <!-- Meta-tags do Reversa para auto-discovery -->
+    <meta name="reversa-category" content="diagram">
+    <meta name="reversa-template" content="feature">
+    <meta name="reversa-source-md" content="../../_reversa_sdd/cardapio-web-publico/requirements.md">
+    <meta name="reversa-producer-agent" content="reversa-docs-storyteller">
+    <meta name="reversa-generated-at" content="2026-11-29T20:35:03+00:00">
+    <meta name="reversa-schema-version" content="1">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/site.css">
+    
+    <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+</head>
+<body class="sem-sidebar" data-style="premium" data-page="feature-cardapio-web-publico">
+
+    <header class="reversa-doc-header">
+        <a class="reversa-doc-logo" href="../index.html" aria-label="Início">
+            <span class="seal" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" class="seal-mini" role="img" aria-label="Selo do projeto"><defs><radialGradient id="gm" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1a1a2a"/><stop offset="100%" stop-color="#0a0a14"/></radialGradient></defs><circle cx="32.0" cy="32.0" r="31.4" fill="url(#gm)" stroke="#c0c0c8" stroke-width="1.2"/><circle cx="31.5" cy="37.6" r="6.2" fill="none" stroke="#c0c0c8" stroke-opacity="0.72" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="12.6" fill="none" stroke="#c0c0c8" stroke-opacity="0.62" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="16.5" fill="none" stroke="#c0c0c8" stroke-opacity="0.51" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="22.4" fill="none" stroke="#c0c0c8" stroke-opacity="0.40" stroke-width="1.71"/><circle cx="31.5" cy="37.6" r="27.3" fill="none" stroke="#c0c0c8" stroke-opacity="0.29" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="6.3" fill="none" stroke="#f4d03f" stroke-opacity="0.72" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="11.5" fill="none" stroke="#f4d03f" stroke-opacity="0.62" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="18.0" fill="none" stroke="#f4d03f" stroke-opacity="0.51" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="23.0" fill="none" stroke="#f4d03f" stroke-opacity="0.40" stroke-width="1.71"/><circle cx="34.3" cy="33.9" r="27.6" fill="none" stroke="#f4d03f" stroke-opacity="0.29" stroke-width="1.07"/><circle cx="32.0" cy="32.0" r="4.5" fill="#c0c0c8"/><circle cx="32.0" cy="32.0" r="28.8" fill="none" stroke="#f4d03f" stroke-opacity=".35" stroke-dasharray="2 3" stroke-width="1.0"/></svg></span>
+            <span class="project-name">Nymbus Pedidos</span>
+        </a>
+        <nav class="reversa-doc-nav" aria-label="Seções da documentação">
+            <a href="../index.html" data-page-id="index">Visão geral</a>
+            <a href="../arquitetura.html" data-page-id="arquitetura">Arquitetura 3D</a>
+            <a href="../modulos.html" data-page-id="modulos">Ligações</a>
+            <a href="../metricas.html" data-page-id="metricas">Métricas</a>
+            <a href="../timeline.html" data-page-id="timeline">Decisões</a>
+            <a href="../glossario.html" data-page-id="glossario">Glossário</a>
+            <a href="../deck.html" data-page-id="deck">Apresentação</a>
+            <a href="../features/index.html" data-page-id="features" aria-current="page" class="is-active">Áreas do sistema</a>
+        </nav>
+        <div class="reversa-doc-toolbar">
+            <button type="button" class="theme-toggle" aria-label="Alternar tema">
+                <span class="theme-toggle-label">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="reversa-doc-main" role="main">
+        <div class="reversa-doc-payload">
+            <h1 class="reversa-doc-title">Cardápio online</h1>
+            <p class="kicker" style="font-family:var(--reversa-font-heading);text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--reversa-accent)">Os dois planos</p>
+<section class="tldr"><h2>Em poucas palavras</h2><p>Canal de pedido sem login em <code>/c/:slug</code>. O cliente vê o cardápio projetado, monta o carrinho no navegador e envia; o servidor recalcula tudo, baixa estoque e grava o pedido numa transação, e o bot confirma pelo WhatsApp. Não tem gate de plano: é o canal principal. <span class="conf c-verde" title="Confirmado no código">●</span></p></section>
+<div class="legenda-conf"><span><span class="conf c-verde">●</span> confirmado no código</span><span><span class="conf c-amarelo">●</span> deduzido, pode estar errado</span><span><span class="conf c-vermelho">●</span> lacuna, precisa de decisão</span></div>
+<section class="prosa"><h2>O que esta área faz</h2><ul><li>Publicar uma projeção whitelist do cardápio e dos dados do restaurante <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Prévia de frete no checkout <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Receber o pedido, recalcular preço e frete e gravar com baixa de estoque atômica <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Disparar a confirmação no WhatsApp e o cadastro automático do cliente, sem bloquear a resposta <span class="conf c-verde" title="Confirmado no código">●</span></li></ul></section>
+<section class="alertas prosa"><h3>Pontos de atenção</h3><ul><li><span class="conf c-amarelo" title="Inferido">●</span> Limitador público compartilhado entre GET, frete, pedido e CEP; cada blur gasta uma chamada; NAT divide o balde.</li><li><span class="conf c-amarelo" title="Inferido">●</span> <code>aberto</code> é foto do carregamento; a tela não percebe o fechamento.</li><li><span class="conf c-amarelo" title="Inferido">●</span> Geocodificação refeita no POST (custo mitigado pelo <code>geo_cache</code>).</li><li><span class="conf c-vermelho" title="Lacuna, precisa de validação">●</span> Telefone e endereço do restaurante sempre públicos, sem opção de ocultar.</li></ul></section>
+<h2 style="margin-top:36px">Especificação completa</h2>
+<details class="bloco" open><summary>Regras e requisitos</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>Canal de pedido sem login em <code>/c/:slug</code>. O cliente vê o cardápio projetado, monta o carrinho no navegador e envia; o servidor recalcula tudo, baixa estoque e grava o pedido numa transação, e o bot confirma pelo WhatsApp. Não tem gate de plano: é o canal principal. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Publicar uma projeção whitelist do cardápio e dos dados do restaurante <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Prévia de frete no checkout <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Receber o pedido, recalcular preço e frete e gravar com baixa de estoque atômica <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Disparar a confirmação no WhatsApp e o cadastro automático do cliente, sem bloquear a resposta <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class="">Tenant inexistente ou sem <code>acessoLiberado</code> → <code>200 {disponivel:false, motivo:"indisponivel"}</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Projeção pula categoria <code>ativo === false</code>, item <code>disponivel === false</code> ou <code>arquivado === true</code>; categoria vazia some <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Frete <code>raio</code>/<code>bairro</code> não expõe faixas nem coordenadas <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Item <code>kg</code> aparece ("Pesado no balcão") mas não é pedível; item <code>apenasLocal</code> é recusado na entrega <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Máximo 50 unidades por linha; acima disso o pedido é recusado com o limite <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Opções só pela biblioteca de grupos; <code>composicao</code>/<code>opcionais</code> enviados pelo cliente são ignorados <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Pedido só entra com a loja aberta no momento do envio (409) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Nome ≥ 2, telefone ≥ 10 dígitos, endereço ≥ 4 na entrega, carrinho não vazio <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>tipoEntrega</code> ∈ {Entrega, Retirada}; outro valor vira Entrega <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Forma de pagamento conferida contra a lista normalizada do GET <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Troco só em dinheiro, gravado se <code>0 &lt; t ≤ 100.000</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Estoque validado sobre os itens recalculados e baixado na mesma transação <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Pedido nasce <code>status='novo'</code>, <code>origem='web'</code>, a receber <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Confirmação nunca derruba o pedido <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Todas as rotas públicas dividem o limitador de 60 req / 15 min por IP <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td><code>GET /api/c/:slug</code> com projeção whitelist</td><td>Must</td><td>resposta sem campos fora da lista (ex.: <code>estoque</code> numérico, <code>ficha</code>)</td></tr><tr><td>RF-02</td><td>Página <code>/c/:slug</code> estática</td><td>Must</td><td>sem <code>&lt;script&gt;</code> inline</td></tr><tr><td>RF-03</td><td>Prévia de frete por bairro e por raio</td><td>Must</td><td>fora da área → <code>entrega_disponivel:false</code></td></tr><tr><td>RF-04</td><td>Criar pedido recalculado</td><td>Must</td><td>preço adulterado no payload é ignorado</td></tr><tr><td>RF-05</td><td>Baixa de estoque atômica</td><td>Must</td><td>dois pedidos do último item: um passa, outro recebe 409</td></tr><tr><td>RF-06</td><td>Confirmação pelo WhatsApp</td><td>Must</td><td>bot desligado não impede o <code>{numero}</code></td></tr><tr><td>RF-07</td><td>Cadastro automático do cliente</td><td>Should</td><td>telefone novo vira cliente; com entrega, grava endereço</td></tr><tr><td>RF-08</td><td>Carrinho persistente e teto no "+"</td><td>Should</td><td><code>localStorage cd-cart:&lt;slug&gt;</code>; botão para no teto</td></tr><tr><td>RF-09</td><td>Aceitar link legado <code>?p=</code></td><td>Could</td><td>token HMAC válido preenche <code>chatId</code></td></tr></tbody></table></div>
+<h3>Requisitos Não Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Requisito inferido</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Segurança</td><td>rate limit público 60/15 min por <code>Fly-Client-IP</code></td><td><code>src/servidor.js</code> <code>publicoLimiter</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Segurança</td><td>recálculo integral no servidor</td><td><code>src/cardapio-web.js</code> <code>recalcularItens</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Segurança</td><td>token legado com <code>timingSafeEqual</code>, TTL 6 h</td><td><code>src/cardapio-web.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Consistência</td><td>trava da empresa serializa estoque e número</td><td><code>store.baixarEstoqueTx</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Disponibilidade</td><td>efeitos pós-commit fire-and-forget</td><td><code>src/servidor.js:921-937</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado um item de R$ 20,00 no cardápio
+Quando o payload do pedido manda preco 1,00 para ele
+Então o pedido é gravado com R$ 20,00
+
+Dado a loja fechada às 23:00
+Quando o cliente envia o pedido que montou às 22:50
+Então recebe 409 dizendo que a loja está fechada
+
+Dado 51 unidades do mesmo item numa linha
+Quando o pedido é enviado
+Então recebe 400 com a mensagem do limite e nada é gravado
+
+Dado o frete por bairro e o CEP do bairro &quot;Centro&quot; com o cliente digitando &quot;Jardim&quot;
+Quando o frete é calculado
+Então vale o bairro &quot;Centro&quot; da base do CEP
+
+Dado o bot do restaurante desconectado
+Quando o pedido é gravado
+Então a resposta traz o número do pedido mesmo assim</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>Recálculo e transação</td><td>Must</td><td>dinheiro e estoque</td></tr><tr><td>Projeção whitelist</td><td>Must</td><td>página pública</td></tr><tr><td>Prévia de frete</td><td>Must</td><td>checkout depende</td></tr><tr><td>Cadastro automático do cliente</td><td>Should</td><td>usado só na saudação do bot</td></tr><tr><td>Token legado</td><td>Could</td><td>compatibilidade</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/cardapio-web.js</code></td><td><code>projetarCardapio</code>, <code>recalcularItens</code>, <code>mensagemExcedente</code>, <code>itensSoLocal</code>, <code>assinarToken</code>, <code>verificarToken</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/servidor.js:722-1124</code></td><td>rotas públicas, <code>confirmarPedidoWeb</code>, <code>sanitizarEnderecoCampos</code>, <code>resolverBairroDoFrete</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/cardapio.html</code>, <code>cardapio.js</code>, <code>cardapio.css</code></td><td>página</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>test/cardapio-web*.test.js</code>, <code>test/integracao/pedido-web.test.js</code></td><td>testes</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div></div></details>
+<details class="bloco"><summary>Como funciona por dentro</summary><div class="prosa"><h3>Interface</h3>
+<p>Ver <span class="ref">contracts.md</span> para os formatos. Resumo:</p>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Caminho</th><th>Entrada</th><th>Saída</th><th>Status codes</th></tr></thead><tbody><tr><td>GET</td><td><code>/api/c/:slug</code></td><td></td><td>projeção</td><td>200 (inclusive indisponível), 429</td></tr><tr><td>GET</td><td><code>/c/:slug</code></td><td></td><td>HTML</td><td>200</td></tr><tr><td>POST</td><td><code>/api/c/:slug/frete</code></td><td><code>{tipoEntrega, cep, numero, bairro}</code></td><td>resultado de frete</td><td>200, 400, 429</td></tr><tr><td>POST</td><td><code>/api/c/:slug/pedido</code></td><td>payload do pedido</td><td><code>{numero}</code></td><td>200, 400, 404, 409, 429, 500</td></tr><tr><td>GET</td><td><code>/api/cep/:cep</code></td><td></td><td>endereço ou <code>{erro:true}</code></td><td>200</td></tr></tbody></table></div>
+<div class="tabela"><table><thead><tr><th>Símbolo</th><th>Assinatura</th><th>Retorno</th></tr></thead><tbody><tr><td><code>projetarCardapio</code></td><td><code>(cardapio)</code></td><td><code>{categorias}</code> whitelist</td></tr><tr><td><code>recalcularItens</code></td><td><code>(cardapio, itensPayload)</code></td><td><code>{itens, subtotal, excedentes}</code>; lança em item ou escolha inválida</td></tr><tr><td><code>itensSoLocal</code></td><td><code>(cardapio, itensPayload)</code></td><td>nomes únicos</td></tr><tr><td><code>verificarToken</code></td><td><code>(secret, token, slug, agora?)</code></td><td><code>{chatId}</code> ou <code>null</code></td></tr></tbody></table></div>
+<h3>Fluxo Principal</h3>
+<p>Detalhado em <span class="ref">fazer-pedido-web/design.md</span>. Leitura do cardápio:</p>
+<ol><li class=""><code>empresas.buscarPorSlug</code> → sem tenant ou sem <code>acessoLiberado</code> → <code>{disponivel:false}</code>.</li><li class=""><code>store.ensure</code>; <code>fluxo.estaAberto</code> → <code>aberto</code>.</li><li class="">Monta <code>restaurante {nome, telefone, endereco, horario, logo, capa}</code>, frete resumido por modo, <code>limites.qtd = 50</code>, <code>pagamentos</code> normalizados, <code>projetarCardapio</code>.</li></ol>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Frete bairro:</strong> <code>resolverBairroDoFrete</code> tenta o bairro da base do CEP e depois o digitado; nenhum → "Não atendemos seu bairro."</li><li class=""><strong>Frete raio:</strong> exige CEP de 8 dígitos e número → <code>cep.buscarCep</code> → <code>frete.geocodificar(base do CEP + número)</code> → <code>calcularFreteRaio</code>.</li><li class=""><strong>Frete fixo na prévia:</strong> 400 "Cálculo de frete não está ativo." (o front não chama).</li></ul>
+<h3>Dependências</h3>
+<ul><li class=""><code>src/store.js</code>, <code>public/{grupos,variacoes,estoque,pagamentos}.js</code>, <code>src/frete.js</code>, <code>src/cep.js</code>, <code>src/pedidos.js</code>, <code>src/clientes.js</code>, <code>src/multi-bot.js</code>, <code>src/fluxo.js</code> <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Link limpo e confirmação pelo telefone do checkout</td><td>ADR-005</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Recálculo integral no servidor</td><td>ADR-006</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>GET</code> indisponível responde 200 (página mostra estado, não erro)</td><td><code>src/servidor.js:722-768</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Bairro da base do CEP antes do digitado (anti-fraude)</td><td><code>src/servidor.js:857-867</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p>Nenhum no servidor; carrinho em <code>localStorage["cd-cart:&lt;slug&gt;"]</code> no navegador, linhas iguais somadas por assinatura textual. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p><code>console.error</code> em falha de gravação e de confirmação. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Limitador público compartilhado entre GET, frete, pedido e CEP; cada blur gasta uma chamada; NAT divide o balde.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> <code>aberto</code> é foto do carregamento; a tela não percebe o fechamento.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Geocodificação refeita no POST (custo mitigado pelo <code>geo_cache</code>).</li><li class=""><span class="conf c-vermelho" title="Lacuna, precisa de validação">●</span> Telefone e endereço do restaurante sempre públicos, sem opção de ocultar.</li></ul></div></details>
+<details class="bloco"><summary>Tarefas para reconstruir ou corrigir</summary><div class="prosa"><h3>Pré-requisitos</h3>
+<ul><li class=""><span class="cb">☐</span> Units <code>cardapio</code>, <code>frete-e-endereco</code>, <code>pedidos-e-clientes</code> e <code>bot-whatsapp</code> disponíveis</li><li class=""><span class="cb">☐</span> <code>PUBLIC_URL</code>; <code>CARDAPIO_LINK_SECRET</code> opcional</li></ul>
+<h3>Tarefas</h3>
+<ul><li class=""><span class="cb">☐</span> T-01, <code>projetarCardapio</code> whitelist</li><li class="sub">Origem no legado: <code>src/cardapio-web.js</code></li><li class="sub">Critério de pronto: teste de whitelist recusa qualquer campo novo não listado</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-02, <code>GET /api/c/:slug</code> com estado indisponível, aberto, frete resumido e pagamentos</li><li class="sub">Origem no legado: <code>src/servidor.js:722-768</code></li><li class="sub">Critério de pronto: tenant <code>past_due</code> → <code>{disponivel:false}</code></li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-03, Prévia de frete (bairro e raio)</li><li class="sub">Origem no legado: <code>src/servidor.js:857-913</code></li><li class="sub">Critério de pronto: casos do <code>frete-e-endereco</code> passam pela rota</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-04, Caso de uso fazer-pedido-web</li><li class="sub">Origem no legado: ver <span class="ref">fazer-pedido-web/tasks.md</span></li><li class="sub">Critério de pronto: tarefas daquele caso concluídas</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-05, Página estática com carrinho, busca, selos, checkout e teto de quantidade</li><li class="sub">Origem no legado: <code>public/cardapio.js</code>, <code>cardapio.html</code>, <code>cardapio.css</code></li><li class="sub">Critério de pronto: item <code>kg</code> e esgotado não abrem modal; <code>apenasLocal</code> sem "Adicionar"</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-06, Token legado <code>?p=</code></li><li class="sub">Origem no legado: <code>src/cardapio-web.js</code> <code>assinarToken</code>/<code>verificarToken</code></li><li class="sub">Critério de pronto: token de outro slug ou vencido → <code>null</code></li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Tarefas de Teste</h3>
+<ul><li class=""><span class="cb">☐</span> TT-01, Whitelist da projeção</li><li class=""><span class="cb">☐</span> TT-02, Indisponível com 200</li><li class=""><span class="cb">☐</span> TT-03, Integração do pedido web contra banco descartável (já existe: <code>test/integracao/pedido-web.test.js</code>)</li></ul>
+<h3>Ordem Sugerida</h3>
+<p>T-01 → T-02 → T-03 → T-04 → T-05; T-06 quando houver links antigos em circulação.</p>
+<h3>Lacunas Pendentes (<span class="conf c-vermelho" title="Lacuna, precisa de validação">●</span>)</h3>
+<ul><li class="">Opção de ocultar telefone e endereço do restaurante na página pública.</li></ul></div></details>
+<details class="bloco"><summary>Contratos (formatos de dados e mensagens)</summary><div class="prosa"><p>API pública, sem autenticação, rate limit 60 req / 15 min por IP (<code>Fly-Client-IP</code>). Erros como <code>{ "erro": "&lt;mensagem pt-BR&gt;" }</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3><code>GET /api/c/:slug</code></h3>
+<p>Indisponível (200):</p>
+<pre class="lang-json"><code>{ &quot;disponivel&quot;: false, &quot;motivo&quot;: &quot;indisponivel&quot; }</code></pre>
+<p>Disponível (200) <span class="conf c-verde" title="Confirmado no código">●</span>:</p>
+<pre class="lang-json"><code>{
+  &quot;disponivel&quot;: true,
+  &quot;aberto&quot;: true,
+  &quot;restaurante&quot;: { &quot;nome&quot;: &quot;&quot;, &quot;telefone&quot;: &quot;&quot;, &quot;endereco&quot;: &quot;&quot;, &quot;horario&quot;: &quot;&quot;, &quot;logo&quot;: &quot;&quot;, &quot;capa&quot;: &quot;&quot; },
+  &quot;frete&quot;: { &quot;modo&quot;: &quot;fixo|raio|bairro&quot;, &quot;taxaFixa&quot;: 0, &quot;foraDaArea&quot;: &quot;retirada|bloqueia&quot;, &quot;configurado&quot;: true },
+  &quot;taxaEntrega&quot;: 0,
+  &quot;limites&quot;: { &quot;qtd&quot;: 50 },
+  &quot;pagamentos&quot;: [&quot;Dinheiro&quot;, &quot;PIX&quot;, &quot;Cartão de Crédito&quot;, &quot;Cartão de Débito&quot;],
+  &quot;cardapio&quot;: { &quot;categorias&quot;: [ { &quot;id&quot;: &quot;&quot;, &quot;nome&quot;: &quot;&quot;, &quot;itens&quot;: [ &quot;ItemPublico&quot; ] } ] }
+}</code></pre>
+<ul><li class=""><code>taxaFixa</code> só no modo <code>fixo</code>; <code>configurado</code> só em <code>raio</code>/<code>bairro</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<p><code>ItemPublico</code> <span class="conf c-verde" title="Confirmado no código">●</span>: <code>{ id, nome, preco, desc, imagem, unidade, destaque, apenasLocal, esgotado, precoAPartir?, variacoes?: [{id, nome, preco, esgotado}], grupos?: [{id, nome, tipo, obrigatorio, min, max, opcoes:[{id, nome, preco}]}] }</code></p>
+<h3><code>POST /api/c/:slug/frete</code></h3>
+<p>Entrada: <code>{ "tipoEntrega": "Entrega", "cep": "01001000", "numero": "10", "bairro": "Centro" }</code></p>
+<p>Saída 200 <span class="conf c-verde" title="Confirmado no código">●</span>:</p>
+<pre class="lang-json"><code>{ &quot;entrega_disponivel&quot;: true, &quot;valor_frete&quot;: 7.5, &quot;distancia_km&quot;: 3.21,
+  &quot;foraDaArea&quot;: &quot;retirada&quot;, &quot;bairro&quot;: &quot;Centro&quot;,
+  &quot;endereco&quot;: { &quot;logradouro&quot;: &quot;&quot;, &quot;bairro&quot;: &quot;&quot;, &quot;cidade&quot;: &quot;&quot;, &quot;uf&quot;: &quot;&quot; }, &quot;mensagem&quot;: &quot;&quot; }</code></pre>
+<p><code>distancia_km</code> e <code>endereco</code> só no modo raio. Modo fixo → 400. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3><code>POST /api/c/:slug/pedido</code></h3>
+<p>Entrada <span class="conf c-verde" title="Confirmado no código">●</span>:</p>
+<pre class="lang-json"><code>{
+  &quot;cliente&quot;: &quot;Ana Souza&quot;,
+  &quot;telefone&quot;: &quot;11999998888&quot;,
+  &quot;tipoEntrega&quot;: &quot;Entrega|Retirada&quot;,
+  &quot;endereco&quot;: &quot;Rua X, 10 - Centro, Cidade/UF · CEP 01001-000&quot;,
+  &quot;cep&quot;: &quot;01001000&quot;, &quot;numero&quot;: &quot;10&quot;, &quot;bairro&quot;: &quot;Centro&quot;,
+  &quot;pagamento&quot;: &quot;Dinheiro&quot;,
+  &quot;troco&quot;: 50,
+  &quot;observacao&quot;: &quot;&quot;,
+  &quot;itens&quot;: [ { &quot;id&quot;: 12, &quot;qtd&quot;: 2, &quot;observacao&quot;: &quot;sem cebola&quot;,
+               &quot;grupos&quot;: [ { &quot;grupo&quot;: &quot;g1&quot;, &quot;opcoes&quot;: [ { &quot;id&quot;: &quot;o1&quot;, &quot;qtd&quot;: 1 } ] } ],
+               &quot;composicao&quot;: [], &quot;opcionais&quot;: [],
+               &quot;variacoes&quot;: [ { &quot;id&quot;: &quot;vAbc1234&quot;, &quot;qtd&quot;: 1 } ] } ],
+  &quot;p&quot;: &quot;&lt;token legado opcional&gt;&quot;
+}</code></pre>
+<ul><li class=""><code>grupos[].grupo</code> é o id do grupo da biblioteca; cada opção é <code>{id, qtd}</code> (a <code>qtd</code> só vale em complemento, até 99). Id de outro grupo, inexistente ou repetido é ignorado (<code>public/grupos.js:127-152</code>). <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>composicao</code> e <code>opcionais</code> ainda são enviados pelo front e <strong>ignorados</strong> pelo servidor. <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<p>Cortes: <code>cliente</code> 120, <code>endereco</code> 300, <code>pagamento</code> 60, <code>observacao</code> 300, observação por linha 200. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<p>Saída 200: <code>{ "numero": 123 }</code></p>
+<div class="tabela"><table><thead><tr><th>Status</th><th>Quando</th></tr></thead><tbody><tr><td>400</td><td>validação de cliente/telefone/endereço/carrinho; forma não permitida; excedente de quantidade; item só local na entrega; frete sem CEP/número</td></tr><tr><td>404</td><td>tenant inexistente ou sem acesso</td></tr><tr><td>409</td><td>loja fechada; item indisponível ou escolha inválida; estoque insuficiente; fora da área; frete não configurado</td></tr><tr><td>429</td><td>rate limit</td></tr><tr><td>500</td><td>erro inesperado</td></tr></tbody></table></div>
+<h3><code>GET /api/cep/:cep</code></h3>
+<p>200 <code>{logradouro, bairro, cidade, uf}</code> ou 200 <code>{erro:true}</code> (o front cai no preenchimento manual). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Item gravado em <code>pedidos.itens</code> (origem web)</h3>
+<p><code>{ id, nome, preco, qtd, unidade, observacao, composicao: [{id, nome}], opcionais: [{id, nome, preco, qtd}], variacoes: [{id, nome, preco, qtd}] }</code> (formato legado; ver <code>data-dictionary.md</code>). <span class="conf c-verde" title="Confirmado no código">●</span></p></div></details>
+<details class="bloco"><summary>Caso de uso: fazer pedido pelo cardápio web</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>O cliente envia o carrinho montado em <code>/c/:slug</code>. O servidor passa por 12 barreiras na ordem certa, grava o pedido com baixa de estoque numa transação e confirma pelo WhatsApp sem segurar a resposta. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Recusar cedo o que não pode entrar (tenant, horário, validação) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Recalcular itens, frete e total <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Gravar pedido e baixa de estoque juntos <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Confirmar e cadastrar o cliente depois do COMMIT <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<p>Ver a ordem de barreiras em <span class="ref">design.md</span>. Todas <span class="conf c-verde" title="Confirmado no código">●</span>.</p>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Barreiras na ordem documentada</td><td>Must</td><td>loja fechada responde 409 antes de validar o carrinho</td></tr><tr><td>RF-02</td><td><code>total = subtotal recalculado + frete do servidor</code></td><td>Must</td><td>payload sem frete ainda paga o frete certo</td></tr><tr><td>RF-03</td><td>Transação baixa + pedido + amarração</td><td>Must</td><td>erro na gravação do pedido devolve o estoque (ROLLBACK)</td></tr><tr><td>RF-04</td><td><code>numero</code> sequencial por empresa sem duplicar</td><td>Must</td><td>pedidos simultâneos recebem números distintos</td></tr><tr><td>RF-05</td><td>Pós-commit não bloqueante</td><td>Must</td><td>resposta não espera o WhatsApp</td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado restam 1 unidade do item X
+Quando dois clientes enviam pedido com X ao mesmo tempo
+Então um recebe {numero} e o outro recebe 409 de estoque, e o saldo fica 0
+
+Dado o frete por raio sem coordenadas da empresa
+Quando o cliente pede entrega
+Então recebe 409 de frete não configurado
+
+Dado troco de 200000 no payload com pagamento em dinheiro
+Quando o pedido é gravado
+Então troco_para fica vazio e o pedido entra</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>Transação e recálculo</td><td>Must</td><td>dinheiro e estoque</td></tr><tr><td>Pós-commit</td><td>Must</td><td>bot fora não perde venda</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/servidor.js:980-1124</code></td><td><code>POST /api/c/:slug/pedido</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/servidor.js:921-954</code></td><td><code>confirmarPedidoWeb</code>, <code>sanitizarEnderecoCampos</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/store.js</code></td><td><code>baixarEstoqueTx</code>, <code>amarrarPedidoTx</code>, <code>sincronizarCardapio</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/pedidos.js</code></td><td><code>salvarPedido</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>flowcharts/cardapio-web-publico.md</code></td><td>fluxograma</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Como funciona</h3>
+<h3>Interface</h3>
+<p><code>POST /api/c/:slug/pedido</code> (formato em <span class="ref">../contracts.md</span>).</p>
+<h3>Fluxo Principal (ordem real das barreiras)</h3>
+<ol><li class="">Tenant com <code>acessoLiberado</code>, senão 404. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>fluxo.estaAberto(tenantDir)</code>, senão 409 "fechado". <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Sanitização: <code>cliente</code> 120, <code>telefone</code> só dígitos, <code>tipoEntrega</code> ∈ {Entrega, Retirada} (outro → Entrega), <code>endereco</code> 300 só na entrega, <code>pagamento</code> 60, <code>observacao</code> 300. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Validação: nome ≥ 2, telefone ≥ 10, carrinho não vazio, endereço ≥ 4 na entrega → 400. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>formaPermitida(pagamento)</code> contra a lista normalizada → 400. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Troco: só com Dinheiro; <code>round2</code>; grava se <code>0 &lt; t ≤ 100000</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>recalcularItens(cardapio, itens)</code>: erro → 409 com a mensagem; <code>excedentes</code> → 400 <code>mensagemExcedente</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Entrega com <code>itensSoLocal</code> → 400 listando os nomes. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>estoque.validarEstoque(cardapio, itensRecalculados)</code> → 409. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Frete: <code>bairro</code> (409 fora), <code>raio</code> (400 sem CEP/número; 409 sem configuração ou fora), <code>fixo</code> = <code>taxaFixa</code>; <code>total = subtotal + taxaEntrega</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>chatId</code> do token <code>?p=</code> se válido; senão vazio. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Transação: <code>BEGIN</code> → <code>store.baixarEstoqueTx</code> (trava <code>FOR UPDATE</code>, revalida, decrementa, grava movimentos <code>venda</code>) → <code>pedidos.salvarPedido(..., client)</code> (<code>numero = MAX+1</code>, <code>status='novo'</code>, <code>origem='web'</code>) → <code>store.amarrarPedidoTx(ids, pedidoId)</code> → <code>COMMIT</code>. Erro <code>code === "ESTOQUE"</code> → 409; outros → <code>ROLLBACK</code> e 500. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Pós-commit (sem <code>await</code> na resposta): <code>store.sincronizarCardapio</code>, <code>confirmarPedidoWeb</code>, <code>clientes.registrarDoPedido</code>. Responde <code>{numero}</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li></ol>
+<pre class="mermaid-src"><span class="code-label">Diagrama (código Mermaid)</span><code>sequenceDiagram
+    participant C as Navegador
+    participant S as Servidor
+    participant DB as Postgres
+    participant W as Bot
+    C-&gt;&gt;S: POST /api/c/:slug/pedido
+    S-&gt;&gt;S: barreiras 1 a 11
+    S-&gt;&gt;DB: BEGIN; SELECT empresas FOR UPDATE
+    S-&gt;&gt;DB: UPDATE cardapio (baixa) + INSERT estoque_movimentos
+    S-&gt;&gt;DB: INSERT pedidos (numero = MAX+1)
+    S-&gt;&gt;DB: UPDATE estoque_movimentos SET pedido_id; COMMIT
+    S--&gt;&gt;C: 200 {numero}
+    S--)W: confirmarPedidoWeb (fire-and-forget)
+    S--)DB: clientes.registrarDoPedido (best-effort)</code></pre>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Confirmação:</strong> template <code>pedidoConfirmado</code> ou padrão com <code>{numero}</code>, <code>{tempo}</code>, <code>{cliente}</code>; destino JID ou telefone com <code>55</code>; menos de 10 dígitos → não envia; erro é engolido. <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Dependências</h3>
+<p><code>store</code>, <code>pedidos</code>, <code>clientes</code>, <code>estoque.js</code>, <code>grupos.js</code>, <code>variacoes.js</code>, <code>frete</code>, <code>cep</code>, <code>multi-bot</code>, <code>fluxo</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Lock da empresa serve também ao número do pedido</td><td><code>src/pedidos.js</code> <code>salvarPedido</code> com <code>client</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Movimento amarrado por id do movimento (não por "órfão do tenant")</td><td><code>store.amarrarPedidoTx</code>; commit de 2026-08-14</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Troco acima de 100 mil ignorado, não cortado (<code>numeric(10,2)</code>)</td><td>rota</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p>Nenhum além da transação. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p><code>console.error</code> no catch da transação e na confirmação. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Pedido nasce a receber; o recebimento depende do caixa (Plano Completo). No Essencial o pedido nunca é "recebido".</li></ul></div></details>
+        </div>
+    </main>
+
+    <aside class="reversa-doc-sidebar" aria-label="Controles" data-page="feature-cardapio-web-publico">
+        
+    </aside>
+
+    <footer class="reversa-doc-footer">
+        <span class="reversa-doc-footer-text">
+            Gerado por Reversa em <time datetime="2026-11-29T20:35:03+00:00">29/11/2026 17:35</time>
+        </span>
+        <span class="reversa-doc-footer-sep" aria-hidden="true">·</span>
+        <a href="../../_reversa_sdd/cardapio-web-publico/requirements.md" class="reversa-doc-source-link">Fonte em markdown</a>
+    </footer>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/nav.js"></script>
+    <script src="../assets/js/sidebar.js"></script>
+    
+</body>
+</html>

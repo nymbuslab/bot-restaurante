@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Plano OPP-20261129-uqbt: helper único de transação</title>
+<style>
+  :root { --bg:#14161a; --card:#1c1f25; --line:#2c313a; --txt:#e6e8eb; --mut:#9aa3ad; --ok:#4fb477; --warn:#d9a43a; --bad:#d9574a; --acc:#6aa7e8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  h2 { font-size:17px; margin:32px 0 10px; color:var(--acc); }
+  p.sub { color:var(--mut); margin:0 0 24px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px 18px; margin-bottom:14px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mut); font-weight:600; }
+  code, pre { font-family:ui-monospace, "Cascadia Code", Consolas, monospace; font-size:13px; }
+  pre { background:#0f1114; border:1px solid var(--line); border-radius:6px; padding:12px; overflow:auto; margin:8px 0; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:600; }
+  .ok { background:rgba(79,180,119,.15); color:var(--ok); }
+  .warn { background:rgba(217,164,58,.15); color:var(--warn); }
+  .bad { background:rgba(217,87,74,.15); color:var(--bad); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:720px) { .grid { grid-template-columns:1fr; } }
+  ol li, ul li { margin-bottom:6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Helper único de transação</h1>
+  <p class="sub">OPP-20261129-uqbt · contexto rotas-servidor · verbo restructure · refatoração Fowler: <strong>Extract Function</strong> + <strong>Replace Inline Code with Function Call</strong></p>
+
+  <h2>Smell</h2>
+  <section>
+    <p>A mesma cerimônia de transação aparece 13 vezes nos dois arquivos do escopo (7 em <code>src/servidor.js</code>, 6 em <code>src/caixa.js</code>) e mais 12 vezes fora dele. Os comentários registram que esquecer o <code>.catch</code> do ROLLBACK já deixou requisição sem resposta.</p>
+    <div class="grid">
+      <div>
+        <strong>Antes (por rota)</strong>
+<pre>const client = await db.pool.connect();
+try {
+  await client.query("BEGIN");
+  // trabalho
+  await client.query("COMMIT");
+} catch (e) {
+  await client.query("ROLLBACK").catch(() => {});
+  throw e;
+} finally {
+  client.release();
+}</pre>
+      </div>
+      <div>
+        <strong>Depois (por rota)</strong>
+<pre>await db.comTransacao(async (client) => {
+  // trabalho
+});</pre>
+      </div>
+    </div>
+  </section>
+
+  <h2>Helper (src/db.js)</h2>
+  <section>
+<pre>// Roda fn(client) entre BEGIN e COMMIT. Em erro faz ROLLBACK guardado
+// (conexão caída não mascara o erro original) e relança sem tratar.
+// Lê module.exports.pool na hora: os testes trocam db.pool por um dublê.
+async function comTransacao(fn) {
+  const client = await module.exports.pool.connect();
+  try {
+    await client.query("BEGIN");
+    const r = await fn(client);
+    await client.query("COMMIT");
+    return r;
+  } catch (e) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw e;
+  } finally {
+    client.release();
+  }
+}</pre>
+    <p>O helper não decide status HTTP nem engole erro. O <code>e.code === "ESTOQUE"</code> que vira 409, o 404 para "não encontrado" e o 400 genérico continuam no <code>catch</code> de cada rota, iguais ao que são hoje. O que roda depois do COMMIT (<code>sincronizarCardapio</code>, <code>res.json</code>, impressão) sai do callback e fica logo após a chamada, na mesma ordem.</p>
+  </section>
+
+  <h2>Sequência em passos pequenos</h2>
+  <section>
+    <table>
+      <tr><th>Passo</th><th>O que muda</th><th>Rede</th><th>Estado</th></tr>
+      <tr><td>CHG-001</td><td>Teste de caracterização do helper: commit, rollback, release sempre, ROLLBACK que falha não troca o erro, valor de retorno, dublê de <code>db.pool</code> respeitado, trava do runner preservada</td><td>novo <code>test/db-transacao.test.js</code></td><td><span class="tag warn">a escrever</span></td></tr>
+      <tr><td>CHG-002</td><td>Adiciona <code>comTransacao</code> em <code>src/db.js</code> e exporta</td><td>CHG-001 + <code>db-trava.test.js</code></td><td><span class="tag warn">a escrever</span></td></tr>
+      <tr><td>CHG-003a</td><td>Caracterização de <code>venderLocal</code>, <code>estornarRecebimento</code> e <code>fecharCaixa</code> com client falso: sequência BEGIN/COMMIT no sucesso, ROLLBACK + release + mesmo erro na falha</td><td>novo <code>test/caixa-transacao.test.js</code></td><td><span class="tag warn">a escrever</span></td></tr>
+      <tr><td>CHG-003b</td><td>Migra as 6 transações de <code>src/caixa.js</code></td><td><code>caixa-trava</code> e <code>caixa-devolucao</code> (receberPedido, registrarMovimento, cancelarRecebido) + CHG-003a</td><td><span class="tag ok">coberto após 003a</span></td></tr>
+      <tr><td>CHG-004</td><td>Migra as 7 transações de <code>src/servidor.js</code> (pedido web, estoque x3, acréscimo, PDV, mesa)</td><td>só <code>test/integracao/</code></td><td><span class="tag bad">sem rede hoje</span></td></tr>
+    </table>
+  </section>
+
+  <h2>Bloqueio da rede de segurança</h2>
+  <section>
+    <p><span class="tag ok">npm test: 686/686 verde</span> &nbsp; <span class="tag bad">npm run test:integracao: ENOTFOUND</span></p>
+    <p>O host do projeto Supabase de teste do <code>.env.test</code> não resolve mais. É provável que o projeto tenha sido pausado ou apagado. As rotas de <code>servidor.js</code> só são exercitadas pela bateria de integração (<code>servidor.js</code> exporta apenas <code>iniciar</code>), então o CHG-004 não tem prova mecânica com a política <code>require-characterization</code>.</p>
+  </section>
+
+  <h2>Diferença observável a decidir (CHG-004)</h2>
+  <section>
+    <p>Nas três rotas de estoque (<code>/api/estoque/movimentos</code>, <code>/minimo</code>, <code>/controle</code>), o <code>db.pool.connect()</code> fica <strong>fora</strong> do <code>try</code>. Se o pool falhar ao entregar conexão, a promessa rejeita sem resposta e a tela fica girando. Com o helper dentro do <code>try</code>, essa falha passa a responder 400 com a mensagem do erro. Isso é correção de bug, não refatoração pura. Pode entrar junto, ou o helper pode ser chamado de um jeito que mantenha o comportamento atual.</p>
+  </section>
+
+  <h2>Fica de fora</h2>
+  <section>
+    <ul>
+      <li>As outras 12 cópias em <code>mesas-db.js</code> (5), <code>pedidos.js</code> (3), <code>financeiro-db.js</code> (3) e <code>store.js</code> (1). Viram oportunidade própria depois que o helper estiver provado.</li>
+      <li>Unificar os status 400/409 do estoque (é mudança de comportamento, vai para o <code>/reversa-debugger</code>).</li>
+      <li>Trazer para dentro da transação as leituras de caixa feitas antes do BEGIN (DT-05, também é mudança de comportamento).</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

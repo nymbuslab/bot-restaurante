@@ -1,0 +1,70 @@
+{
+  "name": "cardapio-web-publico",
+  "path": "src/cardapio-web.js",
+  "purpose": "Canal de pedido público sem login: projeção whitelist do cardápio, prévia de frete, recebimento do pedido com recálculo no servidor, baixa de estoque atômica e confirmação pelo WhatsApp",
+  "primary_files": ["src/cardapio-web.js", "src/servidor.js", "public/cardapio.html", "public/cardapio.js", "public/cardapio.css"],
+  "functions": [
+    { "name": "projetarCardapio", "file": "src/cardapio-web.js", "params": ["cardapio"], "returns": "{categorias}", "confidence": "confirmed" },
+    { "name": "recalcularItens", "file": "src/cardapio-web.js", "params": ["cardapio", "itensPayload"], "returns": "{itens, subtotal, excedentes} (lança se item/escolha inválida)", "confidence": "confirmed" },
+    { "name": "mensagemExcedente", "file": "src/cardapio-web.js", "params": ["excedentes"], "returns": "string", "confidence": "confirmed" },
+    { "name": "itensSoLocal", "file": "src/cardapio-web.js", "params": ["cardapio", "itensPayload"], "returns": "string[]", "confidence": "confirmed" },
+    { "name": "assinarToken", "file": "src/cardapio-web.js", "params": ["secret", "slug", "chatId", "agoraMs?"], "returns": "string", "confidence": "confirmed" },
+    { "name": "verificarToken", "file": "src/cardapio-web.js", "params": ["secret", "token", "slug", "agoraMs?"], "returns": "{chatId}|null", "confidence": "confirmed" },
+    { "name": "resolverBairroDoFrete", "file": "src/servidor.js", "params": ["f", "campos"], "returns": "Promise<{entrega_disponivel, valor_frete, bairro, foraDaArea}>", "confidence": "confirmed" },
+    { "name": "confirmarPedidoWeb", "file": "src/servidor.js", "params": ["slug", "dir", "pedido"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "sanitizarEnderecoCampos", "file": "src/servidor.js", "params": ["c"], "returns": "EnderecoCampos", "confidence": "confirmed" },
+    { "name": "enviarPedido", "file": "public/cardapio.js", "params": [], "returns": "void (POST /api/c/:slug/pedido)", "confidence": "confirmed" }
+  ],
+  "entities": [
+    { "name": "ItemPublico", "fields": [
+      { "name": "id", "type": "number", "required": true },
+      { "name": "nome", "type": "string", "required": true },
+      { "name": "preco", "type": "number", "required": true },
+      { "name": "desc", "type": "string", "required": false },
+      { "name": "imagem", "type": "string", "required": false },
+      { "name": "grupos", "type": "GrupoResolvido[]", "required": true },
+      { "name": "variacoes", "type": "{id,nome,preco,esgotado}[]", "required": true },
+      { "name": "precoAPartir", "type": "number|null", "required": true },
+      { "name": "apenasLocal", "type": "boolean", "required": true },
+      { "name": "esgotado", "type": "boolean", "required": true },
+      { "name": "unidade", "type": "un|kg", "required": true },
+      { "name": "destaque", "type": "boolean", "required": true }
+    ], "confidence": "confirmed" },
+    { "name": "PedidoWebPayload", "fields": [
+      { "name": "cliente", "type": "string(2..120)", "required": true },
+      { "name": "telefone", "type": "string (>=10 dígitos)", "required": true },
+      { "name": "tipoEntrega", "type": "Entrega|Retirada", "required": true },
+      { "name": "endereco", "type": "string(<=300)", "required": false },
+      { "name": "enderecoCampos", "type": "EnderecoCampos", "required": false },
+      { "name": "pagamento", "type": "string", "required": true },
+      { "name": "troco", "type": "number", "required": false },
+      { "name": "observacao", "type": "string(<=300)", "required": false },
+      { "name": "token", "type": "string", "required": false },
+      { "name": "itens", "type": "{id,qtd,grupos,variacoes,observacao}[]", "required": true }
+    ], "confidence": "confirmed" },
+    { "name": "TokenLink", "fields": [
+      { "name": "slug", "type": "string", "required": true },
+      { "name": "chatId", "type": "string", "required": true },
+      { "name": "exp", "type": "number (epoch ms)", "required": true }
+    ], "confidence": "confirmed" }
+  ],
+  "business_rules": [
+    { "description": "Projeção pública whitelist: categoria inativa, item indisponível ou arquivado somem; contagem de estoque nunca sai", "location": "src/cardapio-web.js:23-56", "confidence": "confirmed" },
+    { "description": "Preço e total sempre recalculados no servidor a partir do cardápio", "location": "src/cardapio-web.js:61-106", "confidence": "confirmed" },
+    { "description": "Item vendido por kg não pode ser pedido pela web", "location": "src/cardapio-web.js:66", "confidence": "confirmed" },
+    { "description": "Teto de 50 unidades por linha; acima disso o pedido é recusado com mensagem que diz o limite", "location": "src/cardapio-web.js:18,80-82; src/servidor.js:1033-1035", "confidence": "confirmed" },
+    { "description": "Opções do item só pela biblioteca de grupos; composicao/opcionais do cliente são ignorados", "location": "src/cardapio-web.js:83-90", "confidence": "confirmed" },
+    { "description": "Pedido só com restaurante aberto no momento do envio", "location": "src/servidor.js:986", "confidence": "confirmed" },
+    { "description": "Forma de pagamento conferida contra a lista normalizada que o GET mostrou", "location": "src/servidor.js:1004-1006", "confidence": "confirmed" },
+    { "description": "Troco só em dinheiro e só se 0 < valor <= 100000; acima é ignorado", "location": "src/servidor.js:1015-1020", "confidence": "confirmed" },
+    { "description": "Entrega com item apenasLocal é recusada", "location": "src/servidor.js:1038-1043", "confidence": "confirmed" },
+    { "description": "Frete recalculado no servidor (fixo/raio/bairro); fora da área recusa", "location": "src/servidor.js:1054-1075", "confidence": "confirmed" },
+    { "description": "Baixa de estoque e gravação do pedido na mesma transação, com trava do tenant que também serializa o número", "location": "src/servidor.js:1085-1108", "confidence": "confirmed" },
+    { "description": "Confirmação pelo WhatsApp nunca derruba o pedido; destino é o JID do token ou o telefone com 55", "location": "src/servidor.js:921-937,1111", "confidence": "confirmed" },
+    { "description": "Tenant indisponível responde 200 com disponivel:false no GET e 404 no POST", "location": "src/servidor.js:725-727,983", "confidence": "confirmed" },
+    { "description": "Rotas públicas com 60 requisições a cada 15 min por IP", "location": "src/servidor.js:139", "confidence": "confirmed" }
+  ],
+  "dependencies": ["cardapio", "frete-e-endereco", "estoque-e-insumos", "pedidos-e-clientes", "bot-whatsapp", "autenticacao-e-empresas"],
+  "algorithms": ["projeção whitelist do cardápio", "recálculo de itens com grupos e variações", "token HMAC stateless com comparação em tempo constante", "pipeline de barreiras do pedido + transação baixa/pedido/amarração"],
+  "complexity": "high"
+}

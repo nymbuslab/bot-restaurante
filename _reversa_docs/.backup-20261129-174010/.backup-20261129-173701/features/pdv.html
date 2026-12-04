@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDV (balcão) | Nymbus Pedidos</title>
+
+    <!-- Meta-tags do Reversa para auto-discovery -->
+    <meta name="reversa-category" content="diagram">
+    <meta name="reversa-template" content="feature">
+    <meta name="reversa-source-md" content="../../_reversa_sdd/pdv/requirements.md">
+    <meta name="reversa-producer-agent" content="reversa-docs-storyteller">
+    <meta name="reversa-generated-at" content="2026-11-29T20:35:03+00:00">
+    <meta name="reversa-schema-version" content="1">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/site.css">
+    
+</head>
+<body class="sem-sidebar" data-style="premium" data-page="feature-pdv">
+
+    <header class="reversa-doc-header">
+        <a class="reversa-doc-logo" href="../index.html" aria-label="Início">
+            <span class="seal" aria-hidden="true"><!-- MINI_SEAL_SVG --></span>
+            <span class="project-name">Nymbus Pedidos</span>
+        </a>
+        <nav class="reversa-doc-nav" aria-label="Seções da documentação">
+            <!-- NAV_LINKS -->
+        </nav>
+        <div class="reversa-doc-toolbar">
+            <button type="button" class="theme-toggle" aria-label="Alternar tema">
+                <span class="theme-toggle-label">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="reversa-doc-main" role="main">
+        <div class="reversa-doc-payload">
+            <h1 class="reversa-doc-title">PDV (balcão)</h1>
+            <p class="kicker" style="font-family:var(--reversa-font-heading);text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--reversa-accent)">Plano Completo</p>
+<section class="tldr"><h2>Em poucas palavras</h2><p>Venda no balcão do Plano Completo: grade de produtos e carrinho com opções, variações e itens por kg; tela de pagamento com desconto, split e troco; quatro tipos de venda (Balcão, Entrega, Retirada, Comanda) com comportamento financeiro diferente. Exige caixa aberto do dia. <span class="conf c-verde" title="Confirmado no código">●</span></p></section>
+<div class="legenda-conf"><span><span class="conf c-verde">●</span> confirmado no código</span><span><span class="conf c-amarelo">●</span> deduzido, pode estar errado</span><span><span class="conf c-vermelho">●</span> lacuna, precisa de decisão</span></div>
+<section class="prosa"><h2>O que esta área faz</h2><ul><li>Recalcular a venda sempre a partir do cardápio <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Aplicar desconto, frete e pagamentos no servidor <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Gravar a venda por tipo (recebida ou a receber) com baixa de estoque atômica <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Enfileirar as vias da cozinha e do cupom <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Servir de base para "lançar em pedido" e "lançar em mesa" <span class="conf c-verde" title="Confirmado no código">●</span></li></ul></section>
+<section class="alertas prosa"><h3>Pontos de atenção</h3><p>Esta área aparece em 2 das correções pendentes registradas na extração (nº 6, 7).</p><ul><li><span class="conf c-amarelo" title="Inferido">●</span> Caixa conferido no servidor só no Balcão (correção nº 6, decidida).</li><li><span class="conf c-amarelo" title="Inferido">●</span> Total 0 aceita pagamentos (correção nº 7).</li></ul></section>
+<h2 style="margin-top:36px">Especificação completa</h2>
+<details class="bloco" open><summary>Regras e requisitos</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>Venda no balcão do Plano Completo: grade de produtos e carrinho com opções, variações e itens por kg; tela de pagamento com desconto, split e troco; quatro tipos de venda (Balcão, Entrega, Retirada, Comanda) com comportamento financeiro diferente. Exige caixa aberto do dia. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Recalcular a venda sempre a partir do cardápio <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Aplicar desconto, frete e pagamentos no servidor <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Gravar a venda por tipo (recebida ou a receber) com baixa de estoque atômica <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Enfileirar as vias da cozinha e do cupom <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Servir de base para "lançar em pedido" e "lançar em mesa" <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class="">Vende item disponível e não arquivado, inclusive "só no local" e por kg <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Limites por linha: 99 un e 100 kg; excedente recusa dizendo o limite <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Opções pela biblioteca; variações por <code>avaliarVariacoes</code>; composição grátis; observação ≤ 200 <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Desconto <code>valor</code> ou <code>pct</code> (pct ≤ 100), abatimento preso em <code>[0, subtotal]</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Pagamentos: troco só no dinheiro; soma = total ±0,01; forma não vazia e valor &gt; 0 <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Split entre formas diferentes grava <code>pagamento</code> vazio <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Frete do PDV só em Entrega; o operador só pode zerar (cortesia) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Tipo desconhecido vira Balcão; cliente ≤ 120; telefone só dígitos ≤ 20 fora do Balcão <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Entrega exige endereço ≥ 4 e recusa itens "só no local" <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Balcão: pago na hora, pedido recebido + 1 movimento por forma; vias cozinha (se houver item <code>cozinha</code>) + cupom <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Entrega: a receber; vias cozinha + cupom. Retirada: a receber; só cozinha. Comanda: a receber, aceita acréscimos; só cozinha <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Todos com <code>origem='pdv'</code>; nunca disparam o alerta de novo pedido <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><strong>Caixa aberto e não vencido é exigido nos quatro tipos</strong> (decisão do dono, 2026-11-29). <span class="conf c-amarelo" title="Inferido">●</span> Hoje o servidor confere só no Balcão (correção pendente nº 6)</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Balcão com total 0 aceita pagamentos com valor e infla o caixa (correção pendente nº 7)</li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Recalcular a venda</td><td>Must</td><td>preço do payload ignorado</td></tr><tr><td>RF-02</td><td>Vender Balcão</td><td>Must</td><td>pedido recebido e movimentos no caixa</td></tr><tr><td>RF-03</td><td>Vender Entrega/Retirada/Comanda a receber</td><td>Must</td><td>aparece em Pedidos com "A receber"</td></tr><tr><td>RF-04</td><td>Exigir caixa aberto do dia nos 4 tipos</td><td>Must</td><td>requisição direta com caixa vencido → recusa em qualquer tipo</td></tr><tr><td>RF-05</td><td>Frete do PDV</td><td>Must</td><td>fora da área → 400</td></tr><tr><td>RF-06</td><td>Desconto e split</td><td>Must</td><td>regras acima</td></tr><tr><td>RF-07</td><td>Recusar pagamento com total 0</td><td>Must</td><td>total 0 com pagamento de valor → 400 ou descarte</td></tr><tr><td>RF-08</td><td>Vias por tipo</td><td>Should</td><td>tabela do design</td></tr></tbody></table></div>
+<h3>Requisitos Não Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Requisito inferido</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Consistência</td><td>baixa de estoque e número sob a trava da empresa</td><td><code>store.baixarEstoqueTx</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Consistência</td><td>Balcão com caixa <code>FOR UPDATE</code></td><td><code>caixa.venderLocal</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Disponibilidade</td><td>impressão best-effort</td><td><code>src/servidor.js:3043-3155</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado o caixa aberto hoje e um item de 10,00
+Quando vendo 2 no Balcão com desconto de 10% pagando 18,00 em PIX
+Então o pedido é gravado recebido com total 18,00 e um recebimento de PIX 18,00
+
+Dado o caixa vencido
+Quando uma requisição direta vende uma Comanda
+Então a venda é recusada
+
+Dado uma venda Entrega fora da área de frete
+Quando envio
+Então recebo 400 e nada é gravado
+
+Dado uma venda Balcão com total 0 e pagamento PIX 50,00
+Quando envio
+Então a venda não grava recebimento de 50,00</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>RF-01 a RF-07</td><td>Must</td><td>dinheiro e estoque</td></tr><tr><td>RF-08</td><td>Should</td><td>impressão pode ser refeita</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/pdv.js</code></td><td><code>recalcularVenda</code>, <code>aplicarDesconto</code>, <code>normalizarPagamentos</code>, <code>validarPagamentos</code>, <code>freteEfetivo</code>, <code>totalComFrete</code>, <code>calcularTroco</code>, <code>resumoPagamento</code>, <code>formaUnica</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/servidor.js:2982, 3015-3155</code></td><td><code>exigePdv</code>, <code>/api/pdv/frete</code>, <code>/api/pdv/vender</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/caixa.js:220-295</code></td><td><code>venderLocal</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/app.js ~6027-7145, 8340-8420</code></td><td>telas e modos especiais</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div></div></details>
+<details class="bloco"><summary>Como funciona por dentro</summary><div class="prosa"><h3>Interface</h3>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Caminho</th><th>Permissão / gate</th><th>Entrada</th><th>Saída</th></tr></thead><tbody><tr><td>POST</td><td><code>/api/pdv/vender</code></td><td><code>pdv.operar</code> + <code>exigePdv</code></td><td><code>{tipo, itens, cliente?, telefone?, endereco?, cep?, numero?, bairro?, frete?, desconto?: {tipo, valor}, pagamentos?: [{forma, valor, valorPago?}]}</code></td><td><code>{id, numero, total, troco}</code></td></tr><tr><td>POST</td><td><code>/api/pdv/frete</code></td><td><code>pdv.operar</code> + <code>exigePdv</code></td><td>campos de endereço</td><td>ver <code>frete-e-endereco</code></td></tr></tbody></table></div>
+<p>Item do payload <span class="conf c-verde" title="Confirmado no código">●</span>: <code>{id, qtd, observacao?, grupos?: [{grupo, opcoes:[{id, qtd}]}], variacoes?: [{id, qtd}]}</code>; <code>qtd</code> decimal para <code>kg</code>.</p>
+<div class="tabela"><table><thead><tr><th>Símbolo</th><th>Regra</th></tr></thead><tbody><tr><td><code>recalcularVenda(cardapio, itens)</code></td><td><code>{itens, subtotal, excedentes}</code></td></tr><tr><td><code>aplicarDesconto(subtotal, d)</code></td><td><code>{abatimento, total}</code></td></tr><tr><td><code>validarPagamentos(total, pags)</code></td><td>total ≤ 0 aceita sem olhar a lista <span class="conf c-amarelo" title="Inferido">●</span></td></tr><tr><td><code>freteEfetivo(cliente, calculado)</code></td><td>só 0 do cliente</td></tr></tbody></table></div>
+<h3>Fluxo Principal</h3>
+<p>Ver <span class="ref">vender-no-pdv/design.md</span>.</p>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Modo "lançar em pedido":</strong> o PDV abre sobre uma comanda ou pedido e envia os itens para <code>POST /api/pedidos/:id/itens</code> ou <code>/api/comandas/:id/itens</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><strong>Modo "lançar em mesa":</strong> envia para <code>POST /api/mesas/:id/pedido</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Dependências</h3>
+<p><code>grupos.js</code>, <code>variacoes.js</code>, <code>estoque.js</code>, <code>pagamentos.js</code>, <code>caixa</code>, <code>store</code>, <code>frete</code>, <code>impressao-fila</code>, <code>comanda.js</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Preço, frete, desconto, troco e forma decididos no servidor</td><td><code>src/pdv.js</code>; ADR-006</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Comanda é pedido a receber, não entidade própria</td><td><code>pdv-balcao-em-aberto/00-DECISOES.md</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>formaUnica</code> vazia no split (não inventa forma)</td><td><code>src/pdv.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p>Carrinho só no navegador. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p><code>console.error</code>; venda gravada mesmo com falha de impressão. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Caixa conferido no servidor só no Balcão (correção nº 6, decidida).</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Total 0 aceita pagamentos (correção nº 7).</li></ul></div></details>
+<details class="bloco"><summary>Tarefas para reconstruir ou corrigir</summary><div class="prosa"><h3>Pré-requisitos</h3>
+<ul><li class=""><span class="cb">☐</span> Units <code>cardapio</code>, <code>caixa</code>, <code>estoque-e-insumos</code>, <code>frete-e-endereco</code>, <code>impressao</code></li><li class=""><span class="cb">☐</span> Colunas <code>pedidos.desconto</code> e <code>pedidos.origem</code></li></ul>
+<h3>Tarefas</h3>
+<ul><li class=""><span class="cb">☐</span> T-01, Funções puras do PDV</li><li class="sub">Origem no legado: <code>src/pdv.js</code></li><li class="sub">Critério de pronto: <code>test/pdv*.test.js</code> reproduzidos</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-02, Caso de uso vender-no-pdv</li><li class="sub">Origem no legado: ver <span class="ref">vender-no-pdv/tasks.md</span></li><li class="sub">Critério de pronto: tarefas daquele caso</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-03, Frete do PDV</li><li class="sub">Origem no legado: <code>src/servidor.js:3015-3032</code>, <code>calcularFretePdv</code></li><li class="sub">Critério de pronto: incompleto → <code>{incompleto:true}</code></li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-04, Front: grade, carrinho, overlays de item, pagamento, desconto e entrega; telas de sem caixa, caixa vencido e erro de rede</li><li class="sub">Origem no legado: <code>public/app.js ~6027-7145</code></li><li class="sub">Critério de pronto: tipos sem cobrança mostram "Enviar para Pedidos"</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-05, Modos "lançar em pedido" e "lançar em mesa"</li><li class="sub">Origem no legado: <code>public/app.js:7075, 8340-8420</code></li><li class="sub">Critério de pronto: volta para o card de origem depois de lançar</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Tarefas de Teste</h3>
+<ul><li class=""><span class="cb">☐</span> TT-01, Integração: venda Balcão, baixa de estoque e porteiro do plano (já existe)</li><li class=""><span class="cb">☐</span> TT-02, Caixa vencido em cada tipo</li><li class=""><span class="cb">☐</span> TT-03, Total 0 com pagamento</li></ul>
+<h3>Ordem Sugerida</h3>
+<p>T-01 → T-02 → T-03 → T-04 → T-05.</p>
+<h3>Lacunas Pendentes (<span class="conf c-vermelho" title="Lacuna, precisa de validação">●</span>)</h3>
+<p>Nenhuma.</p></div></details>
+<details class="bloco"><summary>Caso de uso: vender no PDV</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>O operador monta o carrinho, escolhe o tipo de venda e finaliza. O servidor recalcula, aplica frete e desconto, grava o pedido com baixa de estoque e, no Balcão, os recebimentos no caixa. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Ordem de validação no servidor <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Gravação por tipo <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Vias de impressão por tipo <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<p>Ver a unit <span class="ref">pdv/requirements.md</span>. Específicas da ordem:</p>
+<ul><li class="">Recalcular → validar estoque → normalizar tipo → validar entrega e frete → telefone → desconto → total → gravar → imprimir. <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Ordem das barreiras</td><td>Must</td><td>excedente recusa antes de olhar estoque</td></tr><tr><td>RF-02</td><td>Gravação por tipo</td><td>Must</td><td>tabela do design</td></tr><tr><td>RF-03</td><td>Caixa do dia nos 4 tipos</td><td>Must</td><td>ver unit</td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado uma Retirada com 2 itens, um deles marcado cozinha
+Quando finalizo
+Então o pedido nasce a receber e só a via da cozinha vai para a fila
+
+Dado uma Entrega com frete calculado 8,00 e o operador zerando o frete
+Quando finalizo
+Então o pedido grava taxa_entrega 0
+
+Dado uma Entrega com frete calculado 8,00 e o payload mandando frete 2,00
+Quando finalizo
+Então o pedido grava taxa_entrega 8,00</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>Todos</td><td>Must</td><td>venda presencial</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/servidor.js:3043-3155</code></td><td><code>POST /api/pdv/vender</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/caixa.js:220-295</code></td><td><code>venderLocal</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Como funciona</h3>
+<h3>Interface</h3>
+<p><code>POST /api/pdv/vender</code> (ver unit). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Fluxo Principal (ordem real)</h3>
+<ol><li class=""><code>exigeAuth</code> + <code>pdv.operar</code> + <code>exigePdv</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>recalcularVenda</code>; excedente → 400 com o limite. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>estoque.validarEstoque</code> sobre os recalculados → 409. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Tipo ∈ {Entrega, Retirada, Comanda}, outro → Balcão; cliente ≤ 120. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Entrega: endereço ≥ 4; recusa "só no local"; <code>calcularFretePdv</code> (incompleto ou fora → 400); <code>taxa = freteEfetivo(b.frete, calculado)</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Telefone só dígitos ≤ 20 fora do Balcão. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>aplicarDesconto</code> → <code>totalComFrete</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Por tipo:</li></ol>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Caixa (hoje)</th><th>Caixa (decidido)</th><th>Gravação</th><th>Vias</th></tr></thead><tbody><tr><td>Balcão</td><td><code>venderLocal</code>: aberto e não vencido, <code>FOR UPDATE</code></td><td>igual</td><td>pedido recebido + movimento por forma</td><td>cozinha (se houver) + cupom</td></tr><tr><td>Entrega</td><td>não confere <span class="conf c-amarelo" title="Inferido">●</span></td><td>aberto e não vencido</td><td><code>salvarPedido</code> a receber em transação com baixa</td><td>cozinha + cupom</td></tr><tr><td>Retirada</td><td>não confere <span class="conf c-amarelo" title="Inferido">●</span></td><td>aberto e não vencido</td><td>idem</td><td>só cozinha</td></tr><tr><td>Comanda</td><td>não confere <span class="conf c-amarelo" title="Inferido">●</span></td><td>aberto e não vencido</td><td>idem</td><td>só cozinha</td></tr></tbody></table></div>
+<ol><li class="">Balcão: <code>formaPermitida</code> em cada forma + <code>validarPagamentos(total, pags)</code> antes de <code>venderLocal</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Transação de estoque: <code>baixarEstoqueTx</code> → INSERT → <code>amarrarPedidoTx</code> → <code>COMMIT</code>; <code>ESTOQUE</code> → 409. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>impressao_fila</code> tipo <code>pdv</code> com as vias do tipo (best-effort). <span class="conf c-verde" title="Confirmado no código">●</span></li></ol>
+<pre class="mermaid-src"><span class="code-label">Diagrama (código Mermaid)</span><code>flowchart TD
+    A[POST /api/pdv/vender] --&gt; B[recalcularVenda]
+    B --&gt;|excedente| X1[400]
+    B --&gt; C[validarEstoque]
+    C --&gt;|falta| X2[409]
+    C --&gt; D{tipo}
+    D --&gt;|Entrega| E[frete do servidor]
+    E --&gt;|fora/incompleto| X3[400]
+    E --&gt; F[desconto e total]
+    D --&gt;|Retirada/Comanda| F
+    D --&gt;|Balcão| G[desconto, total, formas, validarPagamentos]
+    G --&gt; H[caixa.venderLocal: caixa FOR UPDATE + baixa + pedido recebido + movimentos]
+    F --&gt; I[BEGIN: baixa + salvarPedido a receber + amarrar; COMMIT]
+    H --&gt; J[fila de impressão]
+    I --&gt; J</code></pre>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Caixa vencido no Balcão:</strong> "O caixa de DD/MM precisa ser fechado antes de vender." <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Dependências</h3>
+<p>Ver unit. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Só o Balcão toca o caixa na venda</td><td><code>src/servidor.js:3113-3134</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p>Nenhum. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p><code>console.error</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Divergência hoje × decidido na conferência do caixa (tabela).</li></ul></div></details>
+        </div>
+    </main>
+
+    <aside class="reversa-doc-sidebar" aria-label="Controles" data-page="feature-pdv">
+        
+    </aside>
+
+    <footer class="reversa-doc-footer">
+        <span class="reversa-doc-footer-text">
+            Gerado por Reversa em <time datetime="2026-11-29T20:35:03+00:00">29/11/2026 17:35</time>
+        </span>
+        <span class="reversa-doc-footer-sep" aria-hidden="true">·</span>
+        <a href="../../_reversa_sdd/pdv/requirements.md" class="reversa-doc-source-link">Fonte em markdown</a>
+    </footer>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/nav.js"></script>
+    <script src="../assets/js/sidebar.js"></script>
+    
+</body>
+</html>

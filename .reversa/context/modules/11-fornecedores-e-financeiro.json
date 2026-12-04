@@ -1,0 +1,69 @@
+{
+  "name": "fornecedores-e-financeiro",
+  "path": "src/financeiro-db.js",
+  "purpose": "Fundação do ERP sem tela: registro-ponte relacional do catálogo, fornecedores com identificadores e vínculos, financeiro com contas próprias e razão imutável (transferência, estorno, conciliação)",
+  "primary_files": ["src/catalogo-alvos-db.js", "src/fornecedores-db.js", "src/financeiro-db.js", "src/auditoria-operacional.js", "src/servidor.js"],
+  "functions": [
+    { "name": "sincronizarTx", "file": "src/catalogo-alvos-db.js", "params": ["client", "empId", "cardapio"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "buscarId", "file": "src/catalogo-alvos-db.js", "params": ["dir", "{tipo,produtoId,variacaoId}"], "returns": "Promise<id|null>", "confidence": "confirmed" },
+    { "name": "criar", "file": "src/fornecedores-db.js", "params": ["dir", "dados"], "returns": "Promise<fornecedor>", "confidence": "confirmed" },
+    { "name": "atualizar", "file": "src/fornecedores-db.js", "params": ["dir", "id", "dados"], "returns": "Promise<fornecedor>", "confidence": "confirmed" },
+    { "name": "vincularAlvo", "file": "src/fornecedores-db.js", "params": ["dir", "{fornecedorId,tipo,produtoId,variacaoId,codigoFornecedor}"], "returns": "Promise<vinculo>", "confidence": "confirmed" },
+    { "name": "sugestoesParaAlvo", "file": "src/fornecedores-db.js", "params": ["dir", "alvo"], "returns": "Promise<sugestao[]>", "confidence": "confirmed" },
+    { "name": "definirIdentificadores", "file": "src/fornecedores-db.js", "params": ["dir", "{tipo,produtoId,variacaoId,codigoInterno,gtin}"], "returns": "Promise<obj>", "confidence": "confirmed" },
+    { "name": "criarConta", "file": "src/financeiro-db.js", "params": ["dir", "{nome,tipo,saldoInicial}", "ator"], "returns": "Promise<conta>", "confidence": "confirmed" },
+    { "name": "registrarMovimentoTx", "file": "src/financeiro-db.js", "params": ["client", "empId", "contaId", "dados", "ator"], "returns": "Promise<movimento>", "confidence": "confirmed" },
+    { "name": "transferir", "file": "src/financeiro-db.js", "params": ["dir", "{contaOrigemId,contaDestinoId,valor,descricao}", "ator"], "returns": "Promise<{debito,credito}>", "confidence": "confirmed" },
+    { "name": "estornar", "file": "src/financeiro-db.js", "params": ["dir", "movimentoId", "{motivo}", "ator"], "returns": "Promise<movimento>", "confidence": "confirmed" },
+    { "name": "marcarConciliado", "file": "src/financeiro-db.js", "params": ["dir", "movimentoId", "conciliado", "ator"], "returns": "Promise<movimento>", "confidence": "confirmed" }
+  ],
+  "entities": [
+    { "name": "CatalogoAlvo", "fields": [
+      { "name": "id", "type": "bigint", "required": true },
+      { "name": "empresa_id", "type": "uuid", "required": true },
+      { "name": "tipo", "type": "produto|variacao", "required": true },
+      { "name": "produto_id", "type": "text", "required": true },
+      { "name": "variacao_id", "type": "text", "required": false }
+    ], "confidence": "confirmed" },
+    { "name": "Fornecedor", "fields": [
+      { "name": "id", "type": "bigint", "required": true },
+      { "name": "nome", "type": "text", "required": true },
+      { "name": "documento", "type": "text", "required": false },
+      { "name": "tipo_documento", "type": "cnpj|cpf", "required": false },
+      { "name": "arquivado", "type": "boolean", "required": true }
+    ], "confidence": "confirmed" },
+    { "name": "ContaFinanceira", "fields": [
+      { "name": "id", "type": "bigint", "required": true },
+      { "name": "nome", "type": "text", "required": true },
+      { "name": "tipo", "type": "geral|banco|caixinha|fornecedor", "required": true },
+      { "name": "saldo", "type": "numeric", "required": true },
+      { "name": "arquivada", "type": "boolean", "required": true }
+    ], "confidence": "confirmed" },
+    { "name": "FinanceiroMovimento", "fields": [
+      { "name": "id", "type": "bigint", "required": true },
+      { "name": "conta_id", "type": "bigint", "required": true },
+      { "name": "tipo", "type": "implantacao|pagamento|estorno|transferencia_debito|transferencia_credito", "required": true },
+      { "name": "valor", "type": "numeric(10,2)", "required": true },
+      { "name": "saldo_depois", "type": "numeric(10,2)", "required": true },
+      { "name": "vinculo_id", "type": "bigint", "required": false },
+      { "name": "estorno_de", "type": "bigint", "required": false },
+      { "name": "conciliado", "type": "boolean", "required": true },
+      { "name": "ator_tipo", "type": "dono|funcionario|sistema", "required": true }
+    ], "confidence": "confirmed" }
+  ],
+  "business_rules": [
+    { "description": "Produto sem variação vira alvo produto; com variações, um alvo por variação", "location": "src/catalogo-alvos-db.js:32-58", "confidence": "confirmed" },
+    { "description": "Sincronização do catálogo só aditiva, na transação do setCardapio", "location": "src/catalogo-alvos-db.js:60-79; src/store.js:80", "confidence": "confirmed" },
+    { "description": "Fornecedor só exige nome; documento único entre ativos", "location": "src/fornecedores-db.js:70-92", "confidence": "confirmed" },
+    { "description": "FKs compostas (empresa_id, id) impedem cruzar tenant", "location": "supabase/migrations/20260916110000_fornecedores.sql; 20260916120000_financeiro.sql", "confidence": "confirmed" },
+    { "description": "Financeiro separado do caixa do PDV; saldo em coluna atualizado na mesma transação", "location": "src/financeiro-db.js:1-16,143-170", "confidence": "confirmed" },
+    { "description": "Razão imutável: correção só por estorno com estorno_de", "location": "src/financeiro-db.js:268-282", "confidence": "confirmed" },
+    { "description": "Transferência atômica com travas em ordem crescente de id", "location": "src/financeiro-db.js:225-263", "confidence": "confirmed" },
+    { "description": "Conciliação altera só metadado", "location": "src/financeiro-db.js:287-301", "confidence": "confirmed" },
+    { "description": "Estorno duplicado concorrente possível (checagem fora da transação, sem índice único)", "location": "src/financeiro-db.js:270-281", "confidence": "inferred" },
+    { "description": "Movimento avulso aceita tipo de sistema vindo do cliente", "location": "src/servidor.js:2425-2434", "confidence": "confirmed" }
+  ],
+  "dependencies": ["cardapio", "estoque-e-insumos", "autenticacao-e-empresas", "lgpd-auditoria-e-email", "assinatura-e-planos"],
+  "algorithms": ["upsert aditivo com índice parcial por tipo", "trava determinística anti-deadlock", "razão contábil append-only"],
+  "complexity": "medium"
+}

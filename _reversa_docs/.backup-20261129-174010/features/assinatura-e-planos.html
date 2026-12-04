@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assinatura e planos | Nymbus Pedidos</title>
+
+    <!-- Meta-tags do Reversa para auto-discovery -->
+    <meta name="reversa-category" content="diagram">
+    <meta name="reversa-template" content="feature">
+    <meta name="reversa-source-md" content="../../_reversa_sdd/assinatura-e-planos/requirements.md">
+    <meta name="reversa-producer-agent" content="reversa-docs-storyteller">
+    <meta name="reversa-generated-at" content="2026-11-29T20:35:03+00:00">
+    <meta name="reversa-schema-version" content="1">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/site.css">
+    
+    <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+</head>
+<body class="sem-sidebar" data-style="premium" data-page="feature-assinatura-e-planos">
+
+    <header class="reversa-doc-header">
+        <a class="reversa-doc-logo" href="../index.html" aria-label="Início">
+            <span class="seal" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" class="seal-mini" role="img" aria-label="Selo do projeto"><defs><radialGradient id="gm" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1a1a2a"/><stop offset="100%" stop-color="#0a0a14"/></radialGradient></defs><circle cx="32.0" cy="32.0" r="31.4" fill="url(#gm)" stroke="#c0c0c8" stroke-width="1.2"/><circle cx="31.5" cy="37.6" r="6.2" fill="none" stroke="#c0c0c8" stroke-opacity="0.72" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="12.6" fill="none" stroke="#c0c0c8" stroke-opacity="0.62" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="16.5" fill="none" stroke="#c0c0c8" stroke-opacity="0.51" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="22.4" fill="none" stroke="#c0c0c8" stroke-opacity="0.40" stroke-width="1.71"/><circle cx="31.5" cy="37.6" r="27.3" fill="none" stroke="#c0c0c8" stroke-opacity="0.29" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="6.3" fill="none" stroke="#f4d03f" stroke-opacity="0.72" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="11.5" fill="none" stroke="#f4d03f" stroke-opacity="0.62" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="18.0" fill="none" stroke="#f4d03f" stroke-opacity="0.51" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="23.0" fill="none" stroke="#f4d03f" stroke-opacity="0.40" stroke-width="1.71"/><circle cx="34.3" cy="33.9" r="27.6" fill="none" stroke="#f4d03f" stroke-opacity="0.29" stroke-width="1.07"/><circle cx="32.0" cy="32.0" r="4.5" fill="#c0c0c8"/><circle cx="32.0" cy="32.0" r="28.8" fill="none" stroke="#f4d03f" stroke-opacity=".35" stroke-dasharray="2 3" stroke-width="1.0"/></svg></span>
+            <span class="project-name">Nymbus Pedidos</span>
+        </a>
+        <nav class="reversa-doc-nav" aria-label="Seções da documentação">
+            <a href="../index.html" data-page-id="index">Visão geral</a>
+            <a href="../arquitetura.html" data-page-id="arquitetura">Arquitetura 3D</a>
+            <a href="../modulos.html" data-page-id="modulos">Ligações</a>
+            <a href="../metricas.html" data-page-id="metricas">Métricas</a>
+            <a href="../timeline.html" data-page-id="timeline">Decisões</a>
+            <a href="../glossario.html" data-page-id="glossario">Glossário</a>
+            <a href="../deck.html" data-page-id="deck">Apresentação</a>
+            <a href="../features/index.html" data-page-id="features" aria-current="page" class="is-active">Áreas do sistema</a>
+        </nav>
+        <div class="reversa-doc-toolbar">
+            <button type="button" class="theme-toggle" aria-label="Alternar tema">
+                <span class="theme-toggle-label">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="reversa-doc-main" role="main">
+        <div class="reversa-doc-payload">
+            <h1 class="reversa-doc-title">Assinatura e planos</h1>
+            <p class="kicker" style="font-family:var(--reversa-font-heading);text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--reversa-accent)">Os dois planos</p>
+<section class="tldr"><h2>Em poucas palavras</h2><p>Monetização por assinatura mensal no Stripe, com dois planos (Essencial R$ 79 e Completo R$ 99) e trial de 7 dias com cartão. O webhook do Stripe é a fonte do <code>assinatura_status</code>, que alimenta os porteiros de acesso. <span class="conf c-verde" title="Confirmado no código">●</span></p></section>
+<div class="legenda-conf"><span><span class="conf c-verde">●</span> confirmado no código</span><span><span class="conf c-amarelo">●</span> deduzido, pode estar errado</span><span><span class="conf c-vermelho">●</span> lacuna, precisa de decisão</span></div>
+<section class="prosa"><h2>O que esta área faz</h2><ul><li>Checkout próprio com SetupIntent e criação da assinatura com trial <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Trocar de plano com cobrança proporcional <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Gerir cartões, faturas e portal <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Processar o webhook e refletir o status no tenant <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Derrubar o bot quando o acesso cai <span class="conf c-verde" title="Confirmado no código">●</span></li></ul></section>
+<section class="alertas prosa"><h3>Pontos de atenção</h3><p>Esta área aparece em 2 das correções pendentes registradas na extração (nº 14, 17).</p><ul><li><span class="conf c-amarelo" title="Inferido">●</span> Eventos fora de ordem; dedup só em memória.</li><li><span class="conf c-verde" title="Confirmado no código">●</span> Q-08 respondida: só o primeiro trial; <code>confirmar</code> não deve mandar <code>trial_period_days</code> quando o tenant já teve assinatura (correção nº 17).</li></ul></section>
+<h2 style="margin-top:36px">Especificação completa</h2>
+<details class="bloco" open><summary>Regras e requisitos</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>Monetização por assinatura mensal no Stripe, com dois planos (Essencial R$ 79 e Completo R$ 99) e trial de 7 dias com cartão. O webhook do Stripe é a fonte do <code>assinatura_status</code>, que alimenta os porteiros de acesso. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Checkout próprio com SetupIntent e criação da assinatura com trial <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Trocar de plano com cobrança proporcional <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Gerir cartões, faturas e portal <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Processar o webhook e refletir o status no tenant <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Derrubar o bot quando o acesso cai <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class=""><code>PLANO_INFO</code> é a fonte única de nome e valor <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>planoDoPrice</code>: <code>STRIPE_PRICE_ID</code> = Essencial, <code>STRIPE_PRICE_ID_COMPLETO</code> = Completo; preço desconhecido → <code>null</code>, não rebaixa <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Mapa: <code>trialing</code>→<code>trialing</code>; <code>active</code>→<code>active</code>; <code>past_due</code>/<code>unpaid</code>→<code>past_due</code>; <code>canceled</code>/<code>incomplete_expired</code>→<code>canceled</code>; <code>incomplete</code>/<code>paused</code>/outro→<code>nenhuma</code>; <code>cortesia</code> só pelo master <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>confirmar</code> exige SetupIntent <code>succeeded</code> do mesmo Customer; define o cartão padrão; assinatura viva (<code>trialing</code>/<code>active</code>/<code>past_due</code>) só reaplica o estado; senão cria com <code>trial_period_days: 7</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>garantirCustomer</code> recria o Customer se o id salvo sumiu (<code>resource_missing</code>) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Troca de plano: exige assinatura; mesmo plano → <code>jaNoPlano</code>; <code>proration_behavior: create_prorations</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Webhook não toca em <code>cortesia</code>; derruba o bot em <code>past_due</code>, <code>canceled</code>, <code>nenhuma</code>; religação manual <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Dedup por <code>event.id</code> em memória, marcado <strong>depois</strong> de processar; falha → 500 para o Stripe reentregar <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Sem <code>STRIPE_SECRET_KEY</code>/<code>STRIPE_PRICE_ID</code> as rotas respondem 503 <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Checkout hospedado como reserva, sempre com o preço do Essencial <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Eventos fora de ordem podem regredir o status; trial repetível (decidido: <strong>só o primeiro trial</strong>, Q-08, correção nº 17); <code>invoice.payment_failed</code> grava <code>past_due</code> sem olhar o status atual.</li><li class=""><span class="conf c-verde" title="Confirmado no código">●</span> Decidido: inadimplente deve receber 402 nas rotas do painel (correção nº 14).</li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>SetupIntent e confirmação</td><td>Must</td><td>assinatura <code>trialing</code> com <code>trial_ate</code> em 7 dias</td></tr><tr><td>RF-02</td><td>Webhook (caso de uso)</td><td>Must</td><td>status reflete o Stripe</td></tr><tr><td>RF-03</td><td>Troca de plano</td><td>Must</td><td>proration; plano gravado</td></tr><tr><td>RF-04</td><td>Cartões</td><td>Should</td><td>definir padrão no Customer e na assinatura</td></tr><tr><td>RF-05</td><td>Ver assinatura e 12 faturas</td><td>Should</td><td><code>GET /api/assinatura</code></td></tr><tr><td>RF-06</td><td>Portal do Stripe</td><td>Could</td><td>URL de sessão</td></tr><tr><td>RF-07</td><td>E-mails de assinatura confirmada e cancelamento</td><td>Should</td><td>best-effort</td></tr></tbody></table></div>
+<h3>Requisitos Não Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Requisito inferido</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Segurança</td><td>webhook com corpo bruto e <code>constructEvent</code> antes do <code>express.json</code></td><td><code>src/servidor.js:144-185</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Segurança</td><td>rate limit <code>assinatura</code> 20/15 min</td><td><code>src/servidor.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Disponibilidade</td><td>reentrega do Stripe em falha (500)</td><td>webhook</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado um tenant sem assinatura com SetupIntent succeeded
+Quando confirmo com plano completo
+Então nasce a assinatura em trialing de 7 dias e o plano fica completo
+
+Dado um tenant em cortesia
+Quando chega customer.subscription.updated com status active
+Então o status continua cortesia
+
+Dado um invoice.payment_failed
+Quando o webhook processa
+Então o status vira past_due e o bot é desconectado
+
+Dado um evento com assinatura inválida
+Quando chega no webhook
+Então recebo 400 e nada muda</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>Checkout, webhook, troca de plano</td><td>Must</td><td>receita</td></tr><tr><td>Cartões e faturas</td><td>Should</td><td>autoatendimento</td></tr><tr><td>Portal e checkout hospedado</td><td>Could</td><td>reserva</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/stripe.js</code></td><td><code>garantirCustomer</code>, <code>criarSetupIntent</code>, <code>confirmar</code>, <code>trocarPlano</code>, <code>aplicarSubscription</code>, <code>tratarEvento</code>, cartões, faturas, <code>pausarAssinatura</code>, <code>retomarAssinatura</code>, <code>anularFaturasAbertas</code>, <code>cancelarAssinatura</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/planos.js</code></td><td><code>PLANO_INFO</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/empresas.js:290-360</code></td><td><code>atualizarAssinatura</code>, porteiros</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/servidor.js:144-185, 570-700, 1127-1190</code></td><td>webhook e rotas</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/checkout.js</code></td><td>Stripe Elements</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div></div></details>
+<details class="bloco"><summary>Como funciona por dentro</summary><div class="prosa"><h3>Interface</h3>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Caminho</th><th>Entrada</th><th>Saída</th></tr></thead><tbody><tr><td>GET</td><td><code>/api/assinatura</code></td><td></td><td><code>{status, trialAte, proximaCobranca, acessoLiberado, plano, valor, faturas[≤12]}</code></td></tr><tr><td>POST</td><td><code>/api/assinatura/setup-intent</code></td><td></td><td><code>{clientSecret, publishableKey}</code></td></tr><tr><td>POST</td><td><code>/api/assinatura/confirmar</code></td><td><code>{setupIntentId, plano}</code></td><td>estado aplicado</td></tr><tr><td>POST</td><td><code>/api/assinatura/plano</code></td><td><code>{plano}</code></td><td><code>{ok}</code> ou <code>{jaNoPlano:true}</code></td></tr><tr><td>GET</td><td><code>/api/assinatura/cartoes</code></td><td></td><td>cartões</td></tr><tr><td>POST</td><td><code>/api/assinatura/cartoes/setup-intent</code></td><td></td><td><code>{clientSecret}</code></td></tr><tr><td>PATCH</td><td><code>/api/assinatura/cartoes/:id/padrao</code></td><td></td><td><code>{ok}</code></td></tr><tr><td>DELETE</td><td><code>/api/assinatura/cartoes/:id</code></td><td></td><td><code>{ok}</code></td></tr><tr><td>POST</td><td><code>/api/assinatura/portal</code></td><td></td><td><code>{url}</code></td></tr><tr><td>POST</td><td><code>/api/assinatura/checkout</code></td><td></td><td><code>{url}</code> (reserva, preço Essencial)</td></tr><tr><td>POST</td><td><code>/api/stripe/webhook</code></td><td>corpo bruto + <code>Stripe-Signature</code></td><td>200, 400, 500</td></tr></tbody></table></div>
+<p>Rotas <code>/api/assinatura*</code>: <code>assinatura.gerenciar</code> + <code>assinaturaLimiter</code>; 503 sem configuração. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Fluxo Principal (checkout próprio)</h3>
+<ol><li class=""><code>setup-intent</code>: <code>garantirCustomer(slug)</code> → <code>setupIntents.create({customer, usage:"off_session", payment_method_types:["card"]})</code>.</li><li class="">Front confirma com Stripe Elements.</li><li class=""><code>confirmar</code>: lê o SetupIntent → <code>succeeded</code> e <code>customer</code> igual → <code>customers.update(invoice_settings.default_payment_method)</code> → assinatura viva? só <code>aplicarSubscription</code>; senão <code>subscriptions.create({items:[{price}], trial_period_days:7, metadata:{slug}})</code> → <code>aplicarSubscription</code> → e-mail.</li></ol>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Webhook:</strong> ver <span class="ref">processar-webhook/design.md</span>.</li><li class=""><strong>Troca de plano:</strong> <code>subscriptions.update(id, {items:[{id: itemId, price: novo}], proration_behavior:"create_prorations"})</code> → <code>aplicarSubscription</code>.</li></ul>
+<h3>Dependências</h3>
+<p>Stripe SDK 22.2, <code>empresas.atualizarAssinatura</code>, <code>multiBot.desconectar</code>, <code>email</code>. Envs: <code>STRIPE_SECRET_KEY</code>, <code>STRIPE_PRICE_ID</code>, <code>STRIPE_PRICE_ID_COMPLETO</code>, <code>STRIPE_WEBHOOK_SECRET</code>, <code>STRIPE_PUBLISHABLE_KEY</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Dois planos com porteiros por recurso</td><td>ADR-007</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Checkout próprio como padrão</td><td><code>docs/assinatura-stripe.md</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Cortesia é override manual intocável pelo webhook</td><td>commit de 2026-07-05</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p>Colunas de billing em <code>empresas</code>; <code>Set</code> de <code>event.id</code> vistos (poda para 1.000 ao passar de 2.000). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p><code>console.error</code> no webhook; métricas do master por status. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Eventos fora de ordem; dedup só em memória.</li><li class=""><span class="conf c-verde" title="Confirmado no código">●</span> Q-08 respondida: só o primeiro trial; <code>confirmar</code> não deve mandar <code>trial_period_days</code> quando o tenant já teve assinatura (correção nº 17).</li></ul></div></details>
+<details class="bloco"><summary>Tarefas para reconstruir ou corrigir</summary><div class="prosa"><h3>Pré-requisitos</h3>
+<ul><li class=""><span class="cb">☐</span> Produtos e preços no Stripe; envs configuradas</li><li class=""><span class="cb">☐</span> Colunas de billing em <code>empresas</code> (migrações <code>20260612181500</code>, <code>20260619120000</code>)</li></ul>
+<h3>Tarefas</h3>
+<ul><li class=""><span class="cb">☐</span> T-01, <code>PLANO_INFO</code> e <code>planoDoPrice</code></li><li class="sub">Origem no legado: <code>public/planos.js</code>, <code>src/stripe.js</code></li><li class="sub">Critério de pronto: preço desconhecido não muda o plano</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-02, Checkout próprio (setup-intent, confirmar, <code>garantirCustomer</code>)</li><li class="sub">Origem no legado: <code>src/stripe.js</code>, <code>src/servidor.js:570-700</code></li><li class="sub">Critério de pronto: Customer apagado no Stripe é recriado</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-03, Caso de uso processar-webhook</li><li class="sub">Origem no legado: ver <span class="ref">processar-webhook/tasks.md</span></li><li class="sub">Critério de pronto: tarefas daquele caso</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-04, Troca de plano com proration</li><li class="sub">Origem no legado: <code>src/stripe.js</code> <code>trocarPlano</code></li><li class="sub">Critério de pronto: mesmo plano → <code>jaNoPlano</code></li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-05, Cartões, faturas, portal, checkout hospedado</li><li class="sub">Origem no legado: <code>src/servidor.js:1127-1190</code></li><li class="sub">Critério de pronto: remover cartão padrão tratado sem quebrar a assinatura <span class="conf c-amarelo" title="Inferido">●</span></li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-06, Tela de assinatura e checkout no front</li><li class="sub">Origem no legado: <code>public/checkout.js</code>, aba Assinatura em <code>public/app.js</code></li><li class="sub">Critério de pronto: preço vindo da API, não fixo na tela</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-07, Gate de assinatura nas rotas do painel</li><li class="sub">Origem no legado: ver unit <code>autenticacao-e-empresas</code> T-10</li><li class="sub">Critério de pronto: inadimplente vê só assinatura e conta</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span> (correção pendente nº 14)</li></ul>
+<ul><li class=""><span class="cb">☐</span> T-08, Trial só na primeira assinatura</li><li class="sub">Origem no legado: <code>src/stripe.js</code> <code>confirmar</code> (sempre <code>trial_period_days: 7</code>)</li><li class="sub">Critério de pronto: tenant com <code>stripe_subscription_id</code> anterior assina sem trial</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span> (decisão do dono, correção pendente nº 17; critério de "já teve assinatura" a definir no plano)</li></ul>
+<h3>Tarefas de Teste</h3>
+<ul><li class=""><span class="cb">☐</span> TT-01, <code>test/stripe-webhook.test.js</code> e <code>test/planos.test.js</code> reproduzidos</li><li class=""><span class="cb">☐</span> TT-02, Confirmar com SetupIntent de outro Customer → recusa</li></ul>
+<h3>Ordem Sugerida</h3>
+<p>T-01 → T-02 → T-03 → T-04 → T-05 → T-06 → T-07.</p>
+<h3>Lacunas Pendentes (<span class="conf c-vermelho" title="Lacuna, precisa de validação">●</span>)</h3>
+<ul><li class="">Nenhuma (Q-08 respondida, ver T-08).</li></ul></div></details>
+<details class="bloco"><summary>Contratos (formatos de dados e mensagens)</summary><div class="prosa"><h3>Webhook <code>POST /api/stripe/webhook</code></h3>
+<ul><li class="">Montado <strong>antes</strong> do <code>express.json</code>, com corpo bruto; <code>stripe.webhooks.constructEvent(raw, header["stripe-signature"], STRIPE_WEBHOOK_SECRET)</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Respostas <span class="conf c-verde" title="Confirmado no código">●</span> (<code>src/servidor.js:144-185</code>):</li><li class="sub">503 vazio sem Stripe configurado</li><li class="sub">400 texto <code>Assinatura do webhook inválida: &lt;motivo&gt;</code></li><li class="sub">200 <code>{received:true, duplicado:true}</code> para <code>event.id</code> já processado</li><li class="sub">200 <code>{received:true}</code> após processar</li><li class="sub">500 <code>{erro:"Falha ao processar evento."}</code> (Stripe reentrega)</li></ul>
+<div class="tabela"><table><thead><tr><th>Evento</th><th>Tratamento</th><th>Conf.</th></tr></thead><tbody><tr><td><code>checkout.session.completed</code></td><td>busca a assinatura pelo id da sessão e aplica</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>customer.subscription.created</code> / <code>updated</code></td><td>aplica o objeto do evento</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>customer.subscription.deleted</code></td><td>aplica (<code>canceled</code>) e manda e-mail de cancelamento</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>invoice.paid</code></td><td>busca a assinatura e aplica</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>invoice.payment_failed</code></td><td>grava <code>past_due</code> e derruba o bot</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>outros</td><td>ignorados com 200</td><td><span class="conf c-amarelo" title="Inferido">●</span></td></tr></tbody></table></div>
+<p>Resolução do tenant: <code>metadata.slug</code> da assinatura ou, na falta, o Customer (<code>buscarPorStripeCustomer</code>). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3><code>aplicarSubscription(sub)</code> grava em <code>empresas</code></h3>
+<div class="tabela"><table><thead><tr><th>Coluna</th><th>Origem</th></tr></thead><tbody><tr><td><code>assinatura_status</code></td><td>mapa da seção de regras (nunca sobrescreve <code>cortesia</code>)</td></tr><tr><td><code>trial_ate</code></td><td><code>sub.trial_end</code></td></tr><tr><td><code>proxima_cobranca</code></td><td><code>current_period_end</code> da assinatura ou do item</td></tr><tr><td><code>stripe_subscription_id</code></td><td><code>sub.id</code></td></tr><tr><td><code>plano</code></td><td><code>planoDoPrice(item.price.id)</code> se reconhecido</td></tr><tr><td><code>assinatura_atualizada_em</code></td><td><code>now()</code></td></tr></tbody></table></div>
+<h3>Metadados enviados ao Stripe</h3>
+<p><code>subscription.metadata.slug</code> e <code>customer.metadata.slug</code>. <span class="conf c-verde" title="Confirmado no código">●</span> (no Customer <span class="conf c-amarelo" title="Inferido">●</span>)</p>
+<h3><code>GET /api/assinatura</code> (saída)</h3>
+<pre class="lang-json"><code>{ &quot;status&quot;: &quot;trialing&quot;, &quot;trialAte&quot;: &quot;...&quot;, &quot;proximaCobranca&quot;: &quot;...&quot;, &quot;acessoLiberado&quot;: true,
+  &quot;plano&quot;: &quot;completo&quot;, &quot;valor&quot;: 99, &quot;faturas&quot;: [ { &quot;id&quot;: &quot;&quot;, &quot;numero&quot;: &quot;&quot;, &quot;valor&quot;: 0, &quot;status&quot;: &quot;paid&quot;, &quot;data&quot;: &quot;&quot;, &quot;url&quot;: &quot;&quot; } ] }</code></pre>
+<p>Forma exata das faturas <span class="conf c-amarelo" title="Inferido">●</span>.</p></div></details>
+<details class="bloco"><summary>Caso de uso: processar o webhook do Stripe</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>O Stripe avisa mudanças de cobrança. O servidor valida a assinatura do evento, descarta repetidos, atualiza o status do tenant e derruba o bot quando o acesso cai. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Validar origem do evento <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Idempotência do processamento <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Refletir status, trial, próxima cobrança e plano <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Efeitos: desconectar bot, e-mail de cancelamento <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class="">Evento só é marcado como visto <strong>depois</strong> de processado <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Cortesia nunca é sobrescrita <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>past_due</code>, <code>canceled</code>, <code>nenhuma</code> derrubam o bot <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Preço desconhecido não muda o plano <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Objeto do evento aplicado sem rebuscar; evento atrasado pode regredir o status.</li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Validar assinatura</td><td>Must</td><td>400 com assinatura errada</td></tr><tr><td>RF-02</td><td>Dedup</td><td>Must</td><td>mesmo <code>event.id</code> duas vezes processa uma</td></tr><tr><td>RF-03</td><td>Reentrega em falha</td><td>Must</td><td>exceção → 500, evento não marcado</td></tr><tr><td>RF-04</td><td>Aplicar estado</td><td>Must</td><td>tabela de <code>contracts.md</code></td></tr><tr><td>RF-05</td><td>Ordem dos eventos</td><td>Should</td><td>evento mais antigo não sobrescreve estado mais novo (hoje não garantido)</td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado um evento processado com sucesso
+Quando o Stripe o reenvia
+Então a resposta é {received:true, duplicado:true} e nada muda
+
+Dado uma falha de banco ao aplicar o evento
+Quando o webhook responde
+Então responde 500 e o mesmo evento é aceito na reentrega
+
+Dado customer.subscription.deleted
+Quando processado
+Então o status vira canceled, o bot cai e sai o e-mail de cancelamento</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>RF-01 a RF-04</td><td>Must</td><td>receita e acesso</td></tr><tr><td>RF-05</td><td>Should</td><td>robustez</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/servidor.js:144-185</code></td><td>rota</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/stripe.js</code></td><td><code>tratarEvento</code>, <code>aplicarSubscription</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>test/stripe-webhook.test.js</code></td><td>testes</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Como funciona</h3>
+<h3>Interface</h3>
+<p><code>POST /api/stripe/webhook</code> (ver <span class="ref">../contracts.md</span>). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Fluxo Principal</h3>
+<pre class="mermaid-src"><span class="code-label">Diagrama (código Mermaid)</span><code>flowchart TD
+    A[POST corpo bruto] --&gt; B{Stripe configurado?}
+    B --&gt;|não| X0[503]
+    B --&gt;|sim| C[constructEvent]
+    C --&gt;|inválido| X1[400]
+    C --&gt; D{event.id já visto?}
+    D --&gt;|sim| X2[200 duplicado]
+    D --&gt;|não| E[tratarEvento]
+    E --&gt;|exceção| X3[500, não marca]
+    E --&gt; F[marca event.id; poda &gt;2000 para 1000]
+    F --&gt; G[200 received]
+    E --&gt; H[aplicarSubscription: mapa de status, plano, datas]
+    H --&gt; I{status sem acesso?}
+    I --&gt;|sim| J[multiBot.desconectar]</code></pre>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong><code>invoice.payment_failed</code>:</strong> grava <code>past_due</code> direto (sem olhar o status atual) e derruba o bot. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><strong><code>deleted</code>:</strong> e-mail de cancelamento (não idempotente se o dedup se perder num reinício). <span class="conf c-amarelo" title="Inferido">●</span></li></ul>
+<h3>Dependências</h3>
+<p><code>stripe</code>, <code>empresas.atualizarAssinatura</code>, <code>buscarPorStripeCustomer</code>, <code>multi-bot</code>, <code>email</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Marcar como visto só depois de processar</td><td>commit <code>fix(stripe): evento so e marcado como visto depois de processado</code> (2026-08-20)</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p><code>Set</code> de ids em memória. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p><code>console.error</code> com o tipo do evento. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Dedup em memória (reinício perde); eventos fora de ordem. Mitigação natural: rebuscar a assinatura no Stripe antes de aplicar <code>customer.subscription.*</code>.</li></ul></div></details>
+        </div>
+    </main>
+
+    <aside class="reversa-doc-sidebar" aria-label="Controles" data-page="feature-assinatura-e-planos">
+        
+    </aside>
+
+    <footer class="reversa-doc-footer">
+        <span class="reversa-doc-footer-text">
+            Gerado por Reversa em <time datetime="2026-11-29T20:35:03+00:00">29/11/2026 17:35</time>
+        </span>
+        <span class="reversa-doc-footer-sep" aria-hidden="true">·</span>
+        <a href="../../_reversa_sdd/assinatura-e-planos/requirements.md" class="reversa-doc-source-link">Fonte em markdown</a>
+    </footer>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/nav.js"></script>
+    <script src="../assets/js/sidebar.js"></script>
+    
+</body>
+</html>

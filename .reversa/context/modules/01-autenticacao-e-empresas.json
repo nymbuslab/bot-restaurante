@@ -1,0 +1,64 @@
+{
+  "name": "autenticacao-e-empresas",
+  "path": "src/empresas.js",
+  "purpose": "Cadastro de tenant, login com Supabase Auth, sessão por refresh token em cookie, validação local do JWT, troca de credenciais, reset de senha, exclusão de conta e porteiros de acesso por assinatura/plano",
+  "primary_files": ["src/empresas.js", "src/supabase.js", "src/servidor.js", "public/login.js", "public/cadastro.js", "public/redefinir-senha.js"],
+  "functions": [
+    { "name": "cadastrar", "file": "src/empresas.js", "params": ["{nome, email, senha}"], "returns": "Promise<{slug, nome}>", "confidence": "confirmed" },
+    { "name": "autenticar", "file": "src/empresas.js", "params": ["email", "senha"], "returns": "Promise<{slug,nome,token,refreshToken,onboardingConcluido,onboardingEtapa}|null>", "confidence": "confirmed" },
+    { "name": "renovarSessao", "file": "src/empresas.js", "params": ["refreshToken"], "returns": "Promise<object|null>", "confidence": "confirmed" },
+    { "name": "resolverPorToken", "file": "src/empresas.js", "params": ["token"], "returns": "Promise<{id,userId,slug,ativo,plano,assinaturaStatus,trialAte}|null>", "confidence": "confirmed" },
+    { "name": "emailDoToken", "file": "src/empresas.js", "params": ["token"], "returns": "Promise<{id,email}|null>", "confidence": "confirmed" },
+    { "name": "acessoLiberado", "file": "src/empresas.js", "params": ["emp"], "returns": "boolean", "confidence": "confirmed" },
+    { "name": "temFreteRaio|temCaixa|temPdv|temImpressao", "file": "src/empresas.js", "params": ["emp"], "returns": "boolean", "confidence": "confirmed" },
+    { "name": "trocarSenha", "file": "src/empresas.js", "params": ["slug", "senhaAtual", "novaSenha", "jwt"], "returns": "Promise<true>", "confidence": "confirmed" },
+    { "name": "trocarEmail", "file": "src/empresas.js", "params": ["slug", "senhaAtual", "novoEmail", "jwt"], "returns": "Promise<string>", "confidence": "confirmed" },
+    { "name": "revogarTodasSessoes", "file": "src/empresas.js", "params": ["userId"], "returns": "Promise<number>", "confidence": "confirmed" },
+    { "name": "excluir", "file": "src/empresas.js", "params": ["slug"], "returns": "Promise<boolean>", "confidence": "confirmed" },
+    { "name": "exigeAuth", "file": "src/servidor.js", "params": ["req", "res", "next"], "returns": "void", "confidence": "confirmed" },
+    { "name": "exigePermissao", "file": "src/servidor.js", "params": ["permissao"], "returns": "middleware", "confidence": "confirmed" },
+    { "name": "exigeAssinatura", "file": "src/servidor.js", "params": ["req", "res", "next"], "returns": "void", "confidence": "confirmed" },
+    { "name": "exigeSuperAdmin", "file": "src/servidor.js", "params": ["req", "res", "next"], "returns": "void", "confidence": "confirmed" },
+    { "name": "limitador", "file": "src/servidor.js", "params": ["windowMin", "max", "msg"], "returns": "middleware", "confidence": "confirmed" }
+  ],
+  "entities": [
+    { "name": "Empresa", "fields": [
+      { "name": "id", "type": "id", "required": true },
+      { "name": "user_id", "type": "uuid", "required": true },
+      { "name": "slug", "type": "text", "required": true },
+      { "name": "nome", "type": "text", "required": true },
+      { "name": "email", "type": "text", "required": true },
+      { "name": "ativo", "type": "boolean", "required": true },
+      { "name": "config", "type": "jsonb", "required": true },
+      { "name": "cardapio", "type": "jsonb", "required": true },
+      { "name": "plano", "type": "essencial|completo", "required": false },
+      { "name": "assinatura_status", "type": "text", "required": false },
+      { "name": "trial_ate", "type": "timestamptz", "required": false },
+      { "name": "stripe_customer_id", "type": "text", "required": false },
+      { "name": "stripe_subscription_id", "type": "text", "required": false },
+      { "name": "termos_aceitos_em", "type": "timestamptz", "required": false },
+      { "name": "termos_versao", "type": "text", "required": false }
+    ], "confidence": "confirmed" },
+    { "name": "PasswordReset", "fields": [
+      { "name": "token_hash", "type": "text", "required": true },
+      { "name": "email", "type": "text", "required": true },
+      { "name": "expira_em", "type": "timestamptz", "required": true },
+      { "name": "usado", "type": "boolean", "required": true }
+    ], "confidence": "confirmed" }
+  ],
+  "business_rules": [
+    { "description": "podeLogar depende só de ativo; inadimplente entra para pagar", "location": "src/empresas.js:324", "confidence": "confirmed" },
+    { "description": "acessoLiberado exige ativo e assinatura_status em trialing/active/cortesia", "location": "src/empresas.js:328", "confidence": "confirmed" },
+    { "description": "Frete por raio, Caixa, PDV e Impressão exigem acesso liberado e plano completo", "location": "src/empresas.js:340-360", "confidence": "confirmed" },
+    { "description": "Senha mínima de 6 caracteres", "location": "src/servidor.js:348; src/empresas.js:425", "confidence": "confirmed" },
+    { "description": "Cadastro exige aceite dos Termos e grava versão 2026-06-24", "location": "src/servidor.js:349; src/empresas.js:79", "confidence": "confirmed" },
+    { "description": "Token de reset: 32 bytes, guarda SHA-256, expira em 1h, uso único", "location": "src/servidor.js:796-842", "confidence": "confirmed" },
+    { "description": "Logout revoga só a sessão local; reset de senha revoga todas; troca logada revoga as outras", "location": "src/servidor.js:548; src/empresas.js:388-422", "confidence": "confirmed" },
+    { "description": "Exclusão exige confirmação EXCLUIR, senha atual e cancela assinatura Stripe antes (falha aborta)", "location": "src/servidor.js:1906-1939", "confidence": "confirmed" },
+    { "description": "Rate limit por Fly-Client-IP com fallback req.ip", "location": "src/servidor.js:117-143", "confidence": "confirmed" },
+    { "description": "Respostas de cadastro e esqueci-senha não revelam existência do e-mail", "location": "src/servidor.js:354-358, 801", "confidence": "confirmed" }
+  ],
+  "dependencies": ["store", "pedidos", "impressao", "lgpd-auditoria-e-email", "assinatura-e-planos", "bot-whatsapp", "super-admin-e-plataforma"],
+  "algorithms": ["slugBase + slugUnico", "auto-reparo de conta órfã no cadastro", "verificação local de JWT com fallback de rede"],
+  "complexity": "medium"
+}

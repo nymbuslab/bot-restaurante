@@ -1,0 +1,546 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-29T20:40:10+00:00",
+  "treemap_loc_by_folder": [
+    {
+      "folder": "Painel do restaurante",
+      "loc": 7623,
+      "modules": 3,
+      "color": "#c9b37e"
+    },
+    {
+      "folder": "Infraestrutura",
+      "loc": 3383,
+      "modules": 10,
+      "color": "#6d6d80"
+    },
+    {
+      "folder": "Cardápio online",
+      "loc": 1136,
+      "modules": 2,
+      "color": "#f0c75e"
+    },
+    {
+      "folder": "Painel da Nymbus",
+      "loc": 1132,
+      "modules": 4,
+      "color": "#9b8be0"
+    },
+    {
+      "folder": "Caixa",
+      "loc": 916,
+      "modules": 4,
+      "color": "#e36f5b"
+    },
+    {
+      "folder": "Cardápio e configurações",
+      "loc": 906,
+      "modules": 11,
+      "color": "#e8a33d"
+    },
+    {
+      "folder": "Conta e acesso",
+      "loc": 859,
+      "modules": 6,
+      "color": "#d98fa3"
+    },
+    {
+      "folder": "Mesas e comandas",
+      "loc": 808,
+      "modules": 3,
+      "color": "#c97bd6"
+    },
+    {
+      "folder": "Impressão",
+      "loc": 727,
+      "modules": 15,
+      "color": "#b7b7c9"
+    },
+    {
+      "folder": "Estoque",
+      "loc": 692,
+      "modules": 4,
+      "color": "#8fa7e6"
+    },
+    {
+      "folder": "Fornecedores e financeiro",
+      "loc": 546,
+      "modules": 4,
+      "color": "#6f8fd6"
+    },
+    {
+      "folder": "Pedidos e clientes",
+      "loc": 538,
+      "modules": 3,
+      "color": "#d4af37"
+    },
+    {
+      "folder": "Bot do WhatsApp",
+      "loc": 467,
+      "modules": 5,
+      "color": "#5fb98b"
+    },
+    {
+      "folder": "Assinatura e planos",
+      "loc": 447,
+      "modules": 3,
+      "color": "#e6c26b"
+    },
+    {
+      "folder": "Frete e endereço",
+      "loc": 221,
+      "modules": 3,
+      "color": "#7fc6c0"
+    },
+    {
+      "folder": "Privacidade e e-mails",
+      "loc": 148,
+      "modules": 5,
+      "color": "#7dbbd8"
+    },
+    {
+      "folder": "PDV (balcão)",
+      "loc": 128,
+      "modules": 1,
+      "color": "#f28c6b"
+    },
+    {
+      "folder": "Dashboard",
+      "loc": 80,
+      "modules": 1,
+      "color": "#a5d66b"
+    }
+  ],
+  "top_complexity": [
+    {
+      "id": "public/app.js",
+      "area": "Painel do restaurante",
+      "complexity": 2647,
+      "loc": 7522
+    },
+    {
+      "id": "src/servidor.js",
+      "area": "Infraestrutura",
+      "complexity": 1063,
+      "loc": 2858
+    },
+    {
+      "id": "public/cardapio.js",
+      "area": "Cardápio online",
+      "complexity": 386,
+      "loc": 1014
+    },
+    {
+      "id": "public/estoque.js",
+      "area": "Estoque",
+      "complexity": 234,
+      "loc": 424
+    },
+    {
+      "id": "public/app-admin.js",
+      "area": "Painel da Nymbus",
+      "complexity": 223,
+      "loc": 979
+    },
+    {
+      "id": "src/caixa.js",
+      "area": "Caixa",
+      "complexity": 191,
+      "loc": 629
+    },
+    {
+      "id": "public/comanda.js",
+      "area": "Mesas e comandas",
+      "complexity": 166,
+      "loc": 258
+    },
+    {
+      "id": "src/mesas-db.js",
+      "area": "Mesas e comandas",
+      "complexity": 131,
+      "loc": 517
+    },
+    {
+      "id": "src/stripe.js",
+      "area": "Assinatura e planos",
+      "complexity": 127,
+      "loc": 305
+    },
+    {
+      "id": "public/grupos.js",
+      "area": "Cardápio e configurações",
+      "complexity": 104,
+      "loc": 257
+    },
+    {
+      "id": "src/empresas.js",
+      "area": "Conta e acesso",
+      "complexity": 99,
+      "loc": 350
+    },
+    {
+      "id": "src/pedidos.js",
+      "area": "Pedidos e clientes",
+      "complexity": 86,
+      "loc": 412
+    },
+    {
+      "id": "public/cadastro.js",
+      "area": "Conta e acesso",
+      "complexity": 83,
+      "loc": 354
+    },
+    {
+      "id": "src/cardapio-web.js",
+      "area": "Cardápio online",
+      "complexity": 75,
+      "loc": 122
+    },
+    {
+      "id": "src/multi-bot.js",
+      "area": "Bot do WhatsApp",
+      "complexity": 64,
+      "loc": 192
+    },
+    {
+      "id": "src/pdv.js",
+      "area": "PDV (balcão)",
+      "complexity": 64,
+      "loc": 128
+    },
+    {
+      "id": "src/frete.js",
+      "area": "Frete e endereço",
+      "complexity": 62,
+      "loc": 137
+    },
+    {
+      "id": "src/store.js",
+      "area": "Cardápio e configurações",
+      "complexity": 58,
+      "loc": 171
+    },
+    {
+      "id": "src/caixa-calc.js",
+      "area": "Caixa",
+      "complexity": 56,
+      "loc": 83
+    },
+    {
+      "id": "public/insumos.js",
+      "area": "Estoque",
+      "complexity": 54,
+      "loc": 105
+    }
+  ],
+  "loc_histogram": {
+    "bins": [
+      0,
+      50,
+      100,
+      200,
+      500,
+      1000,
+      3000,
+      10000
+    ],
+    "counts": [
+      36,
+      23,
+      13,
+      9,
+      3,
+      2,
+      1
+    ]
+  },
+  "dependency_sankey": {
+    "nodes": [
+      "Assinatura e planos",
+      "Bot do WhatsApp",
+      "Caixa",
+      "Cardápio e configurações",
+      "Cardápio online",
+      "Conta e acesso",
+      "Dashboard",
+      "Estoque",
+      "Fornecedores e financeiro",
+      "Frete e endereço",
+      "Impressão",
+      "Infraestrutura",
+      "Mesas e comandas",
+      "PDV (balcão)",
+      "Painel da Nymbus",
+      "Pedidos e clientes",
+      "Privacidade e e-mails"
+    ],
+    "links": [
+      {
+        "source": "Infraestrutura",
+        "target": "Cardápio e configurações",
+        "value": 9
+      },
+      {
+        "source": "Infraestrutura",
+        "target": "Bot do WhatsApp",
+        "value": 6
+      },
+      {
+        "source": "Infraestrutura",
+        "target": "Pedidos e clientes",
+        "value": 4
+      },
+      {
+        "source": "Infraestrutura",
+        "target": "Conta e acesso",
+        "value": 4
+      },
+      {
+        "source": "Fornecedores e financeiro",
+        "target": "Infraestrutura",
+        "value": 4
+      },
+      {
+        "source": "Infraestrutura",
+        "target": "Privacidade e e-mails",
+        "value": 3
+      },
+      {
+        "source": "Infraestrutura",
+        "target": "Estoque",
+        "value": 3
+      },
+      {
+        "source": "Infraestrutura",
+        "target": "Painel da Nymbus",
+        "value": 3
+      },
+      {
+        "source": "Cardápio e configurações",
+        "target": "Estoque",
+        "value": 3
+      },
+      {
+        "source": "Cardápio e configurações",
+        "target": "Infraestrutura",
+        "value": 3
+      },
+      {
+        "source": "PDV (balcão)",
+        "target": "Cardápio e configurações",
+        "value": 3
+      },
+      {
+        "source": "Infraestrutura",
+        "target": "Mesas e comandas",
+        "value": 3
+      },
+      {
+        "source": "Infraestrutura",
+        "target": "Fornecedores e financeiro",
+        "value": 3
+      },
+      {
+        "source": "Infraestrutura",
+        "target": "Impressão",
+        "value": 2
+      },
+      {
+        "source": "Caixa",
+        "target": "Cardápio e configurações",
+        "value": 2
+      },
+      {
+        "source": "Cardápio online",
+        "target": "Cardápio e configurações",
+        "value": 2
+      },
+      {
+        "source": "Frete e endereço",
+        "target": "Infraestrutura",
+        "value": 2
+      },
+      {
+        "source": "Pedidos e clientes",
+        "target": "Infraestrutura",
+        "value": 2
+      },
+      {
+        "source": "Conta e acesso",
+        "target": "Pedidos e clientes",
+        "value": 2
+      },
+      {
+        "source": "Bot do WhatsApp",
+        "target": "Cardápio e configurações",
+        "value": 2
+      },
+      {
+        "source": "Painel da Nymbus",
+        "target": "Infraestrutura",
+        "value": 2
+      },
+      {
+        "source": "Infraestrutura",
+        "target": "Caixa",
+        "value": 2
+      },
+      {
+        "source": "Infraestrutura",
+        "target": "Frete e endereço",
+        "value": 2
+      },
+      {
+        "source": "Privacidade e e-mails",
+        "target": "Infraestrutura",
+        "value": 1
+      },
+      {
+        "source": "Caixa",
+        "target": "Infraestrutura",
+        "value": 1
+      },
+      {
+        "source": "Caixa",
+        "target": "PDV (balcão)",
+        "value": 1
+      },
+      {
+        "source": "Cardápio online",
+        "target": "Estoque",
+        "value": 1
+      },
+      {
+        "source": "Conta e acesso",
+        "target": "Privacidade e e-mails",
+        "value": 1
+      },
+      {
+        "source": "Conta e acesso",
+        "target": "Infraestrutura",
+        "value": 1
+      },
+      {
+        "source": "Conta e acesso",
+        "target": "Estoque",
+        "value": 1
+      },
+      {
+        "source": "Conta e acesso",
+        "target": "Impressão",
+        "value": 1
+      },
+      {
+        "source": "Conta e acesso",
+        "target": "Cardápio e configurações",
+        "value": 1
+      },
+      {
+        "source": "Estoque",
+        "target": "Infraestrutura",
+        "value": 1
+      },
+      {
+        "source": "Bot do WhatsApp",
+        "target": "Pedidos e clientes",
+        "value": 1
+      },
+      {
+        "source": "Impressão",
+        "target": "Infraestrutura",
+        "value": 1
+      },
+      {
+        "source": "Mesas e comandas",
+        "target": "Caixa",
+        "value": 1
+      },
+      {
+        "source": "Mesas e comandas",
+        "target": "Infraestrutura",
+        "value": 1
+      },
+      {
+        "source": "Mesas e comandas",
+        "target": "PDV (balcão)",
+        "value": 1
+      },
+      {
+        "source": "Mesas e comandas",
+        "target": "Cardápio e configurações",
+        "value": 1
+      },
+      {
+        "source": "Pedidos e clientes",
+        "target": "Cardápio e configurações",
+        "value": 1
+      },
+      {
+        "source": "Infraestrutura",
+        "target": "Cardápio online",
+        "value": 1
+      },
+      {
+        "source": "Infraestrutura",
+        "target": "Dashboard",
+        "value": 1
+      },
+      {
+        "source": "Infraestrutura",
+        "target": "PDV (balcão)",
+        "value": 1
+      },
+      {
+        "source": "Infraestrutura",
+        "target": "Assinatura e planos",
+        "value": 1
+      },
+      {
+        "source": "Cardápio e configurações",
+        "target": "Fornecedores e financeiro",
+        "value": 1
+      },
+      {
+        "source": "Assinatura e planos",
+        "target": "Privacidade e e-mails",
+        "value": 1
+      },
+      {
+        "source": "Assinatura e planos",
+        "target": "Conta e acesso",
+        "value": 1
+      },
+      {
+        "source": "Assinatura e planos",
+        "target": "Bot do WhatsApp",
+        "value": 1
+      },
+      {
+        "source": "Bot do WhatsApp",
+        "target": "Infraestrutura",
+        "value": 1
+      },
+      {
+        "source": "Bot do WhatsApp",
+        "target": "Conta e acesso",
+        "value": 1
+      }
+    ]
+  },
+  "language_distribution": [
+    {
+      "language": "JavaScript",
+      "modules": 87,
+      "loc": 20757
+    }
+  ],
+  "totais": {
+    "arquivos": 87,
+    "loc": 20757,
+    "areas": 18,
+    "arquivos_teste": 97,
+    "rotas_api": 135,
+    "tabelas": 25,
+    "migracoes": 53
+  }
+}

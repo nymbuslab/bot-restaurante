@@ -1,0 +1,20 @@
+✔ receberPedido: falha dentro da transação faz ROLLBACK, não faz COMMIT, libera 1x e relança o erro (2.292ms)
+✔ receberPedido: ROLLBACK que falha não troca o erro original (0.2814ms)
+✔ venderLocal: falha dentro da transação faz ROLLBACK, não faz COMMIT, libera 1x e relança o erro (0.331ms)
+✔ venderLocal: ROLLBACK que falha não troca o erro original (0.1664ms)
+✔ estornarRecebimento: falha dentro da transação faz ROLLBACK, não faz COMMIT, libera 1x e relança o erro (0.2383ms)
+✔ estornarRecebimento: ROLLBACK que falha não troca o erro original (0.147ms)
+✔ cancelarRecebido: falha dentro da transação faz ROLLBACK, não faz COMMIT, libera 1x e relança o erro (0.3164ms)
+✔ cancelarRecebido: ROLLBACK que falha não troca o erro original (0.1597ms)
+✔ registrarMovimento: falha dentro da transação faz ROLLBACK, não faz COMMIT, libera 1x e relança o erro (0.2883ms)
+✔ registrarMovimento: ROLLBACK que falha não troca o erro original (0.1677ms)
+✔ fecharCaixa: falha dentro da transação faz ROLLBACK, não faz COMMIT, libera 1x e relança o erro (0.3292ms)
+✔ fecharCaixa: ROLLBACK que falha não troca o erro original (0.0869ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.697

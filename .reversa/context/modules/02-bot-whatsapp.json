@@ -1,0 +1,48 @@
+{
+  "name": "bot-whatsapp",
+  "path": "src/multi-bot.js",
+  "purpose": "Um socket WhatsApp (Baileys) por tenant; porta de entrada que cumprimenta, envia o link do cardápio web e oferece atendente humano",
+  "primary_files": ["src/multi-bot.js", "src/fluxo.js", "src/wa-auth.js", "src/sessoes.js", "testar-bot.js", "index.js"],
+  "functions": [
+    { "name": "iniciar", "file": "src/multi-bot.js", "params": ["slug", "tenantDir"], "returns": "void", "confidence": "confirmed" },
+    { "name": "conectar", "file": "src/multi-bot.js", "params": ["slug", "tenantDir"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "desconectar", "file": "src/multi-bot.js", "params": ["slug"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "resetarSessao", "file": "src/multi-bot.js", "params": ["slug"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "enviarMensagem", "file": "src/multi-bot.js", "params": ["slug", "para", "texto"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "processarMensagem", "file": "src/fluxo.js", "params": ["chatId", "texto", "sessao", "tenantDir", "telefone", "opts"], "returns": "Promise<{respostas}>", "confidence": "confirmed" },
+    { "name": "usePostgresAuthState", "file": "src/wa-auth.js", "params": ["slug"], "returns": "Promise<{state, saveCreds}>", "confidence": "confirmed" },
+    { "name": "limparSessoesAntigas", "file": "src/wa-auth.js", "params": ["dias=90"], "returns": "Promise<number>", "confidence": "confirmed" },
+    { "name": "getSessao", "file": "src/sessoes.js", "params": ["chave"], "returns": "Sessao", "confidence": "confirmed" }
+  ],
+  "entities": [
+    { "name": "WaAuth", "fields": [
+      { "name": "slug", "type": "text", "required": true },
+      { "name": "chave", "type": "text", "required": true },
+      { "name": "valor", "type": "jsonb", "required": true },
+      { "name": "atualizado_em", "type": "timestamptz", "required": true }
+    ], "confidence": "confirmed" },
+    { "name": "SessaoConversa", "fields": [
+      { "name": "estado", "type": "INICIO|MENU|ATENDENTE", "required": true },
+      { "name": "saudou", "type": "boolean", "required": true },
+      { "name": "atualizadoEm", "type": "number", "required": true },
+      { "name": "chatId", "type": "string", "required": false },
+      { "name": "telefone", "type": "string", "required": false }
+    ], "confidence": "confirmed" }
+  ],
+  "business_rules": [
+    { "description": "Só processa messages.upsert type notify; append é histórico (anti disparo em massa)", "location": "src/multi-bot.js:193", "confidence": "confirmed" },
+    { "description": "Ignora grupos, broadcast e mensagens próprias", "location": "src/multi-bot.js:198-202", "confidence": "confirmed" },
+    { "description": "Anti-flood de 1s por remetente", "location": "src/multi-bot.js:45,211", "confidence": "confirmed" },
+    { "description": "Reconexão automática até 5 vezes; não reconecta em loggedOut/connectionReplaced/forbidden/badSession/multideviceMismatch", "location": "src/multi-bot.js:157-187", "confidence": "confirmed" },
+    { "description": "Conectar o bot exige assinatura liberada (402)", "location": "src/servidor.js:1706", "confidence": "confirmed" },
+    { "description": "Em ATENDENTE o bot fica quieto até receber menu", "location": "src/fluxo.js:105-112", "confidence": "confirmed" },
+    { "description": "Loja fechada responde mensagem de fechado com próxima abertura", "location": "src/fluxo.js:121-128", "confidence": "confirmed" },
+    { "description": "Qualquer texto não reconhecido recebe o link do cardápio", "location": "src/fluxo.js:149-150", "confidence": "confirmed" },
+    { "description": "Sessão de conversa expira após 30 min de inatividade", "location": "src/sessoes.js:11", "confidence": "confirmed" },
+    { "description": "Boot restaura bots com creds salva e acesso liberado, 1,5s entre cada", "location": "index.js", "confidence": "confirmed" },
+    { "description": "Higiene apaga session:* de wa_auth sem uso há 90 dias", "location": "src/wa-auth.js:94", "confidence": "confirmed" }
+  ],
+  "dependencies": ["cardapio", "pedidos-e-clientes", "autenticacao-e-empresas"],
+  "algorithms": ["máquina de estados da conversa", "política de reconexão com teto", "auth state Baileys em Postgres"],
+  "complexity": "medium"
+}

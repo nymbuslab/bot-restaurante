@@ -1,0 +1,44 @@
+{
+  "name": "assinatura-e-planos",
+  "path": "src/stripe.js",
+  "purpose": "Assinatura mensal no Stripe com dois planos (Essencial R$79, Completo R$99), trial de 7 dias com cartão via checkout próprio, troca de plano com proration, webhook idempotente e porteiros de acesso por plano",
+  "primary_files": ["src/stripe.js", "public/planos.js", "src/empresas.js", "src/servidor.js", "public/checkout.js"],
+  "functions": [
+    { "name": "mapStatus", "file": "src/stripe.js", "params": ["s"], "returns": "status interno", "confidence": "confirmed" },
+    { "name": "garantirCustomer", "file": "src/stripe.js", "params": ["{slug,nome,email,stripeCustomerId}"], "returns": "Promise<customerId>", "confidence": "confirmed" },
+    { "name": "criarSetupIntent", "file": "src/stripe.js", "params": ["{slug,nome,email,stripeCustomerId}"], "returns": "Promise<{clientSecret,publishableKey}>", "confidence": "confirmed" },
+    { "name": "ativarAssinaturaComSetup", "file": "src/stripe.js", "params": ["{slug,setupIntentId,stripeCustomerId,stripeSubscriptionId,plano}"], "returns": "Promise<subscription>", "confidence": "confirmed" },
+    { "name": "trocarPlano", "file": "src/stripe.js", "params": ["slug", "stripeSubscriptionId", "novoPlano"], "returns": "Promise<subscription>", "confidence": "confirmed" },
+    { "name": "aplicarSubscription", "file": "src/stripe.js", "params": ["slug", "sub", "customerId"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "tratarEvento", "file": "src/stripe.js", "params": ["event"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "listarFaturas", "file": "src/stripe.js", "params": ["stripeCustomerId", "limite"], "returns": "Promise<fatura[]>", "confidence": "confirmed" },
+    { "name": "planoDoPrice", "file": "public/planos.js", "params": ["priceId", "ids"], "returns": "essencial|completo|null", "confidence": "confirmed" },
+    { "name": "acessoLiberado", "file": "src/empresas.js", "params": ["emp"], "returns": "boolean", "confidence": "confirmed" },
+    { "name": "temPdv", "file": "src/empresas.js", "params": ["emp"], "returns": "boolean", "confidence": "confirmed" }
+  ],
+  "entities": [
+    { "name": "EstadoAssinatura", "fields": [
+      { "name": "assinatura_status", "type": "nenhuma|trialing|active|past_due|canceled|cortesia", "required": true },
+      { "name": "trial_ate", "type": "timestamptz", "required": false },
+      { "name": "proxima_cobranca", "type": "timestamptz", "required": false },
+      { "name": "stripe_customer_id", "type": "text", "required": false },
+      { "name": "stripe_subscription_id", "type": "text", "required": false },
+      { "name": "plano", "type": "essencial|completo", "required": true }
+    ], "confidence": "confirmed" }
+  ],
+  "business_rules": [
+    { "description": "Acesso = ativo e status em trialing, active ou cortesia; inadimplente loga para pagar", "location": "src/empresas.js:316-329", "confidence": "confirmed" },
+    { "description": "Recursos do Completo exigem acesso liberado e plano completo", "location": "src/empresas.js:337-360", "confidence": "confirmed" },
+    { "description": "Trial de 7 dias só com cartão confirmado (SetupIntent do mesmo Customer)", "location": "src/stripe.js:102-133", "confidence": "confirmed" },
+    { "description": "Troca de plano imediata com proration", "location": "src/stripe.js:137-150", "confidence": "confirmed" },
+    { "description": "Preço desconhecido não rebaixa o plano gravado", "location": "src/stripe.js:345-347", "confidence": "confirmed" },
+    { "description": "Cortesia nunca é sobrescrita por evento do Stripe", "location": "src/stripe.js:327-333,392-400", "confidence": "confirmed" },
+    { "description": "Sem acesso, o bot é derrubado; religação manual", "location": "src/stripe.js:348-352", "confidence": "confirmed" },
+    { "description": "Webhook marca event.id só depois de processar com sucesso", "location": "src/servidor.js:148-184", "confidence": "confirmed" },
+    { "description": "Eventos de subscription aplicados sem rebuscar o estado (ordem não garantida)", "location": "src/stripe.js:369-381", "confidence": "inferred" },
+    { "description": "Trial reconcedido ao reassinar depois de cancelar", "location": "src/stripe.js:117-131", "confidence": "inferred" }
+  ],
+  "dependencies": ["autenticacao-e-empresas", "bot-whatsapp", "lgpd-auditoria-e-email", "super-admin-e-plataforma"],
+  "algorithms": ["mapeamento price → plano", "dedup de eventos com poda", "idempotência por estado"],
+  "complexity": "medium"
+}

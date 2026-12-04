@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frete e endereço | Nymbus Pedidos</title>
+
+    <!-- Meta-tags do Reversa para auto-discovery -->
+    <meta name="reversa-category" content="diagram">
+    <meta name="reversa-template" content="feature">
+    <meta name="reversa-source-md" content="../../_reversa_sdd/frete-e-endereco/requirements.md">
+    <meta name="reversa-producer-agent" content="reversa-docs-storyteller">
+    <meta name="reversa-generated-at" content="2026-11-29T20:35:03+00:00">
+    <meta name="reversa-schema-version" content="1">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/site.css">
+    
+    <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+</head>
+<body class="sem-sidebar" data-style="premium" data-page="feature-frete-e-endereco">
+
+    <header class="reversa-doc-header">
+        <a class="reversa-doc-logo" href="../index.html" aria-label="Início">
+            <span class="seal" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" class="seal-mini" role="img" aria-label="Selo do projeto"><defs><radialGradient id="gm" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1a1a2a"/><stop offset="100%" stop-color="#0a0a14"/></radialGradient></defs><circle cx="32.0" cy="32.0" r="31.4" fill="url(#gm)" stroke="#c0c0c8" stroke-width="1.2"/><circle cx="31.5" cy="37.6" r="6.2" fill="none" stroke="#c0c0c8" stroke-opacity="0.72" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="12.6" fill="none" stroke="#c0c0c8" stroke-opacity="0.62" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="16.5" fill="none" stroke="#c0c0c8" stroke-opacity="0.51" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="22.4" fill="none" stroke="#c0c0c8" stroke-opacity="0.40" stroke-width="1.71"/><circle cx="31.5" cy="37.6" r="27.3" fill="none" stroke="#c0c0c8" stroke-opacity="0.29" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="6.3" fill="none" stroke="#f4d03f" stroke-opacity="0.72" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="11.5" fill="none" stroke="#f4d03f" stroke-opacity="0.62" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="18.0" fill="none" stroke="#f4d03f" stroke-opacity="0.51" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="23.0" fill="none" stroke="#f4d03f" stroke-opacity="0.40" stroke-width="1.71"/><circle cx="34.3" cy="33.9" r="27.6" fill="none" stroke="#f4d03f" stroke-opacity="0.29" stroke-width="1.07"/><circle cx="32.0" cy="32.0" r="4.5" fill="#c0c0c8"/><circle cx="32.0" cy="32.0" r="28.8" fill="none" stroke="#f4d03f" stroke-opacity=".35" stroke-dasharray="2 3" stroke-width="1.0"/></svg></span>
+            <span class="project-name">Nymbus Pedidos</span>
+        </a>
+        <nav class="reversa-doc-nav" aria-label="Seções da documentação">
+            <a href="../index.html" data-page-id="index">Visão geral</a>
+            <a href="../arquitetura.html" data-page-id="arquitetura">Arquitetura 3D</a>
+            <a href="../modulos.html" data-page-id="modulos">Ligações</a>
+            <a href="../metricas.html" data-page-id="metricas">Métricas</a>
+            <a href="../timeline.html" data-page-id="timeline">Decisões</a>
+            <a href="../glossario.html" data-page-id="glossario">Glossário</a>
+            <a href="../deck.html" data-page-id="deck">Apresentação</a>
+            <a href="../features/index.html" data-page-id="features" aria-current="page" class="is-active">Áreas do sistema</a>
+        </nav>
+        <div class="reversa-doc-toolbar">
+            <button type="button" class="theme-toggle" aria-label="Alternar tema">
+                <span class="theme-toggle-label">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="reversa-doc-main" role="main">
+        <div class="reversa-doc-payload">
+            <h1 class="reversa-doc-title">Frete e endereço</h1>
+            <p class="kicker" style="font-family:var(--reversa-font-heading);text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--reversa-accent)">Fixo nos dois planos; por distância ou bairro no Completo</p>
+<section class="tldr"><h2>Em poucas palavras</h2><p>Três modos de taxa de entrega (fixo, raio por distância, bairro) com uma fonte de verdade para cardápio web, PDV e painel. Busca de CEP e geocodificação com cache global no Postgres. Raio e bairro são do Plano Completo. <span class="conf c-verde" title="Confirmado no código">●</span></p></section>
+<div class="legenda-conf"><span><span class="conf c-verde">●</span> confirmado no código</span><span><span class="conf c-amarelo">●</span> deduzido, pode estar errado</span><span><span class="conf c-vermelho">●</span> lacuna, precisa de decisão</span></div>
+<section class="prosa"><h2>O que esta área faz</h2><ul><li>Calcular o frete por modo <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Consultar CEP (ViaCEP) e geocodificar (Geoapify) com cache <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Normalizar a configuração de frete <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Preencher endereço no navegador a partir do CEP <span class="conf c-verde" title="Confirmado no código">●</span></li></ul></section>
+<section class="alertas prosa"><h3>Pontos de atenção</h3><p>Esta área aparece em 1 das correções pendentes registradas na extração (nº 4).</p><ul><li><span class="conf c-amarelo" title="Inferido">●</span> CEP genérico (cidade de CEP único) geocodifica perto do centro.</li><li><span class="conf c-amarelo" title="Inferido">●</span> Sem timeout nas APIs externas.</li><li><span class="conf c-amarelo" title="Inferido">●</span> Bairro com abreviação ("Jd.") não casa.</li><li><span class="conf c-amarelo" title="Inferido">●</span> Downgrade mantém raio/bairro ativos.</li></ul></section>
+<h2 style="margin-top:36px">Especificação completa</h2>
+<details class="bloco" open><summary>Regras e requisitos</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>Três modos de taxa de entrega (fixo, raio por distância, bairro) com uma fonte de verdade para cardápio web, PDV e painel. Busca de CEP e geocodificação com cache global no Postgres. Raio e bairro são do Plano Completo. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Calcular o frete por modo <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Consultar CEP (ViaCEP) e geocodificar (Geoapify) com cache <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Normalizar a configuração de frete <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Preencher endereço no navegador a partir do CEP <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class=""><code>freteDeConfig</code>: modo desconhecido vira <code>fixo</code>; <code>taxaFixa</code> cai no legado <code>atendimento.taxaEntrega</code>; <code>foraDaArea</code> ∈ <code>retirada</code> (padrão) \| <code>bloqueia</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Raio: Haversine (R = 6371 km, linha reta); distância arredondada a 2 casas; vale a <strong>primeira</strong> faixa com <code>ini ≤ d ≤ fim</code> (inclusivo); faixa sem <code>fim</code> numérico é pulada; sem coordenada → indisponível <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Raio geocodifica <strong>base do CEP + número</strong>; a rua digitada pelo cliente não entra <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Bairro: igualdade exata depois de minúsculas, espaços colapsados e sem acento; tenta o bairro da base do CEP antes do digitado <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Cache de geocodificação pela chave normalizada (mantém acento); só sucesso é gravado <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">CEP: só 8 dígitos; não cacheia "não encontrado" nem erro de rede <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Sem <code>GEOAPIFY_API_KEY</code>, <code>geocodificar</code> devolve <code>null</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Essencial: só fixo; o gate é aplicado ao salvar a config <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">No PDV, o operador só pode zerar o frete (cortesia) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Downgrade não desliga raio/bairro já gravados (correção pendente nº 4).</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Faixas sobrepostas ou com buraco não são recusadas.</li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Frete fixo</td><td>Must</td><td><code>taxaFixa</code> (ou legado)</td></tr><tr><td>RF-02</td><td>Frete por raio</td><td>Must</td><td>3,0 km com faixa <code>{0, 3, 5}</code> cobra 5 (limite inclusivo)</td></tr><tr><td>RF-03</td><td>Frete por bairro</td><td>Must</td><td>"São João" casa com "sao  joao"</td></tr><tr><td>RF-04</td><td>Política fora da área</td><td>Must</td><td><code>retirada</code> oferece retirar; <code>bloqueia</code> recusa</td></tr><tr><td>RF-05</td><td>Busca de CEP pública</td><td>Should</td><td>falha → <code>{erro:true}</code> com 200</td></tr><tr><td>RF-06</td><td>Geocodificar empresa ao salvar config</td><td>Must</td><td>só quando o endereço muda</td></tr><tr><td>RF-07</td><td>Frete do PDV</td><td>Must</td><td><code>calcularFretePdv</code> só para Entrega</td></tr></tbody></table></div>
+<h3>Requisitos Não Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Requisito inferido</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Performance</td><td>cache-first em <code>ceps</code> e <code>geo_cache</code></td><td><code>src/cep.js</code>, <code>src/frete.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Disponibilidade</td><td>erro de cache não derruba a resposta</td><td><code>src/frete.js</code> <code>geocodificar</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Performance</td><td><strong>sem timeout</strong> em ViaCEP/Geoapify</td><td><code>src/cep.js</code>, <code>src/frete.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span> (lacuna)</td></tr><tr><td>Segurança</td><td>tabelas de cache globais com RLS deny-all</td><td>migrações <code>20260617150000</code>, <code>20260619130000</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado faixas [{ini 0, fim 3, valor 5}, {ini 3, fim 6, valor 8}]
+Quando a distância é exatamente 3,00 km
+Então vale a primeira faixa, R$ 5,00
+
+Dado o modo bairro com &quot;Centro&quot; cadastrado e o CEP cuja base diz &quot;Centro&quot;
+Quando o cliente digita &quot;Vila Rica&quot;
+Então o frete é o do Centro
+
+Dado o modo raio sem GEOAPIFY_API_KEY
+Quando o cliente pede entrega
+Então a entrega fica indisponível com a política de fora da área</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>Fixo e cálculo no servidor</td><td>Must</td><td>todo pedido de entrega</td></tr><tr><td>Raio e bairro</td><td>Must</td><td>diferencial do Completo</td></tr><tr><td>Busca de CEP</td><td>Should</td><td>há preenchimento manual</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/frete.js</code></td><td><code>calcularDistanciaKm</code>, <code>encontrarFaixa</code>, <code>montarEnderecoCompleto</code>, <code>normalizar</code>, <code>normalizarNome</code>, <code>encontrarBairro</code>, <code>resolverFreteBairro</code>, <code>resolverFreteBairroEntre</code>, <code>freteDeConfig</code>, <code>calcularFreteRaio</code>, <code>geocodificar</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/cep.js</code></td><td><code>buscarCep</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/endereco-cep.js</code></td><td><code>ligarBuscaCep</code>, <code>comporEndereco</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/servidor.js:782-791, 857-977, ~1793-1830, 3015</code></td><td>rotas e <code>calcularFretePdv</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>test/frete.test.js</code></td><td>testes</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div></div></details>
+<details class="bloco"><summary>Como funciona por dentro</summary><div class="prosa"><h3>Interface</h3>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Caminho</th><th>Acesso</th><th>Entrada</th><th>Saída</th></tr></thead><tbody><tr><td>GET</td><td><code>/api/cep/:cep</code></td><td>público, <code>publicoLimiter</code></td><td>8 dígitos</td><td><code>{logradouro, bairro, cidade, uf}</code> ou <code>{erro:true}</code></td></tr><tr><td>POST</td><td><code>/api/c/:slug/frete</code></td><td>público</td><td>ver <code>cardapio-web-publico/contracts.md</code></td><td>resultado</td></tr><tr><td>POST</td><td><code>/api/pdv/frete</code></td><td><code>pdv.operar</code> + <code>exigePdv</code></td><td><code>{tipo, cep, numero, bairro, endereco}</code></td><td><code>{taxa, entrega_disponivel, distancia?, foraDaArea?, incompleto?}</code></td></tr></tbody></table></div>
+<p>Config (<code>empresas.config.frete</code>) <span class="conf c-verde" title="Confirmado no código">●</span>:</p>
+<pre class="lang-txt"><code>{ modo: &quot;fixo&quot;|&quot;raio&quot;|&quot;bairro&quot;, taxaFixa, foraDaArea: &quot;retirada&quot;|&quot;bloqueia&quot;,
+  faixas: [{ini, fim, valor}] | [{nome, valor}],
+  coordEmpresa: {lat, lon}, enderecoBase }   // os dois últimos só o servidor grava</code></pre>
+<div class="tabela"><table><thead><tr><th>Símbolo</th><th>Assinatura</th><th>Retorno</th></tr></thead><tbody><tr><td><code>calcularFreteRaio</code></td><td><code>(coordEmp, coordCli, faixas)</code></td><td><code>{entrega_disponivel, distancia_km, valor_frete}</code></td></tr><tr><td><code>resolverFreteBairroEntre</code></td><td><code>(freteCfg, [bairroBase, bairroDigitado])</code></td><td><code>{entrega_disponivel, valor_frete, foraDaArea, bairro}</code></td></tr><tr><td><code>geocodificar</code></td><td><code>(endereco)</code></td><td><code>{lat, lon}</code> ou <code>null</code></td></tr><tr><td><code>buscarCep</code></td><td><code>(cep)</code></td><td>endereço ou <code>null</code></td></tr></tbody></table></div>
+<h3>Fluxo Principal (raio)</h3>
+<ol><li class="">Normaliza CEP (8 dígitos) e exige número.</li><li class=""><code>buscarCep</code> → <code>ceps</code> (hit) ou ViaCEP (miss, grava só sucesso).</li><li class=""><code>montarEnderecoCompleto({logradouro, numero, bairro, cidade, uf})</code> com as partes da base.</li><li class=""><code>geocodificar</code> → <code>geo_cache</code> (hit) ou Geoapify <code>limit=1</code> (miss, <code>ON CONFLICT DO NOTHING</code>).</li><li class=""><code>calcularFreteRaio(coordEmpresa, coordCliente, faixas)</code>.</li></ol>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Bairro:</strong> sem geocodificação; casa o bairro da base do CEP e depois o digitado.</li><li class=""><strong>Salvar config com raio:</strong> geocodifica o endereço da empresa só se mudou; falha mantém as coordenadas antigas e devolve <code>avisoFrete</code>.</li><li class=""><strong>PDV:</strong> <code>calcularFretePdv</code> só em Entrega; incompleto ou fora da área → 400 (não cobra 0 em silêncio); <code>pdv.freteEfetivo</code> aceita só 0 do cliente.</li></ul>
+<h3>Dependências</h3>
+<p>ViaCEP, Geoapify (<code>GEOAPIFY_API_KEY</code>), tabelas <code>ceps</code> e <code>geo_cache</code>, <code>empresas.temFreteRaio</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Bairro da base do CEP primeiro (anti-fraude)</td><td><code>src/servidor.js:857-867</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Caches globais (dado público)</td><td>migrações</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Linha reta em vez de rota</td><td><code>calcularDistanciaKm</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p>Nenhum em memória; caches no banco. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p><code>console.error</code> em falha de API externa. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> CEP genérico (cidade de CEP único) geocodifica perto do centro.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Sem timeout nas APIs externas.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Bairro com abreviação ("Jd.") não casa.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Downgrade mantém raio/bairro ativos.</li></ul></div></details>
+<details class="bloco"><summary>Tarefas para reconstruir ou corrigir</summary><div class="prosa"><h3>Pré-requisitos</h3>
+<ul><li class=""><span class="cb">☐</span> Tabelas <code>ceps</code> e <code>geo_cache</code> com RLS deny-all</li><li class=""><span class="cb">☐</span> <code>GEOAPIFY_API_KEY</code> (opcional; sem ela o raio fica indisponível)</li></ul>
+<h3>Tarefas</h3>
+<ul><li class=""><span class="cb">☐</span> T-01, Funções puras (Haversine, faixas, normalização, bairro, <code>freteDeConfig</code>)</li><li class="sub">Origem no legado: <code>src/frete.js</code></li><li class="sub">Critério de pronto: <code>test/frete.test.js</code> reproduzido</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-02, <code>buscarCep</code> com cache e rota pública</li><li class="sub">Origem no legado: <code>src/cep.js</code>, <code>src/servidor.js:782-791</code></li><li class="sub">Critério de pronto: CEP inválido → <code>{erro:true}</code> 200</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-03, <code>geocodificar</code> com cache</li><li class="sub">Origem no legado: <code>src/frete.js</code> <code>geocodificar</code></li><li class="sub">Critério de pronto: segundo pedido do mesmo endereço não chama a API</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-04, <code>resolverBairroDoFrete</code> e <code>calcularFretePdv</code></li><li class="sub">Origem no legado: <code>src/servidor.js:857-977</code></li><li class="sub">Critério de pronto: critério de aceite do bairro passa</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-05, Gate e geocodificação da empresa no <code>PUT /api/config</code></li><li class="sub">Origem no legado: <code>src/servidor.js:~1793-1830</code></li><li class="sub">Critério de pronto: Essencial grava fixo</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-06, Front <code>EnderecoCep</code> (máscara, busca, foco no número)</li><li class="sub">Origem no legado: <code>public/endereco-cep.js</code></li><li class="sub">Critério de pronto: campos vazios da resposta não apagam o que o usuário digitou</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-07, Timeout nas chamadas a ViaCEP e Geoapify</li><li class="sub">Origem no legado: ausente</li><li class="sub">Critério de pronto: API lenta não segura o checkout além do limite definido</li><li class="sub">Confiança: <span class="conf c-amarelo" title="Inferido">●</span> (dívida DT-11; valor do timeout a decidir)</li><li class=""><span class="cb">☐</span> T-08, Conferir o plano na hora de calcular (ou rebaixar o modo na troca de plano)</li><li class="sub">Origem no legado: ausente</li><li class="sub">Critério de pronto: tenant rebaixado deixa de cobrar por raio/bairro</li><li class="sub">Confiança: <span class="conf c-amarelo" title="Inferido">●</span> (correção pendente nº 4, decisão de abordagem em aberto)</li></ul>
+<h3>Tarefas de Teste</h3>
+<ul><li class=""><span class="cb">☐</span> TT-01, Limites inclusivos e faixa sem <code>fim</code></li><li class=""><span class="cb">☐</span> TT-02, Bairro com acento e espaços</li><li class=""><span class="cb">☐</span> TT-03, Sem chave do Geoapify</li></ul>
+<h3>Ordem Sugerida</h3>
+<p>T-01 → T-02, T-03 → T-04 → T-05 → T-06; T-07 e T-08 como correções.</p>
+<h3>Lacunas Pendentes (<span class="conf c-vermelho" title="Lacuna, precisa de validação">●</span>)</h3>
+<ul><li class="">Abordagem do downgrade (conferir no cálculo × rebaixar na troca).</li></ul></div></details>
+        </div>
+    </main>
+
+    <aside class="reversa-doc-sidebar" aria-label="Controles" data-page="feature-frete-e-endereco">
+        
+    </aside>
+
+    <footer class="reversa-doc-footer">
+        <span class="reversa-doc-footer-text">
+            Gerado por Reversa em <time datetime="2026-11-29T20:35:03+00:00">29/11/2026 17:35</time>
+        </span>
+        <span class="reversa-doc-footer-sep" aria-hidden="true">·</span>
+        <a href="../../_reversa_sdd/frete-e-endereco/requirements.md" class="reversa-doc-source-link">Fonte em markdown</a>
+    </footer>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/nav.js"></script>
+    <script src="../assets/js/sidebar.js"></script>
+    
+</body>
+</html>

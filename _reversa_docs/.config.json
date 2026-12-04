@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-29T19:56:55.389Z",
+  "reversa": {
+    "version": "1.3.6"
+  },
+  "projectName": "bot-restaurante",
+  "interview": {
+    "readerProfile": "stakeholder",
+    "depth": "full",
+    "visualStyle": "premium"
+  },
+  "seed": {
+    "hash": "sha256:675f680c894f27d0ca7f886f50288f1d22abf397d88779c71e44de04712a14ed",
+    "source": "project_name",
+    "explicitOverride": null
+  },
+  "knowledgeSources": {
+    "soul": false,
+    "chronicle": false,
+    "topology": true,
+    "sddSpecs": [
+      "assinatura-e-planos",
+      "autenticacao-e-empresas",
+      "bot-whatsapp",
+      "caixa",
+      "cardapio",
+      "cardapio-web-publico",
+      "dashboard",
+      "estoque-e-insumos",
+      "fornecedores-e-financeiro",
+      "frete-e-endereco",
+      "impressao",
+      "infraestrutura",
+      "lgpd-auditoria-e-email",
+      "mesas-e-comandas",
+      "pdv",
+      "pedidos-e-clientes",
+      "super-admin-e-plataforma"
+    ],
+    "sourceCode": true
+  },
+  "pagesPlanned": [
+    "arquitetura.html",
+    "modulos.html",
+    "metricas.html",
+    "timeline.html",
+    "glossario.html",
+    "deck.html",
+    "features/assinatura-e-planos.html",
+    "features/autenticacao-e-empresas.html",
+    "features/bot-whatsapp.html",
+    "features/caixa.html",
+    "features/cardapio.html",
+    "features/cardapio-web-publico.html",
+    "features/dashboard.html",
+    "features/estoque-e-insumos.html",
+    "features/fornecedores-e-financeiro.html",
+    "features/frete-e-endereco.html",
+    "features/impressao.html",
+    "features/infraestrutura.html",
+    "features/lgpd-auditoria-e-email.html",
+    "features/mesas-e-comandas.html",
+    "features/pdv.html",
+    "features/pedidos-e-clientes.html",
+    "features/super-admin-e-plataforma.html",
+    "index.html"
+  ],
+  "pagesOmitted": [
+    {
+      "page": "topologia.html",
+      "reason": "architecture.md descreve uma topologia so (monolito atual), sem variante moderna ou hibrida para comparar"
+    }
+  ],
+  "adaptacoes": {
+    "glossario": "fonte _reversa_sdd/domain.md (soul.md ausente)",
+    "timeline": "fonte _reversa_sdd/adrs/ (chronicle.md ausente)"
+  }
+}

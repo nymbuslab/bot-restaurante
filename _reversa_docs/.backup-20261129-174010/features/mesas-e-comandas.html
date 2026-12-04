@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mesas e comandas | Nymbus Pedidos</title>
+
+    <!-- Meta-tags do Reversa para auto-discovery -->
+    <meta name="reversa-category" content="diagram">
+    <meta name="reversa-template" content="feature">
+    <meta name="reversa-source-md" content="../../_reversa_sdd/mesas-e-comandas/requirements.md">
+    <meta name="reversa-producer-agent" content="reversa-docs-storyteller">
+    <meta name="reversa-generated-at" content="2026-11-29T20:35:03+00:00">
+    <meta name="reversa-schema-version" content="1">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/site.css">
+    
+    <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+</head>
+<body class="sem-sidebar" data-style="premium" data-page="feature-mesas-e-comandas">
+
+    <header class="reversa-doc-header">
+        <a class="reversa-doc-logo" href="../index.html" aria-label="Início">
+            <span class="seal" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" class="seal-mini" role="img" aria-label="Selo do projeto"><defs><radialGradient id="gm" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1a1a2a"/><stop offset="100%" stop-color="#0a0a14"/></radialGradient></defs><circle cx="32.0" cy="32.0" r="31.4" fill="url(#gm)" stroke="#c0c0c8" stroke-width="1.2"/><circle cx="31.5" cy="37.6" r="6.2" fill="none" stroke="#c0c0c8" stroke-opacity="0.72" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="12.6" fill="none" stroke="#c0c0c8" stroke-opacity="0.62" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="16.5" fill="none" stroke="#c0c0c8" stroke-opacity="0.51" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="22.4" fill="none" stroke="#c0c0c8" stroke-opacity="0.40" stroke-width="1.71"/><circle cx="31.5" cy="37.6" r="27.3" fill="none" stroke="#c0c0c8" stroke-opacity="0.29" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="6.3" fill="none" stroke="#f4d03f" stroke-opacity="0.72" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="11.5" fill="none" stroke="#f4d03f" stroke-opacity="0.62" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="18.0" fill="none" stroke="#f4d03f" stroke-opacity="0.51" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="23.0" fill="none" stroke="#f4d03f" stroke-opacity="0.40" stroke-width="1.71"/><circle cx="34.3" cy="33.9" r="27.6" fill="none" stroke="#f4d03f" stroke-opacity="0.29" stroke-width="1.07"/><circle cx="32.0" cy="32.0" r="4.5" fill="#c0c0c8"/><circle cx="32.0" cy="32.0" r="28.8" fill="none" stroke="#f4d03f" stroke-opacity=".35" stroke-dasharray="2 3" stroke-width="1.0"/></svg></span>
+            <span class="project-name">Nymbus Pedidos</span>
+        </a>
+        <nav class="reversa-doc-nav" aria-label="Seções da documentação">
+            <a href="../index.html" data-page-id="index">Visão geral</a>
+            <a href="../arquitetura.html" data-page-id="arquitetura">Arquitetura 3D</a>
+            <a href="../modulos.html" data-page-id="modulos">Ligações</a>
+            <a href="../metricas.html" data-page-id="metricas">Métricas</a>
+            <a href="../timeline.html" data-page-id="timeline">Decisões</a>
+            <a href="../glossario.html" data-page-id="glossario">Glossário</a>
+            <a href="../deck.html" data-page-id="deck">Apresentação</a>
+            <a href="../features/index.html" data-page-id="features" aria-current="page" class="is-active">Áreas do sistema</a>
+        </nav>
+        <div class="reversa-doc-toolbar">
+            <button type="button" class="theme-toggle" aria-label="Alternar tema">
+                <span class="theme-toggle-label">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="reversa-doc-main" role="main">
+        <div class="reversa-doc-payload">
+            <h1 class="reversa-doc-title">Mesas e comandas</h1>
+            <p class="kicker" style="font-family:var(--reversa-font-heading);text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--reversa-accent)">Plano Completo</p>
+<section class="tldr"><h2>Em poucas palavras</h2><p>Salão presencial do Plano Completo (gate <code>temPdv</code>). Na mesma aba convivem as <strong>mesas físicas</strong> (sessão, rodadas, taxa de serviço, pagamento parcial e final, transferência) e as <strong>comandas abertas do PDV</strong> (pedidos <code>origem='pdv'</code>, <code>tipo_entrega='Comanda'</code>, a receber). <span class="conf c-verde" title="Confirmado no código">●</span></p></section>
+<div class="legenda-conf"><span><span class="conf c-verde">●</span> confirmado no código</span><span><span class="conf c-amarelo">●</span> deduzido, pode estar errado</span><span><span class="conf c-vermelho">●</span> lacuna, precisa de decisão</span></div>
+<section class="prosa"><h2>O que esta área faz</h2><ul><li>Cadastrar mesas e configurar taxa de serviço e alerta de mesa parada <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Ciclo da mesa: abrir, lançar, pedir conta, fechar, reabrir, pagar, cancelar, transferir <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Pagamento parcial e divisão igualitária <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Listar e operar comandas abertas sem filtro de data <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Imprimir pré-conta, comprovantes e via da cozinha <span class="conf c-verde" title="Confirmado no código">●</span></li></ul></section>
+<section class="alertas prosa"><h3>Pontos de atenção</h3><p>Esta área aparece em 2 das correções pendentes registradas na extração (nº 2, 8).</p><ul><li><span class="conf c-amarelo" title="Inferido">●</span> Parcial concorrente sem trava; <code>receberParcial</code> e <code>finalizarFechamento</code> leem o caixa fora da transação.</li><li><span class="conf c-amarelo" title="Inferido">●</span> Juntar apaga pedidos (<code>estoque_movimentos.pedido_id</code> sem FK).</li><li><span class="conf c-amarelo" title="Inferido">●</span> Auditoria marca <code>juntou</code> só com destino <code>ocupada</code>.</li><li><span class="conf c-amarelo" title="Inferido">●</span> <code>qr_code_token</code> sem uso.</li><li><span class="conf c-amarelo" title="Inferido">●</span> Taxa de serviço fora do faturamento do dashboard.</li></ul></section>
+<h2 style="margin-top:36px">Especificação completa</h2>
+<details class="bloco" open><summary>Regras e requisitos</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>Salão presencial do Plano Completo (gate <code>temPdv</code>). Na mesma aba convivem as <strong>mesas físicas</strong> (sessão, rodadas, taxa de serviço, pagamento parcial e final, transferência) e as <strong>comandas abertas do PDV</strong> (pedidos <code>origem='pdv'</code>, <code>tipo_entrega='Comanda'</code>, a receber). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Cadastrar mesas e configurar taxa de serviço e alerta de mesa parada <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Ciclo da mesa: abrir, lançar, pedir conta, fechar, reabrir, pagar, cancelar, transferir <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Pagamento parcial e divisão igualitária <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Listar e operar comandas abertas sem filtro de data <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Imprimir pré-conta, comprovantes e via da cozinha <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class="">Mesa: <code>status ∈ {livre, ocupada, pediu_conta, fechando}</code> (CHECK) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Criar em lote até 50 nomes, ≤ 20 caracteres, duplicado ignorado; remover só <code>livre</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Abrir fotografa a taxa vigente (<code>config.mesas.taxaServico</code>, padrão 10%); pessoas 1..99 <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Sessão recortada por <code>aberta_em</code>: <code>recebido_em IS NULL AND status &lt;&gt; 'cancelado' AND p.criado_em &gt;= m.aberta_em</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Lançar só em <code>ocupada</code>; 1 pedido por sessão (<em>open check</em>), <code>origem='mesa'</code>, <code>tipo_entrega='Balcão'</code>, cliente <code>Mesa X</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Pagar só em <code>pediu_conta</code>/<code>fechando</code>; <code>recebido + agora ≥ total − 0,01</code>; sem desconto <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>taxaServico = cent(subtotal × pct/100)</code>, <code>total = cent(subtotal + taxaServico)</code>, <code>pct</code> preso em 0..100; pedido sem <code>total</code> soma <code>precoLinha</code> dos itens (<code>src/mesas.js:21-31</code>) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Parcial: movimento <code>recebimento</code> com <code>mesa_id</code> e sem <code>pedido_id</code>; não muda status; soma ≤ falta + 0,01 <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Cancelar mesa: recusado se a sessão já tem recebimento; devolve estoque; pedidos cancelados; auditoria <code>mesa_cancelada</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Cancelar item: recusado em <code>fechando</code>; recusado se o total ficaria abaixo do já recebido <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Transferir: destino sem comanda → move e renomeia; com comanda → junta itens e <strong>apaga</strong> os pedidos de origem; mover recua o <code>aberta_em</code> do destino <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Caixa vencido = "só fechar": não abre nem lança; recebe, paga e cancela <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Alerta de mesa parada: <code>alertaParadaMin</code> padrão 30, 0 desliga, máx 600 <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Comandas: lista sem filtro de data, mais antigas primeiro; acrescentar exige caixa aberto e não vencido; receber pelo caixa comum (recusa vencido); pré-conta exige <code>temImpressao</code>, sem taxa de serviço <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Dois parciais simultâneos podem passar do total (correção pendente nº 8).</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Juntar apaga pedidos e deixa movimentos de estoque órfãos.</li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Configurar mesas</td><td>Must</td><td>lote com duplicados ignora os repetidos</td></tr><tr><td>RF-02</td><td>Atender mesa (caso de uso)</td><td>Must</td><td>ciclo completo até <code>livre</code></td></tr><tr><td>RF-03</td><td>Pagamento parcial</td><td>Must</td><td>parcial não libera a mesa</td></tr><tr><td>RF-04</td><td>Transferir</td><td>Should</td><td>conta movida aparece no destino</td></tr><tr><td>RF-05</td><td>Comandas abertas (caso de uso)</td><td>Must</td><td>comanda de ontem aparece</td></tr><tr><td>RF-06</td><td>Pré-conta e comprovantes</td><td>Should</td><td>na fila de impressão</td></tr><tr><td>RF-07</td><td>Alerta de mesa parada</td><td>Could</td><td>após N min sem lançamento</td></tr></tbody></table></div>
+<h3>Requisitos Não Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Requisito inferido</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Consistência</td><td><code>FOR UPDATE</code> na mesa em <code>lancarItens</code> e <code>finalizarFechamento</code></td><td><code>src/mesas-db.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Segurança</td><td>RLS deny-all em <code>mesas</code></td><td><code>20260716130000_rls_hardening_3</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Disponibilidade</td><td><code>bloqueiaMesaSeVencido</code> bloqueia também em erro (falha fechada)</td><td><code>src/servidor.js:2997</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado uma mesa livre e taxa de serviço 10%
+Quando abro, lanço 50,00 e peço a conta
+Então o total é 55,00 e não consigo lançar mais
+
+Dado uma mesa com 55,00 e um parcial de 20,00
+Quando pago 35,00
+Então a mesa fica livre e os pedidos da sessão ficam recebidos
+
+Dado uma mesa com parcial recebido
+Quando tento cancelar a mesa
+Então o cancelamento é recusado
+
+Dado o caixa vencido
+Quando tento abrir uma mesa
+Então a abertura é recusada, mas uma mesa já ocupada consegue pagar</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>Ciclo da mesa e pagamento</td><td>Must</td><td>dinheiro</td></tr><tr><td>Comandas</td><td>Must</td><td>venda em aberto</td></tr><tr><td>Transferência</td><td>Should</td><td>operação do salão</td></tr><tr><td>Alerta</td><td>Could</td><td>conforto</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/mesas.js</code></td><td><code>calcularTotalMesa</code>, <code>dividirIgualitario</code>, <code>precoLinha</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/mesas-db.js</code></td><td><code>DA_SESSAO</code>, <code>criarEmLote</code>, <code>remover</code>, <code>abrir</code>, <code>lancarItens</code>, <code>receberParcial</code>, <code>finalizarFechamento</code>, <code>cancelar</code>, <code>cancelarItem</code>, <code>transferir</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/servidor.js:2528-2750, 2997, 3160-3585</code></td><td>rotas de comandas e mesas</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/pedidos.js:162-190</code></td><td><code>listarComandasAbertas</code>, <code>lerComandaAberta</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/comanda.js</code></td><td><code>montarPreConta</code>, <code>montarComprovante</code>, <code>montarCozinha</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/app.js ~7470-8840</code></td><td>aba Mesas / Comandas</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div></div></details>
+<details class="bloco"><summary>Como funciona por dentro</summary><div class="prosa"><h3>Interface</h3>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Caminho</th><th>Permissão</th><th>Regra extra</th></tr></thead><tbody><tr><td>GET</td><td><code>/api/mesas</code>, <code>/api/mesas/:id</code></td><td><code>mesas.operar</code></td><td>lista com <code>ultimoPedidoEm</code>; detalhe com <code>{pedidos, resumo, recebido, falta, porPessoa}</code></td></tr><tr><td>POST</td><td><code>/api/mesas/config</code></td><td><code>mesas.operar</code></td><td><code>{nomes?, taxaServico?, alertaParadaMin?}</code></td></tr><tr><td>POST</td><td><code>/api/mesas/:id/abrir</code></td><td><code>mesas.operar</code></td><td>caixa não vencido; <code>{pessoas}</code></td></tr><tr><td>POST</td><td><code>/api/mesas/:id/pedido</code></td><td><code>mesas.operar</code></td><td>caixa não vencido; itens formato PDV</td></tr><tr><td>POST</td><td><code>/api/mesas/:id/solicitar-conta</code>, <code>/fechar-conta</code>, <code>/reabrir</code>, <code>/pessoas</code></td><td><code>mesas.operar</code></td><td>transições</td></tr><tr><td>POST</td><td><code>/api/mesas/:id/imprimir-conta</code></td><td><code>mesas.operar</code></td><td>pré-conta <code>mesa-conta</code></td></tr><tr><td>POST</td><td><code>/api/mesas/:id/receber-parcial</code></td><td><code>mesas.operar</code> + <code>caixa.movimentar</code></td><td><code>{pagamentos}</code> ≤ falta + 0,01</td></tr><tr><td>POST</td><td><code>/api/mesas/:id/pagar</code></td><td><code>mesas.operar</code> + <code>caixa.movimentar</code></td><td>cobre o total</td></tr><tr><td>POST</td><td><code>/api/mesas/:id/cancelar</code>, <code>/cancelar-item</code></td><td><code>mesas.operar</code> + <code>pedidos.cancelar</code></td><td></td></tr><tr><td>POST</td><td><code>/api/mesas/:id/transferir/:destinoId</code></td><td><code>mesas.operar</code></td><td><code>{pedidoIds?}</code></td></tr><tr><td>DELETE</td><td><code>/api/mesas/:id</code></td><td><code>mesas.operar</code></td><td>só livre</td></tr><tr><td>GET</td><td><code>/api/comandas/abertas</code></td><td><code>pdv.operar</code></td><td><code>{comandas, estado: {caixaAberto, caixaVencido, permissoes}}</code></td></tr><tr><td>GET</td><td><code>/api/comandas/:id</code></td><td><code>pdv.operar</code></td><td>detalhe</td></tr><tr><td>POST</td><td><code>/api/comandas/:id/itens</code></td><td><code>pdv.operar</code></td><td>caixa aberto e não vencido</td></tr><tr><td>POST</td><td><code>/api/comandas/:id/imprimir-pre-conta</code></td><td><code>pdv.operar</code> + <code>temImpressao</code></td><td></td></tr></tbody></table></div>
+<p>Todas com <code>exigePdv</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Fluxo Principal</h3>
+<p>Ver <span class="ref">atender-mesa/design.md</span> e <span class="ref">comanda-aberta/design.md</span>.</p>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Transferir:</strong> <code>BEGIN</code> → origem e destino <code>FOR UPDATE</code> → destino sem pedido da sessão: <code>UPDATE pedidos SET mesa_id=destino, cliente='Mesa Y'</code> e recua <code>aberta_em</code> do destino ao mais antigo; com pedido: soma itens/total no pedido do destino e <code>DELETE</code> dos de origem → origem sem pedido da sessão vira <code>livre</code> → auditoria <code>mesa_transferida</code> → <code>COMMIT</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Dependências</h3>
+<p><code>caixa</code> (<code>caixaAberto</code>, movimentos), <code>store</code> (baixa/devolução), <code>pdv.recalcularVenda</code>, <code>estoque.js</code>, <code>comanda.js</code>, <code>impressao-fila</code>, <code>auditoria</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Sessão por <code>aberta_em</code> (sem tabela de sessão)</td><td><code>src/mesas-db.js:37</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Open check: um pedido por sessão</td><td><code>lancarItens</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Modo "só fechar" com caixa vencido</td><td><code>bloqueiaMesaSeVencido</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Taxa de serviço fora de <code>pedidos.total</code></td><td><code>calcularTotalMesa</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p><code>mesas</code> (status, taxa fotografada, pessoas, <code>aberta_em</code>, <code>fechada_em</code>, <code>ordem</code>); <code>config.mesas {taxaServico, alertaParadaMin}</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p>Auditoria <code>mesa_cancelada</code> (com consumo) e <code>mesa_transferida</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Parcial concorrente sem trava; <code>receberParcial</code> e <code>finalizarFechamento</code> leem o caixa fora da transação.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Juntar apaga pedidos (<code>estoque_movimentos.pedido_id</code> sem FK).</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Auditoria marca <code>juntou</code> só com destino <code>ocupada</code>.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> <code>qr_code_token</code> sem uso.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Taxa de serviço fora do faturamento do dashboard.</li></ul></div></details>
+<details class="bloco"><summary>Tarefas para reconstruir ou corrigir</summary><div class="prosa"><h3>Pré-requisitos</h3>
+<ul><li class=""><span class="cb">☐</span> Tabela <code>mesas</code>, <code>pedidos.mesa_id</code>, <code>caixa_movimentos.mesa_id</code> (migrações <code>20260628130000</code>, <code>20260701120000</code>)</li><li class=""><span class="cb">☐</span> Units <code>caixa</code>, <code>pdv</code>, <code>estoque-e-insumos</code>, <code>impressao</code></li></ul>
+<h3>Tarefas</h3>
+<ul><li class=""><span class="cb">☐</span> T-01, Funções puras (<code>calcularTotalMesa</code>, <code>dividirIgualitario</code>, <code>precoLinha</code>)</li><li class="sub">Origem no legado: <code>src/mesas.js</code></li><li class="sub">Critério de pronto: divisão de 100,00 por 3 soma 100,00</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-02, Cadastro em lote, remoção e config</li><li class="sub">Origem no legado: <code>src/mesas-db.js</code> <code>criarEmLote</code>, <code>remover</code>; rota <code>/api/mesas/config</code></li><li class="sub">Critério de pronto: remover ocupada recusa</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-03, Caso de uso atender-mesa</li><li class="sub">Origem no legado: ver <span class="ref">atender-mesa/tasks.md</span></li><li class="sub">Critério de pronto: tarefas daquele caso</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-04, Transferência (mover e juntar)</li><li class="sub">Origem no legado: <code>src/mesas-db.js</code> <code>transferir</code></li><li class="sub">Critério de pronto: juntar soma o total no destino e libera a origem</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-05, Caso de uso comanda-aberta</li><li class="sub">Origem no legado: ver <span class="ref">comanda-aberta/tasks.md</span></li><li class="sub">Critério de pronto: tarefas daquele caso</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-06, Alerta de mesa parada no front</li><li class="sub">Origem no legado: <code>alertaParadaMin</code>, <code>public/app.js</code></li><li class="sub">Critério de pronto: 0 desliga</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-07, Decidir o destino dos movimentos de estoque ao juntar contas</li><li class="sub">Origem no legado: <code>src/mesas-db.js:471</code></li><li class="sub">Critério de pronto: nenhum movimento aponta para pedido inexistente (ou a órfandade é aceita e documentada)</li><li class="sub">Confiança: <span class="conf c-amarelo" title="Inferido">●</span> (item "para avaliar")</li></ul>
+<h3>Tarefas de Teste</h3>
+<ul><li class=""><span class="cb">☐</span> TT-01, Integração de mesas e do caixa que não fecha com mesa aberta (já existe)</li><li class=""><span class="cb">☐</span> TT-02, Sessões diferentes na mesma mesa no mesmo dia</li><li class=""><span class="cb">☐</span> TT-03, Parcial concorrente</li></ul>
+<h3>Ordem Sugerida</h3>
+<p>T-01 → T-02 → T-03 → T-04 → T-05 → T-06 → T-07.</p>
+<h3>Lacunas Pendentes (<span class="conf c-vermelho" title="Lacuna, precisa de validação">●</span>)</h3>
+<p>Nenhuma.</p></div></details>
+<details class="bloco"><summary>Caso de uso: atender uma mesa</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>Do cliente sentar ao pagamento: abrir a mesa, lançar rodadas, pedir a conta, receber (parcial ou tudo) e liberar. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Transições de estado da mesa <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Rodadas com baixa de estoque e via da cozinha <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Pagamento parcial e final no caixa <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<p>Ver a unit e <code>state-machines.md</code> §6. Destaques:</p>
+<ul><li class="">Lançar só em <code>ocupada</code>, conferido na rota e de novo sob <code>FOR UPDATE</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>finalizarFechamento</code> marca recebidos só os pedidos da sessão e não cancelados, grava <code>pagamento</code>/<code>pagamento_resumo</code> das formas da sessão e libera a mesa <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Comprovante final com troco somado por forma <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Abrir</td><td>Must</td><td><code>ocupada</code>, <code>aberta_em = now()</code>, taxa fotografada</td></tr><tr><td>RF-02</td><td>Lançar rodada</td><td>Must</td><td>acumula no pedido da sessão; via <code>mesa-cozinha</code></td></tr><tr><td>RF-03</td><td>Pedir conta / fechar / reabrir</td><td>Must</td><td>lançamento bloqueado fora de <code>ocupada</code></td></tr><tr><td>RF-04</td><td>Parcial</td><td>Must</td><td>não muda status</td></tr><tr><td>RF-05</td><td>Pagar</td><td>Must</td><td>mesa livre, pedidos recebidos</td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado uma mesa ocupada com uma rodada lançada
+Quando lanço a segunda rodada
+Então os itens entram no mesmo pedido e o total soma
+
+Dado uma mesa em pediu_conta
+Quando tento lançar
+Então o lançamento é recusado
+
+Dado uma mesa usada mais cedo e liberada
+Quando ela é aberta de novo
+Então o consumo anterior não aparece</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>Todos</td><td>Must</td><td>salão</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/mesas-db.js</code></td><td><code>abrir</code>, <code>lancarItens</code>, <code>receberParcial</code> (228-255), <code>finalizarFechamento</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/servidor.js:3160-3585</code></td><td>rotas</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Como funciona</h3>
+<h3>Interface</h3>
+<p>Rotas <code>/api/mesas/:id/*</code> da unit. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Fluxo Principal</h3>
+<pre class="mermaid-src"><span class="code-label">Diagrama (código Mermaid)</span><code>sequenceDiagram
+    participant P as Painel
+    participant S as Servidor
+    participant DB as Postgres
+    P-&gt;&gt;S: POST abrir {pessoas}
+    S-&gt;&gt;S: bloqueiaMesaSeVencido
+    S-&gt;&gt;DB: UPDATE mesas SET status=ocupada, aberta_em=now(), taxa_servico
+    P-&gt;&gt;S: POST pedido {itens}
+    S-&gt;&gt;S: recalcularVenda + validarEstoque
+    S-&gt;&gt;DB: BEGIN; mesa FOR UPDATE (ocupada); baixarEstoqueTx; pedido da sessão (cria ou acumula); amarrar; COMMIT
+    S--)DB: fila mesa-cozinha
+    P-&gt;&gt;S: POST solicitar-conta
+    S-&gt;&gt;DB: status=pediu_conta
+    P-&gt;&gt;S: POST receber-parcial {pagamentos}
+    S-&gt;&gt;S: falta calculada fora de transação
+    S-&gt;&gt;DB: INSERT recebimento (mesa_id, sem pedido_id)
+    P-&gt;&gt;S: POST pagar {pagamentos}
+    S-&gt;&gt;S: recebido + agora ≥ total − 0,01
+    S-&gt;&gt;DB: BEGIN; mesa FOR UPDATE; INSERT recebimentos; UPDATE pedidos da sessão recebidos; mesa livre; COMMIT
+    S--)DB: fila mesa-comprovante</code></pre>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Cancelar item:</strong> recusa em <code>fechando</code>; recalcula o total do pedido pelos itens; recusa se o total da mesa ficaria abaixo do recebido; sem itens → pedido cancelado. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><strong>Cancelar mesa:</strong> recusa com recebimento na sessão; devolve estoque; cancela pedidos; mesa livre. <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Dependências</h3>
+<p>Ver unit. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Estados bloqueiam lançamento para nada entrar entre validar e pagar</td><td><code>pagar</code> exige <code>pediu_conta</code>/<code>fechando</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p>Mesa + pedido da sessão + movimentos com <code>mesa_id</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p>Comprovantes parcial e final na fila. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Parcial concorrente (correção nº 8): travar a mesa e o caixa e recalcular a falta dentro da transação.</li></ul></div></details>
+<details class="bloco"><summary>Caso de uso: comanda aberta do PDV</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>Comanda é uma venda do PDV que fica aberta para receber acréscimos e é paga no fim. Aparece na aba Mesas / Comandas sem filtro de data, das mais antigas para as mais novas, com um painel lateral para acrescentar, imprimir pré-conta, receber e cancelar. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Listar e detalhar comandas abertas <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Acrescentar itens com caixa aberto do dia <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Pré-conta, recebimento e cancelamento pelos caminhos comuns <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class="">Comanda aberta = <code>origem='pdv' AND tipo_entrega='Comanda' AND recebido_em IS NULL AND status &lt;&gt; 'cancelado'</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>estadoOperacionalComandas</code>: <code>caixaAberto</code> (aberto e não vencido), <code>caixaVencido</code>, permissões (<code>ver</code>/<code>acrescentar</code>/<code>imprimir</code> = <code>pdv.operar</code>, <code>receber</code> = <code>caixa.movimentar</code>, <code>cancelar</code> = <code>pedidos.cancelar</code>) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Acrescentar exige caixa aberto e não vencido e delega a <code>acrescentarItensPedido</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Receber pelo <code>POST /api/caixa/receber/:id</code>, que recusa Comanda com caixa vencido <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Pré-conta exige <code>temImpressao</code>, sem taxa de serviço <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Sem teto de tempo, itens ou rodadas (D-09 e D-11 da feature <code>pdv-balcao-em-aberto</code>) <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Listar sem filtro de data</td><td>Must</td><td>comanda de ontem aparece primeiro</td></tr><tr><td>RF-02</td><td>Acrescentar</td><td>Must</td><td>caixa vencido recusa</td></tr><tr><td>RF-03</td><td>Pré-conta</td><td>Should</td><td>Essencial → 403</td></tr><tr><td>RF-04</td><td>Receber e cancelar</td><td>Must</td><td>pelos caminhos comuns</td></tr><tr><td>RF-05</td><td>Voltar do PDV ao card criado</td><td>Should</td><td>após criar Comanda no PDV</td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado uma comanda aberta ontem e outra hoje
+Quando abro a aba Mesas / Comandas
+Então vejo a de ontem antes da de hoje
+
+Dado o caixa vencido
+Quando tento acrescentar item numa comanda
+Então recebo a recusa, e o painel mostra só as ações permitidas</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>RF-01, RF-02, RF-04</td><td>Must</td><td>venda em aberto</td></tr><tr><td>RF-03, RF-05</td><td>Should</td><td>conforto</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/servidor.js:2528-2750</code></td><td><code>/api/comandas/*</code>, <code>estadoOperacionalComandas</code>, <code>acrescentarItensPedido</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/pedidos.js:162-190</code></td><td><code>listarComandasAbertas</code>, <code>lerComandaAberta</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>docs/sprintx/features/comandas-abertas-mesas/</code></td><td>especificação da feature</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Como funciona</h3>
+<h3>Interface</h3>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Caminho</th><th>Saída</th></tr></thead><tbody><tr><td>GET</td><td><code>/api/comandas/abertas</code></td><td><code>{comandas: [{id, numero, cliente, total, criadoEm, itens}], estado: {caixaAberto, caixaVencido, permissoes: {ver, acrescentar, imprimir, receber, cancelar}}}</code></td></tr><tr><td>GET</td><td><code>/api/comandas/:id</code></td><td>comanda + estado</td></tr><tr><td>POST</td><td><code>/api/comandas/:id/itens</code></td><td><code>{id, numero, itens, total}</code></td></tr><tr><td>POST</td><td><code>/api/comandas/:id/imprimir-pre-conta</code></td><td><code>{ok}</code></td></tr></tbody></table></div>
+<p>Forma exata dos campos da lista <span class="conf c-amarelo" title="Inferido">●</span>; conjunto de permissões <span class="conf c-verde" title="Confirmado no código">●</span>.</p>
+<h3>Fluxo Principal (acrescentar)</h3>
+<ol><li class=""><code>pdv.operar</code> + <code>exigePdv</code>.</li><li class=""><code>lerComandaAberta(id)</code>; ausente → 404 "Comanda não encontrada."</li><li class=""><code>caixaAberto</code>: ausente ou vencido → recusa.</li><li class=""><code>acrescentarItensPedido</code> (mesma rotina da aba Pedidos: recálculo, teto, estoque, transação, via da cozinha da rodada).</li></ol>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Receber:</strong> drawer chama <code>POST /api/caixa/receber/:id</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><strong>Cancelar:</strong> <code>POST /api/pedidos/:id/cancelar</code>. <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Dependências</h3>
+<p><code>pedidos</code>, <code>caixa</code>, <code>pdv</code>, <code>comanda.js</code>, <code>impressao-fila</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Comanda é pedido, não entidade própria</td><td><code>pdv-balcao-em-aberto/00-DECISOES.md</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Permissões calculadas no servidor e entregues ao front</td><td><code>estadoOperacionalComandas</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p>Nenhum além do pedido. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p><code>console.error</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> A mesma rotina pela aba Pedidos não exige caixa nem plano; decidido igualar (Q-06, correção nº 2).</li></ul></div></details>
+        </div>
+    </main>
+
+    <aside class="reversa-doc-sidebar" aria-label="Controles" data-page="feature-mesas-e-comandas">
+        
+    </aside>
+
+    <footer class="reversa-doc-footer">
+        <span class="reversa-doc-footer-text">
+            Gerado por Reversa em <time datetime="2026-11-29T20:35:03+00:00">29/11/2026 17:35</time>
+        </span>
+        <span class="reversa-doc-footer-sep" aria-hidden="true">·</span>
+        <a href="../../_reversa_sdd/mesas-e-comandas/requirements.md" class="reversa-doc-source-link">Fonte em markdown</a>
+    </footer>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/nav.js"></script>
+    <script src="../assets/js/sidebar.js"></script>
+    
+</body>
+</html>

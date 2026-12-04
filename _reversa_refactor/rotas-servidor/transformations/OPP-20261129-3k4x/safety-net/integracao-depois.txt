@@ -1,0 +1,178 @@
+
+> bot-restaurante@2.0.0 test:integracao
+> node scripts/test-integracao.js
+
+Rodando 18 arquivo(s) de integração contra o banco do .env.test.
+
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+🌐 Painel disponível em http://localhost:0
+✔ o simulador saúda, manda o link limpo do cardápio e volta ao menu (4831.3988ms)
+✔ o simulador entra e sai do modo atendente sem o bot responder no meio (986.9536ms)
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+🌐 Painel disponível em http://localhost:0
+confirmar pedido web: WhatsApp não conectado
+✔ comprovantes do caixa respeitam configuracao por tipo (15026.7744ms)
+confirmar pedido web: WhatsApp não conectado
+✔ fixture cria os tres tipos de movimento com comprovante (9644.4478ms)
+confirmar pedido web: WhatsApp não conectado
+✔ le movimento guardado com operador, pedido e hora original (10112.7053ms)
+confirmar pedido web: WhatsApp não conectado
+✔ le cancelamento reagrupado por qualquer movimento irmao (6653.845ms)
+confirmar pedido web: WhatsApp não conectado
+✔ rota reimprime comprovante ignorando toggle desligado (12362.6081ms)
+confirmar pedido web: WhatsApp não conectado
+✔ rota de reimpressao barra tipo, plano e outra empresa (10399.6559ms)
+confirmar pedido web: WhatsApp não conectado
+✔ rota limita rajada por movimento, nao por rota (13122.5069ms)
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+🌐 Painel disponível em http://localhost:0
+✔ sem turno aberto, o caixa responde vazio (5181.6489ms)
+✔ abrir o caixa registra o fundo de troco (1710.5455ms)
+✔ não abre um segundo caixa por cima do primeiro (426.9693ms)
+confirmar pedido web: WhatsApp não conectado
+✔ a trava: não fecha o caixa com pedido a receber (4248.2921ms)
+✔ receber com forma que a loja não oferece é recusado (564.5771ms)
+✔ receber em dinheiro lança o movimento e zera o a receber (2684.6839ms)
+✔ estornar devolve o pedido para a receber (3500.3236ms)
+✔ sangria sai do caixa como movimento próprio (2240.3733ms)
+confirmar pedido web: WhatsApp não conectado
+✔ cancelar pedido pago deduz do caixa e aparece como cancelamento (5099.1171ms)
+✔ com tudo recebido, o caixa fecha e devolve o relatório (3544.5353ms)
+confirmar pedido web: WhatsApp não conectado
+✔ pedido antigo a receber também bloqueia o fechamento do caixa (3966.3095ms)
+✔ o caixa é do Plano Completo: quem está no Essencial não entra (982.7225ms)
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+✔ dois tenants reusam o MESMO id local de produto sem colisão e sem cruzar alvos (5508.0028ms)
+✔ produto com variações cria SOMENTE alvos de variação (nenhum alvo de produto) (969.1557ms)
+✔ salvar cardápio sincroniza o registro-ponte sem alterar o JSONB devolvido (967.0821ms)
+✔ excluir o produto do cardápio NÃO apaga o histórico do alvo (só aditivo) (1519.3043ms)
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+🌐 Painel disponível em http://localhost:0
+✔ T-02.01: lista traz todas as comandas abertas, mais antiga primeiro, sem filtro de data (8323.9822ms)
+✔ T-02.01: lista devolve o estado operacional do caixa e as permissões por ação (425.1976ms)
+✔ T-02.01: detalhe traz itens e total da comanda certa (568.7402ms)
+✔ T-02.01: detalhe de id inexistente responde 404 (424.58ms)
+✔ T-02.01: comanda recebida sai da lista e do detalhe (histórico fica em Pedidos) (2403.8333ms)
+✔ T-02.02: acrescentar rodada pela rota de Comanda soma itens, total e estoque (3197.5214ms)
+✔ T-02.02: rodada nova enfileira só a via de cozinha dos itens acrescentados (2080.9809ms)
+✔ T-02.02: caixa fechado recusa acrescentar sem tocar a comanda (1669.3133ms)
+✔ T-02.02: caixa vencido recusa acrescentar com o marcador próprio (556.879ms)
+✔ T-02.03: pré-conta enfileira só a via da pré-conta, mesmo com o caixa vencido (1249.6113ms)
+✔ T-02.03: pré-conta de comanda recebida responde 404 (556.9856ms)
+✔ T-02.01: empresa sem Plano Completo recebe 403 na lista (gate do plano) (1666.4ms)
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+🌐 Painel disponível em http://localhost:0
+✔ PDV avulso: venda de item de cozinha com observação enfileira via com 'Obs:' (5819.4352ms)
+✔ Mesa: lançar item de cozinha com observação enfileira via com 'Obs:' (3898.2895ms)
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+✔ recusa destino sem a marca de banco de teste antes da primeira query (0.7625ms)
+✔ cria dois tenants isolados e remove somente as fixtures criadas (5508.6406ms)
+✔ os builders alimentam dois tenants sem reutilizar identificadores (2548.2845ms)
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+🌐 Painel disponível em http://localhost:0
+✔ 200 com movimentos para tenant com Plano Completo e permissão estoque.ver (6070.23ms)
+✔ 403 sem o plano (exigePdv) — dono de tenant Plano Essencial (421.1697ms)
+✔ filtro tipos=entrada,perda devolve só os movimentos desses tipos, no formato { movimentos } (420.5379ms)
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+✔ implantação e movimento atualizam saldo e razão no MESMO commit (6154.1796ms)
+✔ isolamento: contas de um tenant não aparecem para o outro (1245.5304ms)
+✔ conta arquivada MANTÉM o extrato e RECUSA novo movimento (1937.6795ms)
+✔ saldo da conta equivale ao saldo inicial mais todos os movimentos confirmados (3461.7004ms)
+✔ movimento com valor zero é rejeitado (VALOR_INVALIDO) (690.8797ms)
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+🌐 Painel disponível em http://localhost:0
+✔ transferir 100 reduz a origem em 100, aumenta o destino em 100 e compartilha um vínculo (8120.5879ms)
+✔ falha no crédito (conta destino arquivada) reverte também o débito — nenhuma conta fica parcialmente atualizada (5208.9666ms)
+✔ transferir para a mesma conta é recusado (400) (1687.2507ms)
+✔ estorno registra ator, aponta para o movimento original e não edita a linha original (4790.5327ms)
+✔ estornar o mesmo movimento duas vezes é recusado (409) (4363.463ms)
+✔ conciliação marca o movimento sem alterar valor nem saldo_depois (2811.2084ms)
+✔ 403 sem o plano (exigePdv) — dono de tenant Plano Essencial (1884.2445ms)
+✔ função transferir (chamada direta) também reverte em falha — nenhuma conta parcialmente atualizada (2391.8824ms)
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+🌐 Painel disponível em http://localhost:0
+✔ POST /api/fornecedores cria com só o nome, preservando o rascunho recebido (6105.6904ms)
+✔ POST /api/fornecedores sem nome devolve 400 (281.025ms)
+✔ CNPJ é único por tenant: segundo fornecedor com o mesmo documento devolve 409 (981.9978ms)
+✔ o MESMO documento pode ser usado em tenants DIFERENTES (isolamento) (2121.6187ms)
+✔ GET /api/fornecedores/:id 404 para fornecedor inexistente (421.0216ms)
+✔ PUT /api/fornecedores/:id atualiza e POST .../arquivar arquiva (some da listagem padrão) (2382.1501ms)
+✔ código interno e GTIN são únicos por tenant (PUT /api/catalogo/identificadores) (3519.1478ms)
+✔ identificadores em produto não sincronizado devolve 404 (ALVO_NAO_ENCONTRADO) (1272.6273ms)
+✔ vincular fornecedor a um alvo de OUTRO tenant é recusado pela FK composta (404, não vaza) (992.4462ms)
+✔ criar fornecedor inline, vincular ao alvo e depois ver o vínculo sugerido (1848.2359ms)
+✔ 403 sem o plano (exigePdv) — dono de tenant Plano Essencial (1707.1135ms)
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+🌐 Painel disponível em http://localhost:0
+✔ cada token enxerga a própria empresa, e só ela (6330.7673ms)
+✔ o cardápio de uma empresa não aparece para a outra (285.9283ms)
+✔ a lista de pedidos não mistura empresas (421.5638ms)
+✔ sem token, nenhuma rota privada responde (10.2135ms)
+✔ token inventado é recusado (151.2358ms)
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+🌐 Painel disponível em http://localhost:0
+✔ cardápio web: estoque insuficiente responde 400 e não baixa (5752.5986ms)
+✔ mesa: estoque insuficiente responde 409 e não baixa (705.0738ms)
+✔ mesa: acima do teto de quantidade responde 400 citando o máximo (563.477ms)
+✔ PDV: acima do teto de quantidade responde 400 citando o máximo (283.6345ms)
+✔ PDV: item fora do cardápio responde 400 (recálculo lança, catch da rota trata) (283.0451ms)
+✔ mesa: lançamento válido baixa o estoque (caminho feliz pelo mesmo fluxo) (2131.2092ms)
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+🌐 Painel disponível em http://localhost:0
+✔ criar mesas em lote (8206.6315ms)
+✔ não lança pedido em mesa que não foi aberta (709.7729ms)
+✔ abrir a mesa registra o número de pessoas (1278.0584ms)
+✔ lançar itens soma na conta da mesa (2408.391ms)
+✔ o caixa não fecha com mesa aberta (2255.8503ms)
+✔ não paga a mesa sem pedir a conta antes (425.7761ms)
+✔ pagamento parcial impede cancelar item ou mesa sem ajustar o caixa (10359.9743ms)
+✔ pedir a conta, pagar, e a mesa volta a ficar livre (4530.0124ms)
+✔ com a mesa fechada, o caixa fecha (2265.5464ms)
+✔ as mesas de uma empresa não aparecem para a outra (568.266ms)
+✔ Mesas é do Plano Completo: quem está no Essencial não entra (426.1454ms)
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+🌐 Painel disponível em http://localhost:0
+✔ sem caixa aberto, a venda de balcão é recusada (5442.3127ms)
+✔ nada foi vendido, então o estoque não se mexeu (143.7854ms)
+✔ venda de balcão nasce recebida e lança movimento no caixa (3649.2761ms)
+✔ a venda de balcão baixou o estoque (143.4135ms)
+✔ venda acima do estoque é recusada, e o saldo fica intacto (562.0671ms)
+✔ Retirada nasce a receber e não toca o caixa (4470.138ms)
+✔ os pedidos do PDV são marcados com origem pdv (281.9929ms)
+✔ o PDV é do Plano Completo: quem está no Essencial não entra (418.1488ms)
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+🌐 Painel disponível em http://localhost:0
+✔ o cardápio público serve o item cadastrado (3257.8396ms)
+confirmar pedido web: WhatsApp não conectado
+✔ um pedido honesto é aceito e gravado pelo preço do cardápio (2189.6054ms)
+confirmar pedido web: WhatsApp não conectado
+✔ preço adulterado pelo cliente é ignorado (1128.8357ms)
+✔ item que não existe no cardápio é recusado (143.2292ms)
+✔ carrinho vazio é recusado (143.2809ms)
+✔ forma de pagamento fora da lista da loja é recusada (142.8265ms)
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+🌐 Painel disponível em http://localhost:0
+✔ fixture: empresa Plano Completo com 2 itens e caixa aberto (4259.7296ms)
+✔ T-02.01: venda Comanda nasce a receber e origem pdv (2515.1352ms)
+✔ T-02.01: Comanda não gera movimento de caixa (1108.0573ms)
+✔ T-02.01: fila de impressão tem via de cozinha mas nenhum cupom (279.9054ms)
+✔ T-02.01: estoque do item de cozinha foi baixado (140.9028ms)
+✔ T-02.02: acrescentarItens soma itens e total num pedido a receber (832.2779ms)
+✔ T-02.02: acrescentarItens lança erro num pedido já recebido (3186.8243ms)
+✔ T-02.03: adicionar item a pedido a receber via rota (3183.8782ms)
+✔ T-02.03: estoque do item acrescentado baixou na mesma quantidade (139.9839ms)
+✔ T-02.03: estoque insuficiente responde 409 e não altera pedido nem estoque (834.3965ms)
+✔ T-04.02: Receber com pagamento exato fecha a Comanda (recebidoEm + movimento no caixa) (3877.8115ms)
+✔ T-04.02: pagamento divergente do total responde 400 (mesma mensagem de Entrega/Retirada) (2353.3204ms)
+✔ T-04.03: abrir, acrescentar 2x, cancelar item e receber fecha com total certo (7613.0868ms)
+ℹ️  DATABASE_URL usa o Transaction pooler (6543). Para um app sempre-ligado, prefira o Session pooler (5432).
+🌐 Painel disponível em http://localhost:0
+✔ checkout próprio cria assinatura de teste e webhook assinado reaplica o estado (9228.6301ms)
+ℹ tests 119
+ℹ suites 0
+ℹ pass 119
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 286767.1078

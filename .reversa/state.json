@@ -1,0 +1,664 @@
+{
+  "version": "1.3.6",
+  "project": "bot-restaurante",
+  "user_name": "Pabllo",
+  "chat_language": "pt-br",
+  "doc_language": "Português",
+  "answer_mode": "chat",
+  "doc_level": "completo",
+  "output_folder": "_reversa_sdd",
+  "forward_folder": "_reversa_forward",
+  "phase": "concluido",
+  "completed": [
+    "reconhecimento",
+    "escavacao",
+    "interpretacao",
+    "geracao",
+    "revisao"
+  ],
+  "pending": [],
+  "checkpoints": {
+    "scout": {
+      "completed_at": "2026-11-29T01:55:09.241Z",
+      "files": [
+        "_reversa_sdd/inventory.md",
+        "_reversa_sdd/dependencies.md",
+        ".reversa/context/surface.json"
+      ]
+    },
+    "archaeologist": {
+      "modules_analyzed": [
+        "autenticacao-e-empresas",
+        "bot-whatsapp",
+        "cardapio",
+        "cardapio-web-publico",
+        "pedidos-e-clientes",
+        "frete-e-endereco",
+        "caixa",
+        "pdv",
+        "mesas-e-comandas",
+        "estoque-e-insumos",
+        "fornecedores-e-financeiro",
+        "impressao",
+        "assinatura-e-planos",
+        "super-admin-e-plataforma",
+        "lgpd-auditoria-e-email",
+        "dashboard",
+        "infraestrutura"
+      ],
+      "modules_pending": [],
+      "updated_at": "2026-11-29T18:53:48.930Z",
+      "notes": "Escavação concluída (17/17). Achados acumulados em .reversa/context/correcoes-pendentes.md (12 numerados + itens para avaliar). Próximo: Detetive (Fase 3).",
+      "completed_at": "2026-11-29T18:37:22.569Z",
+      "files": [
+        "_reversa_sdd/code-analysis.md",
+        "_reversa_sdd/data-dictionary.md",
+        "_reversa_sdd/flowcharts/",
+        ".reversa/context/modules.json"
+      ]
+    },
+    "detective": {
+      "completed_at": "2026-11-29T19:04:20.237Z",
+      "files": [
+        "_reversa_sdd/domain.md",
+        "_reversa_sdd/state-machines.md",
+        "_reversa_sdd/permissions.md",
+        "_reversa_sdd/adrs/",
+        "_reversa_sdd/questions.md"
+      ],
+      "notes": "97 regras (RN-01..RN-97), 9 maquinas de estado, 19 chaves de permissao, 19 ADRs. Lacunas em questions.md (Q-01..Q-08). Achado: docs/gotchas.md diz 2 maquinas no Fly vs codigo de instancia unica."
+    },
+    "architect": {
+      "completed_at": "2026-11-29T19:15:18.234Z",
+      "files": [
+        "_reversa_sdd/architecture.md",
+        "_reversa_sdd/c4-context.md",
+        "_reversa_sdd/c4-containers.md",
+        "_reversa_sdd/c4-components.md",
+        "_reversa_sdd/erd-complete.md",
+        "_reversa_sdd/traceability/spec-impact-matrix.md"
+      ],
+      "notes": "25 tabelas vivas, 11 containers, 19 componentes, 13 integracoes, 18 dividas tecnicas (DT-01..DT-18)."
+    },
+    "writer": {
+      "completed_at": "2026-11-29T19:36:58.090Z",
+      "files": [
+        "_reversa_sdd/<17 modulos>/",
+        "_reversa_sdd/openapi/nymbus-api.yaml",
+        "_reversa_sdd/user-stories/",
+        "_reversa_sdd/traceability/code-spec-matrix.md"
+      ],
+      "notes": "29 units (17 modulos + 12 casos de uso), 91 arquivos de unit (inclui 4 contracts.md), OpenAPI com 135 operacoes validado com js-yaml, 4 arquivos de user stories (56 historias), code-spec matrix com 157 arquivos e 100% de cobertura (140 unit, 17 transversal)."
+    },
+    "reviewer": {
+      "completed_at": "2026-11-29T19:40:48.323Z",
+      "files": [
+        "_reversa_sdd/confidence-report.md",
+        "_reversa_sdd/gaps.md",
+        "_reversa_sdd/questions.md"
+      ],
+      "cross_review": false,
+      "reclassificacoes": 16,
+      "perguntas": {
+        "feitas": 8,
+        "respondidas": 8,
+        "abertas_em_gaps": 7
+      },
+      "confianca": 93.6,
+      "notes": "Codex indisponivel. 1 afirmacao corrigida (estorno nao limpa pagamento_resumo). Regressao semantica: sem _reversa_forward, passo silencioso."
+    }
+  },
+  "engines": [
+    "claude-code",
+    "opencode"
+  ],
+  "agents": [
+    "impeccable",
+    "reversa",
+    "reversa-add",
+    "reversa-agents-help",
+    "reversa-arbiter",
+    "reversa-archaeologist",
+    "reversa-architect",
+    "reversa-arquitetura-3d",
+    "reversa-audit",
+    "reversa-autonomous",
+    "reversa-brainstorm",
+    "reversa-challenger",
+    "reversa-clarify",
+    "reversa-code-express",
+    "reversa-coding",
+    "reversa-curator",
+    "reversa-data-master",
+    "reversa-debugger",
+    "reversa-debugger-debate",
+    "reversa-debugger-fix",
+    "reversa-debugger-graph",
+    "reversa-decouple",
+    "reversa-depth-inspection",
+    "reversa-design-system",
+    "reversa-designer",
+    "reversa-detective",
+    "reversa-docs",
+    "reversa-docs-analyst",
+    "reversa-docs-mapper",
+    "reversa-docs-publisher",
+    "reversa-docs-storyteller",
+    "reversa-drafter",
+    "reversa-especialista-d3",
+    "reversa-explorer",
+    "reversa-extract-soul",
+    "reversa-forward",
+    "reversa-forward-autonomous",
+    "reversa-framer",
+    "reversa-highcharts-visualizer",
+    "reversa-ideator",
+    "reversa-image-prompt-json",
+    "reversa-inspector",
+    "reversa-migrate",
+    "reversa-modularize",
+    "reversa-n8n",
+    "reversa-new",
+    "reversa-optimize",
+    "reversa-paradigm-advisor",
+    "reversa-plan",
+    "reversa-pre-spec",
+    "reversa-pricing",
+    "reversa-pricing-advisor",
+    "reversa-pricing-estimate",
+    "reversa-pricing-product",
+    "reversa-pricing-profile",
+    "reversa-pricing-research",
+    "reversa-pricing-size",
+    "reversa-principles",
+    "reversa-prune",
+    "reversa-quality",
+    "reversa-reconstructor",
+    "reversa-refactor",
+    "reversa-requirements",
+    "reversa-researcher",
+    "reversa-restructure",
+    "reversa-resume",
+    "reversa-reviewer",
+    "reversa-scout",
+    "reversa-screen-translator",
+    "reversa-selo-generativo",
+    "reversa-simplify",
+    "reversa-spec-sdd",
+    "reversa-standardize",
+    "reversa-strategist",
+    "reversa-sync",
+    "reversa-to-do",
+    "reversa-visor",
+    "reversa-writer"
+  ],
+  "created_files": [
+    ".claude\\skills\\impeccable",
+    ".agents\\skills\\impeccable",
+    ".claude\\skills\\reversa",
+    ".agents\\skills\\reversa",
+    ".claude\\skills\\reversa-add",
+    ".agents\\skills\\reversa-add",
+    ".claude\\skills\\reversa-agents-help",
+    ".agents\\skills\\reversa-agents-help",
+    ".claude\\skills\\reversa-arbiter",
+    ".agents\\skills\\reversa-arbiter",
+    ".claude\\skills\\reversa-archaeologist",
+    ".agents\\skills\\reversa-archaeologist",
+    ".claude\\skills\\reversa-architect",
+    ".agents\\skills\\reversa-architect",
+    ".claude\\skills\\reversa-arquitetura-3d",
+    ".agents\\skills\\reversa-arquitetura-3d",
+    ".claude\\skills\\reversa-audit",
+    ".agents\\skills\\reversa-audit",
+    ".claude\\skills\\reversa-autonomous",
+    ".agents\\skills\\reversa-autonomous",
+    ".claude\\skills\\reversa-brainstorm",
+    ".agents\\skills\\reversa-brainstorm",
+    ".claude\\skills\\reversa-challenger",
+    ".agents\\skills\\reversa-challenger",
+    ".claude\\skills\\reversa-clarify",
+    ".agents\\skills\\reversa-clarify",
+    ".claude\\skills\\reversa-code-express",
+    ".agents\\skills\\reversa-code-express",
+    ".claude\\skills\\reversa-coding",
+    ".agents\\skills\\reversa-coding",
+    ".claude\\skills\\reversa-curator",
+    ".agents\\skills\\reversa-curator",
+    ".claude\\skills\\reversa-data-master",
+    ".agents\\skills\\reversa-data-master",
+    ".claude\\skills\\reversa-debugger",
+    ".agents\\skills\\reversa-debugger",
+    ".claude\\skills\\reversa-debugger-debate",
+    ".agents\\skills\\reversa-debugger-debate",
+    ".claude\\skills\\reversa-debugger-fix",
+    ".agents\\skills\\reversa-debugger-fix",
+    ".claude\\skills\\reversa-debugger-graph",
+    ".agents\\skills\\reversa-debugger-graph",
+    ".claude\\skills\\reversa-decouple",
+    ".agents\\skills\\reversa-decouple",
+    ".claude\\skills\\reversa-depth-inspection",
+    ".agents\\skills\\reversa-depth-inspection",
+    ".claude\\skills\\reversa-design-system",
+    ".agents\\skills\\reversa-design-system",
+    ".claude\\skills\\reversa-designer",
+    ".agents\\skills\\reversa-designer",
+    ".claude\\skills\\reversa-detective",
+    ".agents\\skills\\reversa-detective",
+    ".claude\\skills\\reversa-docs",
+    ".agents\\skills\\reversa-docs",
+    ".claude\\skills\\reversa-docs-analyst",
+    ".agents\\skills\\reversa-docs-analyst",
+    ".claude\\skills\\reversa-docs-mapper",
+    ".agents\\skills\\reversa-docs-mapper",
+    ".claude\\skills\\reversa-docs-publisher",
+    ".agents\\skills\\reversa-docs-publisher",
+    ".claude\\skills\\reversa-docs-storyteller",
+    ".agents\\skills\\reversa-docs-storyteller",
+    ".claude\\skills\\reversa-drafter",
+    ".agents\\skills\\reversa-drafter",
+    ".claude\\skills\\reversa-especialista-d3",
+    ".agents\\skills\\reversa-especialista-d3",
+    ".claude\\skills\\reversa-explorer",
+    ".agents\\skills\\reversa-explorer",
+    ".claude\\skills\\reversa-extract-soul",
+    ".agents\\skills\\reversa-extract-soul",
+    ".claude\\skills\\reversa-forward",
+    ".agents\\skills\\reversa-forward",
+    ".claude\\skills\\reversa-forward-autonomous",
+    ".agents\\skills\\reversa-forward-autonomous",
+    ".claude\\skills\\reversa-framer",
+    ".agents\\skills\\reversa-framer",
+    ".claude\\skills\\reversa-highcharts-visualizer",
+    ".agents\\skills\\reversa-highcharts-visualizer",
+    ".claude\\skills\\reversa-ideator",
+    ".agents\\skills\\reversa-ideator",
+    ".claude\\skills\\reversa-image-prompt-json",
+    ".agents\\skills\\reversa-image-prompt-json",
+    ".claude\\skills\\reversa-inspector",
+    ".agents\\skills\\reversa-inspector",
+    ".claude\\skills\\reversa-migrate",
+    ".agents\\skills\\reversa-migrate",
+    ".claude\\skills\\reversa-modularize",
+    ".agents\\skills\\reversa-modularize",
+    ".claude\\skills\\reversa-n8n",
+    ".agents\\skills\\reversa-n8n",
+    ".claude\\skills\\reversa-new",
+    ".agents\\skills\\reversa-new",
+    ".claude\\skills\\reversa-optimize",
+    ".agents\\skills\\reversa-optimize",
+    ".claude\\skills\\reversa-paradigm-advisor",
+    ".agents\\skills\\reversa-paradigm-advisor",
+    ".claude\\skills\\reversa-plan",
+    ".agents\\skills\\reversa-plan",
+    ".claude\\skills\\reversa-pre-spec",
+    ".agents\\skills\\reversa-pre-spec",
+    ".claude\\skills\\reversa-pricing",
+    ".agents\\skills\\reversa-pricing",
+    ".claude\\skills\\reversa-pricing-advisor",
+    ".agents\\skills\\reversa-pricing-advisor",
+    ".claude\\skills\\reversa-pricing-estimate",
+    ".agents\\skills\\reversa-pricing-estimate",
+    ".claude\\skills\\reversa-pricing-product",
+    ".agents\\skills\\reversa-pricing-product",
+    ".claude\\skills\\reversa-pricing-profile",
+    ".agents\\skills\\reversa-pricing-profile",
+    ".claude\\skills\\reversa-pricing-research",
+    ".agents\\skills\\reversa-pricing-research",
+    ".claude\\skills\\reversa-pricing-size",
+    ".agents\\skills\\reversa-pricing-size",
+    ".claude\\skills\\reversa-principles",
+    ".agents\\skills\\reversa-principles",
+    ".claude\\skills\\reversa-prune",
+    ".agents\\skills\\reversa-prune",
+    ".claude\\skills\\reversa-quality",
+    ".agents\\skills\\reversa-quality",
+    ".claude\\skills\\reversa-reconstructor",
+    ".agents\\skills\\reversa-reconstructor",
+    ".claude\\skills\\reversa-refactor",
+    ".agents\\skills\\reversa-refactor",
+    ".claude\\skills\\reversa-requirements",
+    ".agents\\skills\\reversa-requirements",
+    ".claude\\skills\\reversa-researcher",
+    ".agents\\skills\\reversa-researcher",
+    ".claude\\skills\\reversa-restructure",
+    ".agents\\skills\\reversa-restructure",
+    ".claude\\skills\\reversa-resume",
+    ".agents\\skills\\reversa-resume",
+    ".claude\\skills\\reversa-reviewer",
+    ".agents\\skills\\reversa-reviewer",
+    ".claude\\skills\\reversa-scout",
+    ".agents\\skills\\reversa-scout",
+    ".claude\\skills\\reversa-screen-translator",
+    ".agents\\skills\\reversa-screen-translator",
+    ".claude\\skills\\reversa-selo-generativo",
+    ".agents\\skills\\reversa-selo-generativo",
+    ".claude\\skills\\reversa-simplify",
+    ".agents\\skills\\reversa-simplify",
+    ".claude\\skills\\reversa-spec-sdd",
+    ".agents\\skills\\reversa-spec-sdd",
+    ".claude\\skills\\reversa-standardize",
+    ".agents\\skills\\reversa-standardize",
+    ".claude\\skills\\reversa-strategist",
+    ".agents\\skills\\reversa-strategist",
+    ".claude\\skills\\reversa-sync",
+    ".agents\\skills\\reversa-sync",
+    ".claude\\skills\\reversa-to-do",
+    ".agents\\skills\\reversa-to-do",
+    ".claude\\skills\\reversa-visor",
+    ".agents\\skills\\reversa-visor",
+    ".claude\\skills\\reversa-writer",
+    ".agents\\skills\\reversa-writer",
+    "AGENTS.md",
+    ".reversa\\templates\\actions-template.md",
+    ".reversa\\templates\\principles-template.md",
+    ".reversa\\templates\\quality-template.md",
+    ".reversa\\templates\\requirements-template.md",
+    ".reversa\\templates\\roadmap-template.md",
+    ".reversa\\scripts\\sh\\bind-to-extraction.sh",
+    ".reversa\\scripts\\sh\\prepare-roadmap.sh",
+    ".reversa\\scripts\\sh\\verify-prerequisites.sh",
+    ".reversa\\scripts\\ps\\bind-to-extraction.ps1",
+    ".reversa\\scripts\\ps\\prepare-roadmap.ps1",
+    ".reversa\\scripts\\ps\\verify-prerequisites.ps1",
+    ".reversa\\hooks.yml",
+    ".reversa\\setup.json",
+    ".reversa\\reversa-config.json",
+    ".reversa\\hooks\\check-legacy-policy.mjs",
+    ".reversa\\hooks\\README.md",
+    ".reversa\\state.json",
+    ".reversa\\config.toml",
+    ".reversa\\config.user.toml",
+    ".reversa\\plan.md",
+    ".reversa\\version",
+    ".reversa\\_config\\manifest.yaml"
+  ],
+  "redator_progress": {
+    "started_at": "2026-11-29T19:15:48.693Z",
+    "granularity": "hybrid",
+    "units": [
+      {
+        "unit": "autenticacao-e-empresas",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "autenticacao-e-empresas/login-e-sessao",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "bot-whatsapp",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md",
+          "contracts.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "cardapio",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "cardapio-web-publico",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md",
+          "contracts.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "cardapio-web-publico/fazer-pedido-web",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "pedidos-e-clientes",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "pedidos-e-clientes/cancelar-pedido",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "frete-e-endereco",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "caixa",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "caixa/receber-e-estornar",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "caixa/fechar-caixa",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "pdv",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "pdv/vender-no-pdv",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "mesas-e-comandas",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "mesas-e-comandas/atender-mesa",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "mesas-e-comandas/comanda-aberta",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "estoque-e-insumos",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "estoque-e-insumos/movimentar-estoque",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "fornecedores-e-financeiro",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "impressao",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md",
+          "contracts.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "impressao/imprimir-pela-fila",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "assinatura-e-planos",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md",
+          "contracts.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "assinatura-e-planos/processar-webhook",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "super-admin-e-plataforma",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "lgpd-auditoria-e-email",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "lgpd-auditoria-e-email/excluir-conta",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "dashboard",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      },
+      {
+        "unit": "infraestrutura",
+        "files": [
+          "requirements.md",
+          "design.md",
+          "tasks.md"
+        ],
+        "done": true
+      }
+    ],
+    "globals": [
+      {
+        "file": "openapi/nymbus-api.yaml",
+        "done": true
+      },
+      {
+        "file": "user-stories/",
+        "done": true
+      },
+      {
+        "file": "traceability/code-spec-matrix.md",
+        "done": true
+      }
+    ],
+    "updated_at": "2026-11-29T19:35:53.348Z",
+    "completed_at": "2026-11-29T19:36:58.090Z"
+  },
+  "concluido_em": "2026-11-29T19:40:48.331Z"
+}

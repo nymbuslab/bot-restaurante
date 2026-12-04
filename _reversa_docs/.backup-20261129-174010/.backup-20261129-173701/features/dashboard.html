@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Nymbus Pedidos</title>
+
+    <!-- Meta-tags do Reversa para auto-discovery -->
+    <meta name="reversa-category" content="diagram">
+    <meta name="reversa-template" content="feature">
+    <meta name="reversa-source-md" content="../../_reversa_sdd/dashboard/requirements.md">
+    <meta name="reversa-producer-agent" content="reversa-docs-storyteller">
+    <meta name="reversa-generated-at" content="2026-11-29T20:35:03+00:00">
+    <meta name="reversa-schema-version" content="1">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/site.css">
+    
+</head>
+<body class="sem-sidebar" data-style="premium" data-page="feature-dashboard">
+
+    <header class="reversa-doc-header">
+        <a class="reversa-doc-logo" href="../index.html" aria-label="Início">
+            <span class="seal" aria-hidden="true"><!-- MINI_SEAL_SVG --></span>
+            <span class="project-name">Nymbus Pedidos</span>
+        </a>
+        <nav class="reversa-doc-nav" aria-label="Seções da documentação">
+            <!-- NAV_LINKS -->
+        </nav>
+        <div class="reversa-doc-toolbar">
+            <button type="button" class="theme-toggle" aria-label="Alternar tema">
+                <span class="theme-toggle-label">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="reversa-doc-main" role="main">
+        <div class="reversa-doc-payload">
+            <h1 class="reversa-doc-title">Dashboard</h1>
+            <p class="kicker" style="font-family:var(--reversa-font-heading);text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--reversa-accent)">Os dois planos</p>
+<section class="tldr"><h2>Em poucas palavras</h2><p>Visão de vendas do restaurante com agregados calculados no banco (sete consultas em paralelo) e montagem pura no servidor; o navegador só exibe. <span class="conf c-verde" title="Confirmado no código">●</span></p></section>
+<div class="legenda-conf"><span><span class="conf c-verde">●</span> confirmado no código</span><span><span class="conf c-amarelo">●</span> deduzido, pode estar errado</span><span><span class="conf c-vermelho">●</span> lacuna, precisa de decisão</span></div>
+<section class="prosa"><h2>O que esta área faz</h2><ul><li>Agregar faturamento, pedidos, canais, formas de pagamento e produtos <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Montar séries diária (30 dias) e mensal (12 meses) no fuso BR <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Manter a projeção <code>itens_venda</code> por trigger <span class="conf c-verde" title="Confirmado no código">●</span></li></ul></section>
+<section class="alertas prosa"><h3>Pontos de atenção</h3><p>Esta área aparece em 1 das correções pendentes registradas na extração (nº 16).</p><ul><li><span class="conf c-amarelo" title="Inferido">●</span> Base de data a trocar (decidido).</li><li><span class="conf c-amarelo" title="Inferido">●</span> Agrupamento por descrição e categoria atual.</li><li><span class="conf c-amarelo" title="Inferido">●</span> Cast <code>bigint</code> do id do item no trigger.</li></ul></section>
+<h2 style="margin-top:36px">Especificação completa</h2>
+<details class="bloco" open><summary>Regras e requisitos</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>Visão de vendas do restaurante com agregados calculados no banco (sete consultas em paralelo) e montagem pura no servidor; o navegador só exibe. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Agregar faturamento, pedidos, canais, formas de pagamento e produtos <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Montar séries diária (30 dias) e mensal (12 meses) no fuso BR <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Manter a projeção <code>itens_venda</code> por trigger <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class="">Hoje: faturamento = <code>SUM(total − taxa_entrega)</code> de pedidos <strong>não cancelados</strong>, por <strong><code>criado_em</code></strong> (inclui a receber; desconto já abatido; sem frete) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><strong>Decisão do dono (2026-11-29): o faturamento deve contar pelo recebimento (<code>recebido_em</code>), para bater com o caixa.</strong> A regra atual é defeito (correção pendente nº 16) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Hoje / ontem / 7 dias (incluindo hoje) / mês BR <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Ticket médio = faturamento do mês ÷ pedidos não cancelados <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Taxa de cancelamento = cancelados ÷ total do mês <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Canais top 3: <code>mesa</code> → Mesa, <code>pdv</code> → Balcão, <code>web</code> → WhatsApp; legado por <code>mesa_id</code>/<code>tipo_entrega</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Forma mais usada: contagem de <code>caixa_movimentos</code> <code>recebimento</code> por forma normalizada; split conta nas duas; mesa por <code>LEFT JOIN</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Top 10 produtos por faturamento, agrupados pela <strong>descrição</strong> vendida <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Ranking de grupos (top 6) pela categoria <strong>atual</strong> do cardápio (reserva pelo nome; senão "Outros") <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>itens_venda</code> reescrita por trigger em <code>INSERT</code> e <code>UPDATE OF itens</code>; <code>item_id</code> com cast <code>bigint</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="conf c-verde" title="Confirmado no código">●</span> Decisão do dono (2026-11-29): a taxa de serviço da mesa <strong>entra</strong> no faturamento; o dashboard do dia deve bater com o recebido no caixa (correção nº 16).</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Id de item não numérico quebra o INSERT do pedido pelo trigger.</li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Dashboard agregado</td><td>Must</td><td>uma chamada <code>GET /api/dashboard</code> com todos os blocos</td></tr><tr><td>RF-02</td><td>Faturamento pelo recebimento</td><td>Must</td><td>pedido a receber não entra no dia; recebido entra no dia do recebimento</td></tr><tr><td>RF-03</td><td>Séries e canais</td><td>Must</td><td>dias sem venda aparecem com 0</td></tr><tr><td>RF-04</td><td>Top 10 e ranking</td><td>Should</td><td>produto renomeado aparece separado (comportamento atual)</td></tr><tr><td>RF-05</td><td>Projeção <code>itens_venda</code></td><td>Must</td><td>atualização de itens reescreve as linhas</td></tr></tbody></table></div>
+<h3>Requisitos Não Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Requisito inferido</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Performance</td><td>7 consultas em paralelo, nada de histórico no navegador</td><td><code>pedidos.dashboardRaw</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Determinismo</td><td>montagem pura com <code>hojeBR</code> recebido</td><td><code>src/dashboard-calc.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Segurança</td><td>toda consulta com <code>empresa_id</code></td><td><code>src/pedidos.js:449-540</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado um pedido de Entrega de 50,00 criado hoje e ainda a receber
+Quando consulto o dashboard
+Então o faturamento de hoje não inclui os 50,00
+
+Dado esse pedido recebido amanhã
+Quando consulto o dashboard amanhã
+Então o faturamento de amanhã inclui os 50,00 e bate com o recebido no caixa</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>RF-01, RF-02, RF-05</td><td>Must</td><td>indicador principal do dono</td></tr><tr><td>RF-03, RF-04</td><td>Should</td><td>análise</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/dashboard-calc.js</code></td><td><code>montarDashboard</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/pedidos.js:391-400, 449-540</code></td><td><code>contarPedidosComItem</code>, <code>dashboardRaw</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/servidor.js:2575-2585</code></td><td><code>GET /api/dashboard</code> (<code>relatorios.ver</code>)</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>supabase/migrations/20260704120000_itens_venda.sql</code></td><td>tabela e trigger</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>test/dashboard-calc.test.js</code></td><td>testes</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div></div></details>
+<details class="bloco"><summary>Como funciona por dentro</summary><div class="prosa"><h3>Interface</h3>
+<p><code>GET /api/dashboard</code> (<code>relatorios.ver</code>) → <code>{hojeBR, vendas: {hoje, ontem, semana, mes, ticket, cancelamento}, labels, serieDia[30], serieMes[12], canais[≤3], formaMaisUsada, top10[], ranking[≤6], visao}</code> (nomes de campos do <code>data-dictionary.md</code>; forma exata <span class="conf c-amarelo" title="Inferido">●</span>). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Fluxo Principal</h3>
+<ol><li class=""><code>dashboardRaw(dir)</code> dispara em paralelo: hoje BR; série diária 30 dias; série mensal 12 meses; agregados do mês; faturamento por canal; formas de pagamento do mês; itens do mês (<code>itens_venda</code>).</li><li class=""><code>montarDashboard(raw, cardapio)</code> caminha datas em UTC a partir de <code>hojeBR</code>, preenche dias vazios, calcula ticket, taxa, top 10 e ranking por categoria atual.</li></ol>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Correção nº 16:</strong> trocar a base de <code>criado_em</code> para <code>recebido_em IS NOT NULL</code> agrupando por <code>recebido_em</code> no fuso BR; definir no plano se a taxa de serviço da mesa (fora de <code>pedidos.total</code>) entra, lendo de <code>caixa_movimentos</code>. <span class="conf c-amarelo" title="Inferido">●</span></li></ul>
+<h3>Dependências</h3>
+<p><code>pedidos</code>, <code>itens_venda</code>, <code>caixa_movimentos</code>, cardápio do cache. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Projeção por trigger, sem escrita dupla</td><td>migração <code>20260704120000</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>itens_venda</code> conta faturamento; <code>estoque_movimentos</code> conta prateleira</td><td><code>code-analysis.md</code> §16.3</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p>Nenhum. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p>Nenhuma específica. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Base de data a trocar (decidido).</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Agrupamento por descrição e categoria atual.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Cast <code>bigint</code> do id do item no trigger.</li></ul></div></details>
+<details class="bloco"><summary>Tarefas para reconstruir ou corrigir</summary><div class="prosa"><h3>Pré-requisitos</h3>
+<ul><li class=""><span class="cb">☐</span> <code>itens_venda</code> com trigger <code>trg_sync_itens_venda</code></li></ul>
+<h3>Tarefas</h3>
+<ul><li class=""><span class="cb">☐</span> T-01, <code>dashboardRaw</code> com as 7 consultas no fuso BR</li><li class="sub">Origem no legado: <code>src/pedidos.js:449-540</code></li><li class="sub">Critério de pronto: isolamento por <code>empresa_id</code></li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-02, <code>montarDashboard</code> puro</li><li class="sub">Origem no legado: <code>src/dashboard-calc.js</code></li><li class="sub">Critério de pronto: <code>test/dashboard-calc.test.js</code></li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-03, Faturamento pelo recebimento</li><li class="sub">Origem no legado: <code>src/pedidos.js</code> <code>dashboardRaw</code> (hoje por <code>criado_em</code>)</li><li class="sub">Critério de pronto: critérios de aceite do pedido a receber</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span> (decisão do dono; correção pendente nº 16)</li><li class=""><span class="cb">☐</span> T-04, Incluir a taxa de serviço da mesa no faturamento</li><li class="sub">Origem no legado: <code>src/mesas.js</code> <code>calcularTotalMesa</code></li><li class="sub">Critério de pronto: dashboard do dia = recebido no caixa do dia</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span> (decidido: entra no faturamento; correção nº 16)</li><li class=""><span class="cb">☐</span> T-05, Exigir id numérico de item ao salvar o cardápio (ou tirar o cast do trigger)</li><li class="sub">Origem no legado: trigger <code>sync_itens_venda</code></li><li class="sub">Critério de pronto: id texto não derruba a gravação do pedido</li><li class="sub">Confiança: <span class="conf c-amarelo" title="Inferido">●</span> (item "para avaliar")</li></ul>
+<h3>Tarefas de Teste</h3>
+<ul><li class=""><span class="cb">☐</span> TT-01, Dashboard × caixa no mesmo dia</li><li class=""><span class="cb">☐</span> TT-02, Dias sem venda na série</li></ul>
+<h3>Ordem Sugerida</h3>
+<p>T-01 → T-02 → T-03 → T-04 → T-05.</p>
+<h3>Lacunas Pendentes (<span class="conf c-vermelho" title="Lacuna, precisa de validação">●</span>)</h3>
+<ul><li class="">Nenhuma (taxa de serviço decidida).</li></ul></div></details>
+        </div>
+    </main>
+
+    <aside class="reversa-doc-sidebar" aria-label="Controles" data-page="feature-dashboard">
+        
+    </aside>
+
+    <footer class="reversa-doc-footer">
+        <span class="reversa-doc-footer-text">
+            Gerado por Reversa em <time datetime="2026-11-29T20:35:03+00:00">29/11/2026 17:35</time>
+        </span>
+        <span class="reversa-doc-footer-sep" aria-hidden="true">·</span>
+        <a href="../../_reversa_sdd/dashboard/requirements.md" class="reversa-doc-source-link">Fonte em markdown</a>
+    </footer>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/nav.js"></script>
+    <script src="../assets/js/sidebar.js"></script>
+    
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque | Nymbus Pedidos</title>
+
+    <!-- Meta-tags do Reversa para auto-discovery -->
+    <meta name="reversa-category" content="diagram">
+    <meta name="reversa-template" content="feature">
+    <meta name="reversa-source-md" content="../../_reversa_sdd/estoque-e-insumos/requirements.md">
+    <meta name="reversa-producer-agent" content="reversa-docs-storyteller">
+    <meta name="reversa-generated-at" content="2026-11-29T20:35:03+00:00">
+    <meta name="reversa-schema-version" content="1">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/site.css">
+    
+</head>
+<body class="sem-sidebar" data-style="premium" data-page="feature-estoque-e-insumos">
+
+    <header class="reversa-doc-header">
+        <a class="reversa-doc-logo" href="../index.html" aria-label="Início">
+            <span class="seal" aria-hidden="true"><!-- MINI_SEAL_SVG --></span>
+            <span class="project-name">Nymbus Pedidos</span>
+        </a>
+        <nav class="reversa-doc-nav" aria-label="Seções da documentação">
+            <!-- NAV_LINKS -->
+        </nav>
+        <div class="reversa-doc-toolbar">
+            <button type="button" class="theme-toggle" aria-label="Alternar tema">
+                <span class="theme-toggle-label">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="reversa-doc-main" role="main">
+        <div class="reversa-doc-payload">
+            <h1 class="reversa-doc-title">Estoque</h1>
+            <p class="kicker" style="font-family:var(--reversa-font-heading);text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--reversa-accent)">Plano Completo</p>
+<section class="tldr"><h2>Em poucas palavras</h2><p>Controle de estoque de <strong>produto</strong> do Plano Completo (gate <code>temPdv</code>), com saldo no jsonb do cardápio e trilha relacional <code>estoque_movimentos</code> gravada na mesma transação. Insumos e ficha técnica existem como fundação inerte: nenhuma venda consome ingrediente hoje. <span class="conf c-verde" title="Confirmado no código">●</span></p></section>
+<div class="legenda-conf"><span><span class="conf c-verde">●</span> confirmado no código</span><span><span class="conf c-amarelo">●</span> deduzido, pode estar errado</span><span><span class="conf c-vermelho">●</span> lacuna, precisa de decisão</span></div>
+<section class="prosa"><h2>O que esta área faz</h2><ul><li>Motor puro de baixa, devolução, ajuste e validação <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Escrita de saldo sob a trava da empresa, sempre com a trilha <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Telas e rotas de saldo, extrato por item, extrato geral e lançamentos manuais <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Retenção da trilha <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Guardar o schema e o cálculo de consumo de insumos para a entrega futura <span class="conf c-verde" title="Confirmado no código">●</span></li></ul></section>
+<section class="alertas prosa"><h3>Pontos de atenção</h3><p>Esta área aparece em 1 das correções pendentes registradas na extração (nº 13).</p><ul><li><span class="conf c-amarelo" title="Inferido">●</span> Serialização de todas as vendas do tenant pela trava da empresa.</li><li><span class="conf c-amarelo" title="Inferido">●</span> <code>pedido_id</code> sem FK (juntar contas).</li><li><span class="conf c-amarelo" title="Inferido">●</span> Comentário de <code>public/insumos.js</code> cita arquivo inexistente.</li><li><span class="conf c-amarelo" title="Inferido">●</span> Retenção de 12 meses em vez de 60.</li></ul></section>
+<h2 style="margin-top:36px">Especificação completa</h2>
+<details class="bloco" open><summary>Regras e requisitos</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>Controle de estoque de <strong>produto</strong> do Plano Completo (gate <code>temPdv</code>), com saldo no jsonb do cardápio e trilha relacional <code>estoque_movimentos</code> gravada na mesma transação. Insumos e ficha técnica existem como fundação inerte: nenhuma venda consome ingrediente hoje. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Motor puro de baixa, devolução, ajuste e validação <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Escrita de saldo sob a trava da empresa, sempre com a trilha <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Telas e rotas de saldo, extrato por item, extrato geral e lançamentos manuais <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Retenção da trilha <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Guardar o schema e o cálculo de consumo de insumos para a entrega futura <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class="">Sem campo de estoque = ilimitado; controlado com 0 = esgotado e some da venda <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>un</code> inteiro; <code>kg</code> 3 casas; item com variações controla por variação <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>statusEstoque</code>: <code>esgotado</code> (q = 0), <code>baixo</code> (0 &lt; q ≤ mínimo) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>validarEstoque</code> agrega o pedido por item e variação: "X está esgotado." / "Restam só N de X." <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Saldo nunca negativo; o movimento grava o delta aplicado; item sem controle é ignorado <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Movimento de quantidade zero não é gravado <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Tipos: <code>venda</code> (−), <code>devolucao</code> (+), <code>entrada</code> (+), <code>perda</code> (−), <code>contagem</code> (±, delta = contado − saldo), <code>ajuste</code> (±, editor do produto) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Entrada e perda exigem quantidade &gt; 0 e alvo já controlado <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Contagem exige <code>contado</code> numérico (ausente é recusado) e liga o controle, mesmo contando zero <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Desligar controle só por <code>{ativo:false}</code>; ligar é pela contagem <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Item com variações recusa movimento sem <code>variacaoId</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>amarrarPedidoTx</code> carimba o pedido pela chave primária do movimento <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Insumo: saldo <code>numeric(14,3)</code> pode ficar negativo; nome único entre não arquivados; nunca apagado, só arquivado; unidade <code>un</code>/<code>kg</code>/<code>l</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Ficha: <code>item.ficha</code> e <code>grupos[].opcoes[].ficha</code> = <code>[{insumoId, qtd}]</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Retenção da trilha: código apaga com 12 meses; decisão do dono = <strong>5 anos</strong> (correção pendente nº 13).</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Devolução de item cujo controle foi desligado é ignorada em silêncio.</li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Motor puro dual-mode</td><td>Must</td><td>mesmas respostas no navegador e no servidor</td></tr><tr><td>RF-02</td><td>Baixa e devolução transacionais</td><td>Must</td><td>ver <code>cardapio-web-publico</code>, <code>pdv</code>, <code>mesas</code></td></tr><tr><td>RF-03</td><td>Saldo e contadores</td><td>Must</td><td><code>GET /api/estoque</code> com controlados, esgotados, baixos</td></tr><tr><td>RF-04</td><td>Extrato por saldo com cursor</td><td>Must</td><td><code>(criado_em, id)</code>, limite 1..100, padrão 30, resumo de 30 dias</td></tr><tr><td>RF-05</td><td>Extrato geral</td><td>Should</td><td>filtro por tipos e período no fuso BR</td></tr><tr><td>RF-06</td><td>Lançar entrada, perda e contagem (caso de uso)</td><td>Must</td><td>regras acima</td></tr><tr><td>RF-07</td><td>Mínimo e desligar controle</td><td>Should</td><td>mínimo não gera movimento</td></tr><tr><td>RF-08</td><td>Retenção de 5 anos</td><td>Must</td><td>job não apaga movimento com menos de 60 meses</td></tr></tbody></table></div>
+<h3>Requisitos Não Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Requisito inferido</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Consistência</td><td>trava da empresa + leitura fresca do banco em toda escrita</td><td><code>src/store.js</code> <code>*Tx</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Escalabilidade</td><td>cada venda reescreve o cardápio inteiro (teto 512 KB)</td><td><code>src/store.js</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Segurança</td><td>RLS deny-all em <code>estoque_movimentos</code> e <code>insumos</code></td><td>migrações</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado um item com saldo 3
+Quando um pedido tenta levar 5
+Então é recusado com &quot;Restam só 3 de X.&quot;
+
+Dado um item sem controle
+Quando faço uma contagem de 0
+Então o item passa a ser controlado e fica esgotado
+
+Dado uma contagem sem o campo contado
+Quando envio
+Então é recusada, e o saldo não vira zero
+
+Dado um movimento de estoque com 13 meses
+Quando o job de retenção roda
+Então o movimento continua lá</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>Motor e escrita transacional</td><td>Must</td><td>venda depende</td></tr><tr><td>Telas e lançamentos</td><td>Must</td><td>operação</td></tr><tr><td>Retenção de 5 anos</td><td>Must</td><td>decisão do dono</td></tr><tr><td>Insumos e ficha</td><td>Won't (hoje)</td><td>fundação inerte, entrega 4/4 futura</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>public/estoque.js</code></td><td><code>statusEstoque</code>, <code>validarEstoque</code>, <code>calcularBaixa</code>, <code>calcularDevolucao</code>, <code>preservarSaldos</code>, <code>saldoMudou</code>, <code>diffEstoque</code>, <code>aplicarAjuste</code>, <code>acharSaldo</code>, <code>garantirControle</code>, <code>removerControle</code>, <code>definirMinimo</code>, <code>linhasDeEstoque</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/store.js</code></td><td><code>baixarEstoqueTx</code>, <code>devolverEstoqueTx</code>, <code>ajustarEstoqueTx</code>, <code>definirMinimoTx</code>, <code>pararControleTx</code>, <code>amarrarPedidoTx</code>, <code>sincronizarCardapio</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/estoque-db.js</code></td><td>trilha, extratos, <code>limparAntigos</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/extrato-estoque.js</code></td><td>formatação do extrato</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/insumos.js</code></td><td><code>calcularConsumo</code> (sem uso no servidor)</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/servidor.js:2035-2235</code></td><td>rotas</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>index.js</code></td><td>job de retenção (<code>MESES_RETENCAO_ESTOQUE</code>)</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div></div></details>
+<details class="bloco"><summary>Como funciona por dentro</summary><div class="prosa"><h3>Interface</h3>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Caminho</th><th>Permissão</th><th>Entrada</th><th>Saída</th></tr></thead><tbody><tr><td>GET</td><td><code>/api/estoque</code></td><td><code>estoque.ver</code></td><td></td><td><code>{linhas[], contadores}</code> (do cache)</td></tr><tr><td>GET</td><td><code>/api/estoque/movimentos</code></td><td><code>estoque.ver</code></td><td><code>itemId, variacaoId?, antes?, antesId?, limite?</code></td><td><code>{movimentos, resumo30d, proximo?}</code></td></tr><tr><td>GET</td><td><code>/api/estoque/geral</code></td><td><code>estoque.ver</code></td><td><code>tipos?, periodo?=hoje|7dias, desde?, ate?, antes?, antesId?</code></td><td>idem para todos</td></tr><tr><td>POST</td><td><code>/api/estoque/movimentos</code></td><td><code>estoque.movimentar</code></td><td><code>{itemId, variacaoId?, tipo: entrada|perda|contagem, quantidade?, contado?, obs?}</code></td><td>saldo novo</td></tr><tr><td>POST</td><td><code>/api/estoque/minimo</code></td><td><code>estoque.movimentar</code></td><td><code>{itemId, variacaoId?, minimo}</code></td><td><code>{ok}</code></td></tr><tr><td>POST</td><td><code>/api/estoque/controle</code></td><td><code>estoque.movimentar</code></td><td><code>{itemId, variacaoId?, ativo:false}</code></td><td><code>{ok}</code></td></tr></tbody></table></div>
+<p>Todas com <code>exigePdv</code>. <code>periodo</code> vence <code>desde</code>/<code>ate</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<p><code>estoque_movimentos</code> <span class="conf c-verde" title="Confirmado no código">●</span>: <code>{id, empresa_id, item_id, variacao_id, tipo, quantidade, saldo_depois, descricao, unidade, pedido_id (sem FK), numero, obs, criado_em}</code>.</p>
+<h3>Fluxo Principal (escrita de saldo)</h3>
+<ol><li class=""><code>BEGIN</code> → <code>SELECT cardapio FROM empresas WHERE id=$1 FOR UPDATE</code> (versão fresca, não o cache).</li><li class="">Motor puro (<code>calcularBaixa</code>/<code>calcularDevolucao</code>/<code>aplicarAjuste</code>) devolve o cardápio novo e os movimentos.</li><li class=""><code>UPDATE empresas SET cardapio</code> + <code>INSERT estoque_movimentos</code> (retorna ids).</li><li class=""><code>COMMIT</code>; depois <code>store.sincronizarCardapio</code> atualiza o cache.</li></ol>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Baixa com falta</strong> dentro da transação → erro <code>code='ESTOQUE'</code> → a rota responde 409 e nada é gravado. <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><strong>Salvar cardápio inteiro:</strong> <code>preservarSaldos</code> + <code>diffEstoque</code> (ver <code>cardapio</code>). <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><strong>Retenção:</strong> <code>estoqueDb.limparAntigos(MESES_RETENCAO_ESTOQUE)</code> diário; hoje 12, decidido 60. <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Dependências</h3>
+<p><code>src/store.js</code>, Postgres, cardápio jsonb. Insumos: tabela <code>insumos</code>, <code>public/insumos.js</code> (sem <code>src/insumos-db.js</code>). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Saldo no jsonb, trilha relacional não é fonte de verdade</td><td>ADR-012</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Insumo pode ficar negativo (falta avisa, não bloqueia)</td><td>migração <code>20260816210000_insumos</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Alvo único por ajuste ("Ruling D")</td><td>commit de 2026-08-14</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p>Saldo em <code>empresas.cardapio</code>; trilha em <code>estoque_movimentos</code>; insumos em <code>insumos</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p>Extratos são a própria trilha; resumo por tipo em 30 dias. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Serialização de todas as vendas do tenant pela trava da empresa.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> <code>pedido_id</code> sem FK (juntar contas).</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Comentário de <code>public/insumos.js</code> cita arquivo inexistente.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Retenção de 12 meses em vez de 60.</li></ul></div></details>
+<details class="bloco"><summary>Tarefas para reconstruir ou corrigir</summary><div class="prosa"><h3>Pré-requisitos</h3>
+<ul><li class=""><span class="cb">☐</span> Migrações <code>20260813120000_estoque_movimentos</code> e <code>20260816210000_insumos</code></li><li class=""><span class="cb">☐</span> Unit <code>cardapio</code> (store)</li></ul>
+<h3>Tarefas</h3>
+<ul><li class=""><span class="cb">☐</span> T-01, Motor puro dual-mode</li><li class="sub">Origem no legado: <code>public/estoque.js</code></li><li class="sub">Critério de pronto: <code>test/estoque*.test.js</code> reproduzidos</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-02, Operações transacionais do store (<code>baixar</code>, <code>devolver</code>, <code>ajustar</code>, <code>definirMinimo</code>, <code>pararControle</code>, <code>amarrarPedido</code>)</li><li class="sub">Origem no legado: <code>src/store.js</code></li><li class="sub">Critério de pronto: <code>test/store-estoque.test.js</code> reproduzido</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-03, Trilha e extratos com cursor</li><li class="sub">Origem no legado: <code>src/estoque-db.js</code>, <code>public/extrato-estoque.js</code></li><li class="sub">Critério de pronto: paginação sem perder linha no limite da página (fix de 2026-08-20)</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-04, Caso de uso movimentar-estoque</li><li class="sub">Origem no legado: ver <span class="ref">movimentar-estoque/tasks.md</span></li><li class="sub">Critério de pronto: tarefas daquele caso</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-05, Retenção da trilha em 60 meses</li><li class="sub">Origem no legado: <code>index.js:119</code> (<code>MESES_RETENCAO_ESTOQUE = 12</code>)</li><li class="sub">Critério de pronto: constante em 60; comentário da migração e ROPA atualizados</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span> (decisão do dono, correção pendente nº 13)</li><li class=""><span class="cb">☐</span> T-06, Preservar o schema e o cálculo de insumos sem ligar o consumo</li><li class="sub">Origem no legado: <code>public/insumos.js</code>, tabela <code>insumos</code></li><li class="sub">Critério de pronto: nenhuma venda altera <code>insumos.saldo</code></li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Tarefas de Teste</h3>
+<ul><li class=""><span class="cb">☐</span> TT-01, Saldo nunca negativo em corrida</li><li class=""><span class="cb">☐</span> TT-02, Contagem liga controle</li><li class=""><span class="cb">☐</span> TT-03, Retenção respeita 60 meses</li></ul>
+<h3>Ordem Sugerida</h3>
+<p>T-01 → T-02 → T-03 → T-04 → T-05; T-06 só preserva.</p>
+<h3>Lacunas Pendentes (<span class="conf c-vermelho" title="Lacuna, precisa de validação">●</span>)</h3>
+<p>Nenhuma (a evolução de insumos vive em <code>docs/estoque-e-custos/</code>).</p></div></details>
+<details class="bloco"><summary>Caso de uso: lançar entrada, perda ou contagem</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>Na tela Controle de estoque, o dono registra mercadoria que chegou, produto perdido ou a contagem física. Cada lançamento muda o saldo e grava a trilha na mesma transação. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Validar o lançamento por tipo <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Aplicar no alvo certo (item ou variação) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Gravar a trilha <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class=""><code>entrada</code>/<code>perda</code>: quantidade &gt; 0, alvo já controlado; perda não deixa o saldo negativo <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>contagem</code>: <code>contado</code> numérico obrigatório; delta = contado − saldo; liga o controle <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Item com variações exige <code>variacaoId</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><code>un</code> aceita só inteiro; <code>kg</code> até 3 casas <span class="conf c-amarelo" title="Inferido">●</span> (validação na rota)</li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Entrada</td><td>Must</td><td>saldo + q; movimento <code>entrada</code></td></tr><tr><td>RF-02</td><td>Perda</td><td>Must</td><td>saldo − q (mín 0); movimento <code>perda</code> com o delta aplicado</td></tr><tr><td>RF-03</td><td>Contagem</td><td>Must</td><td>saldo = contado; movimento com o delta</td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado um item controlado com saldo 2
+Quando lanço perda de 5
+Então o saldo vira 0 e o movimento registra −2
+
+Dado um item com variações
+Quando lanço entrada sem variacaoId
+Então o lançamento é recusado
+
+Dado um item não controlado
+Quando lanço entrada de 10
+Então o lançamento é recusado, e o caminho é fazer uma contagem</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>Todos</td><td>Must</td><td>operação diária</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/servidor.js:2035-2235</code></td><td><code>POST /api/estoque/movimentos</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/store.js</code></td><td><code>ajustarEstoqueTx</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/estoque.js</code></td><td><code>aplicarAjuste</code>, <code>garantirControle</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Como funciona</h3>
+<h3>Interface</h3>
+<p><code>POST /api/estoque/movimentos</code> com <code>{itemId, variacaoId?, tipo, quantidade?, contado?, obs?}</code> → <code>{saldo, movimento}</code>; 400 (validação), 404 (item), 409 (não controlado). <span class="conf c-verde" title="Confirmado no código">●</span> (códigos exatos <span class="conf c-amarelo" title="Inferido">●</span>)</p>
+<h3>Fluxo Principal</h3>
+<ol><li class=""><code>estoque.movimentar</code> + <code>exigePdv</code>.</li><li class="">Valida tipo ∈ {entrada, perda, contagem}; quantidade/contado numéricos.</li><li class=""><code>store.ajustarEstoqueTx(dir, alvo, op)</code>: <code>BEGIN</code> → empresa <code>FOR UPDATE</code> → <code>acharSaldo</code> → contagem: <code>garantirControle</code> + delta; entrada/perda: exige controlado → <code>aplicarAjuste</code> (piso 0) → UPDATE cardápio + INSERT movimento (se delta ≠ 0) → <code>COMMIT</code>.</li><li class=""><code>sincronizarCardapio</code>.</li></ol>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Delta zero</strong> (contagem igual ao saldo): nenhum movimento gravado. <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Dependências</h3>
+<p><code>store</code>, <code>estoque.js</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Ajuste mexe em um alvo só</td><td>commit "Ruling D" de 2026-08-14</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Contado ausente não vira zero</td><td>commit de 2026-08-14</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p>Nenhum. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p>Movimento no extrato. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<p>Nenhum conhecido.</p></div></details>
+        </div>
+    </main>
+
+    <aside class="reversa-doc-sidebar" aria-label="Controles" data-page="feature-estoque-e-insumos">
+        
+    </aside>
+
+    <footer class="reversa-doc-footer">
+        <span class="reversa-doc-footer-text">
+            Gerado por Reversa em <time datetime="2026-11-29T20:35:03+00:00">29/11/2026 17:35</time>
+        </span>
+        <span class="reversa-doc-footer-sep" aria-hidden="true">·</span>
+        <a href="../../_reversa_sdd/estoque-e-insumos/requirements.md" class="reversa-doc-source-link">Fonte em markdown</a>
+    </footer>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/nav.js"></script>
+    <script src="../assets/js/sidebar.js"></script>
+    
+</body>
+</html>

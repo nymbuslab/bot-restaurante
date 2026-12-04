@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O sistema em números | Nymbus Pedidos</title>
+
+    <!-- Meta-tags do Reversa para auto-discovery -->
+    <meta name="reversa-category" content="diagram">
+    <meta name="reversa-template" content="metricas">
+    <meta name="reversa-source-md" content="">
+    <meta name="reversa-producer-agent" content="reversa-docs-analyst">
+    <meta name="reversa-generated-at" content="2026-11-29T20:40:10+00:00">
+    <meta name="reversa-schema-version" content="1">
+
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/site.css">
+    <script src="assets/vendor/highcharts.js"></script>
+    <script src="assets/vendor/highcharts-accessibility.js"></script>
+    <script src="assets/vendor/highcharts-exporting.js"></script>
+    <script src="assets/vendor/highcharts-treemap.js"></script>
+    <script src="assets/vendor/highcharts-sankey.js"></script>
+    <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+</head>
+<body class="sem-sidebar" data-style="premium" data-page="metricas">
+
+    <header class="reversa-doc-header">
+        <a class="reversa-doc-logo" href="index.html" aria-label="Início">
+            <span class="seal" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" class="seal-mini" role="img" aria-label="Selo do projeto"><defs><radialGradient id="gm" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1a1a2a"/><stop offset="100%" stop-color="#0a0a14"/></radialGradient></defs><circle cx="32.0" cy="32.0" r="31.4" fill="url(#gm)" stroke="#c0c0c8" stroke-width="1.2"/><circle cx="31.5" cy="37.6" r="6.2" fill="none" stroke="#c0c0c8" stroke-opacity="0.72" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="12.6" fill="none" stroke="#c0c0c8" stroke-opacity="0.62" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="16.5" fill="none" stroke="#c0c0c8" stroke-opacity="0.51" stroke-width="1.07"/><circle cx="31.5" cy="37.6" r="22.4" fill="none" stroke="#c0c0c8" stroke-opacity="0.40" stroke-width="1.71"/><circle cx="31.5" cy="37.6" r="27.3" fill="none" stroke="#c0c0c8" stroke-opacity="0.29" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="6.3" fill="none" stroke="#f4d03f" stroke-opacity="0.72" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="11.5" fill="none" stroke="#f4d03f" stroke-opacity="0.62" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="18.0" fill="none" stroke="#f4d03f" stroke-opacity="0.51" stroke-width="1.07"/><circle cx="34.3" cy="33.9" r="23.0" fill="none" stroke="#f4d03f" stroke-opacity="0.40" stroke-width="1.71"/><circle cx="34.3" cy="33.9" r="27.6" fill="none" stroke="#f4d03f" stroke-opacity="0.29" stroke-width="1.07"/><circle cx="32.0" cy="32.0" r="4.5" fill="#c0c0c8"/><circle cx="32.0" cy="32.0" r="28.8" fill="none" stroke="#f4d03f" stroke-opacity=".35" stroke-dasharray="2 3" stroke-width="1.0"/></svg></span>
+            <span class="project-name">Nymbus Pedidos</span>
+        </a>
+        <nav class="reversa-doc-nav" aria-label="Seções da documentação">
+            <a href="index.html" data-page-id="index">Visão geral</a>
+            <a href="arquitetura.html" data-page-id="arquitetura">Arquitetura 3D</a>
+            <a href="modulos.html" data-page-id="modulos">Ligações</a>
+            <a href="metricas.html" data-page-id="metricas" aria-current="page" class="is-active">Métricas</a>
+            <a href="timeline.html" data-page-id="timeline">Decisões</a>
+            <a href="glossario.html" data-page-id="glossario">Glossário</a>
+            <a href="deck.html" data-page-id="deck">Apresentação</a>
+            <a href="features/index.html" data-page-id="features">Áreas do sistema</a>
+        </nav>
+        <div class="reversa-doc-toolbar">
+            <button type="button" class="theme-toggle" aria-label="Alternar tema">
+                <span class="theme-toggle-label">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="reversa-doc-main" role="main">
+        <div class="reversa-doc-payload">
+            <h1 class="reversa-doc-title">O sistema em números</h1>
+            
+<p class="lead">Um retrato do tamanho do sistema e de onde está o peso. Os números vêm direto do código. Passe o mouse em qualquer gráfico para ver o detalhe.</p>
+<div class="kpis" id="kpis-m"></div>
+<div class="grade-2">
+  <article class="grafico"><h2>Onde está o código</h2><p class="explica">Cada retângulo é uma área do negócio. O tamanho é a quantidade de linhas.</p><div id="g-treemap" style="height:380px"></div></article>
+  <article class="grafico"><h2>Arquivos que pedem mais cuidado</h2><p class="explica">Os 20 arquivos com mais decisões no código (se, senão, repetições). Quanto maior, mais caminhos para testar.</p><div id="g-complex" style="height:380px"></div></article>
+  <article class="grafico"><h2>Tamanho dos arquivos</h2><p class="explica">A maioria dos arquivos é pequena, o que é saudável. Poucos gigantes concentram o risco.</p><div id="g-hist" style="height:460px"></div></article>
+  <article class="grafico"><h2>Quem depende de quem</h2><p class="explica">Fluxo de dependências entre as áreas. A largura mostra quantas ligações existem.</p><div id="g-sankey" style="height:460px"></div></article>
+</div>
+<details class="bloco"><summary>Como interpretar estes números</summary><div>
+<ul>
+<li><strong>Concentração no painel e no servidor.</strong> As duas peças centrais somam metade do código. É a principal dívida técnica registrada na extração (DT-01 e DT-02): toda mudança passa por elas.</li>
+<li><strong>Complexidade alta não é defeito.</strong> Ela indica onde um erro custa mais caro e onde os testes automáticos precisam ser mais completos.</li>
+<li><strong>Testes.</strong> O projeto tem uma bateria de testes automáticos e outra que roda contra um banco de dados descartável, cobrindo caixa, PDV, mesas e cardápio online.</li>
+</ul></div></details>
+
+        </div>
+    </main>
+
+    <aside class="reversa-doc-sidebar" aria-label="Controles" data-page="metricas">
+        
+    </aside>
+
+    <footer class="reversa-doc-footer">
+        <span class="reversa-doc-footer-text">
+            Gerado por Reversa em <time datetime="2026-11-29T20:40:10+00:00">29/11/2026 17:40</time>
+        </span>
+    </footer>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/nav.js"></script>
+    <script src="assets/js/sidebar.js"></script>
+    
+<script>
+if (window.Highcharts) Highcharts.setOptions({
+  lang: { decimalPoint: ",", thousandsSep: ".", contextButtonTitle: "Exportar", downloadPNG: "Baixar PNG", downloadSVG: "Baixar SVG", viewFullscreen: "Tela cheia", exitFullscreen: "Sair da tela cheia", printChart: "Imprimir" },
+  chart: { backgroundColor: "transparent", style: { fontFamily: "Inter, system-ui, sans-serif" } },
+  title: { style: { color: "#eaeaea" } }, credits: { enabled: false },
+  xAxis: { labels: { style: { color: "#9b9ba3" } }, lineColor: "#2a2a38", tickColor: "#2a2a38", gridLineColor: "#1f1f2c" },
+  yAxis: { labels: { style: { color: "#9b9ba3" } }, gridLineColor: "#1f1f2c", title: { style: { color: "#9b9ba3" } } },
+  legend: { itemStyle: { color: "#eaeaea" }, itemHoverStyle: { color: "#d4af37" } },
+  tooltip: { backgroundColor: "rgba(15,15,24,.96)", borderColor: "#d4af37", style: { color: "#eaeaea" } },
+  exporting: { buttons: { contextButton: { theme: { fill: "transparent" }, symbolStroke: "#9b9ba3" } } }
+});
+</script>
+<script>
+(function () {
+  var M = window.RV_DATA && window.RV_DATA.metrics;
+  if (!window.Highcharts || !M || !M.totais) { document.querySelector(".grade-2").innerHTML = '<p class="vazio">Gráficos indisponíveis (dados ou biblioteca ausentes).</p>'; return; }
+  var T = M.totais, f = function (n) { return n.toLocaleString("pt-BR"); };
+  document.getElementById("kpis-m").innerHTML = [
+    [f(T.loc), "linhas de código"], [T.arquivos, "arquivos"], [T.areas, "áreas do negócio"], [T.rotas_api, "endereços na API"],
+    [T.tabelas, "tabelas no banco"], [T.arquivos_teste, "arquivos de teste"]
+  ].map(function (k) { return '<div class="kpi"><strong>' + k[0] + '</strong><span>' + k[1] + '</span></div>'; }).join("");
+  Highcharts.chart("g-treemap", { title: { text: null }, series: [{ type: "treemap", layoutAlgorithm: "squarified", borderColor: "#0a0a14", borderWidth: 2,
+    dataLabels: { style: { color: "#0a0a14", textOutline: "none", fontWeight: "600" } },
+    data: M.treemap_loc_by_folder.map(function (a) { return { name: a.folder, value: a.loc, color: a.color, arquivos: a.modules }; }) }],
+    tooltip: { pointFormat: "<b>{point.name}</b><br>{point.value} linhas em {point.arquivos} arquivo(s)" } });
+  Highcharts.chart("g-complex", { chart: { type: "bar" }, title: { text: null }, legend: { enabled: false },
+    xAxis: { categories: M.top_complexity.map(function (m) { return m.id.replace(/^(src|public)\//, ""); }) }, yAxis: { title: { text: "pontos de decisão" } },
+    series: [{ name: "Complexidade", color: "#d4af37", data: M.top_complexity.map(function (m) { return { y: m.complexity, area: m.area, loc: m.loc }; }) }],
+    tooltip: { pointFormat: "{point.area}<br><b>{point.y}</b> pontos de decisão em {point.loc} linhas" } });
+  var b = M.loc_histogram.bins;
+  Highcharts.chart("g-hist", { chart: { type: "column" }, title: { text: null }, legend: { enabled: false },
+    xAxis: { categories: M.loc_histogram.counts.map(function (_, i) { return b[i] + " a " + (b[i + 1] - 1); }), title: { text: "linhas por arquivo", style: { color: "#9b9ba3" } } },
+    yAxis: { title: { text: "arquivos" }, allowDecimals: false },
+    series: [{ name: "Arquivos", color: "#8fa7e6", data: M.loc_histogram.counts, borderColor: "transparent" }] });
+  var cores = {}; M.treemap_loc_by_folder.forEach(function (a) { cores[a.folder] = a.color; });
+  Highcharts.chart("g-sankey", { title: { text: null }, series: [{ type: "sankey", name: "Ligações", keys: ["from", "to", "weight"],
+    nodes: M.dependency_sankey.nodes.map(function (n) { return { id: n, color: cores[n] }; }),
+    data: M.dependency_sankey.links.map(function (l) { return [l.source, l.target, l.value]; }),
+    dataLabels: { style: { color: "#eaeaea", textOutline: "none", fontWeight: "400" } }, linkOpacity: 0.35 }],
+    tooltip: { nodeFormat: "{point.name}", pointFormat: "{point.fromNode.name} usa {point.toNode.name}: <b>{point.weight}</b>" } });
+})();
+</script>
+
+</body>
+</html>

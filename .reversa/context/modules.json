@@ -1,0 +1,5200 @@
+{
+  "generated_at": "2026-11-29T18:53:48.923Z",
+  "modules": [
+    {
+      "name": "autenticacao-e-empresas",
+      "path": "src/empresas.js",
+      "purpose": "Cadastro de tenant, login com Supabase Auth, sessão por refresh token em cookie, validação local do JWT, troca de credenciais, reset de senha, exclusão de conta e porteiros de acesso por assinatura/plano",
+      "primary_files": [
+        "src/empresas.js",
+        "src/supabase.js",
+        "src/servidor.js",
+        "public/login.js",
+        "public/cadastro.js",
+        "public/redefinir-senha.js"
+      ],
+      "functions": [
+        {
+          "name": "cadastrar",
+          "file": "src/empresas.js",
+          "params": [
+            "{nome, email, senha}"
+          ],
+          "returns": "Promise<{slug, nome}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "autenticar",
+          "file": "src/empresas.js",
+          "params": [
+            "email",
+            "senha"
+          ],
+          "returns": "Promise<{slug,nome,token,refreshToken,onboardingConcluido,onboardingEtapa}|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "renovarSessao",
+          "file": "src/empresas.js",
+          "params": [
+            "refreshToken"
+          ],
+          "returns": "Promise<object|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "resolverPorToken",
+          "file": "src/empresas.js",
+          "params": [
+            "token"
+          ],
+          "returns": "Promise<{id,userId,slug,ativo,plano,assinaturaStatus,trialAte}|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "emailDoToken",
+          "file": "src/empresas.js",
+          "params": [
+            "token"
+          ],
+          "returns": "Promise<{id,email}|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "acessoLiberado",
+          "file": "src/empresas.js",
+          "params": [
+            "emp"
+          ],
+          "returns": "boolean",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "temFreteRaio|temCaixa|temPdv|temImpressao",
+          "file": "src/empresas.js",
+          "params": [
+            "emp"
+          ],
+          "returns": "boolean",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "trocarSenha",
+          "file": "src/empresas.js",
+          "params": [
+            "slug",
+            "senhaAtual",
+            "novaSenha",
+            "jwt"
+          ],
+          "returns": "Promise<true>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "trocarEmail",
+          "file": "src/empresas.js",
+          "params": [
+            "slug",
+            "senhaAtual",
+            "novoEmail",
+            "jwt"
+          ],
+          "returns": "Promise<string>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "revogarTodasSessoes",
+          "file": "src/empresas.js",
+          "params": [
+            "userId"
+          ],
+          "returns": "Promise<number>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "excluir",
+          "file": "src/empresas.js",
+          "params": [
+            "slug"
+          ],
+          "returns": "Promise<boolean>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "exigeAuth",
+          "file": "src/servidor.js",
+          "params": [
+            "req",
+            "res",
+            "next"
+          ],
+          "returns": "void",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "exigePermissao",
+          "file": "src/servidor.js",
+          "params": [
+            "permissao"
+          ],
+          "returns": "middleware",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "exigeAssinatura",
+          "file": "src/servidor.js",
+          "params": [
+            "req",
+            "res",
+            "next"
+          ],
+          "returns": "void",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "exigeSuperAdmin",
+          "file": "src/servidor.js",
+          "params": [
+            "req",
+            "res",
+            "next"
+          ],
+          "returns": "void",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "limitador",
+          "file": "src/servidor.js",
+          "params": [
+            "windowMin",
+            "max",
+            "msg"
+          ],
+          "returns": "middleware",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Empresa",
+          "fields": [
+            {
+              "name": "id",
+              "type": "id",
+              "required": true
+            },
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "slug",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "nome",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "email",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "ativo",
+              "type": "boolean",
+              "required": true
+            },
+            {
+              "name": "config",
+              "type": "jsonb",
+              "required": true
+            },
+            {
+              "name": "cardapio",
+              "type": "jsonb",
+              "required": true
+            },
+            {
+              "name": "plano",
+              "type": "essencial|completo",
+              "required": false
+            },
+            {
+              "name": "assinatura_status",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "trial_ate",
+              "type": "timestamptz",
+              "required": false
+            },
+            {
+              "name": "stripe_customer_id",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "stripe_subscription_id",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "termos_aceitos_em",
+              "type": "timestamptz",
+              "required": false
+            },
+            {
+              "name": "termos_versao",
+              "type": "text",
+              "required": false
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "PasswordReset",
+          "fields": [
+            {
+              "name": "token_hash",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "email",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "expira_em",
+              "type": "timestamptz",
+              "required": true
+            },
+            {
+              "name": "usado",
+              "type": "boolean",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "podeLogar depende só de ativo; inadimplente entra para pagar",
+          "location": "src/empresas.js:324",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "acessoLiberado exige ativo e assinatura_status em trialing/active/cortesia",
+          "location": "src/empresas.js:328",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Frete por raio, Caixa, PDV e Impressão exigem acesso liberado e plano completo",
+          "location": "src/empresas.js:340-360",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Senha mínima de 6 caracteres",
+          "location": "src/servidor.js:348; src/empresas.js:425",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Cadastro exige aceite dos Termos e grava versão 2026-06-24",
+          "location": "src/servidor.js:349; src/empresas.js:79",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Token de reset: 32 bytes, guarda SHA-256, expira em 1h, uso único",
+          "location": "src/servidor.js:796-842",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Logout revoga só a sessão local; reset de senha revoga todas; troca logada revoga as outras",
+          "location": "src/servidor.js:548; src/empresas.js:388-422",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Exclusão exige confirmação EXCLUIR, senha atual e cancela assinatura Stripe antes (falha aborta)",
+          "location": "src/servidor.js:1906-1939",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Rate limit por Fly-Client-IP com fallback req.ip",
+          "location": "src/servidor.js:117-143",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Respostas de cadastro e esqueci-senha não revelam existência do e-mail",
+          "location": "src/servidor.js:354-358, 801",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": [
+        "store",
+        "pedidos",
+        "impressao",
+        "lgpd-auditoria-e-email",
+        "assinatura-e-planos",
+        "bot-whatsapp",
+        "super-admin-e-plataforma"
+      ],
+      "algorithms": [
+        "slugBase + slugUnico",
+        "auto-reparo de conta órfã no cadastro",
+        "verificação local de JWT com fallback de rede"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "name": "bot-whatsapp",
+      "path": "src/multi-bot.js",
+      "purpose": "Um socket WhatsApp (Baileys) por tenant; porta de entrada que cumprimenta, envia o link do cardápio web e oferece atendente humano",
+      "primary_files": [
+        "src/multi-bot.js",
+        "src/fluxo.js",
+        "src/wa-auth.js",
+        "src/sessoes.js",
+        "testar-bot.js",
+        "index.js"
+      ],
+      "functions": [
+        {
+          "name": "iniciar",
+          "file": "src/multi-bot.js",
+          "params": [
+            "slug",
+            "tenantDir"
+          ],
+          "returns": "void",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "conectar",
+          "file": "src/multi-bot.js",
+          "params": [
+            "slug",
+            "tenantDir"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "desconectar",
+          "file": "src/multi-bot.js",
+          "params": [
+            "slug"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "resetarSessao",
+          "file": "src/multi-bot.js",
+          "params": [
+            "slug"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "enviarMensagem",
+          "file": "src/multi-bot.js",
+          "params": [
+            "slug",
+            "para",
+            "texto"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "processarMensagem",
+          "file": "src/fluxo.js",
+          "params": [
+            "chatId",
+            "texto",
+            "sessao",
+            "tenantDir",
+            "telefone",
+            "opts"
+          ],
+          "returns": "Promise<{respostas}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "usePostgresAuthState",
+          "file": "src/wa-auth.js",
+          "params": [
+            "slug"
+          ],
+          "returns": "Promise<{state, saveCreds}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "limparSessoesAntigas",
+          "file": "src/wa-auth.js",
+          "params": [
+            "dias=90"
+          ],
+          "returns": "Promise<number>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "getSessao",
+          "file": "src/sessoes.js",
+          "params": [
+            "chave"
+          ],
+          "returns": "Sessao",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "WaAuth",
+          "fields": [
+            {
+              "name": "slug",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "chave",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "valor",
+              "type": "jsonb",
+              "required": true
+            },
+            {
+              "name": "atualizado_em",
+              "type": "timestamptz",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "SessaoConversa",
+          "fields": [
+            {
+              "name": "estado",
+              "type": "INICIO|MENU|ATENDENTE",
+              "required": true
+            },
+            {
+              "name": "saudou",
+              "type": "boolean",
+              "required": true
+            },
+            {
+              "name": "atualizadoEm",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "chatId",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "telefone",
+              "type": "string",
+              "required": false
+            }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Só processa messages.upsert type notify; append é histórico (anti disparo em massa)",
+          "location": "src/multi-bot.js:193",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Ignora grupos, broadcast e mensagens próprias",
+          "location": "src/multi-bot.js:198-202",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Anti-flood de 1s por remetente",
+          "location": "src/multi-bot.js:45,211",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Reconexão automática até 5 vezes; não reconecta em loggedOut/connectionReplaced/forbidden/badSession/multideviceMismatch",
+          "location": "src/multi-bot.js:157-187",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Conectar o bot exige assinatura liberada (402)",
+          "location": "src/servidor.js:1706",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Em ATENDENTE o bot fica quieto até receber menu",
+          "location": "src/fluxo.js:105-112",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Loja fechada responde mensagem de fechado com próxima abertura",
+          "location": "src/fluxo.js:121-128",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Qualquer texto não reconhecido recebe o link do cardápio",
+          "location": "src/fluxo.js:149-150",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Sessão de conversa expira após 30 min de inatividade",
+          "location": "src/sessoes.js:11",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Boot restaura bots com creds salva e acesso liberado, 1,5s entre cada",
+          "location": "index.js",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Higiene apaga session:* de wa_auth sem uso há 90 dias",
+          "location": "src/wa-auth.js:94",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": [
+        "cardapio",
+        "pedidos-e-clientes",
+        "autenticacao-e-empresas"
+      ],
+      "algorithms": [
+        "máquina de estados da conversa",
+        "política de reconexão com teto",
+        "auth state Baileys em Postgres"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "name": "cardapio",
+      "path": "src/store.js",
+      "purpose": "Config e cardápio do tenant em jsonb na linha empresas com cache em memória; normalização no servidor; regras puras dual-mode de grupos de opções, variações, horário e formas de pagamento",
+      "primary_files": [
+        "src/store.js",
+        "src/validacao.js",
+        "src/assets.js",
+        "public/grupos.js",
+        "public/variacoes.js",
+        "public/horario.js",
+        "public/pagamentos.js",
+        "public/texto.js",
+        "scripts/converter-complementos.js"
+      ],
+      "functions": [
+        {
+          "name": "ensure",
+          "file": "src/store.js",
+          "params": [
+            "dir"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "getConfig|getCardapio",
+          "file": "src/store.js",
+          "params": [
+            "dir"
+          ],
+          "returns": "object (síncrono, lança com cache frio)",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "setConfig",
+          "file": "src/store.js",
+          "params": [
+            "dir",
+            "dados"
+          ],
+          "returns": "Promise<object>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "setCardapio",
+          "file": "src/store.js",
+          "params": [
+            "dir",
+            "dados"
+          ],
+          "returns": "Promise<object>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "normalizarConteudoCardapio",
+          "file": "src/servidor.js",
+          "params": [
+            "cardapio"
+          ],
+          "returns": "object",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "normalizarConfigServidor",
+          "file": "src/servidor.js",
+          "params": [
+            "body"
+          ],
+          "returns": "void (muta)",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "validarConfig|validarCardapio",
+          "file": "src/validacao.js",
+          "params": [
+            "body"
+          ],
+          "returns": "string|null",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "tipoImagemPorAssinatura",
+          "file": "src/validacao.js",
+          "params": [
+            "buf"
+          ],
+          "returns": "{ext,mime}|null",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "normalizarBiblioteca",
+          "file": "public/grupos.js",
+          "params": [
+            "lista"
+          ],
+          "returns": "Grupo[]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "resolverGrupos",
+          "file": "public/grupos.js",
+          "params": [
+            "item",
+            "biblioteca"
+          ],
+          "returns": "GrupoResolvido[]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "avaliarEscolhas",
+          "file": "public/grupos.js",
+          "params": [
+            "resolvidos",
+            "escolhas"
+          ],
+          "returns": "{valido,pendencias,addUnit,composicao,opcionais}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "converterCardapio",
+          "file": "public/grupos.js",
+          "params": [
+            "cardapio",
+            "novoId"
+          ],
+          "returns": "{grupos,categorias,itens,criados,reusados,sufixados}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "avaliarVariacoes",
+          "file": "public/variacoes.js",
+          "params": [
+            "item",
+            "escolhas"
+          ],
+          "returns": "{valido,selecoes,pendencias,addUnit}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "abertoAgora",
+          "file": "public/horario.js",
+          "params": [
+            "config",
+            "agora?"
+          ],
+          "returns": "boolean",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "proximaAbertura|textoHorario",
+          "file": "public/horario.js",
+          "params": [
+            "config|horarios",
+            "agora?"
+          ],
+          "returns": "string",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "normalizarFormasPagamento",
+          "file": "public/pagamentos.js",
+          "params": [
+            "lista"
+          ],
+          "returns": "string[]",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Cardapio",
+          "fields": [
+            {
+              "name": "categorias",
+              "type": "Categoria[]",
+              "required": true
+            },
+            {
+              "name": "grupos",
+              "type": "Grupo[]",
+              "required": false
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "ItemCardapio",
+          "fields": [
+            {
+              "name": "id",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "nome",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "preco",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "unidade",
+              "type": "un|kg",
+              "required": false
+            },
+            {
+              "name": "disponivel",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "estoque",
+              "type": "number",
+              "required": false
+            },
+            {
+              "name": "estoqueMinimo",
+              "type": "number",
+              "required": false
+            },
+            {
+              "name": "variacoes",
+              "type": "Variacao[]",
+              "required": false
+            },
+            {
+              "name": "grupos",
+              "type": "VinculoGrupo[]",
+              "required": false
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Grupo",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "nome",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "tipo",
+              "type": "composicao|complemento",
+              "required": true
+            },
+            {
+              "name": "padrao",
+              "type": "{obrigatorio,min,max}",
+              "required": true
+            },
+            {
+              "name": "opcoes",
+              "type": "{id,nome,preco}[]",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Variacao",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "nome",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "preco",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "estoque",
+              "type": "number",
+              "required": false
+            },
+            {
+              "name": "estoqueMinimo",
+              "type": "number",
+              "required": false
+            }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Cardápio salvo preserva saldos do banco em itens não editados (venda concorrente não é desfeita)",
+          "location": "src/store.js:74",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Diff de estoque ao salvar cardápio vira movimento de ajuste",
+          "location": "src/store.js:76-77",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Item com variações não tem estoque próprio; variações sem id ganham id",
+          "location": "src/servidor.js:1968-1976",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Campos legados composicao/opcionais do item são apagados ao salvar",
+          "location": "src/servidor.js:1982-1983",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Formas de pagamento restritas a Dinheiro, PIX, Cartão de Crédito e Cartão de Débito",
+          "location": "public/pagamentos.js:18",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Frete raio/bairro sem Plano Completo vira fixo",
+          "location": "src/servidor.js:1793-1797",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Composição sem preço e 1 por opção; complemento pago com qtd até 99",
+          "location": "public/grupos.js:82,152",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Regra do vínculo do item vence o padrão do grupo",
+          "location": "public/grupos.js:102-103",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Horário sempre em America/Sao_Paulo; fechar 00:00 = meia-noite do fim do dia",
+          "location": "public/horario.js:34-54",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Imagem até 2MB e validada por magic bytes",
+          "location": "src/servidor.js:2471-2490",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Limites de payload: config 256KB, cardápio 512KB, 200 categorias, 500 itens, 100 variações",
+          "location": "src/validacao.js:10-14",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": [
+        "estoque-e-insumos",
+        "frete-e-endereco",
+        "autenticacao-e-empresas",
+        "pedidos-e-clientes"
+      ],
+      "algorithms": [
+        "preservarSaldos + diffEstoque",
+        "resolução e avaliação de grupos",
+        "conversão legado para biblioteca com dedupe",
+        "janela de horário que vira a noite"
+      ],
+      "complexity": "high"
+    },
+    {
+      "name": "cardapio-web-publico",
+      "path": "src/cardapio-web.js",
+      "purpose": "Canal de pedido público sem login: projeção whitelist do cardápio, prévia de frete, recebimento do pedido com recálculo no servidor, baixa de estoque atômica e confirmação pelo WhatsApp",
+      "primary_files": [
+        "src/cardapio-web.js",
+        "src/servidor.js",
+        "public/cardapio.html",
+        "public/cardapio.js",
+        "public/cardapio.css"
+      ],
+      "functions": [
+        {
+          "name": "projetarCardapio",
+          "file": "src/cardapio-web.js",
+          "params": [
+            "cardapio"
+          ],
+          "returns": "{categorias}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "recalcularItens",
+          "file": "src/cardapio-web.js",
+          "params": [
+            "cardapio",
+            "itensPayload"
+          ],
+          "returns": "{itens, subtotal, excedentes} (lança se item/escolha inválida)",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "mensagemExcedente",
+          "file": "src/cardapio-web.js",
+          "params": [
+            "excedentes"
+          ],
+          "returns": "string",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "itensSoLocal",
+          "file": "src/cardapio-web.js",
+          "params": [
+            "cardapio",
+            "itensPayload"
+          ],
+          "returns": "string[]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "assinarToken",
+          "file": "src/cardapio-web.js",
+          "params": [
+            "secret",
+            "slug",
+            "chatId",
+            "agoraMs?"
+          ],
+          "returns": "string",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "verificarToken",
+          "file": "src/cardapio-web.js",
+          "params": [
+            "secret",
+            "token",
+            "slug",
+            "agoraMs?"
+          ],
+          "returns": "{chatId}|null",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "resolverBairroDoFrete",
+          "file": "src/servidor.js",
+          "params": [
+            "f",
+            "campos"
+          ],
+          "returns": "Promise<{entrega_disponivel, valor_frete, bairro, foraDaArea}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "confirmarPedidoWeb",
+          "file": "src/servidor.js",
+          "params": [
+            "slug",
+            "dir",
+            "pedido"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "sanitizarEnderecoCampos",
+          "file": "src/servidor.js",
+          "params": [
+            "c"
+          ],
+          "returns": "EnderecoCampos",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "enviarPedido",
+          "file": "public/cardapio.js",
+          "params": [],
+          "returns": "void (POST /api/c/:slug/pedido)",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "ItemPublico",
+          "fields": [
+            {
+              "name": "id",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "nome",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "preco",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "desc",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "imagem",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "grupos",
+              "type": "GrupoResolvido[]",
+              "required": true
+            },
+            {
+              "name": "variacoes",
+              "type": "{id,nome,preco,esgotado}[]",
+              "required": true
+            },
+            {
+              "name": "precoAPartir",
+              "type": "number|null",
+              "required": true
+            },
+            {
+              "name": "apenasLocal",
+              "type": "boolean",
+              "required": true
+            },
+            {
+              "name": "esgotado",
+              "type": "boolean",
+              "required": true
+            },
+            {
+              "name": "unidade",
+              "type": "un|kg",
+              "required": true
+            },
+            {
+              "name": "destaque",
+              "type": "boolean",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "PedidoWebPayload",
+          "fields": [
+            {
+              "name": "cliente",
+              "type": "string(2..120)",
+              "required": true
+            },
+            {
+              "name": "telefone",
+              "type": "string (>=10 dígitos)",
+              "required": true
+            },
+            {
+              "name": "tipoEntrega",
+              "type": "Entrega|Retirada",
+              "required": true
+            },
+            {
+              "name": "endereco",
+              "type": "string(<=300)",
+              "required": false
+            },
+            {
+              "name": "enderecoCampos",
+              "type": "EnderecoCampos",
+              "required": false
+            },
+            {
+              "name": "pagamento",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "troco",
+              "type": "number",
+              "required": false
+            },
+            {
+              "name": "observacao",
+              "type": "string(<=300)",
+              "required": false
+            },
+            {
+              "name": "token",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "itens",
+              "type": "{id,qtd,grupos,variacoes,observacao}[]",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "TokenLink",
+          "fields": [
+            {
+              "name": "slug",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "chatId",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "exp",
+              "type": "number (epoch ms)",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Projeção pública whitelist: categoria inativa, item indisponível ou arquivado somem; contagem de estoque nunca sai",
+          "location": "src/cardapio-web.js:23-56",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Preço e total sempre recalculados no servidor a partir do cardápio",
+          "location": "src/cardapio-web.js:61-106",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Item vendido por kg não pode ser pedido pela web",
+          "location": "src/cardapio-web.js:66",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Teto de 50 unidades por linha; acima disso o pedido é recusado com mensagem que diz o limite",
+          "location": "src/cardapio-web.js:18,80-82; src/servidor.js:1033-1035",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Opções do item só pela biblioteca de grupos; composicao/opcionais do cliente são ignorados",
+          "location": "src/cardapio-web.js:83-90",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Pedido só com restaurante aberto no momento do envio",
+          "location": "src/servidor.js:986",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Forma de pagamento conferida contra a lista normalizada que o GET mostrou",
+          "location": "src/servidor.js:1004-1006",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Troco só em dinheiro e só se 0 < valor <= 100000; acima é ignorado",
+          "location": "src/servidor.js:1015-1020",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Entrega com item apenasLocal é recusada",
+          "location": "src/servidor.js:1038-1043",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Frete recalculado no servidor (fixo/raio/bairro); fora da área recusa",
+          "location": "src/servidor.js:1054-1075",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Baixa de estoque e gravação do pedido na mesma transação, com trava do tenant que também serializa o número",
+          "location": "src/servidor.js:1085-1108",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Confirmação pelo WhatsApp nunca derruba o pedido; destino é o JID do token ou o telefone com 55",
+          "location": "src/servidor.js:921-937,1111",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Tenant indisponível responde 200 com disponivel:false no GET e 404 no POST",
+          "location": "src/servidor.js:725-727,983",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Rotas públicas com 60 requisições a cada 15 min por IP",
+          "location": "src/servidor.js:139",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": [
+        "cardapio",
+        "frete-e-endereco",
+        "estoque-e-insumos",
+        "pedidos-e-clientes",
+        "bot-whatsapp",
+        "autenticacao-e-empresas"
+      ],
+      "algorithms": [
+        "projeção whitelist do cardápio",
+        "recálculo de itens com grupos e variações",
+        "token HMAC stateless com comparação em tempo constante",
+        "pipeline de barreiras do pedido + transação baixa/pedido/amarração"
+      ],
+      "complexity": "high"
+    },
+    {
+      "name": "pedidos-e-clientes",
+      "path": "src/pedidos.js",
+      "purpose": "Tabela única de pedidos de todos os canais (web, PDV, mesa) com itens em jsonb e projeção itens_venda; cancelamento com devolução de estoque; aviso de pronto pelo WhatsApp; cadastro automático do cliente final e endereços",
+      "primary_files": [
+        "src/pedidos.js",
+        "src/clientes.js",
+        "public/paginacao-pedidos.js",
+        "src/servidor.js",
+        "public/app.js"
+      ],
+      "functions": [
+        {
+          "name": "salvarPedido",
+          "file": "src/pedidos.js",
+          "params": [
+            "dir",
+            "pedido",
+            "client?"
+          ],
+          "returns": "Promise<Pedido>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "lerTodos",
+          "file": "src/pedidos.js",
+          "params": [
+            "dir",
+            "filtro?"
+          ],
+          "returns": "Promise<Pedido[]>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "intervaloDentroDoLimite",
+          "file": "src/pedidos.js",
+          "params": [
+            "desde",
+            "ate",
+            "diasMax=366"
+          ],
+          "returns": "boolean",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "ultimo",
+          "file": "src/pedidos.js",
+          "params": [
+            "dir",
+            "full"
+          ],
+          "returns": "Promise<{numero}|detalhe|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "lerPorId",
+          "file": "src/pedidos.js",
+          "params": [
+            "dir",
+            "id"
+          ],
+          "returns": "Promise<Pedido|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "avisarPedido",
+          "file": "src/pedidos.js",
+          "params": [
+            "dir",
+            "id"
+          ],
+          "returns": "Promise<string|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "pendentes",
+          "file": "src/pedidos.js",
+          "params": [
+            "dir",
+            "agenteId"
+          ],
+          "returns": "Promise<Pedido[]>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "marcarImpresso",
+          "file": "src/pedidos.js",
+          "params": [
+            "dir",
+            "numero"
+          ],
+          "returns": "Promise<boolean>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "anonimizarAntigos",
+          "file": "src/pedidos.js",
+          "params": [
+            "meses=12"
+          ],
+          "returns": "Promise<number>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "cancelarPedido",
+          "file": "src/pedidos.js",
+          "params": [
+            "dir",
+            "pedidoId",
+            "{devolver}"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "cancelarItemPedido",
+          "file": "src/pedidos.js",
+          "params": [
+            "dir",
+            "pedidoId",
+            "itemIdx",
+            "{devolver}"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "acrescentarItens",
+          "file": "src/pedidos.js",
+          "params": [
+            "dir",
+            "pedidoId",
+            "{itens, subtotal}",
+            "client?"
+          ],
+          "returns": "Promise<{id,numero,itens,total}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "contarVendasDoItem",
+          "file": "src/pedidos.js",
+          "params": [
+            "dir",
+            "itemId"
+          ],
+          "returns": "Promise<number>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "acrescentarItensPedido",
+          "file": "src/servidor.js",
+          "params": [
+            "req",
+            "res"
+          ],
+          "returns": "handler",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "registrarDoPedido",
+          "file": "src/clientes.js",
+          "params": [
+            "dir",
+            "{telefone, chatId, nome, tipoEntrega, endereco}"
+          ],
+          "returns": "Promise<uuid|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "buscarCliente",
+          "file": "src/clientes.js",
+          "params": [
+            "dir",
+            "{chatId, telefone}"
+          ],
+          "returns": "Promise<{nome,telefone,chatId}|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "exportar",
+          "file": "src/clientes.js",
+          "params": [
+            "dir"
+          ],
+          "returns": "Promise<object[]>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "removerInativos",
+          "file": "src/clientes.js",
+          "params": [
+            "meses=12"
+          ],
+          "returns": "Promise<number>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "checarPedidoNovo",
+          "file": "public/app.js",
+          "params": [],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Pedido",
+          "fields": [
+            {
+              "name": "id",
+              "type": "bigint",
+              "required": true
+            },
+            {
+              "name": "numero",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "name": "status",
+              "type": "novo|cancelado",
+              "required": true
+            },
+            {
+              "name": "cliente",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "telefone",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "chatId",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "tipoEntrega",
+              "type": "Entrega|Retirada|Balcão|Comanda",
+              "required": false
+            },
+            {
+              "name": "endereco",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "pagamento",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "pagamentoResumo",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "taxaEntrega",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "itens",
+              "type": "ItemPedido[]",
+              "required": true
+            },
+            {
+              "name": "total",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "desconto",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "observacao",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "trocoPara",
+              "type": "number|null",
+              "required": false
+            },
+            {
+              "name": "origem",
+              "type": "web|pdv|mesa",
+              "required": true
+            },
+            {
+              "name": "mesaId",
+              "type": "id|null",
+              "required": false
+            },
+            {
+              "name": "criadoEm",
+              "type": "ISO",
+              "required": true
+            },
+            {
+              "name": "avisadoEm",
+              "type": "ISO|null",
+              "required": false
+            },
+            {
+              "name": "recebidoEm",
+              "type": "ISO|null",
+              "required": false
+            },
+            {
+              "name": "impressoEm",
+              "type": "ISO|null",
+              "required": false
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "ItemVenda",
+          "fields": [
+            {
+              "name": "pedido_id",
+              "type": "bigint",
+              "required": true
+            },
+            {
+              "name": "item_id",
+              "type": "bigint",
+              "required": false
+            },
+            {
+              "name": "descricao",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "qtd",
+              "type": "numeric",
+              "required": true
+            },
+            {
+              "name": "preco_unit",
+              "type": "numeric",
+              "required": true
+            },
+            {
+              "name": "adicionais",
+              "type": "numeric",
+              "required": true
+            },
+            {
+              "name": "subtotal",
+              "type": "numeric",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Cliente",
+          "fields": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "empresa_id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "nome",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "telefone",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "chat_id",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "tipo",
+              "type": "PF|PJ",
+              "required": true
+            },
+            {
+              "name": "documento",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "editado_painel_em",
+              "type": "timestamptz|null",
+              "required": false
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "name": "Endereco",
+          "fields": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "cliente_id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "cep",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "logradouro",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "numero",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "bairro",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "cidade",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "uf",
+              "type": "text",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Número do pedido sequencial por empresa (MAX+1) com índice único",
+          "location": "src/pedidos.js:59-68",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Status só novo ou cancelado; recebido/avisado/impresso são carimbos de data",
+          "location": "src/pedidos.js:27-55",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Alerta de pedido novo no painel só para origem web",
+          "location": "src/pedidos.js:132-151",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Cancelar pedido não recebido devolve o estoque na mesma transação antes de marcar cancelado",
+          "location": "src/pedidos.js:296-328",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Cancelar pedido recebido exige Plano Completo e passa pelo caixa",
+          "location": "src/servidor.js:2608-2614",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Cancelar item recalcula total mantendo frete e abatendo desconto; sem itens cancela o pedido",
+          "location": "src/pedidos.js:330-382",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Acrescentar itens: recálculo no servidor, estoque validado antes, baixa atômica e via da cozinha só da rodada nova",
+          "location": "src/servidor.js:2644-2708",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Período customizado de pedidos limitado a 366 dias",
+          "location": "src/pedidos.js:101-106; src/servidor.js:2516-2518",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Pedidos com mais de 12 meses são anonimizados (inclusive observação dos itens), mantendo números e valores",
+          "location": "src/pedidos.js:263-294",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Clientes inativos há mais de 12 meses são apagados com seus endereços",
+          "location": "src/clientes.js:135-142",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Cliente único por empresa e telefone; nome e chat_id só são sobrescritos quando chegam preenchidos",
+          "location": "src/clientes.js:29-41",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Endereço salvo só na entrega e sem duplicar cep+rua+número",
+          "location": "src/clientes.js:44-65",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Aviso de pronto usa template por tipo e grava avisado_em só após o envio",
+          "location": "src/servidor.js:3590-3627",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Selo Recebido/A receber só aparece no Plano Completo",
+          "location": "public/app.js:5115-5121",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": [
+        "cardapio",
+        "estoque-e-insumos",
+        "caixa",
+        "pdv",
+        "impressao",
+        "bot-whatsapp",
+        "lgpd-auditoria-e-email",
+        "autenticacao-e-empresas"
+      ],
+      "algorithms": [
+        "numeração MAX+1 por empresa",
+        "claim atômico com FOR UPDATE SKIP LOCKED",
+        "anonimização jsonb item a item",
+        "projeção relacional itens_venda por trigger",
+        "recálculo do total no cancelamento de item"
+      ],
+      "complexity": "high"
+    },
+    {
+      "name": "frete-e-endereco",
+      "path": "src/frete.js",
+      "purpose": "Frete fixo, por raio (Haversine + faixas) e por bairro, com fonte única para cardápio web, PDV e painel; CEP via ViaCEP e geocodificação via Geoapify, ambos com cache global no banco",
+      "primary_files": [
+        "src/frete.js",
+        "src/cep.js",
+        "public/endereco-cep.js",
+        "src/servidor.js",
+        "src/empresas.js"
+      ],
+      "functions": [
+        {
+          "name": "calcularDistanciaKm",
+          "file": "src/frete.js",
+          "params": [
+            "lat1",
+            "lon1",
+            "lat2",
+            "lon2"
+          ],
+          "returns": "number (km)",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "encontrarFaixa",
+          "file": "src/frete.js",
+          "params": [
+            "distKm",
+            "faixas"
+          ],
+          "returns": "faixa|null",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "montarEnderecoCompleto",
+          "file": "src/frete.js",
+          "params": [
+            "e"
+          ],
+          "returns": "string",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "normalizar",
+          "file": "src/frete.js",
+          "params": [
+            "s"
+          ],
+          "returns": "string",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "normalizarNome",
+          "file": "src/frete.js",
+          "params": [
+            "s"
+          ],
+          "returns": "string",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "encontrarBairro",
+          "file": "src/frete.js",
+          "params": [
+            "nomeCliente",
+            "faixas"
+          ],
+          "returns": "{nome,valor}|null",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "resolverFreteBairro",
+          "file": "src/frete.js",
+          "params": [
+            "f",
+            "bairroCliente"
+          ],
+          "returns": "{entrega_disponivel,valor_frete,foraDaArea,bairro}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "resolverFreteBairroEntre",
+          "file": "src/frete.js",
+          "params": [
+            "f",
+            "candidatos"
+          ],
+          "returns": "{entrega_disponivel,valor_frete,foraDaArea,bairro}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "freteDeConfig",
+          "file": "src/frete.js",
+          "params": [
+            "config"
+          ],
+          "returns": "FreteNormalizado",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "calcularFreteRaio",
+          "file": "src/frete.js",
+          "params": [
+            "coordEmpresa",
+            "coordCliente",
+            "faixas"
+          ],
+          "returns": "{entrega_disponivel,distancia_km,valor_frete}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "geocodificar",
+          "file": "src/frete.js",
+          "params": [
+            "enderecoCompleto"
+          ],
+          "returns": "Promise<{lat,lon}|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "buscarCep",
+          "file": "src/cep.js",
+          "params": [
+            "cepBruto"
+          ],
+          "returns": "Promise<{logradouro,bairro,cidade,uf}|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "resolverBairroDoFrete",
+          "file": "src/servidor.js",
+          "params": [
+            "f",
+            "campos"
+          ],
+          "returns": "Promise<resultado bairro>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "calcularFretePdv",
+          "file": "src/servidor.js",
+          "params": [
+            "dir",
+            "tipoEntrega",
+            "enderecoCampos"
+          ],
+          "returns": "Promise<{taxa,entrega_disponivel,distancia?,foraDaArea?,incompleto?}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "comporEndereco",
+          "file": "public/endereco-cep.js",
+          "params": [
+            "{logradouro,numero,bairro,complemento,cidade,uf,cep}"
+          ],
+          "returns": "string",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "ligarBuscaCep",
+          "file": "public/endereco-cep.js",
+          "params": [
+            "ids"
+          ],
+          "returns": "void",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "FreteConfig",
+          "fields": [
+            {
+              "name": "modo",
+              "type": "fixo|raio|bairro",
+              "required": true
+            },
+            {
+              "name": "taxaFixa",
+              "type": "number",
+              "required": false
+            },
+            {
+              "name": "raio.faixas",
+              "type": "{ini,fim,valor}[]",
+              "required": false
+            },
+            {
+              "name": "raio.foraDaArea",
+              "type": "retirada|bloqueia",
+              "required": false
+            },
+            {
+              "name": "raio.coordEmpresa",
+              "type": "{lat,lon}",
+              "required": false
+            },
+            {
+              "name": "raio.enderecoBase",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "bairro.faixas",
+              "type": "{nome,valor}[]",
+              "required": false
+            },
+            {
+              "name": "bairro.foraDaArea",
+              "type": "retirada|bloqueia",
+              "required": false
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Cep",
+          "fields": [
+            {
+              "name": "cep",
+              "type": "text PK",
+              "required": true
+            },
+            {
+              "name": "logradouro",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "bairro",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "cidade",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "uf",
+              "type": "text",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "GeoCache",
+          "fields": [
+            {
+              "name": "endereco_norm",
+              "type": "text PK",
+              "required": true
+            },
+            {
+              "name": "lat",
+              "type": "double",
+              "required": true
+            },
+            {
+              "name": "lon",
+              "type": "double",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Distância em linha reta (Haversine, R=6371 km)",
+          "location": "src/frete.js:17-25",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Vale a primeira faixa que contém a distância, limites inclusivos",
+          "location": "src/frete.js:29-39",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Bairro comparado sem acento, sem caixa e por igualdade exata",
+          "location": "src/frete.js:57-74",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Bairro do CEP tem prioridade sobre o digitado, que serve de reserva",
+          "location": "src/frete.js:86-93; src/servidor.js:857-867",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Fora da área: padrão oferecer retirada; opção de bloquear",
+          "location": "src/frete.js:97,121,127",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Taxa fixa cai no campo legado atendimento.taxaEntrega",
+          "location": "src/frete.js:110-111",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Frete raio/bairro só ao salvar com Plano Completo; sem isso vira fixo",
+          "location": "src/servidor.js:1803",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "No raio, geocodifica endereço da base do CEP mais o número digitado",
+          "location": "src/servidor.js:896-898,972-973,1066-1067",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Caches de CEP e geocodificação só gravam sucesso e são globais",
+          "location": "src/cep.js:12-52; src/frete.js:147-186",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Sem chave Geoapify a geocodificação devolve null e o raio fica indisponível",
+          "location": "src/frete.js:149",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": [
+        "cardapio",
+        "cardapio-web-publico",
+        "pdv",
+        "assinatura-e-planos",
+        "autenticacao-e-empresas"
+      ],
+      "algorithms": [
+        "Haversine",
+        "escolha de faixa por intervalo",
+        "normalização de nome sem acento",
+        "cache-first com gravação só de sucesso"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "name": "caixa",
+      "path": "src/caixa.js",
+      "purpose": "Caixa do turno (Plano Completo): abertura com fundo, recebimento de pedidos a receber com split, sangria/suprimento, estorno e cancelamento com rastro, fechamento com conferência por forma e relatório 80mm montado no servidor",
+      "primary_files": [
+        "src/caixa.js",
+        "src/caixa-calc.js",
+        "public/relatorio-caixa.js",
+        "public/comprovante-caixa.js",
+        "src/servidor.js",
+        "public/app.js"
+      ],
+      "functions": [
+        {
+          "name": "caixaAberto",
+          "file": "src/caixa.js",
+          "params": [
+            "dir"
+          ],
+          "returns": "Promise<caixa+vencido|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "_travarCaixaAberto",
+          "file": "src/caixa.js",
+          "params": [
+            "client",
+            "empId"
+          ],
+          "returns": "Promise<caixa>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "abrirCaixa",
+          "file": "src/caixa.js",
+          "params": [
+            "dir",
+            "{fundoTroco,operador,obsAbertura}"
+          ],
+          "returns": "Promise<caixa>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "receberPedido",
+          "file": "src/caixa.js",
+          "params": [
+            "dir",
+            "pedidoId",
+            "{pagamentos|forma,valor}"
+          ],
+          "returns": "Promise<{ok}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "venderLocal",
+          "file": "src/caixa.js",
+          "params": [
+            "dir",
+            "venda"
+          ],
+          "returns": "Promise<pedido>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "estornarRecebimento",
+          "file": "src/caixa.js",
+          "params": [
+            "dir",
+            "pedidoId"
+          ],
+          "returns": "Promise<{ok}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "cancelarRecebido",
+          "file": "src/caixa.js",
+          "params": [
+            "dir",
+            "pedidoId",
+            "{devolver}"
+          ],
+          "returns": "Promise<{ok,cancelado,cancelamentos}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "registrarMovimento",
+          "file": "src/caixa.js",
+          "params": [
+            "dir",
+            "{tipo,valor,descricao}"
+          ],
+          "returns": "Promise<movimento>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "resumo",
+          "file": "src/caixa.js",
+          "params": [
+            "dir"
+          ],
+          "returns": "Promise<{caixa,pedidosAReceber,pedidosAReceberAntigos,mesasAbertas,resumo,movimentos}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "lerMovimentoComprovante",
+          "file": "src/caixa.js",
+          "params": [
+            "dir",
+            "movimentoId"
+          ],
+          "returns": "Promise<obj|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "fecharCaixa",
+          "file": "src/caixa.js",
+          "params": [
+            "dir",
+            "{contado|contagem,eletronico}"
+          ],
+          "returns": "Promise<{diferenca,totalEmCaixa,contadoDinheiro,contadoEletronico,relatorio}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "listarCaixas",
+          "file": "src/caixa.js",
+          "params": [
+            "dir"
+          ],
+          "returns": "Promise<caixa[] (3)>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "detalheCaixa",
+          "file": "src/caixa.js",
+          "params": [
+            "dir",
+            "id"
+          ],
+          "returns": "Promise<obj|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "resumoCaixa",
+          "file": "src/caixa-calc.js",
+          "params": [
+            "caixa",
+            "movimentos"
+          ],
+          "returns": "resumo",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "totalEmCaixa",
+          "file": "src/caixa-calc.js",
+          "params": [
+            "caixa",
+            "resumo"
+          ],
+          "returns": "number",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "esperadoPorForma",
+          "file": "src/caixa-calc.js",
+          "params": [
+            "resumo",
+            "formas"
+          ],
+          "returns": "{forma:number}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "totalContagem",
+          "file": "src/caixa-calc.js",
+          "params": [
+            "contagem"
+          ],
+          "returns": "number",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "montarRelatorioFechamento",
+          "file": "public/relatorio-caixa.js",
+          "params": [
+            "d"
+          ],
+          "returns": "string 48 colunas",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "estadoCaixa",
+          "file": "public/relatorio-caixa.js",
+          "params": [
+            "totalOperador",
+            "totalConferencia"
+          ],
+          "returns": "{estado,diferenca}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "montarComprovanteCaixa",
+          "file": "public/comprovante-caixa.js",
+          "params": [
+            "d"
+          ],
+          "returns": "string",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Caixa",
+          "fields": [
+            {
+              "name": "id",
+              "type": "bigint",
+              "required": true
+            },
+            {
+              "name": "empresa_id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "aberto_em",
+              "type": "timestamptz",
+              "required": true
+            },
+            {
+              "name": "fechado_em",
+              "type": "timestamptz",
+              "required": false
+            },
+            {
+              "name": "fundo_troco",
+              "type": "numeric(10,2)",
+              "required": true
+            },
+            {
+              "name": "status",
+              "type": "aberto|fechado",
+              "required": true
+            },
+            {
+              "name": "operador",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "obs_abertura",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "contado_dinheiro",
+              "type": "numeric(10,2)",
+              "required": false
+            },
+            {
+              "name": "contado_eletronico",
+              "type": "numeric(10,2)",
+              "required": false
+            },
+            {
+              "name": "diferenca",
+              "type": "numeric(10,2)",
+              "required": false
+            },
+            {
+              "name": "detalhe_fechamento",
+              "type": "jsonb",
+              "required": false
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "CaixaMovimento",
+          "fields": [
+            {
+              "name": "id",
+              "type": "bigint",
+              "required": true
+            },
+            {
+              "name": "caixa_id",
+              "type": "bigint",
+              "required": true
+            },
+            {
+              "name": "empresa_id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "tipo",
+              "type": "recebimento|sangria|suprimento|estorno|cancelamento",
+              "required": true
+            },
+            {
+              "name": "forma_pagamento",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "valor",
+              "type": "numeric(10,2)",
+              "required": true
+            },
+            {
+              "name": "valor_pago",
+              "type": "numeric",
+              "required": false
+            },
+            {
+              "name": "troco",
+              "type": "numeric",
+              "required": false
+            },
+            {
+              "name": "pedido_id",
+              "type": "bigint",
+              "required": false
+            },
+            {
+              "name": "mesa_id",
+              "type": "bigint",
+              "required": false
+            },
+            {
+              "name": "descricao",
+              "type": "text",
+              "required": false
+            }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Um caixa aberto por empresa (índice único parcial)",
+          "location": "supabase/migrations/20260620120000_caixa.sql; src/caixa.js:126-144",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Caixa vencido = aberto em dia BR anterior; bloqueia PDV e recebimento de Comanda",
+          "location": "src/caixa.js:90-100,180,224",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Soma do split precisa bater com o total do pedido (±0,01)",
+          "location": "src/caixa.js:183-186",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Pedido de mesa só se recebe na aba Mesas",
+          "location": "src/caixa.js:176",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Sangria limitada ao dinheiro esperado na gaveta, com trava do caixa",
+          "location": "src/caixa.js:439-478",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Estorno e cancelamento deduzem o líquido por forma neste caixa (sem dedução dupla)",
+          "location": "src/caixa.js:317-331,378-392",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Fechamento recusa mesa aberta e qualquer pedido a receber de qualquer data",
+          "location": "src/caixa.js:633-642",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Relatório de fechamento montado no servidor e guardado para reimpressão",
+          "location": "src/caixa.js:676-720",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Espécie esperada = fundo + dinheiro recebido + suprimento − sangria − dinheiro cancelado",
+          "location": "src/caixa-calc.js:35",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "valor_pago = valor + troco e troco ≥ 0 exigidos no banco quando informados",
+          "location": "supabase/migrations/20260704130000_caixa_valor_pago_troco.sql",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Estorno e cancelamento usam o caixa lido fora da transação (janela com fechamento concorrente)",
+          "location": "src/caixa.js:302-308,364-370",
+          "confidence": "inferred"
+        }
+      ],
+      "dependencies": [
+        "pedidos-e-clientes",
+        "pdv",
+        "mesas-e-comandas",
+        "estoque-e-insumos",
+        "impressao",
+        "assinatura-e-planos",
+        "autenticacao-e-empresas"
+      ],
+      "algorithms": [
+        "resumo por forma com bruto e cancelado separados",
+        "líquido por forma via SUM CASE + HAVING",
+        "trava pessimista FOR UPDATE",
+        "soma de cédulas em centavos inteiros"
+      ],
+      "complexity": "high"
+    },
+    {
+      "name": "pdv",
+      "path": "src/pdv.js",
+      "purpose": "Venda no local (Plano Completo): recálculo pelo cardápio, desconto, split com troco, frete do servidor, quatro tipos de venda (Balcão recebido; Entrega/Retirada/Comanda a receber) com baixa de estoque atômica",
+      "primary_files": [
+        "src/pdv.js",
+        "src/servidor.js",
+        "src/caixa.js",
+        "src/store.js",
+        "public/app.js"
+      ],
+      "functions": [
+        {
+          "name": "recalcularVenda",
+          "file": "src/pdv.js",
+          "params": [
+            "cardapio",
+            "itensPayload"
+          ],
+          "returns": "{itens,subtotal,excedentes}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "aplicarDesconto",
+          "file": "src/pdv.js",
+          "params": [
+            "subtotal",
+            "desconto"
+          ],
+          "returns": "{desconto,total}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "normalizarPagamentos",
+          "file": "src/pdv.js",
+          "params": [
+            "pagamentos"
+          ],
+          "returns": "{forma,valor,valorPago,troco}[]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "validarPagamentos",
+          "file": "src/pdv.js",
+          "params": [
+            "total",
+            "pagamentos"
+          ],
+          "returns": "true|throws",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "freteEfetivo",
+          "file": "src/pdv.js",
+          "params": [
+            "freteCliente",
+            "freteCalculado"
+          ],
+          "returns": "number",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "totalComFrete",
+          "file": "src/pdv.js",
+          "params": [
+            "total",
+            "frete"
+          ],
+          "returns": "number",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "resumoPagamento",
+          "file": "src/pdv.js",
+          "params": [
+            "pagamentos"
+          ],
+          "returns": "string",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "formaUnica",
+          "file": "src/pdv.js",
+          "params": [
+            "pagamentos"
+          ],
+          "returns": "string",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "itensDeCozinha",
+          "file": "src/servidor.js",
+          "params": [
+            "cardapio",
+            "itens"
+          ],
+          "returns": "itens[]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "carregarPdv",
+          "file": "public/app.js",
+          "params": [],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "finalizarVendaPdv",
+          "file": "public/app.js",
+          "params": [],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "VendaPdvPayload",
+          "fields": [
+            {
+              "name": "itens",
+              "type": "array",
+              "required": true
+            },
+            {
+              "name": "cliente",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "tipoEntrega",
+              "type": "Balcão|Entrega|Retirada|Comanda",
+              "required": false
+            },
+            {
+              "name": "endereco",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "enderecoCampos",
+              "type": "object",
+              "required": false
+            },
+            {
+              "name": "telefone",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "taxaEntrega",
+              "type": "number",
+              "required": false
+            },
+            {
+              "name": "desconto",
+              "type": "{tipo,valor}",
+              "required": false
+            },
+            {
+              "name": "pagamentos",
+              "type": "{forma,valor,valorPago}[]",
+              "required": false
+            },
+            {
+              "name": "observacao",
+              "type": "string",
+              "required": false
+            }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Preço sempre recalculado do cardápio; item indisponível ou arquivado recusa",
+          "location": "src/pdv.js:24-82",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Teto 99 un e 100 kg por linha, recusado com o limite dito",
+          "location": "src/pdv.js:19-20,48-59; src/servidor.js:3055-3057",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Desconto preso em [0, subtotal], percentual até 100",
+          "location": "src/pdv.js:86-96",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Troco só no dinheiro, normalizado no servidor",
+          "location": "src/pdv.js:107-118",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Frete do cliente aceito só como 0 (cortesia); senão vale o calculado",
+          "location": "src/pdv.js:147-150",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Entrega recusa itens só no local e endereço fora da área ou incompleto",
+          "location": "src/servidor.js:3068-3077",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Balcão: recebido na hora com movimento no caixa; Entrega/Retirada/Comanda nascem a receber",
+          "location": "src/servidor.js:3090-3134",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Cupom só para Balcão e Entrega; Retirada e Comanda imprimem só cozinha",
+          "location": "src/servidor.js:3139-3146",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Entrega/Retirada/Comanda não conferem caixa aberto ou vencido no servidor",
+          "location": "src/servidor.js:3113-3134",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Total 0 aceita lista de pagamentos sem conferir a soma",
+          "location": "src/pdv.js:122",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": [
+        "caixa",
+        "cardapio",
+        "estoque-e-insumos",
+        "frete-e-endereco",
+        "pedidos-e-clientes",
+        "impressao",
+        "assinatura-e-planos",
+        "mesas-e-comandas"
+      ],
+      "algorithms": [
+        "recálculo de preço com grupos e variações",
+        "split com tolerância de 1 centavo",
+        "baixa de estoque com trava do tenant"
+      ],
+      "complexity": "high"
+    },
+    {
+      "name": "mesas-e-comandas",
+      "path": "src/mesas-db.js",
+      "purpose": "Salão presencial (Plano Completo): mesas com sessão por aberta_em, rodadas acumuladas num pedido, taxa de serviço, rateio por pessoa, pagamento parcial e final no caixa, transferência e junção de contas; comandas abertas do PDV sem filtro de data",
+      "primary_files": [
+        "src/mesas.js",
+        "src/mesas-db.js",
+        "src/servidor.js",
+        "src/pedidos.js",
+        "public/comanda.js",
+        "public/app.js"
+      ],
+      "functions": [
+        {
+          "name": "calcularTotalMesa",
+          "file": "src/mesas.js",
+          "params": [
+            "pedidos",
+            "taxaServicoPct"
+          ],
+          "returns": "{subtotal,taxaServico,total}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "dividirIgualitario",
+          "file": "src/mesas.js",
+          "params": [
+            "total",
+            "nPessoas"
+          ],
+          "returns": "{pessoa,valor}[]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "precoLinha",
+          "file": "src/mesas.js",
+          "params": [
+            "item"
+          ],
+          "returns": "number",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "listar",
+          "file": "src/mesas-db.js",
+          "params": [
+            "dir"
+          ],
+          "returns": "Promise<mesa[]>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "criarEmLote",
+          "file": "src/mesas-db.js",
+          "params": [
+            "dir",
+            "nomes"
+          ],
+          "returns": "Promise<mesa[]>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "abrir",
+          "file": "src/mesas-db.js",
+          "params": [
+            "dir",
+            "id",
+            "taxaServico",
+            "pessoas"
+          ],
+          "returns": "Promise<mesa|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "lancarItens",
+          "file": "src/mesas-db.js",
+          "params": [
+            "dir",
+            "mesaId",
+            "{itens,total,cliente,observacao}",
+            "client"
+          ],
+          "returns": "Promise<{id,numero}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "receberParcial",
+          "file": "src/mesas-db.js",
+          "params": [
+            "dir",
+            "mesaId",
+            "pagamentos",
+            "nomeMesa"
+          ],
+          "returns": "Promise<{recebido}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "finalizarFechamento",
+          "file": "src/mesas-db.js",
+          "params": [
+            "dir",
+            "mesaId",
+            "{pagamentos}",
+            "nomeMesa"
+          ],
+          "returns": "Promise<mesa>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "cancelar",
+          "file": "src/mesas-db.js",
+          "params": [
+            "dir",
+            "id",
+            "{devolver}"
+          ],
+          "returns": "Promise<mesa|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "cancelarItem",
+          "file": "src/mesas-db.js",
+          "params": [
+            "dir",
+            "mesaId",
+            "pedidoId",
+            "itemIdx",
+            "{devolver}"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "transferir",
+          "file": "src/mesas-db.js",
+          "params": [
+            "dir",
+            "origemId",
+            "destinoId",
+            "pedidoIds"
+          ],
+          "returns": "Promise<{ok,juntou}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "recebidoDaMesa",
+          "file": "src/mesas-db.js",
+          "params": [
+            "dir",
+            "mesaId"
+          ],
+          "returns": "Promise<number>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "detalheMesa",
+          "file": "src/servidor.js",
+          "params": [
+            "dir",
+            "mesaId"
+          ],
+          "returns": "Promise<obj|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "bloqueiaMesaSeVencido",
+          "file": "src/servidor.js",
+          "params": [
+            "req",
+            "res",
+            "acao"
+          ],
+          "returns": "Promise<boolean>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "estadoOperacionalComandas",
+          "file": "src/servidor.js",
+          "params": [
+            "req"
+          ],
+          "returns": "Promise<{caixaAberto,caixaVencido,permissoes}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "listarComandasAbertas",
+          "file": "src/pedidos.js",
+          "params": [
+            "dir"
+          ],
+          "returns": "Promise<pedido[]>",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Mesa",
+          "fields": [
+            {
+              "name": "id",
+              "type": "bigint",
+              "required": true
+            },
+            {
+              "name": "empresa_id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "nome",
+              "type": "varchar(20)",
+              "required": true
+            },
+            {
+              "name": "status",
+              "type": "livre|ocupada|pediu_conta|fechando",
+              "required": true
+            },
+            {
+              "name": "taxa_servico",
+              "type": "numeric(5,2)",
+              "required": false
+            },
+            {
+              "name": "pessoas",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "name": "total_consumido",
+              "type": "numeric(10,2)",
+              "required": false
+            },
+            {
+              "name": "qr_code_token",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "ordem",
+              "type": "integer",
+              "required": false
+            },
+            {
+              "name": "aberta_em",
+              "type": "timestamptz",
+              "required": false
+            },
+            {
+              "name": "fechada_em",
+              "type": "timestamptz",
+              "required": false
+            }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Sessão da mesa recortada por aberta_em em todas as consultas",
+          "location": "src/mesas-db.js:37",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Uma comanda (pedido) por sessão, acumulando rodadas",
+          "location": "src/mesas-db.js:533-589",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Taxa de serviço padrão 10%, fotografada na abertura",
+          "location": "src/servidor.js:3163-3167; src/mesas-db.js:135-146",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Caixa vencido: não abre mesa nem lança; recebe, fecha e cancela",
+          "location": "src/servidor.js:2997-3011",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Pagar só a partir de pediu_conta ou fechando",
+          "location": "src/servidor.js:3470-3475",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Parcial limitado ao que falta; final exige recebido + agora ≥ total",
+          "location": "src/servidor.js:3437-3440,3490-3493",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Cancelar mesa recusado se a sessão já tem recebimento",
+          "location": "src/mesas-db.js:354-365",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Cancelar item não pode deixar o total abaixo do recebido",
+          "location": "src/mesas-db.js:623-642",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Juntar contas funde itens e apaga os pedidos de origem",
+          "location": "src/mesas-db.js:461-472",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Comandas abertas sem filtro de data, mais antigas primeiro",
+          "location": "src/pedidos.js:162-175",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Acréscimo em comanda exige caixa aberto e não vencido",
+          "location": "src/servidor.js:2712-2724",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Pagamento parcial concorrente pode exceder o total (falta lida sem trava)",
+          "location": "src/servidor.js:3434-3441; src/mesas-db.js:228-255",
+          "confidence": "inferred"
+        }
+      ],
+      "dependencies": [
+        "caixa",
+        "pdv",
+        "pedidos-e-clientes",
+        "estoque-e-insumos",
+        "impressao",
+        "lgpd-auditoria-e-email",
+        "assinatura-e-planos"
+      ],
+      "algorithms": [
+        "rateio em centavos com distribuição do resto",
+        "recorte de sessão por timestamp",
+        "merge de comandas"
+      ],
+      "complexity": "high"
+    },
+    {
+      "name": "estoque-e-insumos",
+      "path": "public/estoque.js",
+      "purpose": "Controle de estoque de produto (Plano Completo) com saldo no jsonb do cardápio, baixa/devolução atômicas sob trava da empresa e trilha relacional em estoque_movimentos; insumos e ficha técnica como fundação inerte",
+      "primary_files": [
+        "public/estoque.js",
+        "src/store.js",
+        "src/estoque-db.js",
+        "public/extrato-estoque.js",
+        "public/insumos.js",
+        "src/servidor.js"
+      ],
+      "functions": [
+        {
+          "name": "statusEstoque",
+          "file": "public/estoque.js",
+          "params": [
+            "item"
+          ],
+          "returns": "{controlado,esgotado,baixo,quantidade,minimo,unidade}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "validarEstoque",
+          "file": "public/estoque.js",
+          "params": [
+            "cardapio",
+            "itensPayload"
+          ],
+          "returns": "{ok,erro}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "calcularBaixa",
+          "file": "public/estoque.js",
+          "params": [
+            "cardapio",
+            "itensPayload"
+          ],
+          "returns": "{cardapio,movimentos}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "calcularDevolucao",
+          "file": "public/estoque.js",
+          "params": [
+            "cardapio",
+            "itensPayload"
+          ],
+          "returns": "{cardapio,movimentos}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "preservarSaldos",
+          "file": "public/estoque.js",
+          "params": [
+            "cardapioBanco",
+            "cardapioNovo"
+          ],
+          "returns": "cardapio",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "diffEstoque",
+          "file": "public/estoque.js",
+          "params": [
+            "antes",
+            "depois"
+          ],
+          "returns": "movimento[]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "setCardapio",
+          "file": "src/store.js",
+          "params": [
+            "dir",
+            "dados"
+          ],
+          "returns": "Promise<cardapio>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "baixarEstoqueTx",
+          "file": "src/store.js",
+          "params": [
+            "client",
+            "dir",
+            "itensPayload",
+            "ctx"
+          ],
+          "returns": "Promise<{cardapio,movimentoIds}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "devolverEstoqueTx",
+          "file": "src/store.js",
+          "params": [
+            "client",
+            "dir",
+            "itensPayload",
+            "ctx"
+          ],
+          "returns": "Promise<cardapio>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "ajustarEstoqueTx",
+          "file": "src/store.js",
+          "params": [
+            "client",
+            "dir",
+            "{itemId,variacaoId,tipo,quantidade,contado,obs}"
+          ],
+          "returns": "Promise<{cardapio,movimento}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "amarrarPedidoTx",
+          "file": "src/store.js",
+          "params": [
+            "client",
+            "movimentoIds",
+            "pedidoId",
+            "numero"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "registrarTx",
+          "file": "src/estoque-db.js",
+          "params": [
+            "client",
+            "empId",
+            "movimentos",
+            "ctx"
+          ],
+          "returns": "Promise<id[]>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "listarGeral",
+          "file": "src/estoque-db.js",
+          "params": [
+            "dir",
+            "filtros"
+          ],
+          "returns": "Promise<movimento[]>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "limparAntigos",
+          "file": "src/estoque-db.js",
+          "params": [
+            "meses"
+          ],
+          "returns": "Promise<number>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "calcularConsumo",
+          "file": "public/insumos.js",
+          "params": [
+            "itens",
+            "cardapio"
+          ],
+          "returns": "{insumoId,delta}[]",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "EstoqueMovimento",
+          "fields": [
+            {
+              "name": "id",
+              "type": "bigserial",
+              "required": true
+            },
+            {
+              "name": "empresa_id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "item_id",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "variacao_id",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "tipo",
+              "type": "venda|devolucao|entrada|perda|contagem|ajuste",
+              "required": true
+            },
+            {
+              "name": "quantidade",
+              "type": "numeric",
+              "required": true
+            },
+            {
+              "name": "saldo_depois",
+              "type": "numeric",
+              "required": true
+            },
+            {
+              "name": "descricao",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "unidade",
+              "type": "un|kg",
+              "required": true
+            },
+            {
+              "name": "pedido_id",
+              "type": "bigint",
+              "required": false
+            },
+            {
+              "name": "numero",
+              "type": "integer",
+              "required": false
+            },
+            {
+              "name": "obs",
+              "type": "text",
+              "required": false
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Insumo",
+          "fields": [
+            {
+              "name": "id",
+              "type": "bigserial",
+              "required": true
+            },
+            {
+              "name": "empresa_id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "nome",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "unidade",
+              "type": "un|kg|l",
+              "required": true
+            },
+            {
+              "name": "saldo",
+              "type": "numeric(14,3)",
+              "required": true
+            },
+            {
+              "name": "minimo",
+              "type": "numeric(14,3)",
+              "required": true
+            },
+            {
+              "name": "custo",
+              "type": "numeric(12,4)",
+              "required": false
+            },
+            {
+              "name": "arquivado",
+              "type": "boolean",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Saldo de produto no jsonb do cardápio; trilha em estoque_movimentos na mesma transação",
+          "location": "src/store.js:108-141; supabase/migrations/20260813120000_estoque_movimentos.sql",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Saldo de produto nunca fica negativo",
+          "location": "public/estoque.js:230-260",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Salvar cardápio preserva saldos do banco, exceto no item editado",
+          "location": "public/estoque.js:150-188; src/store.js:61-94",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Contagem liga o controle mesmo contando zero; entrada/perda exigem controle ligado",
+          "location": "src/store.js:230-252",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Item com variações controla por variação; movimento sem variacaoId é recusado",
+          "location": "src/store.js:226-228",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Movimento amarrado ao pedido por chave primária",
+          "location": "src/store.js:266-272",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Trilha guardada por cinco anos por regra do produto; o código hoje apaga com 12 meses",
+          "location": "src/estoque-db.js:158-169; index.js:116-129",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Insumo pode ter saldo negativo e nunca é apagado (inerte)",
+          "location": "supabase/migrations/20260816210000_insumos.sql",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Nenhuma venda baixa insumo: não existe camada de banco nem rota de insumos",
+          "location": "public/insumos.js:4-6; src/ (ausência de insumos-db.js)",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": [
+        "cardapio",
+        "pdv",
+        "cardapio-web-publico",
+        "mesas-e-comandas",
+        "pedidos-e-clientes",
+        "fornecedores-e-financeiro",
+        "assinatura-e-planos"
+      ],
+      "algorithms": [
+        "agregação do pedido por item e variação",
+        "preservação de saldo por intenção de edição",
+        "diff de estados para ajuste",
+        "cursor composto (criado_em, id)"
+      ],
+      "complexity": "high"
+    },
+    {
+      "name": "fornecedores-e-financeiro",
+      "path": "src/financeiro-db.js",
+      "purpose": "Fundação do ERP sem tela: registro-ponte relacional do catálogo, fornecedores com identificadores e vínculos, financeiro com contas próprias e razão imutável (transferência, estorno, conciliação)",
+      "primary_files": [
+        "src/catalogo-alvos-db.js",
+        "src/fornecedores-db.js",
+        "src/financeiro-db.js",
+        "src/auditoria-operacional.js",
+        "src/servidor.js"
+      ],
+      "functions": [
+        {
+          "name": "sincronizarTx",
+          "file": "src/catalogo-alvos-db.js",
+          "params": [
+            "client",
+            "empId",
+            "cardapio"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "buscarId",
+          "file": "src/catalogo-alvos-db.js",
+          "params": [
+            "dir",
+            "{tipo,produtoId,variacaoId}"
+          ],
+          "returns": "Promise<id|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "criar",
+          "file": "src/fornecedores-db.js",
+          "params": [
+            "dir",
+            "dados"
+          ],
+          "returns": "Promise<fornecedor>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "atualizar",
+          "file": "src/fornecedores-db.js",
+          "params": [
+            "dir",
+            "id",
+            "dados"
+          ],
+          "returns": "Promise<fornecedor>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "vincularAlvo",
+          "file": "src/fornecedores-db.js",
+          "params": [
+            "dir",
+            "{fornecedorId,tipo,produtoId,variacaoId,codigoFornecedor}"
+          ],
+          "returns": "Promise<vinculo>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "sugestoesParaAlvo",
+          "file": "src/fornecedores-db.js",
+          "params": [
+            "dir",
+            "alvo"
+          ],
+          "returns": "Promise<sugestao[]>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "definirIdentificadores",
+          "file": "src/fornecedores-db.js",
+          "params": [
+            "dir",
+            "{tipo,produtoId,variacaoId,codigoInterno,gtin}"
+          ],
+          "returns": "Promise<obj>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "criarConta",
+          "file": "src/financeiro-db.js",
+          "params": [
+            "dir",
+            "{nome,tipo,saldoInicial}",
+            "ator"
+          ],
+          "returns": "Promise<conta>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "registrarMovimentoTx",
+          "file": "src/financeiro-db.js",
+          "params": [
+            "client",
+            "empId",
+            "contaId",
+            "dados",
+            "ator"
+          ],
+          "returns": "Promise<movimento>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "transferir",
+          "file": "src/financeiro-db.js",
+          "params": [
+            "dir",
+            "{contaOrigemId,contaDestinoId,valor,descricao}",
+            "ator"
+          ],
+          "returns": "Promise<{debito,credito}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "estornar",
+          "file": "src/financeiro-db.js",
+          "params": [
+            "dir",
+            "movimentoId",
+            "{motivo}",
+            "ator"
+          ],
+          "returns": "Promise<movimento>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "marcarConciliado",
+          "file": "src/financeiro-db.js",
+          "params": [
+            "dir",
+            "movimentoId",
+            "conciliado",
+            "ator"
+          ],
+          "returns": "Promise<movimento>",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "CatalogoAlvo",
+          "fields": [
+            {
+              "name": "id",
+              "type": "bigint",
+              "required": true
+            },
+            {
+              "name": "empresa_id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "tipo",
+              "type": "produto|variacao",
+              "required": true
+            },
+            {
+              "name": "produto_id",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "variacao_id",
+              "type": "text",
+              "required": false
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Fornecedor",
+          "fields": [
+            {
+              "name": "id",
+              "type": "bigint",
+              "required": true
+            },
+            {
+              "name": "nome",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "documento",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "tipo_documento",
+              "type": "cnpj|cpf",
+              "required": false
+            },
+            {
+              "name": "arquivado",
+              "type": "boolean",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "ContaFinanceira",
+          "fields": [
+            {
+              "name": "id",
+              "type": "bigint",
+              "required": true
+            },
+            {
+              "name": "nome",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "tipo",
+              "type": "geral|banco|caixinha|fornecedor",
+              "required": true
+            },
+            {
+              "name": "saldo",
+              "type": "numeric",
+              "required": true
+            },
+            {
+              "name": "arquivada",
+              "type": "boolean",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "FinanceiroMovimento",
+          "fields": [
+            {
+              "name": "id",
+              "type": "bigint",
+              "required": true
+            },
+            {
+              "name": "conta_id",
+              "type": "bigint",
+              "required": true
+            },
+            {
+              "name": "tipo",
+              "type": "implantacao|pagamento|estorno|transferencia_debito|transferencia_credito",
+              "required": true
+            },
+            {
+              "name": "valor",
+              "type": "numeric(10,2)",
+              "required": true
+            },
+            {
+              "name": "saldo_depois",
+              "type": "numeric(10,2)",
+              "required": true
+            },
+            {
+              "name": "vinculo_id",
+              "type": "bigint",
+              "required": false
+            },
+            {
+              "name": "estorno_de",
+              "type": "bigint",
+              "required": false
+            },
+            {
+              "name": "conciliado",
+              "type": "boolean",
+              "required": true
+            },
+            {
+              "name": "ator_tipo",
+              "type": "dono|funcionario|sistema",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Produto sem variação vira alvo produto; com variações, um alvo por variação",
+          "location": "src/catalogo-alvos-db.js:32-58",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Sincronização do catálogo só aditiva, na transação do setCardapio",
+          "location": "src/catalogo-alvos-db.js:60-79; src/store.js:80",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Fornecedor só exige nome; documento único entre ativos",
+          "location": "src/fornecedores-db.js:70-92",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "FKs compostas (empresa_id, id) impedem cruzar tenant",
+          "location": "supabase/migrations/20260916110000_fornecedores.sql; 20260916120000_financeiro.sql",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Financeiro separado do caixa do PDV; saldo em coluna atualizado na mesma transação",
+          "location": "src/financeiro-db.js:1-16,143-170",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Razão imutável: correção só por estorno com estorno_de",
+          "location": "src/financeiro-db.js:268-282",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Transferência atômica com travas em ordem crescente de id",
+          "location": "src/financeiro-db.js:225-263",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Conciliação altera só metadado",
+          "location": "src/financeiro-db.js:287-301",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Estorno duplicado concorrente possível (checagem fora da transação, sem índice único)",
+          "location": "src/financeiro-db.js:270-281",
+          "confidence": "inferred"
+        },
+        {
+          "description": "Movimento avulso aceita tipo de sistema vindo do cliente",
+          "location": "src/servidor.js:2425-2434",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": [
+        "cardapio",
+        "estoque-e-insumos",
+        "autenticacao-e-empresas",
+        "lgpd-auditoria-e-email",
+        "assinatura-e-planos"
+      ],
+      "algorithms": [
+        "upsert aditivo com índice parcial por tipo",
+        "trava determinística anti-deadlock",
+        "razão contábil append-only"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "name": "impressao",
+      "path": "src/impressao-fila.js",
+      "purpose": "Impressão térmica 80mm automática (Plano Completo) por agente desktop Electron: delivery montado no agente a partir de pedidos web, demais fluxos por fila genérica com texto pronto do servidor; claim atômico e idempotência",
+      "primary_files": [
+        "src/impressao-fila.js",
+        "src/pedidos.js",
+        "src/servidor.js",
+        "public/comanda.js",
+        "public/serial-escpos.js",
+        "agente-impressora/main/poller.js",
+        "agente-impressora/main/print-job.js",
+        "agente-impressora/main/transporte.js"
+      ],
+      "functions": [
+        {
+          "name": "enfileirar",
+          "file": "src/impressao-fila.js",
+          "params": [
+            "dir",
+            "tipo",
+            "vias",
+            "client"
+          ],
+          "returns": "Promise<id|null>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "pendentes",
+          "file": "src/impressao-fila.js",
+          "params": [
+            "dir",
+            "agenteId"
+          ],
+          "returns": "Promise<trabalho[]>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "marcarImpresso",
+          "file": "src/impressao-fila.js",
+          "params": [
+            "dir",
+            "id"
+          ],
+          "returns": "Promise<boolean>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "limparAntigos",
+          "file": "src/impressao-fila.js",
+          "params": [
+            "dias"
+          ],
+          "returns": "Promise<number>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "contarPendentesGlobal",
+          "file": "src/impressao-fila.js",
+          "params": [],
+          "returns": "Promise<number>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "pendentes (delivery)",
+          "file": "src/pedidos.js",
+          "params": [
+            "dir",
+            "agenteId"
+          ],
+          "returns": "Promise<pedido[]>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "montarCozinha",
+          "file": "public/comanda.js",
+          "params": [
+            "pedido",
+            "config"
+          ],
+          "returns": "string",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "montarCupom",
+          "file": "public/comanda.js",
+          "params": [
+            "pedido",
+            "config",
+            "extras"
+          ],
+          "returns": "string",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "montarPreConta",
+          "file": "public/comanda.js",
+          "params": [
+            "mesa",
+            "pedidos",
+            "opts",
+            "config"
+          ],
+          "returns": "string",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "montarComprovante",
+          "file": "public/comanda.js",
+          "params": [
+            "mesa",
+            "opts",
+            "config"
+          ],
+          "returns": "string",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "montarEscPos",
+          "file": "public/serial-escpos.js",
+          "params": [
+            "texto",
+            "opts"
+          ],
+          "returns": "Uint8Array",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "umCiclo",
+          "file": "agente-impressora/main/poller.js",
+          "params": [
+            "opts"
+          ],
+          "returns": "Promise<ms>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "enviar",
+          "file": "agente-impressora/main/transporte.js",
+          "params": [
+            "buffers",
+            "cfg"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "resolverAssetAgente",
+          "file": "src/servidor.js",
+          "params": [],
+          "returns": "Promise<{url,versao}>",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "ImpressaoFila",
+          "fields": [
+            {
+              "name": "id",
+              "type": "bigserial",
+              "required": true
+            },
+            {
+              "name": "empresa_id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "tipo",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "vias",
+              "type": "jsonb string[]",
+              "required": true
+            },
+            {
+              "name": "impresso_em",
+              "type": "timestamptz",
+              "required": false
+            },
+            {
+              "name": "reservado_em",
+              "type": "timestamptz",
+              "required": false
+            },
+            {
+              "name": "reservado_por",
+              "type": "text",
+              "required": false
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "AgenteConfig",
+          "fields": [
+            {
+              "name": "conexao",
+              "type": "rede|serial|usb",
+              "required": true
+            },
+            {
+              "name": "alvo",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "baud",
+              "type": "number",
+              "required": false
+            },
+            {
+              "name": "corte",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "semAcento",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "vias",
+              "type": "{cozinha,cupom}",
+              "required": false
+            },
+            {
+              "name": "copias",
+              "type": "number",
+              "required": false
+            }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Delivery web impresso pelo agente montando a comanda; demais fluxos pela fila com texto do servidor",
+          "location": "src/impressao-fila.js:1-7",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Claim atômico com SKIP LOCKED e reserva de 30 s",
+          "location": "src/impressao-fila.js:49-68; src/pedidos.js:212-232",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Confirmação idempotente; agente não reimprime o que já saiu no papel",
+          "location": "agente-impressora/main/poller.js:27-31,99-117",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Leitura da fila exige Plano Completo; confirmação não exige de propósito",
+          "location": "src/servidor.js:457-492",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Agente guarda refresh no corpo (cofre do SO), diferente do cookie do painel",
+          "location": "src/servidor.js:432-455",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Vias de um trabalho numa única conexão com a impressora",
+          "location": "agente-impressora/main/transporte.js:29-41",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Trabalhos impressos apagados após 7 dias; pendentes nunca",
+          "location": "src/impressao-fila.js:85-91",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Pendentes sem janela de tempo: histórico inteiro sai ao ligar o agente",
+          "location": "src/pedidos.js:219-229",
+          "confidence": "inferred"
+        }
+      ],
+      "dependencies": [
+        "pedidos-e-clientes",
+        "pdv",
+        "mesas-e-comandas",
+        "caixa",
+        "assinatura-e-planos",
+        "autenticacao-e-empresas",
+        "infraestrutura"
+      ],
+      "algorithms": [
+        "lease com SKIP LOCKED",
+        "backoff exponencial",
+        "encoder ESC/POS"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "name": "assinatura-e-planos",
+      "path": "src/stripe.js",
+      "purpose": "Assinatura mensal no Stripe com dois planos (Essencial R$79, Completo R$99), trial de 7 dias com cartão via checkout próprio, troca de plano com proration, webhook idempotente e porteiros de acesso por plano",
+      "primary_files": [
+        "src/stripe.js",
+        "public/planos.js",
+        "src/empresas.js",
+        "src/servidor.js",
+        "public/checkout.js"
+      ],
+      "functions": [
+        {
+          "name": "mapStatus",
+          "file": "src/stripe.js",
+          "params": [
+            "s"
+          ],
+          "returns": "status interno",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "garantirCustomer",
+          "file": "src/stripe.js",
+          "params": [
+            "{slug,nome,email,stripeCustomerId}"
+          ],
+          "returns": "Promise<customerId>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "criarSetupIntent",
+          "file": "src/stripe.js",
+          "params": [
+            "{slug,nome,email,stripeCustomerId}"
+          ],
+          "returns": "Promise<{clientSecret,publishableKey}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "ativarAssinaturaComSetup",
+          "file": "src/stripe.js",
+          "params": [
+            "{slug,setupIntentId,stripeCustomerId,stripeSubscriptionId,plano}"
+          ],
+          "returns": "Promise<subscription>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "trocarPlano",
+          "file": "src/stripe.js",
+          "params": [
+            "slug",
+            "stripeSubscriptionId",
+            "novoPlano"
+          ],
+          "returns": "Promise<subscription>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "aplicarSubscription",
+          "file": "src/stripe.js",
+          "params": [
+            "slug",
+            "sub",
+            "customerId"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "tratarEvento",
+          "file": "src/stripe.js",
+          "params": [
+            "event"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "listarFaturas",
+          "file": "src/stripe.js",
+          "params": [
+            "stripeCustomerId",
+            "limite"
+          ],
+          "returns": "Promise<fatura[]>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "planoDoPrice",
+          "file": "public/planos.js",
+          "params": [
+            "priceId",
+            "ids"
+          ],
+          "returns": "essencial|completo|null",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "acessoLiberado",
+          "file": "src/empresas.js",
+          "params": [
+            "emp"
+          ],
+          "returns": "boolean",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "temPdv",
+          "file": "src/empresas.js",
+          "params": [
+            "emp"
+          ],
+          "returns": "boolean",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "EstadoAssinatura",
+          "fields": [
+            {
+              "name": "assinatura_status",
+              "type": "nenhuma|trialing|active|past_due|canceled|cortesia",
+              "required": true
+            },
+            {
+              "name": "trial_ate",
+              "type": "timestamptz",
+              "required": false
+            },
+            {
+              "name": "proxima_cobranca",
+              "type": "timestamptz",
+              "required": false
+            },
+            {
+              "name": "stripe_customer_id",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "stripe_subscription_id",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "plano",
+              "type": "essencial|completo",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Acesso = ativo e status em trialing, active ou cortesia; inadimplente loga para pagar",
+          "location": "src/empresas.js:316-329",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Recursos do Completo exigem acesso liberado e plano completo",
+          "location": "src/empresas.js:337-360",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Trial de 7 dias só com cartão confirmado (SetupIntent do mesmo Customer)",
+          "location": "src/stripe.js:102-133",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Troca de plano imediata com proration",
+          "location": "src/stripe.js:137-150",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Preço desconhecido não rebaixa o plano gravado",
+          "location": "src/stripe.js:345-347",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Cortesia nunca é sobrescrita por evento do Stripe",
+          "location": "src/stripe.js:327-333,392-400",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Sem acesso, o bot é derrubado; religação manual",
+          "location": "src/stripe.js:348-352",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Webhook marca event.id só depois de processar com sucesso",
+          "location": "src/servidor.js:148-184",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Eventos de subscription aplicados sem rebuscar o estado (ordem não garantida)",
+          "location": "src/stripe.js:369-381",
+          "confidence": "inferred"
+        },
+        {
+          "description": "Trial reconcedido ao reassinar depois de cancelar",
+          "location": "src/stripe.js:117-131",
+          "confidence": "inferred"
+        }
+      ],
+      "dependencies": [
+        "autenticacao-e-empresas",
+        "bot-whatsapp",
+        "lgpd-auditoria-e-email",
+        "super-admin-e-plataforma"
+      ],
+      "algorithms": [
+        "mapeamento price → plano",
+        "dedup de eventos com poda",
+        "idempotência por estado"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "name": "super-admin-e-plataforma",
+      "path": "src/servidor.js",
+      "purpose": "Painel master da Nymbus: autenticação por allowlist de e-mail, gestão de restaurantes com reflexo no Stripe (suspender, reativar, excluir, plano, cortesia), métricas, monitoramento, incidentes e configurações da plataforma",
+      "primary_files": [
+        "src/servidor.js",
+        "src/plataforma.js",
+        "src/incidentes.js",
+        "src/stripe.js",
+        "public/app-admin.js",
+        "public/admin-master.html",
+        "public/footer.js"
+      ],
+      "functions": [
+        {
+          "name": "exigeSuperAdmin",
+          "file": "src/servidor.js",
+          "params": [
+            "req",
+            "res",
+            "next"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "masterEmail",
+          "file": "src/servidor.js",
+          "params": [],
+          "returns": "Promise<string>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "versaoRelease",
+          "file": "src/servidor.js",
+          "params": [],
+          "returns": "string",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "inicioDoMesBR",
+          "file": "src/servidor.js",
+          "params": [],
+          "returns": "ISO string",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "obter",
+          "file": "src/plataforma.js",
+          "params": [],
+          "returns": "Promise<config>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "salvar",
+          "file": "src/plataforma.js",
+          "params": [
+            "dados"
+          ],
+          "returns": "Promise<config>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "obterMaster",
+          "file": "src/plataforma.js",
+          "params": [],
+          "returns": "Promise<{email,senhaHash}>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "registrar",
+          "file": "src/incidentes.js",
+          "params": [
+            "tipo",
+            "mensagem"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "pausarAssinatura",
+          "file": "src/stripe.js",
+          "params": [
+            "stripeSubscriptionId"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "anularFaturasAbertas",
+          "file": "src/stripe.js",
+          "params": [
+            "stripeCustomerId"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "PlataformaConfig",
+          "fields": [
+            {
+              "name": "id",
+              "type": "boolean singleton",
+              "required": true
+            },
+            {
+              "name": "suporte_whatsapp",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "razao_social",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "nome_fantasia",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "cnpj",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "endereco",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "telefone",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "facebook",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "instagram",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "master_email",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "master_senha_hash",
+              "type": "text",
+              "required": false
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Incidente",
+          "fields": [
+            {
+              "name": "id",
+              "type": "bigserial",
+              "required": true
+            },
+            {
+              "name": "tipo",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "mensagem",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "ocorrencias",
+              "type": "int",
+              "required": true
+            },
+            {
+              "name": "primeira_vez",
+              "type": "timestamptz",
+              "required": true
+            },
+            {
+              "name": "ultima_vez",
+              "type": "timestamptz",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Master reconhecido por allowlist de e-mail (banco com bootstrap na env)",
+          "location": "src/servidor.js:300-340",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Sem SUPERADMIN_EMAIL, login, refresh e rotas respondem 503",
+          "location": "src/servidor.js:323-328,1187,1208",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Logout do master é global",
+          "location": "src/servidor.js:1228-1235",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Suspender pausa a cobrança; reativar retoma",
+          "location": "src/servidor.js:1468-1516",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Excluir cancela o Stripe antes e aborta se falhar",
+          "location": "src/servidor.js:1518-1568",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Cortesia pausa a assinatura e anula faturas abertas",
+          "location": "src/servidor.js:1632-1656",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Versão de release vem do CHANGELOG",
+          "location": "src/servidor.js:1294-1316",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Incidentes agrupados em janela de 5 min",
+          "location": "src/incidentes.js:7-35",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Ações do master não gravam auditoria e não há MFA",
+          "location": "src/servidor.js:1456-1700",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": [
+        "autenticacao-e-empresas",
+        "assinatura-e-planos",
+        "bot-whatsapp",
+        "pedidos-e-clientes",
+        "impressao",
+        "lgpd-auditoria-e-email",
+        "infraestrutura"
+      ],
+      "algorithms": [
+        "allowlist com fonte dupla",
+        "agrupamento de incidentes por janela"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "name": "lgpd-auditoria-e-email",
+      "path": "src/auditoria.js",
+      "purpose": "Direitos do titular (exportar e excluir conta), retenção automática por jobs diários, trilhas de auditoria global e por empresa sem PII, e e-mail transacional via Resend",
+      "primary_files": [
+        "src/auditoria.js",
+        "src/auditoria-operacional.js",
+        "src/email.js",
+        "index.js",
+        "src/servidor.js",
+        "src/pedidos.js",
+        "src/clientes.js"
+      ],
+      "functions": [
+        {
+          "name": "registrar",
+          "file": "src/auditoria.js",
+          "params": [
+            "evento",
+            "slug",
+            "detalhe"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "limparAntigos",
+          "file": "src/auditoria.js",
+          "params": [
+            "meses"
+          ],
+          "returns": "Promise<number>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "registrar (operacional)",
+          "file": "src/auditoria-operacional.js",
+          "params": [
+            "executor",
+            "{empresaId,ator,evento,detalhe}"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "detalheSeguro",
+          "file": "src/auditoria-operacional.js",
+          "params": [
+            "detalhe"
+          ],
+          "returns": "obj",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "enviar",
+          "file": "src/email.js",
+          "params": [
+            "{to,subject,html}"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "boasVindas",
+          "file": "src/email.js",
+          "params": [
+            "to",
+            "nome"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "resetSenha",
+          "file": "src/email.js",
+          "params": [
+            "to",
+            "link"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "avisoSeguranca",
+          "file": "src/email.js",
+          "params": [
+            "to",
+            "oQue"
+          ],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "anonimizarAntigos",
+          "file": "src/pedidos.js",
+          "params": [
+            "meses"
+          ],
+          "returns": "Promise<number>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "removerInativos",
+          "file": "src/clientes.js",
+          "params": [
+            "meses"
+          ],
+          "returns": "Promise<number>",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Auditoria",
+          "fields": [
+            {
+              "name": "evento",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "slug",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "detalhe",
+              "type": "jsonb",
+              "required": true
+            },
+            {
+              "name": "criado_em",
+              "type": "timestamptz",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "AuditoriaOperacional",
+          "fields": [
+            {
+              "name": "empresa_id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "ator_tipo",
+              "type": "dono|funcionario|sistema",
+              "required": true
+            },
+            {
+              "name": "ator_id",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "evento",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "detalhe",
+              "type": "jsonb",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Exclusão exige senha atual e EXCLUIR; cancela o Stripe antes e aborta se falhar",
+          "location": "src/servidor.js:1906-1938",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Exportação devolve empresa, assinatura, config, cardápio, pedidos e clientes",
+          "location": "src/servidor.js:1873-1901",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Pedidos anonimizados após 12 meses; clientes inativos apagados após 12 meses",
+          "location": "index.js:44-71",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Auditoria global com slug sem FK, retenção 24 meses, sem PII",
+          "location": "src/auditoria.js; index.js:73-85",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Auditoria operacional com lista branca de chaves",
+          "location": "src/auditoria-operacional.js:2-9",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "E-mail vira no-op sem RESEND_API_KEY",
+          "location": "src/email.js:9-15",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Exportação não inclui caixa, mesas, estoque, financeiro, equipe",
+          "location": "src/servidor.js:1877-1894",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Histórico de estoque deve ser guardado por cinco anos (confirmado pelo dono em 2026-11-29); o código ainda apaga com 12 meses",
+          "location": "index.js:116-129; PROGRESSO.md",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": [
+        "autenticacao-e-empresas",
+        "pedidos-e-clientes",
+        "assinatura-e-planos",
+        "bot-whatsapp",
+        "infraestrutura"
+      ],
+      "algorithms": [
+        "jobs diários escalonados no boot",
+        "filtro de detalhe por lista branca"
+      ],
+      "complexity": "low"
+    },
+    {
+      "name": "dashboard",
+      "path": "src/dashboard-calc.js",
+      "purpose": "Dashboard de vendas com agregados calculados no banco (fuso BR) e montagem pura; projeção relacional itens_venda mantida por trigger",
+      "primary_files": [
+        "src/dashboard-calc.js",
+        "src/pedidos.js",
+        "src/servidor.js",
+        "supabase/migrations/20260704120000_itens_venda.sql",
+        "public/app.js"
+      ],
+      "functions": [
+        {
+          "name": "montarDashboard",
+          "file": "src/dashboard-calc.js",
+          "params": [
+            "raw",
+            "cardapio"
+          ],
+          "returns": "{hojeBR,vendas,labels,serieDia,serieMes,top10,ranking,visao}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "dashboardRaw",
+          "file": "src/pedidos.js",
+          "params": [
+            "dir"
+          ],
+          "returns": "Promise<raw>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "contarPedidosComItem",
+          "file": "src/pedidos.js",
+          "params": [
+            "dir",
+            "itemId"
+          ],
+          "returns": "Promise<number>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "sync_itens_venda",
+          "file": "supabase/migrations/20260704120000_itens_venda.sql",
+          "params": [
+            "NEW pedido"
+          ],
+          "returns": "trigger",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "ItemVenda",
+          "fields": [
+            {
+              "name": "empresa_id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "pedido_id",
+              "type": "bigint",
+              "required": true
+            },
+            {
+              "name": "numero",
+              "type": "integer",
+              "required": false
+            },
+            {
+              "name": "origem",
+              "type": "web|pdv|mesa",
+              "required": false
+            },
+            {
+              "name": "item_id",
+              "type": "bigint",
+              "required": false
+            },
+            {
+              "name": "descricao",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "unidade",
+              "type": "un|kg",
+              "required": true
+            },
+            {
+              "name": "qtd",
+              "type": "numeric",
+              "required": true
+            },
+            {
+              "name": "preco_unit",
+              "type": "numeric",
+              "required": true
+            },
+            {
+              "name": "adicionais",
+              "type": "numeric",
+              "required": true
+            },
+            {
+              "name": "subtotal",
+              "type": "numeric",
+              "required": true
+            }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Faturamento = total − frete de pedidos não cancelados, por data de criação",
+          "location": "src/pedidos.js:463-486",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Canal por origem: mesa, pdv → Balcão, web → WhatsApp",
+          "location": "src/pedidos.js:488-498",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Forma mais usada pela contagem de recebimentos no caixa (split conta duas vezes)",
+          "location": "src/pedidos.js:499-517",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Top 10 por descrição; ranking por categoria atual do cardápio",
+          "location": "src/dashboard-calc.js:71-93",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "itens_venda reprojetada por trigger a cada mudança de itens",
+          "location": "supabase/migrations/20260704120000_itens_venda.sql",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Id de item não numérico faz o trigger falhar e derruba a gravação do pedido",
+          "location": "supabase/migrations/20260704120000_itens_venda.sql:56,94",
+          "confidence": "inferred"
+        },
+        {
+          "description": "Taxa de serviço de mesa não entra no faturamento do dashboard",
+          "location": "src/mesas.js:21-32; src/pedidos.js:463-486",
+          "confidence": "inferred"
+        }
+      ],
+      "dependencies": [
+        "pedidos-e-clientes",
+        "caixa",
+        "cardapio",
+        "mesas-e-comandas"
+      ],
+      "algorithms": [
+        "séries temporais com âncora determinística",
+        "agregação SQL com FILTER",
+        "projeção por trigger"
+      ],
+      "complexity": "low"
+    },
+    {
+      "name": "infraestrutura",
+      "path": "index.js",
+      "purpose": "Execução em instância única no Fly.io (stateless, dados no Supabase), boot com restauração de bots e jobs, segurança HTTP (helmet/CSP, rate limit por Fly-Client-IP), trava de banco nos testes, CI com integração em banco descartável e backup diário criptografado",
+      "primary_files": [
+        "index.js",
+        "src/servidor.js",
+        "src/db.js",
+        "src/supabase.js",
+        "Dockerfile",
+        "fly.toml",
+        ".github/workflows/test.yml",
+        ".github/workflows/backup.yml",
+        ".githooks/pre-push",
+        "scripts/backup.js",
+        "scripts/restaurar-backup.js",
+        "scripts/test-ci.js",
+        "scripts/test-integracao.js"
+      ],
+      "functions": [
+        {
+          "name": "restaurarBots",
+          "file": "index.js",
+          "params": [],
+          "returns": "Promise<void>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "chaveDoIp",
+          "file": "src/servidor.js",
+          "params": [
+            "req"
+          ],
+          "returns": "string",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "limitador",
+          "file": "src/servidor.js",
+          "params": [
+            "windowMin",
+            "max",
+            "msg"
+          ],
+          "returns": "middleware",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "query",
+          "file": "src/db.js",
+          "params": [
+            "text",
+            "params"
+          ],
+          "returns": "Promise<result>",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "AmbienteExecucao",
+          "fields": [
+            {
+              "name": "DATABASE_URL",
+              "type": "env",
+              "required": true
+            },
+            {
+              "name": "SUPABASE_URL",
+              "type": "env",
+              "required": true
+            },
+            {
+              "name": "SUPABASE_ANON_KEY",
+              "type": "env",
+              "required": true
+            },
+            {
+              "name": "SUPABASE_SERVICE_ROLE_KEY",
+              "type": "env",
+              "required": true
+            },
+            {
+              "name": "PORT",
+              "type": "env",
+              "required": false
+            }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Uma máquina sempre ligada; bot precisa de socket vivo",
+          "location": "fly.toml",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Health check não consulta o banco (evita restart em loop)",
+          "location": "src/servidor.js:91-98",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Restauração de bots só com credencial salva e acesso liberado, espaçada em 1,5 s",
+          "location": "index.js:145-168",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Rate limit chaveado pelo Fly-Client-IP",
+          "location": "src/servidor.js:101-131",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "CSP sem unsafe-inline em scripts; origens externas explícitas",
+          "location": "src/servidor.js:62-89",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Banco recusado dentro do runner de teste",
+          "location": "src/db.js:29-57",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Integração só contra projeto descartável marcado",
+          "location": "scripts/test-integracao.js; CLAUDE.md",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Backup diário criptografado do schema public e do Storage",
+          "location": ".github/workflows/backup.yml; scripts/backup.js",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Contas do Supabase Auth fora do backup",
+          "location": "scripts/backup.js:7; scripts/restaurar-backup.js:8",
+          "confidence": "gap"
+        },
+        {
+          "description": "Estado em memória exige instância única",
+          "location": "index.js:150-152; src/store.js:5-9",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": [
+        "bot-whatsapp",
+        "autenticacao-e-empresas",
+        "lgpd-auditoria-e-email",
+        "assinatura-e-planos"
+      ],
+      "algorithms": [
+        "boot escalonado",
+        "rate limit por IP real do proxy"
+      ],
+      "complexity": "medium"
+    }
+  ]
+}

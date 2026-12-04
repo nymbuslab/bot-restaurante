@@ -1,0 +1,33 @@
+diff --git a/src/db.js b/src/db.js
+index fa3d1eb..56e42bf 100644
+--- a/src/db.js
++++ b/src/db.js
+@@ -56,4 +56,27 @@ const poolExposto = EM_TESTE
+     }
+   : pool;
+ 
+-module.exports = { pool: poolExposto, query };
++// ---- Transação ----------------------------------------------------------------
++// Roda `fn(client)` entre BEGIN e COMMIT. Em erro faz ROLLBACK guardado (conexão
++// caída não pode mascarar o erro original nem escapar como unhandledRejection) e
++// relança o MESMO erro, sem traduzir: status HTTP e `e.code === "ESTOQUE"` são
++// decisão de quem chama. A conexão volta ao pool em qualquer caminho.
++//
++// Lê `module.exports.pool` na hora da chamada, não a variável local: os testes
++// trocam `db.pool` por um dublê, e a trava do runner acima continua valendo.
++async function comTransacao(fn) {
++  const client = await module.exports.pool.connect();
++  try {
++    await client.query("BEGIN");
++    const resultado = await fn(client);
++    await client.query("COMMIT");
++    return resultado;
++  } catch (e) {
++    await client.query("ROLLBACK").catch(() => {});
++    throw e;
++  } finally {
++    client.release();
++  }
++}
++
++module.exports = { pool: poolExposto, query, comTransacao };

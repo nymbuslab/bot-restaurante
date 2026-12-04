@@ -1,0 +1,10 @@
+{
+  "schema-version": 1,
+  "feature-dir": "_reversa_forward/001-downgrade-frete-avancado",
+  "feature-id": "001",
+  "short-name": "downgrade-frete-avancado",
+  "started-at": "2026-12-02T01:50:26Z",
+  "current-stage": "requirements",
+  "stages-completed": [],
+  "paused-features": []
+}

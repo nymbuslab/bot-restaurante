@@ -1,0 +1,84 @@
+{
+  "generated_at": "2026-11-28T12:00:00Z",
+  "project_root": "d:/projetos/bot-restaurante/bot-restaurante",
+  "languages": [
+    { "name": "JavaScript", "extensions": [".js"], "file_count": 199 },
+    { "name": "SQL (PostgreSQL)", "extensions": [".sql"], "file_count": 53 },
+    { "name": "HTML", "extensions": [".html"], "file_count": 21 },
+    { "name": "CSS", "extensions": [".css"], "file_count": 3 },
+    { "name": "Markdown", "extensions": [".md"], "file_count": 263 }
+  ],
+  "primary_language": "JavaScript",
+  "frameworks": [
+    { "name": "Node.js (CommonJS)", "version": ">=22", "source": "package.json engines" },
+    { "name": "Express", "version": "4.22.2", "source": "package-lock.json" },
+    { "name": "@whiskeysockets/baileys", "version": "6.7.23", "source": "package-lock.json" },
+    { "name": "pg", "version": "8.21.0", "source": "package-lock.json" },
+    { "name": "@supabase/supabase-js", "version": "2.108.1", "source": "package-lock.json" },
+    { "name": "stripe", "version": "22.2.1", "source": "package-lock.json" },
+    { "name": "jose", "version": "6.2.3", "source": "package-lock.json" },
+    { "name": "helmet", "version": "8.2.0", "source": "package-lock.json" },
+    { "name": "express-rate-limit", "version": "8.7.0", "source": "package-lock.json" },
+    { "name": "Electron", "version": "31.7.7", "source": "agente-impressora/package-lock.json" },
+    { "name": "serialport", "version": "12.0.0", "source": "agente-impressora/package-lock.json" }
+  ],
+  "package_manager": "npm",
+  "entry_points": [
+    { "path": "index.js", "type": "server_entry" },
+    { "path": "src/servidor.js", "type": "http_router" },
+    { "path": "src/multi-bot.js", "type": "whatsapp_bot" },
+    { "path": "testar-bot.js", "type": "cli_simulator" },
+    { "path": "agente-impressora/main/main.js", "type": "desktop_app_entry" },
+    { "path": "public/index.html", "type": "landing_page" },
+    { "path": "public/admin.html", "type": "tenant_panel" },
+    { "path": "public/admin-master.html", "type": "super_admin_panel" },
+    { "path": "public/cardapio.html", "type": "public_menu" }
+  ],
+  "config_files": [
+    ".env.example", ".env.test.example", "package.json", "fly.toml", "ecosystem.config.js",
+    "supabase/config.toml", "agente-impressora/electron-builder.yml", ".githooks/pre-push",
+    ".impeccable/config.json", ".impeccable/design.json"
+  ],
+  "ci_cd": [".github/workflows/test.yml", ".github/workflows/backup.yml"],
+  "docker": { "dockerfile": "Dockerfile", "entrypoint": "docker-entrypoint.sh" },
+  "deploy": { "platform": "Fly.io", "region": "gru", "config": "fly.toml" },
+  "database_hints": [
+    { "path": "supabase/migrations/", "type": "migrations_dir", "count": 53 },
+    { "path": "src/db.js", "type": "pg_pool" }
+  ],
+  "external_integrations": [
+    "WhatsApp (Baileys, não oficial)", "Supabase Auth", "Supabase Storage", "Supabase Postgres",
+    "Stripe", "Geoapify", "Resend", "ViaCEP", "Google Fonts", "Cloudflare R2 (backup)", "GitHub Releases (instalador do agente)"
+  ],
+  "test_framework": "node:test (nativo)",
+  "test_file_count": 97,
+  "modules": [
+    "autenticacao-e-empresas",
+    "bot-whatsapp",
+    "cardapio",
+    "cardapio-web-publico",
+    "pedidos-e-clientes",
+    "frete-e-endereco",
+    "caixa",
+    "pdv",
+    "mesas-e-comandas",
+    "estoque-e-insumos",
+    "fornecedores-e-financeiro",
+    "impressao",
+    "assinatura-e-planos",
+    "super-admin-e-plataforma",
+    "lgpd-auditoria-e-email",
+    "dashboard",
+    "infraestrutura"
+  ],
+  "total_files": 581,
+  "organization_suggestion": {
+    "granularity": "hybrid",
+    "rationale": "Há roteamento centralizado (135 rotas em src/servidor.js) e, ao mesmo tempo, módulos de domínio bem definidos em src/ (caixa, pdv, mesas, pedidos, estoque, financeiro), com peso parecido.",
+    "signals": [
+      { "type": "centralized_routing", "evidence": ["src/servidor.js"] },
+      { "type": "domain_named_modules", "evidence": ["src/caixa.js", "src/pdv.js", "src/mesas-db.js", "src/pedidos.js", "src/estoque-db.js", "src/financeiro-db.js", "src/fornecedores-db.js", "src/stripe.js"] }
+    ],
+    "features": []
+  }
+}

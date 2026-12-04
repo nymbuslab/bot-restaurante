@@ -1,0 +1,48 @@
+{
+  "name": "pdv",
+  "path": "src/pdv.js",
+  "purpose": "Venda no local (Plano Completo): recálculo pelo cardápio, desconto, split com troco, frete do servidor, quatro tipos de venda (Balcão recebido; Entrega/Retirada/Comanda a receber) com baixa de estoque atômica",
+  "primary_files": ["src/pdv.js", "src/servidor.js", "src/caixa.js", "src/store.js", "public/app.js"],
+  "functions": [
+    { "name": "recalcularVenda", "file": "src/pdv.js", "params": ["cardapio", "itensPayload"], "returns": "{itens,subtotal,excedentes}", "confidence": "confirmed" },
+    { "name": "aplicarDesconto", "file": "src/pdv.js", "params": ["subtotal", "desconto"], "returns": "{desconto,total}", "confidence": "confirmed" },
+    { "name": "normalizarPagamentos", "file": "src/pdv.js", "params": ["pagamentos"], "returns": "{forma,valor,valorPago,troco}[]", "confidence": "confirmed" },
+    { "name": "validarPagamentos", "file": "src/pdv.js", "params": ["total", "pagamentos"], "returns": "true|throws", "confidence": "confirmed" },
+    { "name": "freteEfetivo", "file": "src/pdv.js", "params": ["freteCliente", "freteCalculado"], "returns": "number", "confidence": "confirmed" },
+    { "name": "totalComFrete", "file": "src/pdv.js", "params": ["total", "frete"], "returns": "number", "confidence": "confirmed" },
+    { "name": "resumoPagamento", "file": "src/pdv.js", "params": ["pagamentos"], "returns": "string", "confidence": "confirmed" },
+    { "name": "formaUnica", "file": "src/pdv.js", "params": ["pagamentos"], "returns": "string", "confidence": "confirmed" },
+    { "name": "itensDeCozinha", "file": "src/servidor.js", "params": ["cardapio", "itens"], "returns": "itens[]", "confidence": "confirmed" },
+    { "name": "carregarPdv", "file": "public/app.js", "params": [], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "finalizarVendaPdv", "file": "public/app.js", "params": [], "returns": "Promise<void>", "confidence": "confirmed" }
+  ],
+  "entities": [
+    { "name": "VendaPdvPayload", "fields": [
+      { "name": "itens", "type": "array", "required": true },
+      { "name": "cliente", "type": "string", "required": false },
+      { "name": "tipoEntrega", "type": "Balcão|Entrega|Retirada|Comanda", "required": false },
+      { "name": "endereco", "type": "string", "required": false },
+      { "name": "enderecoCampos", "type": "object", "required": false },
+      { "name": "telefone", "type": "string", "required": false },
+      { "name": "taxaEntrega", "type": "number", "required": false },
+      { "name": "desconto", "type": "{tipo,valor}", "required": false },
+      { "name": "pagamentos", "type": "{forma,valor,valorPago}[]", "required": false },
+      { "name": "observacao", "type": "string", "required": false }
+    ], "confidence": "confirmed" }
+  ],
+  "business_rules": [
+    { "description": "Preço sempre recalculado do cardápio; item indisponível ou arquivado recusa", "location": "src/pdv.js:24-82", "confidence": "confirmed" },
+    { "description": "Teto 99 un e 100 kg por linha, recusado com o limite dito", "location": "src/pdv.js:19-20,48-59; src/servidor.js:3055-3057", "confidence": "confirmed" },
+    { "description": "Desconto preso em [0, subtotal], percentual até 100", "location": "src/pdv.js:86-96", "confidence": "confirmed" },
+    { "description": "Troco só no dinheiro, normalizado no servidor", "location": "src/pdv.js:107-118", "confidence": "confirmed" },
+    { "description": "Frete do cliente aceito só como 0 (cortesia); senão vale o calculado", "location": "src/pdv.js:147-150", "confidence": "confirmed" },
+    { "description": "Entrega recusa itens só no local e endereço fora da área ou incompleto", "location": "src/servidor.js:3068-3077", "confidence": "confirmed" },
+    { "description": "Balcão: recebido na hora com movimento no caixa; Entrega/Retirada/Comanda nascem a receber", "location": "src/servidor.js:3090-3134", "confidence": "confirmed" },
+    { "description": "Cupom só para Balcão e Entrega; Retirada e Comanda imprimem só cozinha", "location": "src/servidor.js:3139-3146", "confidence": "confirmed" },
+    { "description": "Entrega/Retirada/Comanda não conferem caixa aberto ou vencido no servidor", "location": "src/servidor.js:3113-3134", "confidence": "confirmed" },
+    { "description": "Total 0 aceita lista de pagamentos sem conferir a soma", "location": "src/pdv.js:122", "confidence": "confirmed" }
+  ],
+  "dependencies": ["caixa", "cardapio", "estoque-e-insumos", "frete-e-endereco", "pedidos-e-clientes", "impressao", "assinatura-e-planos", "mesas-e-comandas"],
+  "algorithms": ["recálculo de preço com grupos e variações", "split com tolerância de 1 centavo", "baixa de estoque com trava do tenant"],
+  "complexity": "high"
+}

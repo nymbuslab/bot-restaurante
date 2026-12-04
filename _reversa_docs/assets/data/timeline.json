@@ -1,0 +1,358 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-29T20:40:10+00:00",
+  "fonte": "_reversa_sdd/adrs (chronicle.md ausente)",
+  "events": [
+    {
+      "id": "019",
+      "data": "2026-06-06",
+      "datas": [
+        "2026-06-06"
+      ],
+      "titulo": "Pedido sem ciclo de status; estados viram carimbos de data",
+      "status": "aceito",
+      "tipo": "decisão",
+      "contexto": "Restaurantes já usam um sistema próprio para preparo e entrega. Gerenciar o andamento no painel duplicaria esse trabalho e contradiria a premissa do bot como porta de entrada.",
+      "decisao": "pedidos.status tem só novo e cancelado. Os fatos do pedido são carimbos independentes: recebido_em (pago), avisado_em (cliente avisado que está pronto), impresso_em (agente imprimiu), reservado_em/por (claim). O valor de comunicar o cliente é entregue pelo botão \"Avisar cliente\".",
+      "consequencias": [
+        "Os carimbos se combinam sem explosão de estados.",
+        "Nenhum carimbo restringe outro: \"avisar\" funciona em pedido cancelado.",
+        "O dashboard conta venda pela criação do pedido, enquanto o caixa conta pelo recebido_em; os números do dia podem não bater. Decisão do dono (2026-11-29, Q-04): o dashboard deve contar pelo recebimento; a regra atual é defeito (correção pendente nº 16)."
+      ],
+      "fonte": "_reversa_sdd/adrs/019-pedido-sem-ciclo-de-status.md"
+    },
+    {
+      "id": "001",
+      "data": "2026-06-09",
+      "datas": [
+        "2026-06-09"
+      ],
+      "titulo": "Baileys no lugar do whatsapp-web.js",
+      "status": "aceito",
+      "tipo": "decisão",
+      "contexto": "O bot usava whatsapp-web.js, que dirige um Chromium (Puppeteer). Em produção o QR parava de gerar e surgiam erros detached Frame; cada tenant custava um navegador inteiro de memória.",
+      "decisao": "Trocar por @whiskeysockets/baileys, que fala o protocolo do WhatsApp por WebSocket, sem navegador. Um socket por tenant, conectado sob demanda pelo painel. Baileys é ESM-only e entra por import() dinâmico com cache.",
+      "consequencias": [
+        "VM de 512 MB comporta vários tenants.",
+        "Credenciais viram dados serializáveis, o que permitiu guardá-las no Postgres (ADR-003).",
+        "Continua sendo biblioteca não oficial: risco de banimento, sem tratamento além de parar a reconexão em forbidden. O caminho de produção séria registrado no ROADMAP.md é a WhatsApp Cloud API."
+      ],
+      "fonte": "_reversa_sdd/adrs/001-baileys-no-lugar-do-whatsapp-web-js.md"
+    },
+    {
+      "id": "002",
+      "data": "2026-06-12",
+      "datas": [
+        "2026-06-12"
+      ],
+      "titulo": "Postgres e Auth gerenciados no Supabase",
+      "status": "aceito",
+      "tipo": "decisão",
+      "contexto": "A primeira versão (2026-06-06) guardava dados em SQLite e arquivos por tenant, com senhas próprias. Isso amarrava o app a um disco persistente e a uma única máquina, e obrigava a manter hashing e sessões à mão.",
+      "decisao": "Mover empresas, pedidos, config e cardápio para o Postgres do Supabase (acesso por pg com pool, migrações versionadas pela Supabase CLI) e as contas para o Supabase Auth (bcrypt + JWT). Imagens no Supabase Storage.",
+      "consequencias": [
+        "Contas, refresh token rotativo, revogação de sessão e reset ficam com o Auth.",
+        "Backend usa conexão privilegiada (DATABASE_URL), que ignora RLS (ADR-016).",
+        "Backup diário cobre só o schema public: as contas do Auth ficam fora (correção pendente nº 10).",
+        "Recomendação operacional: Session pooler 5432 (o app avisa quando a URL usa o Transaction pooler 6543)."
+      ],
+      "fonte": "_reversa_sdd/adrs/002-postgres-e-auth-no-supabase.md"
+    },
+    {
+      "id": "003",
+      "data": "2026-06-12",
+      "datas": [
+        "2026-06-12"
+      ],
+      "titulo": "App stateless, nada gravado em disco",
+      "status": "aceito",
+      "tipo": "decisão",
+      "contexto": "Mesmo com o banco no Supabase, as credenciais do WhatsApp (useMultiFileAuthState) e as imagens ainda iam para disco, o que exigia volume persistente no Fly.",
+      "decisao": "Tirar tudo do disco: credenciais do Baileys na tabela wa_auth (adapter usePostgresAuthState, Buffers via BufferJSON), imagens no bucket cardapio/{slug}/. O tenantDir sobrevive só como chave (basename = slug).",
+      "consequencias": [
+        "Sem volume; host efêmero e troca de máquina sem perda.",
+        "Libera múltiplas instâncias no armazenamento, mas o processo ainda guarda estado em memória (cache do cardápio, sessões de conversa, dedup do Stripe, rate limit, sockets). Ver ADR-018.",
+        "Higiene diária apaga chaves session:* de wa_auth sem atualização há 90 dias."
+      ],
+      "fonte": "_reversa_sdd/adrs/003-app-stateless.md"
+    },
+    {
+      "id": "004",
+      "data": "2026-06-12",
+      "datas": [
+        "2026-06-12"
+      ],
+      "titulo": "JWT validado localmente com JWKS",
+      "status": "aceito",
+      "tipo": "decisão",
+      "contexto": "Validar cada request chamando supabase.auth.getUser custa uma ida à rede por chamada, e o painel faz poll de pedidos a cada 6 s.",
+      "decisao": "Validar o JWT do Supabase localmente com o JWKS público (issuer ${SUPABASE_URL}/auth/v1, audience authenticated). Em qualquer erro, cair para getUser (rede). Depois de validar, ler empresas.ativo do banco a cada request.",
+      "consequencias": [
+        "Latência baixa sem perder a suspensão imediata (o ativo não vem do token).",
+        "Revogar sessão só faz efeito na renovação: um access token já emitido vale até expirar (~1 h). Aceitável porque o ativo é relido.",
+        "Access token só em memória no front; refresh em cookie httpOnly."
+      ],
+      "fonte": "_reversa_sdd/adrs/004-jwt-validado-localmente.md"
+    },
+    {
+      "id": "018",
+      "data": "2026-06-15",
+      "datas": [
+        "2026-06-15",
+        "2026-06-18"
+      ],
+      "titulo": "Instância única no Fly.io e deploy manual",
+      "status": "aceito",
+      "tipo": "decisão",
+      "contexto": "O socket do Baileys precisa ficar vivo o tempo todo, e o WhatsApp derruba uma das conexões se duas máquinas abrirem o mesmo número. Vários caches e controles vivem em memória.",
+      "decisao": "Uma VM sempre ligada, sem auto-stop. /health não consulta o banco, para uma queda do Supabase não reciclar o processo em loop. uncaughtException encerra em 200 ms para o Fly subir limpo; unhandledRejection só loga. Deploy por fly deploy manual; o CI só testa.",
+      "consequencias": [
+        "Simples e barato para a base atual.",
+        "Cache do cardápio, sessões de conversa, dedup do webhook, rate limit, janelas anti-repetição e restauração de bots assumem um processo. Escalar exige Redis/pub-sub ou mover estado para o banco.",
+        "auto_start_machines = true no fly.toml permite que surja uma segunda máquina.",
+        "Contradição documentada e resolvida. docs/gotchas.md:100-102 registra que, depois do incidente de host morto de 2026-10-16, o redeploy subiu com 2 máquinas e recomenda manter 2 ou mais. O código inteiro assume 1 processo: com duas máquinas, as duas restauram o mesmo número de WhatsApp (uma cai por connectionReplaced), o cache do cardápio diverge entre elas, o dedup do Stripe e o rate limit contam pela metade. Esta é a \"decisão pendente\" citada no commit de 2026-11-11. Resolvido em 2026-11-29 (Q-01): produção roda 1 máquina. A premissa de instância única vale e a recomendação de 2+ do docs/gotchas.md está desatualizada."
+      ],
+      "fonte": "_reversa_sdd/adrs/018-instancia-unica-no-fly-e-deploy-manual.md"
+    },
+    {
+      "id": "005",
+      "data": "2026-06-17",
+      "datas": [
+        "2026-06-17",
+        "2026-06-18"
+      ],
+      "titulo": "Cardápio web substitui o pedido conversacional",
+      "status": "aceito",
+      "tipo": "decisão",
+      "contexto": "O bot montava o pedido por conversa. Com cardápio grande a conversa ficava longa e o cliente desistia. Uma primeira tentativa de cardápio público (planos \"Bot / Cardápio Digital\") foi revertida em 2026-06-16.",
+      "decisao": "O bot vira porta de entrada: saúda, manda o link /c/:slug e oferece atendente. O cliente monta o carrinho no navegador e envia; o servidor recalcula e grava; o bot confirma pelo telefone informado no checkout. O token HMAC no link (?p=) foi abandonado em 2026-06-18 porque no caso @lid o WhatsApp não expõe o número; o backend ainda aceita links antigos.",
+      "consequencias": [
+        "Cardápio web sem gate de plano: é o canal principal.",
+        "Loja fechada bloqueia o envio; bot offline não perde a venda.",
+        "CARDAPIO_LINK_SECRET virou opcional/legado.",
+        "Qualquer texto livre recebe o link, inclusive perguntas (decisão de produto)."
+      ],
+      "fonte": "_reversa_sdd/adrs/005-cardapio-web-substitui-pedido-conversacional.md"
+    },
+    {
+      "id": "006",
+      "data": "2026-06-17",
+      "datas": [
+        "2026-06-17",
+        "2026-08-20"
+      ],
+      "titulo": "O servidor é a fonte de verdade do preço, do frete e do pagamento",
+      "status": "aceito",
+      "tipo": "decisão",
+      "contexto": "O cardápio web é público e sem login; o PDV roda no navegador do restaurante. Qualquer valor vindo do cliente pode ser forjado.",
+      "decisao": "Preço unitário, opções, variações, subtotal, frete, desconto, troco e forma de pagamento são recalculados no servidor a partir do cardápio e da config gravados. O que o navegador manda é tratado como intenção (ids e quantidades). Limite estourado recusa dizendo o limite, em vez de cortar em silêncio. A forma de pagamento é conferida contra a mesma lista normalizada que a tela mostrou.",
+      "consequencias": [
+        "Fraude de preço não passa pela API pública.",
+        "Mesmo arredondamento a centavos na web e no PDV.",
+        "Algumas regras de contexto (caixa aberto do dia nos tipos sem cobrança do PDV) ficaram só na tela, fora deste princípio (correção pendente nº 6)."
+      ],
+      "fonte": "_reversa_sdd/adrs/006-servidor-e-a-fonte-de-verdade-do-preco.md"
+    },
+    {
+      "id": "007",
+      "data": "2026-06-19",
+      "datas": [
+        "2026-06-19"
+      ],
+      "titulo": "Dois planos com porteiros separados por recurso",
+      "status": "aceito",
+      "tipo": "decisão",
+      "contexto": "A primeira divisão de planos (Bot × Cardápio Digital) foi revertida no mesmo dia. O produto precisava de um plano de entrada barato e de um plano de operação de loja.",
+      "decisao": "Dois planos: Essencial (R$ 79: bot, cardápio web, pedidos, frete fixo) e Completo (R$ 99: + frete por raio/bairro, caixa, PDV, mesas, estoque, fornecedores/financeiro, impressão). Cada recurso tem seu porteiro (temFreteRaio, temCaixa, temPdv, temImpressao), mesmo com regra idêntica, para um recurso mudar de plano sem arrastar os outros. PLANO_INFO é a fonte única de nome e valor (refatoração de 2026-08-24).",
+      "consequencias": [
+        "Plano e preço decididos no servidor; preço desconhecido do Stripe não rebaixa.",
+        "Mesas, estoque e financeiro reaproveitam temPdv em vez de porteiro próprio.",
+        "Downgrade imediato não desliga configurações já gravadas (frete avançado continua cobrando)."
+      ],
+      "fonte": "_reversa_sdd/adrs/007-dois-planos-com-porteiros-por-recurso.md"
+    },
+    {
+      "id": "008",
+      "data": "2026-06-19",
+      "datas": [
+        "2026-06-19"
+      ],
+      "titulo": "Super-admin como usuário do Supabase Auth com allowlist de e-mail",
+      "status": "aceito",
+      "tipo": "decisão",
+      "contexto": "O master era autenticado por env + hash de senha próprio, com tokens guardados em memória.",
+      "decisao": "O master vira usuário comum do Supabase Auth, reconhecido por e-mail igual a plataforma_config.master_email (bootstrap em SUPERADMIN_EMAIL). exigeSuperAdmin valida o JWT e compara o e-mail a cada request. Sem SUPERADMIN_EMAIL, login, refresh e todas as rotas do master respondem 503. Logout do master é global (uma pessoa só; havia 35 sessões abertas).",
+      "consequencias": [
+        "Somem SUPERADMIN_SENHA_HASH e o script de hash.",
+        "Sem MFA e sem trilha de auditoria das ações do master (correção pendente nº 11).",
+        "master_senha_hash sobrou no schema sem uso."
+      ],
+      "fonte": "_reversa_sdd/adrs/008-super-admin-no-supabase-auth.md"
+    },
+    {
+      "id": "010",
+      "data": "2026-06-20",
+      "datas": [
+        "2026-06-20",
+        "2026-09-12"
+      ],
+      "titulo": "Caixa do turno único, vencido por cálculo e fechamento sem pendências",
+      "status": "aceito",
+      "tipo": "decisão",
+      "contexto": "O caixa é a conferência do dinheiro do restaurante. Pedidos a receber de dias anteriores sumiam da conferência quando o fechamento olhava só o turno (OC-2026-0001), e caixas esquecidos abertos misturavam vendas de dias diferentes.",
+      "decisao": "Um caixa aberto por empresa, garantido por índice único parcial. \"Vencido\" é calculado na leitura (dia BR da abertura < hoje). Vencido bloqueia venda Balcão, recebimento de Comanda e abrir/lançar em mesa; permite fechar, receber Entrega/Retirada e encerrar mesas (modo \"só fechar\"). Fechar exige nenhuma mesa ocupada e nenhum pedido a receber de qualquer data. Relatório do fechamento montado no servidor e guardado; veredito CONFERIDO / SOBROU / FALTOU. Movimentos imutáveis; estorno (recebimento errado) e cancelamento (desistência) são movimentos novos pelo líquido por forma.",
+      "consequencias": [
+        "Fim do impasse \"caixa não fecha com mesa aberta / mesa não abre com caixa vencido\".",
+        "Estorno, cancelamento de pago e recebimentos de mesa ainda leem o caixa fora da trava (correção pendente nº 5)."
+      ],
+      "fonte": "_reversa_sdd/adrs/010-regras-do-caixa-do-turno.md"
+    },
+    {
+      "id": "013",
+      "data": "2026-06-25",
+      "datas": [
+        "2026-06-25",
+        "2026-08-10"
+      ],
+      "titulo": "Biblioteca de grupos de opções no lugar de composição e opcionais em texto",
+      "status": "aceito",
+      "tipo": "decisão",
+      "contexto": "Cada item guardava composicao e opcionais em texto (\"Nome | 3,00\"). O mesmo conjunto de acompanhamentos era redigitado em dezenas de itens, sem id estável para ficha técnica.",
+      "decisao": "Grupos reutilizáveis em cardapio.grupos, com dois tipos: composição (sem preço, uma por opção) e complemento (pago, com quantidade). Opção com id estável. O item guarda só vínculos (item.grupos), e a regra do vínculo vence a do grupo. Saída no pedido no formato antigo (composicao, opcionais), para comanda, relatórios e itens_venda não mudarem. Conversão automática e reversível; depois da virada, salvar apaga os campos antigos e não há fallback.",
+      "consequencias": [
+        "Mesma regra no navegador e no servidor (grupos.js dual-mode).",
+        "Id de opção é a âncora da ficha técnica futura.",
+        "O servidor ignora composicao/opcionais enviados pelo cliente (anti-fraude)."
+      ],
+      "fonte": "_reversa_sdd/adrs/013-biblioteca-de-grupos-de-opcoes.md"
+    },
+    {
+      "id": "009",
+      "data": "2026-06-29",
+      "datas": [
+        "2026-06-29"
+      ],
+      "titulo": "Impressão térmica só pelo agente desktop, com fila renderizada no servidor",
+      "status": "aceito",
+      "tipo": "decisão",
+      "contexto": "A impressão nascia no navegador (window.print e Web Serial). Dependia da aba aberta, do navegador certo e do diálogo de impressão; o PDV e as mesas precisavam imprimir sem intervenção.",
+      "decisao": "Um app Electron instalado no Windows da loja imprime tudo em ESC/POS (rede 9100, serial ou USB). Dois canais: delivery (o agente monta o texto com comanda.js) e fila genérica impressao_fila (o servidor monta o texto pronto de PDV, mesas, caixa e reimpressão). Claim atômico com FOR UPDATE SKIP LOCKED e reserva de 30 s; confirmação idempotente. O .exe é servido por proxy da última release do GitHub.",
+      "consequencias": [
+        "Mesmo texto em qualquer agente; reimpressão pelo extrato.",
+        "Confirmação de impresso sem gate de plano (evita loop num tenant rebaixado).",
+        "Fila sem janela de tempo e reserva fixa de 30 s (ver state-machines.md §7)."
+      ],
+      "fonte": "_reversa_sdd/adrs/009-impressao-so-pelo-agente-desktop.md"
+    },
+    {
+      "id": "014",
+      "data": "2026-07-13",
+      "datas": [
+        "2026-07-13",
+        "2026-07-13"
+      ],
+      "titulo": "Remoção do fiado (venda a prazo) para amadurecer a ideia",
+      "status": "aceito (substituição em andamento)",
+      "tipo": "remoção",
+      "contexto": "Entre 2026-07-10 e 2026-07-13 foi construído o fiado completo: cadastro de clientes PF/PJ com limite de crédito, venda \"A Prazo\" no PDV e na mesa, contas a receber, baixa parcial e convênios de vencimento. A feature mexia em caixa, relatório e estorno ao mesmo tempo.",
+      "decisao": "Remover o fiado e o CRUD de clientes do painel, preservando o reconhecimento do cliente pelo bot, o pedido.cliente e a exportação/retenção LGPD. O schema foi dropado depois, com backup.",
+      "consequencias": [
+        "Caixa e relatório voltaram a ter só vendas pagas e a receber.",
+        "A ideia voltou como \"Clientes + Contas a Receber\" (docs/sprintx/features/clientes-contas-receber/). A migração 20261128120000_clientes_cadastro_painel (não versionada) recria colunas de cadastro; o código ainda não a lê (correção pendente nº 1)."
+      ],
+      "fonte": "_reversa_sdd/adrs/014-remocao-do-fiado.md"
+    },
+    {
+      "id": "016",
+      "data": "2026-07-16",
+      "datas": [
+        "2026-07-16"
+      ],
+      "titulo": "RLS ligado sem policy (deny-all) e backend com conexão privilegiada",
+      "status": "aceito",
+      "tipo": "decisão",
+      "contexto": "O Supabase concede grants a anon e authenticated por padrão e expõe as tabelas pela API REST. O Advisor acusava \"RLS Disabled in Public\". O app nunca usa a API REST do Supabase para dados: tudo passa pelo backend.",
+      "decisao": "Toda tabela do schema público liga RLS sem policy e revoga todos os grants de anon e authenticated. O backend acessa pela DATABASE_URL privilegiada, que ignora RLS, e isola tenants filtrando empresa_id resolvido do token em toda query.",
+      "consequencias": [
+        "Nenhum caminho de leitura direta pelo navegador; policy só abriria uma porta hoje fechada.",
+        "Tabelas com FK composta (empresa_id, id) (financeiro, fornecedores) reforçam o isolamento no próprio banco.",
+        "O isolamento depende de toda query lembrar o empresa_id; não há rede de segurança no banco para um esquecimento no código."
+      ],
+      "fonte": "_reversa_sdd/adrs/016-rls-deny-all-com-conexao-privilegiada.md"
+    },
+    {
+      "id": "012",
+      "data": "2026-08-13",
+      "datas": [
+        "2026-08-13",
+        "2026-08-14"
+      ],
+      "titulo": "Saldo de estoque no jsonb do cardápio, com trilha relacional na mesma transação",
+      "status": "aceito",
+      "tipo": "decisão",
+      "contexto": "O cardápio já vivia como jsonb na linha da empresa, com cache em memória. O estoque precisava nascer sem reescrever o modelo, e as primeiras versões perdiam venda quando o dono salvava o cardápio aberto antes da venda.",
+      "decisao": "O saldo fica no próprio item (item.estoque, variacoes[].estoque). Ausente = ilimitado; 0 = esgotado. Toda escrita de saldo trava a linha da empresa (FOR UPDATE), lê a versão fresca do banco e grava estoque_movimentos na mesma transação. A trilha não é fonte de verdade do saldo. O mesmo lock serializa o número do pedido (MAX(numero)+1). Salvar o cardápio inteiro preserva o saldo do banco em todo item que o dono não editou (preservarSaldos + marca _estoqueEditado). O movimento de venda é amarrado ao pedido pela chave primária do movimento.",
+      "consequencias": [
+        "Venda concorrente nunca é desfeita; saldo nunca fica negativo.",
+        "Cada venda reescreve o cardápio inteiro sob a trava: serializa as vendas do restaurante e encosta no teto de 512 KB.",
+        "estoque_movimentos.pedido_id sem FK: juntar contas de mesa apaga pedidos e deixa o movimento órfão.",
+        "Retenção da trilha em 12 meses contradiz a decisão de cinco anos (correção pendente nº 13)."
+      ],
+      "fonte": "_reversa_sdd/adrs/012-estoque-no-jsonb-com-trilha-relacional.md"
+    },
+    {
+      "id": "011",
+      "data": "2026-08-22",
+      "datas": [
+        "2026-08-22"
+      ],
+      "titulo": "Conta compartilhada pela loja e rate limit pelo IP real",
+      "status": "aceito",
+      "tipo": "incidente",
+      "contexto": "Incidente de 2026-08-22: um restaurante ficou sem conseguir entrar. (1) O logout passara a usar signOut(..., \"global\"), e a conta do restaurante é usada ao mesmo tempo no PDV, no celular e no tablet: um \"Sair\" derrubava todos. (2) Atrás do proxy do Fly, req.ip caía no IP interno, e a plataforma inteira dividia o mesmo balde de 10 logins por 15 min.",
+      "decisao": "Logout do restaurante é \"local\". Derrubar todas as sessões só no reset de senha; troca de credencial derruba as outras. Todo limitador passa por limitador(), com chave Fly-Client-IP (reserva req.ip), normalizada por ipKeyGenerator.",
+      "consequencias": [
+        "Logout global só no master (uma pessoa).",
+        "Rate limit em memória: reinício zera os contadores; com duas instâncias cada uma conta sozinha.",
+        "Redes com NAT (praça de alimentação) ainda dividem o limite público de 60 por 15 min."
+      ],
+      "fonte": "_reversa_sdd/adrs/011-sessao-compartilhada-e-rate-limit-por-ip-real.md"
+    },
+    {
+      "id": "017",
+      "data": "2026-09-16",
+      "datas": [
+        "2026-09-16"
+      ],
+      "titulo": "Financeiro separado do caixa do PDV, com razão imutável",
+      "status": "aceito (sem tela)",
+      "tipo": "decisão",
+      "contexto": "O programa de estoque e custos precisa pagar fornecedores e controlar contas (banco, caixinha), o que é outro dinheiro, diferente da gaveta do turno.",
+      "decisao": "Tabelas próprias (contas_financeiras, financeiro_movimentos), separadas de caixas (D-16). Saldo em coluna, atualizado na mesma transação do movimento, com a conta travada (FOR UPDATE). Razão imutável: valor e saldo nunca são editados; correção é estorno de sinal oposto (D-17). Saldo inicial entra como implantacao. Transferência é débito + crédito na mesma transação, travando contas em ordem crescente de id. Conciliação manual mexe só em metadado (D-18).",
+      "consequencias": [
+        "Auditável linha a linha, sem SUM na leitura.",
+        "Estorno duplicado concorrente e tipo de movimento livre na API avulsa (correção pendente nº 9), a fechar antes da tela."
+      ],
+      "fonte": "_reversa_sdd/adrs/017-financeiro-separado-com-razao-imutavel.md"
+    },
+    {
+      "id": "015",
+      "data": "2026-11-20",
+      "datas": [
+        "2026-11-20",
+        "2026-11-21"
+      ],
+      "titulo": "Remoção da Gestão de Equipe e dos relatórios via Telegram",
+      "status": "aceito",
+      "tipo": "remoção",
+      "contexto": "Funcionários com cargos e permissões, acesso rápido por usuário e senha, Atividades, e avisos de fechamento de caixa, estoque e cancelamento pelo Telegram. Em produção, as tabelas de equipe estavam vazias e só o tenant interno de teste tinha vínculo com o Telegram. Três correções de escalonamento de privilégio na delegação de perfil (2026-11-11) mostraram o custo de manter a área.",
+      "decisao": "Remover código, telas, testes e tabelas das duas features. Preservar auditoria-operacional.js (usado por fornecedores e financeiro) e o middleware exigePermissao com as chaves de permissão nas rotas.",
+      "consequencias": [
+        "O único ator do restaurante é o dono, com [\"*\"].",
+        "As 19 chaves de permissão e o valor funcionario em ator_tipo ficam como código latente (ver permissions.md).",
+        "docs/estoque-e-custos/00-DECISOES.md (D-14/D-29) e a sprint 07 citavam reaproveitar a infra do Telegram: pendência aberta no próprio commit."
+      ],
+      "fonte": "_reversa_sdd/adrs/015-remocao-de-equipe-e-telegram.md"
+    }
+  ]
+}

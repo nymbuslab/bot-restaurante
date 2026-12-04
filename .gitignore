@@ -40,3 +40,7 @@ skill-observations/
 # indice derivado do memox: reconstruivel, nao versionado
 .expx/memoria/
 .expx/estado.json
+
+# Reversa
+.reversa/config.user.toml
+_reversa_sdd/

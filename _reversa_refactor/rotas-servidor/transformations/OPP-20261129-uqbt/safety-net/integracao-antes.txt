@@ -1,0 +1,1229 @@
+
+> bot-restaurante@2.0.0 test:integracao
+> node scripts/test-integracao.js
+
+Rodando 17 arquivo(s) de integração contra o banco do .env.test.
+
+✖ o simulador saúda, manda o link limpo do cardápio e volta ao menu (212.2304ms)
+✖ o simulador entra e sai do modo atendente sem o bot responder no meio (0.5942ms)
+✖ comprovantes do caixa respeitam configuracao por tipo (192.46ms)
+✖ fixture cria os tres tipos de movimento com comprovante (0.5687ms)
+✖ le movimento guardado com operador, pedido e hora original (0.1063ms)
+✖ le cancelamento reagrupado por qualquer movimento irmao (0.0473ms)
+✖ rota reimprime comprovante ignorando toggle desligado (0.0411ms)
+✖ rota de reimpressao barra tipo, plano e outra empresa (0.0339ms)
+✖ rota limita rajada por movimento, nao por rota (0.0299ms)
+✖ sem turno aberto, o caixa responde vazio (183.7641ms)
+✖ abrir o caixa registra o fundo de troco (0.5331ms)
+✖ não abre um segundo caixa por cima do primeiro (0.0906ms)
+✖ a trava: não fecha o caixa com pedido a receber (0.0426ms)
+✖ receber com forma que a loja não oferece é recusado (0.04ms)
+✖ receber em dinheiro lança o movimento e zera o a receber (0.0325ms)
+✖ estornar devolve o pedido para a receber (0.0325ms)
+✖ sangria sai do caixa como movimento próprio (0.042ms)
+✖ cancelar pedido pago deduz do caixa e aparece como cancelamento (0.049ms)
+✖ com tudo recebido, o caixa fecha e devolve o relatório (0.0835ms)
+✖ pedido antigo a receber também bloqueia o fechamento do caixa (0.0401ms)
+✖ o caixa é do Plano Completo: quem está no Essencial não entra (0.0332ms)
+✖ dois tenants reusam o MESMO id local de produto sem colisão e sem cruzar alvos (206.012ms)
+✖ produto com variações cria SOMENTE alvos de variação (nenhum alvo de produto) (0.5564ms)
+✖ salvar cardápio sincroniza o registro-ponte sem alterar o JSONB devolvido (0.0917ms)
+✖ excluir o produto do cardápio NÃO apaga o histórico do alvo (só aditivo) (0.0348ms)
+✖ T-02.01: lista traz todas as comandas abertas, mais antiga primeiro, sem filtro de data (207.7876ms)
+✖ T-02.01: lista devolve o estado operacional do caixa e as permissões por ação (0.5699ms)
+✖ T-02.01: detalhe traz itens e total da comanda certa (0.1236ms)
+✖ T-02.01: detalhe de id inexistente responde 404 (0.0413ms)
+✖ T-02.01: comanda recebida sai da lista e do detalhe (histórico fica em Pedidos) (0.039ms)
+✖ T-02.02: acrescentar rodada pela rota de Comanda soma itens, total e estoque (0.0321ms)
+✖ T-02.02: rodada nova enfileira só a via de cozinha dos itens acrescentados (0.0313ms)
+✖ T-02.02: caixa fechado recusa acrescentar sem tocar a comanda (0.0418ms)
+✖ T-02.02: caixa vencido recusa acrescentar com o marcador próprio (0.05ms)
+✖ T-02.03: pré-conta enfileira só a via da pré-conta, mesmo com o caixa vencido (0.0597ms)
+✖ T-02.03: pré-conta de comanda recebida responde 404 (0.0334ms)
+✖ T-02.01: empresa sem Plano Completo recebe 403 na lista (gate do plano) (0.0305ms)
+✖ PDV avulso: venda de item de cozinha com observação enfileira via com 'Obs:' (187.4467ms)
+✖ Mesa: lançar item de cozinha com observação enfileira via com 'Obs:' (0.6928ms)
+✔ recusa destino sem a marca de banco de teste antes da primeira query (0.9203ms)
+✖ cria dois tenants isolados e remove somente as fixtures criadas (1109.1748ms)
+✖ os builders alimentam dois tenants sem reutilizar identificadores (3061.5382ms)
+✖ 200 com movimentos para tenant com Plano Completo e permissão estoque.ver (3062.4241ms)
+✖ 403 sem o plano (exigePdv) — dono de tenant Plano Essencial (0.6002ms)
+✖ filtro tipos=entrada,perda devolve só os movimentos desses tipos, no formato { movimentos } (0.1096ms)
+✖ implantação e movimento atualizam saldo e razão no MESMO commit (196.87ms)
+✖ isolamento: contas de um tenant não aparecem para o outro (0.5502ms)
+✖ conta arquivada MANTÉM o extrato e RECUSA novo movimento (0.0996ms)
+✖ saldo da conta equivale ao saldo inicial mais todos os movimentos confirmados (0.036ms)
+✖ movimento com valor zero é rejeitado (VALOR_INVALIDO) (0.0525ms)
+✖ transferir 100 reduz a origem em 100, aumenta o destino em 100 e compartilha um vínculo (182.5742ms)
+✖ falha no crédito (conta destino arquivada) reverte também o débito — nenhuma conta fica parcialmente atualizada (0.7339ms)
+✖ transferir para a mesma conta é recusado (400) (0.0881ms)
+✖ estorno registra ator, aponta para o movimento original e não edita a linha original (0.0401ms)
+✖ estornar o mesmo movimento duas vezes é recusado (409) (0.0385ms)
+✖ conciliação marca o movimento sem alterar valor nem saldo_depois (0.0313ms)
+✖ 403 sem o plano (exigePdv) — dono de tenant Plano Essencial (0.0318ms)
+✖ função transferir (chamada direta) também reverte em falha — nenhuma conta parcialmente atualizada (0.0407ms)
+✖ POST /api/fornecedores cria com só o nome, preservando o rascunho recebido (189.276ms)
+✖ POST /api/fornecedores sem nome devolve 400 (0.5471ms)
+✖ CNPJ é único por tenant: segundo fornecedor com o mesmo documento devolve 409 (0.0838ms)
+✖ o MESMO documento pode ser usado em tenants DIFERENTES (isolamento) (0.0378ms)
+✖ GET /api/fornecedores/:id 404 para fornecedor inexistente (0.0425ms)
+✖ PUT /api/fornecedores/:id atualiza e POST .../arquivar arquiva (some da listagem padrão) (0.0352ms)
+✖ código interno e GTIN são únicos por tenant (PUT /api/catalogo/identificadores) (0.0283ms)
+✖ identificadores em produto não sincronizado devolve 404 (ALVO_NAO_ENCONTRADO) (0.0356ms)
+✖ vincular fornecedor a um alvo de OUTRO tenant é recusado pela FK composta (404, não vaza) (0.0444ms)
+✖ criar fornecedor inline, vincular ao alvo e depois ver o vínculo sugerido (0.087ms)
+✖ 403 sem o plano (exigePdv) — dono de tenant Plano Essencial (0.0313ms)
+✖ cada token enxerga a própria empresa, e só ela (200.3718ms)
+✖ o cardápio de uma empresa não aparece para a outra (0.7173ms)
+✖ a lista de pedidos não mistura empresas (0.1434ms)
+✖ sem token, nenhuma rota privada responde (0.061ms)
+✖ token inventado é recusado (0.0791ms)
+✖ criar mesas em lote (184.1745ms)
+✖ não lança pedido em mesa que não foi aberta (0.5231ms)
+✖ abrir a mesa registra o número de pessoas (0.0926ms)
+✖ lançar itens soma na conta da mesa (0.037ms)
+✖ o caixa não fecha com mesa aberta (0.0408ms)
+✖ não paga a mesa sem pedir a conta antes (0.0327ms)
+✖ pagamento parcial impede cancelar item ou mesa sem ajustar o caixa (0.0278ms)
+✖ pedir a conta, pagar, e a mesa volta a ficar livre (0.0276ms)
+✖ com a mesa fechada, o caixa fecha (0.0429ms)
+✖ as mesas de uma empresa não aparecem para a outra (0.0594ms)
+✖ Mesas é do Plano Completo: quem está no Essencial não entra (0.0475ms)
+✖ sem caixa aberto, a venda de balcão é recusada (187.7872ms)
+✖ nada foi vendido, então o estoque não se mexeu (0.6597ms)
+✖ venda de balcão nasce recebida e lança movimento no caixa (0.116ms)
+✖ a venda de balcão baixou o estoque (0.0417ms)
+✖ venda acima do estoque é recusada, e o saldo fica intacto (0.0431ms)
+✖ Retirada nasce a receber e não toca o caixa (0.0279ms)
+✖ os pedidos do PDV são marcados com origem pdv (0.03ms)
+✖ o PDV é do Plano Completo: quem está no Essencial não entra (0.0302ms)
+✖ o cardápio público serve o item cadastrado (187.351ms)
+✖ um pedido honesto é aceito e gravado pelo preço do cardápio (0.5584ms)
+✖ preço adulterado pelo cliente é ignorado (0.1061ms)
+✖ item que não existe no cardápio é recusado (0.053ms)
+✖ carrinho vazio é recusado (0.0436ms)
+✖ forma de pagamento fora da lista da loja é recusada (0.0339ms)
+✖ fixture: empresa Plano Completo com 2 itens e caixa aberto (199.0186ms)
+✖ T-02.01: venda Comanda nasce a receber e origem pdv (0.7035ms)
+✖ T-02.01: Comanda não gera movimento de caixa (0.1165ms)
+✖ T-02.01: fila de impressão tem via de cozinha mas nenhum cupom (0.0377ms)
+✖ T-02.01: estoque do item de cozinha foi baixado (0.0464ms)
+✖ T-02.02: acrescentarItens soma itens e total num pedido a receber (0.0554ms)
+✖ T-02.02: acrescentarItens lança erro num pedido já recebido (0.0271ms)
+✖ T-02.03: adicionar item a pedido a receber via rota (0.055ms)
+✖ T-02.03: estoque do item acrescentado baixou na mesma quantidade (0.0499ms)
+✖ T-02.03: estoque insuficiente responde 409 e não altera pedido nem estoque (0.0591ms)
+✖ T-04.02: Receber com pagamento exato fecha a Comanda (recebidoEm + movimento no caixa) (0.0245ms)
+✖ T-04.02: pagamento divergente do total responde 400 (mesma mensagem de Entrega/Retirada) (0.0205ms)
+✖ T-04.03: abrir, acrescentar 2x, cancelar item e receber fecha com total certo (0.0167ms)
+✖ checkout próprio cria assinatura de teste e webhook assinado reaplica o estado (181.2986ms)
+ℹ tests 113
+ℹ suites 0
+ℹ pass 1
+ℹ fail 112
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7706.3867
+
+✖ failing tests:
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\bot.test.js:47:1
+✖ o simulador saúda, manda o link limpo do cardápio e volta ao menu (212.2304ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\bot.test.js:25:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\bot.test.js:65:1
+✖ o simulador entra e sai do modo atendente sem o bot responder no meio (0.5942ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\bot.test.js:25:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa-comprovantes.test.js:63:1
+✖ comprovantes do caixa respeitam configuracao por tipo (192.46ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa-comprovantes.test.js:18:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa-comprovantes.test.js:115:1
+✖ fixture cria os tres tipos de movimento com comprovante (0.5687ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa-comprovantes.test.js:18:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa-comprovantes.test.js:134:1
+✖ le movimento guardado com operador, pedido e hora original (0.1063ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa-comprovantes.test.js:18:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa-comprovantes.test.js:159:1
+✖ le cancelamento reagrupado por qualquer movimento irmao (0.0473ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa-comprovantes.test.js:18:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa-comprovantes.test.js:199:1
+✖ rota reimprime comprovante ignorando toggle desligado (0.0411ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa-comprovantes.test.js:18:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa-comprovantes.test.js:236:1
+✖ rota de reimpressao barra tipo, plano e outra empresa (0.0339ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa-comprovantes.test.js:18:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa-comprovantes.test.js:273:1
+✖ rota limita rajada por movimento, nao por rota (0.0299ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa-comprovantes.test.js:18:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:72:1
+✖ sem turno aberto, o caixa responde vazio (183.7641ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:32:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:77:1
+✖ abrir o caixa registra o fundo de troco (0.5331ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:32:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:87:1
+✖ não abre um segundo caixa por cima do primeiro (0.0906ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:32:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:93:1
+✖ a trava: não fecha o caixa com pedido a receber (0.0426ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:32:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:108:1
+✖ receber com forma que a loja não oferece é recusado (0.04ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:32:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:118:1
+✖ receber em dinheiro lança o movimento e zera o a receber (0.0325ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:32:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:137:1
+✖ estornar devolve o pedido para a receber (0.0325ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:32:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:151:1
+✖ sangria sai do caixa como movimento próprio (0.042ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:32:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:164:1
+✖ cancelar pedido pago deduz do caixa e aparece como cancelamento (0.049ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:32:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:186:1
+✖ com tudo recebido, o caixa fecha e devolve o relatório (0.0835ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:32:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:212:1
+✖ pedido antigo a receber também bloqueia o fechamento do caixa (0.0401ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:32:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:230:1
+✖ o caixa é do Plano Completo: quem está no Essencial não entra (0.0332ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\caixa.test.js:32:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\catalogo-alvos.test.js:36:1
+✖ dois tenants reusam o MESMO id local de produto sem colisão e sem cruzar alvos (206.012ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\catalogo-alvos.test.js:26:11)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\catalogo-alvos.test.js:63:1
+✖ produto com variações cria SOMENTE alvos de variação (nenhum alvo de produto) (0.5564ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\catalogo-alvos.test.js:26:11)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\catalogo-alvos.test.js:87:1
+✖ salvar cardápio sincroniza o registro-ponte sem alterar o JSONB devolvido (0.0917ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\catalogo-alvos.test.js:26:11)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\catalogo-alvos.test.js:110:1
+✖ excluir o produto do cardápio NÃO apaga o histórico do alvo (só aditivo) (0.0348ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\catalogo-alvos.test.js:26:11)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:92:1
+✖ T-02.01: lista traz todas as comandas abertas, mais antiga primeiro, sem filtro de data (207.7876ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:57:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:109:1
+✖ T-02.01: lista devolve o estado operacional do caixa e as permissões por ação (0.5699ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:57:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:120:1
+✖ T-02.01: detalhe traz itens e total da comanda certa (0.1236ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:57:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:129:1
+✖ T-02.01: detalhe de id inexistente responde 404 (0.0413ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:57:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:135:1
+✖ T-02.01: comanda recebida sai da lista e do detalhe (histórico fica em Pedidos) (0.039ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:57:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:154:1
+✖ T-02.02: acrescentar rodada pela rota de Comanda soma itens, total e estoque (0.0321ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:57:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:176:1
+✖ T-02.02: rodada nova enfileira só a via de cozinha dos itens acrescentados (0.0313ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:57:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:192:1
+✖ T-02.02: caixa fechado recusa acrescentar sem tocar a comanda (0.0418ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:57:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:210:1
+✖ T-02.02: caixa vencido recusa acrescentar com o marcador próprio (0.05ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:57:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:225:1
+✖ T-02.03: pré-conta enfileira só a via da pré-conta, mesmo com o caixa vencido (0.0597ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:57:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:249:1
+✖ T-02.03: pré-conta de comanda recebida responde 404 (0.0334ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:57:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:254:1
+✖ T-02.01: empresa sem Plano Completo recebe 403 na lista (gate do plano) (0.0305ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\comandas-abertas.test.js:57:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\cozinha-observacao.test.js:61:1
+✖ PDV avulso: venda de item de cozinha com observação enfileira via com 'Obs:' (187.4467ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\cozinha-observacao.test.js:27:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\cozinha-observacao.test.js:82:1
+✖ Mesa: lançar item de cozinha com observação enfileira via com 'Obs:' (0.6928ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\cozinha-observacao.test.js:27:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\estoque-custos-harness.test.js:31:1
+✖ cria dois tenants isolados e remove somente as fixtures criadas (1109.1748ms)
+  error: (ENOTFOUND) tenant/user postgres.yidywpgdxjepudbmofmx not found
+      at D:\projetos\bot-restaurante\bot-restaurante\node_modules\pg-pool\index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarParDeTenants (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\estoque-custos.js:27:33)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\estoque-custos-harness.test.js:32:33)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    length: 84,
+    severity: 'FATAL',
+    code: 'XX000',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: undefined,
+    line: undefined,
+    routine: undefined
+  }
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\estoque-custos-harness.test.js:42:1
+✖ os builders alimentam dois tenants sem reutilizar identificadores (3061.5382ms)
+  error: (ENOTFOUND) tenant/user postgres.yidywpgdxjepudbmofmx not found
+      at D:\projetos\bot-restaurante\bot-restaurante\node_modules\pg-pool\index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarParDeTenants (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\estoque-custos.js:27:33)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\estoque-custos-harness.test.js:43:33)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    length: 84,
+    severity: 'FATAL',
+    code: 'XX000',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: undefined,
+    line: undefined,
+    routine: undefined
+  }
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\estoque-extrato-geral.test.js:36:1
+✖ 200 com movimentos para tenant com Plano Completo e permissão estoque.ver (3062.4241ms)
+  error: (ENOTFOUND) tenant/user postgres.yidywpgdxjepudbmofmx not found
+      at D:\projetos\bot-restaurante\bot-restaurante\node_modules\pg-pool\index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarParDeTenants (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\estoque-custos.js:27:33)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\estoque-extrato-geral.test.js:16:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7) {
+    length: 84,
+    severity: 'FATAL',
+    code: 'XX000',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: undefined,
+    line: undefined,
+    routine: undefined
+  }
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\estoque-extrato-geral.test.js:45:1
+✖ 403 sem o plano (exigePdv) — dono de tenant Plano Essencial (0.6002ms)
+  error: (ENOTFOUND) tenant/user postgres.yidywpgdxjepudbmofmx not found
+      at D:\projetos\bot-restaurante\bot-restaurante\node_modules\pg-pool\index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarParDeTenants (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\estoque-custos.js:27:33)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\estoque-extrato-geral.test.js:16:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7) {
+    length: 84,
+    severity: 'FATAL',
+    code: 'XX000',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: undefined,
+    line: undefined,
+    routine: undefined
+  }
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\estoque-extrato-geral.test.js:50:1
+✖ filtro tipos=entrada,perda devolve só os movimentos desses tipos, no formato { movimentos } (0.1096ms)
+  error: (ENOTFOUND) tenant/user postgres.yidywpgdxjepudbmofmx not found
+      at D:\projetos\bot-restaurante\bot-restaurante\node_modules\pg-pool\index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarParDeTenants (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\estoque-custos.js:27:33)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\estoque-extrato-geral.test.js:16:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7) {
+    length: 84,
+    severity: 'FATAL',
+    code: 'XX000',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: undefined,
+    line: undefined,
+    routine: undefined
+  }
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro-contas.test.js:30:1
+✖ implantação e movimento atualizam saldo e razão no MESMO commit (196.87ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro-contas.test.js:22:11)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro-contas.test.js:47:1
+✖ isolamento: contas de um tenant não aparecem para o outro (0.5502ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro-contas.test.js:22:11)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro-contas.test.js:59:1
+✖ conta arquivada MANTÉM o extrato e RECUSA novo movimento (0.0996ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro-contas.test.js:22:11)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro-contas.test.js:76:1
+✖ saldo da conta equivale ao saldo inicial mais todos os movimentos confirmados (0.036ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro-contas.test.js:22:11)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro-contas.test.js:89:1
+✖ movimento com valor zero é rejeitado (VALOR_INVALIDO) (0.0525ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro-contas.test.js:22:11)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro.test.js:35:1
+✖ transferir 100 reduz a origem em 100, aumenta o destino em 100 e compartilha um vínculo (182.5742ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro.test.js:21:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro.test.js:54:1
+✖ falha no crédito (conta destino arquivada) reverte também o débito — nenhuma conta fica parcialmente atualizada (0.7339ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro.test.js:21:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro.test.js:73:1
+✖ transferir para a mesma conta é recusado (400) (0.0881ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro.test.js:21:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro.test.js:81:1
+✖ estorno registra ator, aponta para o movimento original e não edita a linha original (0.0401ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro.test.js:21:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro.test.js:105:1
+✖ estornar o mesmo movimento duas vezes é recusado (409) (0.0385ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro.test.js:21:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro.test.js:118:1
+✖ conciliação marca o movimento sem alterar valor nem saldo_depois (0.0313ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro.test.js:21:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro.test.js:137:1
+✖ 403 sem o plano (exigePdv) — dono de tenant Plano Essencial (0.0318ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro.test.js:21:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro.test.js:143:1
+✖ função transferir (chamada direta) também reverte em falha — nenhuma conta parcialmente atualizada (0.0407ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\financeiro.test.js:21:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:41:1
+✖ POST /api/fornecedores cria com só o nome, preservando o rascunho recebido (189.276ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:22:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:50:1
+✖ POST /api/fornecedores sem nome devolve 400 (0.5471ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:22:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:55:1
+✖ CNPJ é único por tenant: segundo fornecedor com o mesmo documento devolve 409 (0.0838ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:22:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:66:1
+✖ o MESMO documento pode ser usado em tenants DIFERENTES (isolamento) (0.0378ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:22:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:77:1
+✖ GET /api/fornecedores/:id 404 para fornecedor inexistente (0.0425ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:22:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:82:1
+✖ PUT /api/fornecedores/:id atualiza e POST .../arquivar arquiva (some da listagem padrão) (0.0352ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:22:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:103:1
+✖ código interno e GTIN são únicos por tenant (PUT /api/catalogo/identificadores) (0.0283ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:22:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:136:1
+✖ identificadores em produto não sincronizado devolve 404 (ALVO_NAO_ENCONTRADO) (0.0356ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:22:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:144:1
+✖ vincular fornecedor a um alvo de OUTRO tenant é recusado pela FK composta (404, não vaza) (0.0444ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:22:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:158:1
+✖ criar fornecedor inline, vincular ao alvo e depois ver o vínculo sugerido (0.087ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:22:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:177:1
+✖ 403 sem o plano (exigePdv) — dono de tenant Plano Essencial (0.0313ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\fornecedores.test.js:22:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\isolamento.test.js:38:1
+✖ cada token enxerga a própria empresa, e só ela (200.3718ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\isolamento.test.js:27:7)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\isolamento.test.js:46:1
+✖ o cardápio de uma empresa não aparece para a outra (0.7173ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\isolamento.test.js:27:7)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\isolamento.test.js:61:1
+✖ a lista de pedidos não mistura empresas (0.1434ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\isolamento.test.js:27:7)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\isolamento.test.js:71:1
+✖ sem token, nenhuma rota privada responde (0.061ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\isolamento.test.js:27:7)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\isolamento.test.js:78:1
+✖ token inventado é recusado (0.0791ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\isolamento.test.js:27:7)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:60:1
+✖ criar mesas em lote (184.1745ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:34:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:75:1
+✖ não lança pedido em mesa que não foi aberta (0.5231ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:34:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:84:1
+✖ abrir a mesa registra o número de pessoas (0.0926ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:34:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:94:1
+✖ lançar itens soma na conta da mesa (0.037ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:34:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:106:1
+✖ o caixa não fecha com mesa aberta (0.0408ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:34:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:115:1
+✖ não paga a mesa sem pedir a conta antes (0.0327ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:34:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:123:1
+✖ pagamento parcial impede cancelar item ou mesa sem ajustar o caixa (0.0278ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:34:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:167:1
+✖ pedir a conta, pagar, e a mesa volta a ficar livre (0.0276ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:34:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:186:1
+✖ com a mesa fechada, o caixa fecha (0.0429ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:34:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:191:1
+✖ as mesas de uma empresa não aparecem para a outra (0.0594ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:34:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:196:1
+✖ Mesas é do Plano Completo: quem está no Essencial não entra (0.0475ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\mesas.test.js:34:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pdv.test.js:91:1
+✖ sem caixa aberto, a venda de balcão é recusada (187.7872ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pdv.test.js:35:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pdv.test.js:97:1
+✖ nada foi vendido, então o estoque não se mexeu (0.6597ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pdv.test.js:35:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pdv.test.js:101:1
+✖ venda de balcão nasce recebida e lança movimento no caixa (0.116ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pdv.test.js:35:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pdv.test.js:115:1
+✖ a venda de balcão baixou o estoque (0.0417ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pdv.test.js:35:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pdv.test.js:123:1
+✖ venda acima do estoque é recusada, e o saldo fica intacto (0.0431ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pdv.test.js:35:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pdv.test.js:130:1
+✖ Retirada nasce a receber e não toca o caixa (0.0279ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pdv.test.js:35:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pdv.test.js:154:1
+✖ os pedidos do PDV são marcados com origem pdv (0.03ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pdv.test.js:35:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pdv.test.js:163:1
+✖ o PDV é do Plano Completo: quem está no Essencial não entra (0.0302ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pdv.test.js:35:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedido-web.test.js:68:1
+✖ o cardápio público serve o item cadastrado (187.351ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedido-web.test.js:28:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedido-web.test.js:74:1
+✖ um pedido honesto é aceito e gravado pelo preço do cardápio (0.5584ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedido-web.test.js:28:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedido-web.test.js:84:1
+✖ preço adulterado pelo cliente é ignorado (0.1061ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedido-web.test.js:28:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedido-web.test.js:94:1
+✖ item que não existe no cardápio é recusado (0.053ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedido-web.test.js:28:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedido-web.test.js:103:1
+✖ carrinho vazio é recusado (0.0436ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedido-web.test.js:28:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedido-web.test.js:108:1
+✖ forma de pagamento fora da lista da loja é recusada (0.0339ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedido-web.test.js:28:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:66:1
+✖ fixture: empresa Plano Completo com 2 itens e caixa aberto (199.0186ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:30:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:89:1
+✖ T-02.01: venda Comanda nasce a receber e origem pdv (0.7035ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:30:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:108:1
+✖ T-02.01: Comanda não gera movimento de caixa (0.1165ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:30:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:116:1
+✖ T-02.01: fila de impressão tem via de cozinha mas nenhum cupom (0.0377ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:30:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:131:1
+✖ T-02.01: estoque do item de cozinha foi baixado (0.0464ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:30:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:140:1
+✖ T-02.02: acrescentarItens soma itens e total num pedido a receber (0.0554ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:30:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:166:1
+✖ T-02.02: acrescentarItens lança erro num pedido já recebido (0.0271ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:30:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:200:1
+✖ T-02.03: adicionar item a pedido a receber via rota (0.055ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:30:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:227:1
+✖ T-02.03: estoque do item acrescentado baixou na mesma quantidade (0.0499ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:30:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:234:1
+✖ T-02.03: estoque insuficiente responde 409 e não altera pedido nem estoque (0.0591ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:30:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:260:1
+✖ T-04.02: Receber com pagamento exato fecha a Comanda (recebidoEm + movimento no caixa) (0.0245ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:30:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:291:1
+✖ T-04.02: pagamento divergente do total responde 400 (mesma mensagem de Entrega/Retirada) (0.0205ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:30:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:316:1
+✖ T-04.03: abrir, acrescentar 2x, cancelar item e receber fecha com total certo (0.0167ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\pedidos-comanda.test.js:30:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)
+
+test at D:\projetos\bot-restaurante\bot-restaurante\test\integracao\stripe.test.js:104:1
+✖ checkout próprio cria assinatura de teste e webhook assinado reaplica o estado (181.2986ms)
+  Error: {}
+      at Object.cadastrar (D:\projetos\bot-restaurante\bot-restaurante\src\empresas.js:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.criarEmpresa (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\ajuda\tenant.js:33:26)
+      at async TestContext.<anonymous> (D:\projetos\bot-restaurante\bot-restaurante\test\integracao\stripe.test.js:34:10)
+      at async TestHook.run (node:internal/test_runner/test:1409:7)

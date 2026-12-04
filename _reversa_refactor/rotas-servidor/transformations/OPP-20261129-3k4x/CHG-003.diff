@@ -1,0 +1,167 @@
+diff --git a/src/servidor.js b/src/servidor.js
+index 371c28c..2254984 100644
+--- a/src/servidor.js
++++ b/src/servidor.js
+@@ -42,6 +42,7 @@ const texto = require("../public/texto");     // dual-mode Node/browser (padroni
+ const variacoesMod = require("../public/variacoes"); // normalizarVariacoes (dual-mode)
+ const gruposMod = require("../public/grupos");       // normalizarBiblioteca/resolverGrupos (dual-mode)
+ const pdv = require("./pdv");
++const lancamento = require("./lancamento"); // fluxo comum de rodada com baixa de estoque
+ const dashboardCalc = require("./dashboard-calc");
+ const mesas = require("./mesas");       // lógica pura (total/split/falta)
+ const mesasDb = require("./mesas-db");  // CRUD + recebimento parcial/fechamento
+@@ -1082,27 +1083,24 @@ app.post("/api/c/:slug/pedido", publicoLimiter, async (req, res) => {
+     // (FOR UPDATE), revalida o estoque na versão fresca e decrementa; se faltar
+     // estoque (corrida), faz ROLLBACK e o pedido não é salvo. O lock também
+     // serializa o MAX(numero)+1 (sem número duplicado).
+-    let pedido, novoCardapio;
++    //
++    // Baixa pelos itens RECALCULADOS, os mesmos que o pedido grava. O payload cru
++    // não passou pelos limites do recálculo (aqui o teto de 50 por item), e a
++    // agregação da baixa só garante >= 1 — então `qtd: 60` gravava pedido de 50 e
++    // tirava 60 do estoque. Pior: o cancelamento devolve pelo que foi GRAVADO,
++    // então voltavam 50 e a diferença sumia para sempre, sem rastro.
++    let pedido;
+     try {
+-      ({ pedido, novoCardapio } = await db.comTransacao(async (clientTx) => {
+-        // Baixa pelos itens RECALCULADOS, os mesmos que o pedido grava. O payload cru
+-        // não passou pelos limites do recálculo (aqui o teto de 50 por item), e a
+-        // agregação da baixa só garante >= 1 — então `qtd: 60` gravava pedido de 50 e
+-        // tirava 60 do estoque. Pior: o cancelamento devolve pelo que foi GRAVADO,
+-        // então voltavam 50 e a diferença sumia para sempre, sem rastro.
+-        const baixa = await store.baixarEstoqueTx(clientTx, dir, recalc.itens);
+-        const salvo = await pedidos.salvarPedido(dir, {
++      pedido = await lancamento.gravarComBaixa(dir, recalc.itens, (clientTx) =>
++        pedidos.salvarPedido(dir, {
+           cliente, telefone, chatId, tipoEntrega, endereco, pagamento,
+           taxaEntrega, itens: recalc.itens, total, observacao, trocoPara,
+-        }, clientTx);
+-        await store.amarrarPedidoTx(clientTx, baixa.movimentoIds, salvo.id, salvo.numero);
+-        return { pedido: salvo, novoCardapio: baixa.cardapio };
+-      }));
++        }, clientTx)
++      );
+     } catch (e) {
+       if (e.code === "ESTOQUE") return res.status(409).json({ erro: e.message });
+       throw e;
+     }
+-    store.sincronizarCardapio(dir, novoCardapio); // cache reflete o estoque baixado
+ 
+     confirmarPedidoWeb(emp.slug, dir, pedido).catch((e) => console.error("confirmar pedido web:", e.message));
+ 
+@@ -2652,25 +2650,16 @@ async function acrescentarItensPedido(req, res) {
+     await store.ensure(req.tenantDir);
+     const cardapio = store.getCardapio(req.tenantDir);
+ 
+-    // Recalcula antes de validar: o estoque é conferido sobre o que a rodada vai
+-    // realmente tirar, não sobre o payload cru (o porquê está no cardápio web).
+-    const recalc = pdv.recalcularVenda(cardapio, b.itens);
+-    const { itens, subtotal } = recalc;
+-    if (recalc.excedentes.length) {
+-      return res.status(400).json({ erro: cardapioWeb.mensagemExcedente(recalc.excedentes) });
+-    }
+-    const estCheck = estoque.validarEstoque(cardapio, itens);
+-    if (!estCheck.ok) return res.status(409).json({ erro: estCheck.erro });
++    // Recalcula e confere o estoque sobre o que a rodada vai realmente tirar.
++    const rodada = lancamento.prepararRodada(cardapio, b.itens);
++    if (rodada.erro) return res.status(rodada.erro.status).json({ erro: rodada.erro.mensagem });
++    const { itens, subtotal } = rodada;
+ 
+     try {
+-      const novoCardapio = await db.comTransacao(async (client) => {
+-        // Mesmos itens que a rodada grava (ver o porquê na baixa do cardápio web).
+-        const { cardapio, movimentoIds } = await store.baixarEstoqueTx(client, req.tenantDir, itens);
++      await lancamento.gravarComBaixa(req.tenantDir, itens, async (client) => {
+         await pedidos.acrescentarItens(req.tenantDir, id, { itens, subtotal }, client);
+-        await store.amarrarPedidoTx(client, movimentoIds, id, pedidoAtual.numero);
+-        return cardapio;
++        return { id, numero: pedidoAtual.numero };
+       });
+-      store.sincronizarCardapio(req.tenantDir, novoCardapio);
+     } catch (e) {
+       if (e.code === "ESTOQUE") return res.status(409).json({ erro: e.message });
+       throw e;
+@@ -3046,15 +3035,9 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
+     // realmente tirar, não sobre o payload cru (ver o porquê no cardápio web).
+     // `recalcularVenda` é puro e lança em escolha inválida, então o erro de grupo
+     // obrigatório passa a vir antes do erro de estoque quando os dois existem.
+-    const recalcPdv = pdv.recalcularVenda(cardapio, b.itens);
+-    const { itens, subtotal } = recalcPdv;
+-    if (recalcPdv.excedentes.length) {
+-      return res.status(400).json({ erro: cardapioWeb.mensagemExcedente(recalcPdv.excedentes) });
+-    }
+-
+-    // Estoque (fonte de verdade no servidor) antes de gravar.
+-    const estCheck = estoque.validarEstoque(cardapio, itens);
+-    if (!estCheck.ok) return res.status(409).json({ erro: estCheck.erro });
++    const rodada = lancamento.prepararRodada(cardapio, b.itens);
++    if (rodada.erro) return res.status(rodada.erro.status).json({ erro: rodada.erro.mensagem });
++    const { itens, subtotal } = rodada;
+ 
+     // Tipo da venda + frete (servidor é a fonte de verdade do frete).
+     // Mesma régua da rota do cardápio web: sem isso o nome ia cru para o banco
+@@ -3110,19 +3093,13 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
+       });
+     } else {
+       try {
+-        let novoCardapio;
+-        ({ pedido, novoCardapio } = await db.comTransacao(async (clientTx) => {
+-          // Mesmos itens que o pedido grava (ver o porquê na baixa do cardápio web).
+-          const { cardapio, movimentoIds } = await store.baixarEstoqueTx(clientTx, req.tenantDir, itens);
+-          const salvo = await pedidos.salvarPedido(req.tenantDir, {
++        pedido = await lancamento.gravarComBaixa(req.tenantDir, itens, (clientTx) =>
++          pedidos.salvarPedido(req.tenantDir, {
+             cliente, telefone, tipoEntrega, endereco,
+             pagamento: "", taxaEntrega, itens, total, observacao: obs,
+             desconto, origem: "pdv",
+-          }, clientTx);
+-          await store.amarrarPedidoTx(clientTx, movimentoIds, salvo.id, salvo.numero);
+-          return { pedido: salvo, novoCardapio: cardapio };
+-        }));
+-        store.sincronizarCardapio(req.tenantDir, novoCardapio);
++          }, clientTx)
++        );
+       } catch (e) {
+         if (e.code === "ESTOQUE") return res.status(409).json({ erro: e.message });
+         throw e;
+@@ -3288,32 +3265,22 @@ app.post("/api/mesas/:id/pedido", exigeAuth, exigePermissao("mesas.operar"), asy
+     }
+     await store.ensure(req.tenantDir);
+     const cardapio = store.getCardapio(req.tenantDir);
+-    // Recalcula antes de validar: o estoque é conferido sobre o que a rodada vai
+-    // realmente tirar (ver o porquê no cardápio web).
+-    const recalcMesa = pdv.recalcularVenda(cardapio, b.itens);
+-    const { itens, subtotal } = recalcMesa;
+-    if (recalcMesa.excedentes.length) {
+-      return res.status(400).json({ erro: cardapioWeb.mensagemExcedente(recalcMesa.excedentes) });
+-    }
+-    const estCheck = estoque.validarEstoque(cardapio, itens);
+-    if (!estCheck.ok) return res.status(409).json({ erro: estCheck.erro });
++    // Recalcula e confere o estoque sobre o que a rodada vai realmente tirar.
++    const rodada = lancamento.prepararRodada(cardapio, b.itens);
++    if (rodada.erro) return res.status(rodada.erro.status).json({ erro: rodada.erro.mensagem });
++    const { itens, subtotal } = rodada;
+ 
+     // Sem `catch` próprio de propósito: a corrida de estoque (`e.code === "ESTOQUE"`)
+     // cai no catch externo e responde 400, diferente das outras rotas (409). Unificar
+     // é mudança de comportamento, registrada à parte.
+-    const novoCardapio = await db.comTransacao(async (client) => {
+-      // Mesmos itens que a rodada grava (ver o porquê na baixa do cardápio web).
+-      const { cardapio: cardapioBaixado, movimentoIds } = await store.baixarEstoqueTx(client, req.tenantDir, itens);
+-      const pedidoMesa = await mesasDb.lancarItens(req.tenantDir, mesaId, {
++    await lancamento.gravarComBaixa(req.tenantDir, itens, (client) =>
++      mesasDb.lancarItens(req.tenantDir, mesaId, {
+         itens,
+         total: subtotal,
+         cliente: "Mesa " + mesa.nome,
+         observacao: String(b.observacao || "").slice(0, 200),
+-      }, client);
+-      await store.amarrarPedidoTx(client, movimentoIds, pedidoMesa.id, pedidoMesa.numero);
+-      return cardapioBaixado;
+-    });
+-    store.sincronizarCardapio(req.tenantDir, novoCardapio);
++      }, client)
++    );
+     // Enfileira a via da cozinha da rodada (best-effort, fora da transação).
+     try {
+       const cozItens = itensDeCozinha(cardapio, itens);

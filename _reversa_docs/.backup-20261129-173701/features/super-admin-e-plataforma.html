@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel da Nymbus | Nymbus Pedidos</title>
+
+    <!-- Meta-tags do Reversa para auto-discovery -->
+    <meta name="reversa-category" content="diagram">
+    <meta name="reversa-template" content="feature">
+    <meta name="reversa-source-md" content="../../_reversa_sdd/super-admin-e-plataforma/requirements.md">
+    <meta name="reversa-producer-agent" content="reversa-docs-storyteller">
+    <meta name="reversa-generated-at" content="2026-11-29T20:35:03+00:00">
+    <meta name="reversa-schema-version" content="1">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/site.css">
+    
+</head>
+<body class="sem-sidebar" data-style="premium" data-page="feature-super-admin-e-plataforma">
+
+    <header class="reversa-doc-header">
+        <a class="reversa-doc-logo" href="../index.html" aria-label="Início">
+            <span class="seal" aria-hidden="true"><!-- MINI_SEAL_SVG --></span>
+            <span class="project-name">Nymbus Pedidos</span>
+        </a>
+        <nav class="reversa-doc-nav" aria-label="Seções da documentação">
+            <!-- NAV_LINKS -->
+        </nav>
+        <div class="reversa-doc-toolbar">
+            <button type="button" class="theme-toggle" aria-label="Alternar tema">
+                <span class="theme-toggle-label">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="reversa-doc-main" role="main">
+        <div class="reversa-doc-payload">
+            <h1 class="reversa-doc-title">Painel da Nymbus</h1>
+            <p class="kicker" style="font-family:var(--reversa-font-heading);text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--reversa-accent)">Uso interno da Nymbus</p>
+<section class="tldr"><h2>Em poucas palavras</h2><p>Painel da Nymbus para administrar todos os restaurantes: lista, métricas, diagnóstico, incidentes, suspender/reativar/excluir com reflexo no Stripe, plano e cortesia por tenant, e configurações da plataforma (dados legais, redes, suporte e credencial do master). <span class="conf c-verde" title="Confirmado no código">●</span></p></section>
+<div class="legenda-conf"><span><span class="conf c-verde">●</span> confirmado no código</span><span><span class="conf c-amarelo">●</span> deduzido, pode estar errado</span><span><span class="conf c-vermelho">●</span> lacuna, precisa de decisão</span></div>
+<section class="prosa"><h2>O que esta área faz</h2><ul><li>Autenticar o master por allowlist de e-mail <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Gerir tenants com efeito no Stripe e no bot <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Métricas, diagnóstico e incidentes <span class="conf c-verde" title="Confirmado no código">●</span></li><li>Configuração singleton da plataforma e dados públicos do rodapé <span class="conf c-verde" title="Confirmado no código">●</span></li></ul></section>
+<section class="alertas prosa"><h3>Pontos de atenção</h3><p>Esta área aparece em 1 das correções pendentes registradas na extração (nº 11).</p><ul><li><span class="conf c-amarelo" title="Inferido">●</span> Sem trilha das ações do master; sem MFA.</li><li><span class="conf c-amarelo" title="Inferido">●</span> Métricas O(n) consultas.</li><li><span class="conf c-amarelo" title="Inferido">●</span> <code>master_senha_hash</code> legado.</li></ul></section>
+<h2 style="margin-top:36px">Especificação completa</h2>
+<details class="bloco" open><summary>Regras e requisitos</summary><div class="prosa"><h3>Visão Geral</h3>
+<p>Painel da Nymbus para administrar todos os restaurantes: lista, métricas, diagnóstico, incidentes, suspender/reativar/excluir com reflexo no Stripe, plano e cortesia por tenant, e configurações da plataforma (dados legais, redes, suporte e credencial do master). <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Responsabilidades</h3>
+<ul><li class="">Autenticar o master por allowlist de e-mail <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Gerir tenants com efeito no Stripe e no bot <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Métricas, diagnóstico e incidentes <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Configuração singleton da plataforma e dados públicos do rodapé <span class="conf c-verde" title="Confirmado no código">●</span></li></ul>
+<h3>Regras de Negócio</h3>
+<ul><li class="">Master = usuário do Auth com e-mail igual a <code>plataforma_config.master_email</code> (bootstrap <code>SUPERADMIN_EMAIL</code>) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Sem <code>SUPERADMIN_EMAIL</code>: login, refresh e todas as rotas do master → 503 <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Login com outro e-mail → "E-mail ou senha incorretos." sem chamar o Supabase; rate limit 5/15 min (login) e 20/15 min (refresh) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Token e refresh no corpo, guardados em <code>sessionStorage</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Logout <strong>global</strong> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Troca de e-mail/senha do master exige senha atual, atualiza a allowlist, derruba outras sessões e avisa por e-mail <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Suspender: <code>ativo=false</code>, derruba o bot, pausa a cobrança (falha vira <code>avisoStripe</code>) <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Reativar: <code>ativo=true</code>, retoma a cobrança <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Excluir: exige <code>{confirmacao: slug}</code>; cancela no Stripe <strong>antes</strong>; falha aborta <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Plano: com assinatura viva troca com proration; senão só a coluna <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Cortesia: <code>status=cortesia</code>, zera trial e próxima cobrança, pausa a assinatura e anula faturas abertas; falha devolve <code>pausadoNoStripe:false</code> <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Revogar cortesia: <code>nenhuma</code>, derruba o bot, retoma a cobrança; cancelar: <code>canceled</code>, derruba o bot, cancela <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Plataforma: singleton <code>id=true</code>; nunca devolve hash; telefone e WhatsApp só dígitos <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Diagnóstico: latência de <code>SELECT 1</code>, pool, uptime, versão do último <code>## [x.y.z]</code> do <code>CHANGELOG.md</code>, Node, memória, bots, fila pendente global <span class="conf c-verde" title="Confirmado no código">●</span></li><li class="">Incidentes: últimos 20 episódios; mesmo tipo em 5 min vira um episódio com contador <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Sem auditoria das ações e sem MFA (correção pendente nº 11).</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Criação de tenant pelo master não grava aceite de Termos.</li></ul>
+<h3>Requisitos Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody><tr><td>RF-01</td><td>Login, refresh, logout global do master</td><td>Must</td><td>e-mail fora da allowlist → 401</td></tr><tr><td>RF-02</td><td>Listar e criar tenants</td><td>Must</td><td>criação usa o mesmo <code>cadastrar</code></td></tr><tr><td>RF-03</td><td>Suspender / reativar</td><td>Must</td><td>suspenso cai no próximo request</td></tr><tr><td>RF-04</td><td>Excluir com Stripe antes</td><td>Must</td><td>falha no Stripe mantém o tenant</td></tr><tr><td>RF-05</td><td>Plano e cortesia</td><td>Must</td><td>cortesia sobrevive ao webhook</td></tr><tr><td>RF-06</td><td>Métricas e diagnóstico</td><td>Should</td><td>poll de 20 s</td></tr><tr><td>RF-07</td><td>Incidentes</td><td>Should</td><td>agrupamento de 5 min</td></tr><tr><td>RF-08</td><td>Config da plataforma e rodapé público</td><td>Should</td><td><code>GET /api/plataforma/publico</code> sem hash</td></tr><tr><td>RF-09</td><td>Auditoria e MFA</td><td>Must</td><td>hoje ausente</td></tr></tbody></table></div>
+<h3>Requisitos Não Funcionais</h3>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Requisito inferido</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Segurança</td><td>allowlist conferida a cada request</td><td><code>exigeSuperAdmin</code> (<code>src/servidor.js:323</code>)</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Performance</td><td>métricas com uma consulta por tenant</td><td><code>pedidos.contarNoMes</code> em laço</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Critérios de Aceitação</h3>
+<pre class="lang-gherkin"><code>Dado SUPERADMIN_EMAIL ausente
+Quando chamo GET /api/admin/tenants com um token de master
+Então recebo 503
+
+Dado um tenant com assinatura ativa
+Quando o master exclui e o cancelamento no Stripe falha
+Então o tenant continua de pé e a resposta explica o motivo
+
+Dado um tenant em cortesia
+Quando chega um webhook de assinatura ativa
+Então ele continua em cortesia</code></pre>
+<h3>Prioridade (MoSCoW)</h3>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody><tr><td>Auth do master e gestão de tenants</td><td>Must</td><td>operação da plataforma</td></tr><tr><td>Auditoria e MFA</td><td>Must</td><td>regra global do projeto</td></tr><tr><td>Métricas, diagnóstico, incidentes</td><td>Should</td><td>monitoramento</td></tr><tr><td>Config da plataforma</td><td>Should</td><td>rodapé e suporte</td></tr></tbody></table></div>
+<h3>Rastreabilidade de Código</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody><tr><td><code>src/servidor.js:300-340, 1186-1700</code></td><td><code>exigeSuperAdmin</code>, rotas <code>/api/admin/<em></code>, <code>/api/plataforma</em></code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/plataforma.js</code></td><td>singleton, <code>masterEmail</code>, <code>salvarMaster</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/incidentes.js</code></td><td><code>registrar</code>, episódios</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>src/stripe.js</code></td><td><code>pausarAssinatura</code>, <code>retomarAssinatura</code>, <code>anularFaturasAbertas</code>, <code>cancelarAssinatura</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td><code>public/admin-master.html</code>, <code>app-admin.js</code>, <code>footer.js</code></td><td>front</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div></div></details>
+<details class="bloco"><summary>Como funciona por dentro</summary><div class="prosa"><h3>Interface</h3>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Caminho</th><th>Efeito</th></tr></thead><tbody><tr><td>POST</td><td><code>/api/admin/login</code>, <code>/api/admin/refresh</code>, <code>/api/admin/logout</code></td><td>sessão do master (logout global)</td></tr><tr><td>PATCH</td><td><code>/api/admin/conta</code></td><td>troca e-mail/senha do master</td></tr><tr><td>GET, POST</td><td><code>/api/admin/tenants</code></td><td>lista / cria</td></tr><tr><td>PATCH</td><td><code>/api/admin/tenants/:slug/suspender</code>, <code>/reativar</code></td><td><code>ativo</code> + Stripe pausa/retoma</td></tr><tr><td>DELETE</td><td><code>/api/admin/tenants/:slug</code></td><td><code>{confirmacao: slug}</code>; Stripe cancela antes</td></tr><tr><td>GET</td><td><code>/api/admin/tenants/:slug/assinatura</code></td><td>billing + faturas + bot</td></tr><tr><td>PATCH</td><td><code>/api/admin/tenants/:slug/plano</code></td><td><code>{plano}</code></td></tr><tr><td>PATCH</td><td><code>/api/admin/tenants/:slug/assinatura/cortesia</code>, <code>/revogar</code>, <code>/cancelar</code></td><td>status manual + Stripe</td></tr><tr><td>GET</td><td><code>/api/admin/metrics</code>, <code>/api/admin/diagnostico</code>, <code>/api/admin/incidentes</code></td><td>monitoramento</td></tr><tr><td>GET, PUT</td><td><code>/api/admin/plataforma</code></td><td>config (sem hash)</td></tr><tr><td>GET</td><td><code>/api/plataforma</code>, <code>/api/plataforma/publico</code></td><td>dados públicos (rodapé, suporte)</td></tr></tbody></table></div>
+<p>Todas <code>/api/admin/*</code> (exceto login/refresh) com <code>exigeSuperAdmin</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Fluxo Principal (excluir tenant)</h3>
+<ol><li class="">Confere <code>confirmacao === slug</code>.</li><li class="">Se há assinatura: <code>cancelarAssinatura</code> → falha → aborta com mensagem.</li><li class=""><code>multiBot.desconectar</code>.</li><li class=""><code>empresas.excluir(slug)</code>: linha (cascades), <code>wa_auth</code>, usuário Auth, caches, imagens do Storage.</li><li class="">Falha depois do Stripe cancelado → resposta diz que o restaurante segue de pé e sem cobrança.</li></ol>
+<h3>Fluxos Alternativos</h3>
+<ul><li class=""><strong>Cortesia:</strong> grava <code>cortesia</code> e zera datas → <code>pausarAssinatura</code> + <code>anularFaturasAbertas</code>; falha → <code>pausadoNoStripe:false</code> (cortesia gravada mesmo assim <span class="conf c-amarelo" title="Inferido">●</span>).</li></ul>
+<h3>Dependências</h3>
+<p>Supabase Auth, <code>empresas</code>, <code>stripe</code>, <code>multi-bot</code>, <code>pedidos.contarNoMes</code>, <code>impressao-fila.contarPendentesGlobal</code>, <code>plataforma</code>, <code>incidentes</code>, <code>email</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Decisões de Design Identificadas</h3>
+<div class="tabela"><table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody><tr><td>Master no Supabase Auth com allowlist</td><td>ADR-008</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Versão lida do CHANGELOG (o <code>package.json</code> não acompanha)</td><td><code>/api/admin/diagnostico</code></td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr><tr><td>Stripe antes da exclusão (sem cobrança órfã)</td><td>rota DELETE</td><td><span class="conf c-verde" title="Confirmado no código">●</span></td></tr></tbody></table></div>
+<h3>Estado Interno</h3>
+<p><code>plataforma_config</code> (singleton), <code>incidentes</code>. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Observabilidade</h3>
+<p>Diagnóstico e incidentes são a observabilidade da plataforma. <span class="conf c-verde" title="Confirmado no código">●</span></p>
+<h3>Riscos e Lacunas</h3>
+<ul><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Sem trilha das ações do master; sem MFA.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> Métricas O(n) consultas.</li><li class=""><span class="conf c-amarelo" title="Inferido">●</span> <code>master_senha_hash</code> legado.</li></ul></div></details>
+<details class="bloco"><summary>Tarefas para reconstruir ou corrigir</summary><div class="prosa"><h3>Pré-requisitos</h3>
+<ul><li class=""><span class="cb">☐</span> <code>SUPERADMIN_EMAIL</code>; tabelas <code>plataforma_config</code> e <code>incidentes</code></li></ul>
+<h3>Tarefas</h3>
+<ul><li class=""><span class="cb">☐</span> T-01, <code>exigeSuperAdmin</code> e sessão do master</li><li class="sub">Origem no legado: <code>src/servidor.js:300-340</code>, rotas de login/refresh/logout/conta</li><li class="sub">Critério de pronto: env ausente → 503 em todas as rotas</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-02, Gestão de tenants com reflexo no Stripe</li><li class="sub">Origem no legado: <code>src/servidor.js:1186-1500</code></li><li class="sub">Critério de pronto: critérios de exclusão e cortesia</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-03, Métricas, diagnóstico, incidentes</li><li class="sub">Origem no legado: <code>src/servidor.js</code>, <code>src/incidentes.js</code></li><li class="sub">Critério de pronto: episódio agrupa repetições de 5 min</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-04, Config da plataforma e rodapé público</li><li class="sub">Origem no legado: <code>src/plataforma.js</code>, <code>public/footer.js</code></li><li class="sub">Critério de pronto: hash nunca sai na API</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span></li><li class=""><span class="cb">☐</span> T-05, Trilha de auditoria de toda ação do master</li><li class="sub">Origem no legado: ausente</li><li class="sub">Critério de pronto: suspender, reativar, excluir, plano, cortesia, revogar, cancelar e troca de credencial gravam evento sem PII</li><li class="sub">Confiança: <span class="conf c-verde" title="Confirmado no código">●</span> (correção pendente nº 11)</li><li class=""><span class="cb">☐</span> T-06, MFA no login do master</li><li class="sub">Origem no legado: ausente</li><li class="sub">Critério de pronto: login exige segundo fator</li><li class="sub">Confiança: <span class="conf c-amarelo" title="Inferido">●</span> (abordagem a decidir; correção pendente nº 11)</li></ul>
+<h3>Tarefas de Teste</h3>
+<ul><li class=""><span class="cb">☐</span> TT-01, <code>test/super-admin.test.js</code></li><li class=""><span class="cb">☐</span> TT-02, Token de restaurante nas rotas do master → 401/403</li></ul>
+<h3>Ordem Sugerida</h3>
+<p>T-01 → T-02 → T-05 → T-03 → T-04 → T-06.</p>
+<h3>Lacunas Pendentes (<span class="conf c-vermelho" title="Lacuna, precisa de validação">●</span>)</h3>
+<ul><li class="">Forma do MFA (TOTP do Supabase ou outra).</li></ul></div></details>
+        </div>
+    </main>
+
+    <aside class="reversa-doc-sidebar" aria-label="Controles" data-page="feature-super-admin-e-plataforma">
+        
+    </aside>
+
+    <footer class="reversa-doc-footer">
+        <span class="reversa-doc-footer-text">
+            Gerado por Reversa em <time datetime="2026-11-29T20:35:03+00:00">29/11/2026 17:35</time>
+        </span>
+        <span class="reversa-doc-footer-sep" aria-hidden="true">·</span>
+        <a href="../../_reversa_sdd/super-admin-e-plataforma/requirements.md" class="reversa-doc-source-link">Fonte em markdown</a>
+    </footer>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/nav.js"></script>
+    <script src="../assets/js/sidebar.js"></script>
+    
+</body>
+</html>

@@ -1,0 +1,55 @@
+{
+  "name": "super-admin-e-plataforma",
+  "path": "src/servidor.js",
+  "purpose": "Painel master da Nymbus: autenticação por allowlist de e-mail, gestão de restaurantes com reflexo no Stripe (suspender, reativar, excluir, plano, cortesia), métricas, monitoramento, incidentes e configurações da plataforma",
+  "primary_files": ["src/servidor.js", "src/plataforma.js", "src/incidentes.js", "src/stripe.js", "public/app-admin.js", "public/admin-master.html", "public/footer.js"],
+  "functions": [
+    { "name": "exigeSuperAdmin", "file": "src/servidor.js", "params": ["req", "res", "next"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "masterEmail", "file": "src/servidor.js", "params": [], "returns": "Promise<string>", "confidence": "confirmed" },
+    { "name": "versaoRelease", "file": "src/servidor.js", "params": [], "returns": "string", "confidence": "confirmed" },
+    { "name": "inicioDoMesBR", "file": "src/servidor.js", "params": [], "returns": "ISO string", "confidence": "confirmed" },
+    { "name": "obter", "file": "src/plataforma.js", "params": [], "returns": "Promise<config>", "confidence": "confirmed" },
+    { "name": "salvar", "file": "src/plataforma.js", "params": ["dados"], "returns": "Promise<config>", "confidence": "confirmed" },
+    { "name": "obterMaster", "file": "src/plataforma.js", "params": [], "returns": "Promise<{email,senhaHash}>", "confidence": "confirmed" },
+    { "name": "registrar", "file": "src/incidentes.js", "params": ["tipo", "mensagem"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "pausarAssinatura", "file": "src/stripe.js", "params": ["stripeSubscriptionId"], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "anularFaturasAbertas", "file": "src/stripe.js", "params": ["stripeCustomerId"], "returns": "Promise<void>", "confidence": "confirmed" }
+  ],
+  "entities": [
+    { "name": "PlataformaConfig", "fields": [
+      { "name": "id", "type": "boolean singleton", "required": true },
+      { "name": "suporte_whatsapp", "type": "text", "required": false },
+      { "name": "razao_social", "type": "text", "required": false },
+      { "name": "nome_fantasia", "type": "text", "required": false },
+      { "name": "cnpj", "type": "text", "required": false },
+      { "name": "endereco", "type": "text", "required": false },
+      { "name": "telefone", "type": "text", "required": false },
+      { "name": "facebook", "type": "text", "required": false },
+      { "name": "instagram", "type": "text", "required": false },
+      { "name": "master_email", "type": "text", "required": false },
+      { "name": "master_senha_hash", "type": "text", "required": false }
+    ], "confidence": "confirmed" },
+    { "name": "Incidente", "fields": [
+      { "name": "id", "type": "bigserial", "required": true },
+      { "name": "tipo", "type": "text", "required": true },
+      { "name": "mensagem", "type": "text", "required": false },
+      { "name": "ocorrencias", "type": "int", "required": true },
+      { "name": "primeira_vez", "type": "timestamptz", "required": true },
+      { "name": "ultima_vez", "type": "timestamptz", "required": true }
+    ], "confidence": "confirmed" }
+  ],
+  "business_rules": [
+    { "description": "Master reconhecido por allowlist de e-mail (banco com bootstrap na env)", "location": "src/servidor.js:300-340", "confidence": "confirmed" },
+    { "description": "Sem SUPERADMIN_EMAIL, login, refresh e rotas respondem 503", "location": "src/servidor.js:323-328,1187,1208", "confidence": "confirmed" },
+    { "description": "Logout do master é global", "location": "src/servidor.js:1228-1235", "confidence": "confirmed" },
+    { "description": "Suspender pausa a cobrança; reativar retoma", "location": "src/servidor.js:1468-1516", "confidence": "confirmed" },
+    { "description": "Excluir cancela o Stripe antes e aborta se falhar", "location": "src/servidor.js:1518-1568", "confidence": "confirmed" },
+    { "description": "Cortesia pausa a assinatura e anula faturas abertas", "location": "src/servidor.js:1632-1656", "confidence": "confirmed" },
+    { "description": "Versão de release vem do CHANGELOG", "location": "src/servidor.js:1294-1316", "confidence": "confirmed" },
+    { "description": "Incidentes agrupados em janela de 5 min", "location": "src/incidentes.js:7-35", "confidence": "confirmed" },
+    { "description": "Ações do master não gravam auditoria e não há MFA", "location": "src/servidor.js:1456-1700", "confidence": "confirmed" }
+  ],
+  "dependencies": ["autenticacao-e-empresas", "assinatura-e-planos", "bot-whatsapp", "pedidos-e-clientes", "impressao", "lgpd-auditoria-e-email", "infraestrutura"],
+  "algorithms": ["allowlist com fonte dupla", "agrupamento de incidentes por janela"],
+  "complexity": "medium"
+}

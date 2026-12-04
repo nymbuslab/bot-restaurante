@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Como as partes se ligam | Nymbus Pedidos</title>
+
+    <!-- Meta-tags do Reversa para auto-discovery -->
+    <meta name="reversa-category" content="diagram">
+    <meta name="reversa-template" content="modulos">
+    <meta name="reversa-source-md" content="">
+    <meta name="reversa-producer-agent" content="reversa-docs-mapper">
+    <meta name="reversa-generated-at" content="2026-11-29T20:40:10+00:00">
+    <meta name="reversa-schema-version" content="1">
+
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/site.css">
+    <script src="assets/vendor/d3.v7.min.js"></script>
+</head>
+<body data-style="premium" data-page="modulos">
+
+    <header class="reversa-doc-header">
+        <a class="reversa-doc-logo" href="index.html" aria-label="Início">
+            <span class="seal" aria-hidden="true"><!-- MINI_SEAL_SVG --></span>
+            <span class="project-name">Nymbus Pedidos</span>
+        </a>
+        <nav class="reversa-doc-nav" aria-label="Seções da documentação">
+            <!-- NAV_LINKS -->
+        </nav>
+        <div class="reversa-doc-toolbar">
+            <button type="button" class="theme-toggle" aria-label="Alternar tema">
+                <span class="theme-toggle-label">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="reversa-doc-main" role="main">
+        <div class="reversa-doc-payload">
+            <h1 class="reversa-doc-title">Como as partes se ligam</h1>
+            
+<p class="lead">Cada bolinha é um arquivo, e cada linha mostra que um arquivo usa outro. Bolinhas maiores têm mais código. Arquivos que dependem uns dos outros ficam próximos, e por isso as áreas do negócio formam ilhas. Arraste uma bolinha para soltá-la do lugar, role para aproximar e clique numa área da legenda para escondê-la.</p>
+<div class="kpis" id="kpis-d3"></div>
+<div class="palco" id="palco-d3"><svg id="d3-canvas" aria-label="Mapa de ligações entre os arquivos"></svg><div class="dica" id="dica-d3" role="status"></div></div>
+<div class="legenda-areas" id="legenda-d3"></div>
+<details class="bloco"><summary>O que este mapa revela</summary><div>
+<ul>
+<li><strong>O servidor (<code>src/servidor.js</code>) é o centro de quase tudo.</strong> Ele recebe todas as chamadas do painel e do cardápio e distribui para as áreas. Por isso as linhas convergem para ele.</li>
+<li><strong>Regras compartilhadas</strong>, como grupos de opções, variações e estoque, ficam na pasta <code>public/</code> e são usadas tanto pelo navegador quanto pelo servidor. Assim a conta de preço é a mesma nos dois lados.</li>
+<li><strong>O agente de impressão</strong> é uma ilha separada: é um aplicativo instalado no computador da loja, que conversa com o sistema pela internet.</li>
+<li>Bolinhas com borda vermelha indicam arquivos que dependem um do outro em círculo. <span id="ciclos-d3"></span></li>
+</ul></div></details>
+
+        </div>
+    </main>
+
+    <aside class="reversa-doc-sidebar" aria-label="Controles" data-page="modulos">
+        
+<h2 class="sidebar-titulo">Controles</h2>
+<label>Força de afastamento
+  <input type="range" id="ctl-forca" min="20" max="400" step="10" value="90">
+</label>
+<label>Distância das ligações
+  <input type="range" id="ctl-dist" min="10" max="160" step="5" value="45">
+</label>
+<label>Rótulos
+  <select id="ctl-rotulos"><option value="grandes">Só arquivos grandes</option><option value="todos">Todos</option><option value="nenhum">Nenhum</option></select>
+</label>
+
+    </aside>
+
+    <footer class="reversa-doc-footer">
+        <span class="reversa-doc-footer-text">
+            Gerado por Reversa em <time datetime="2026-11-29T20:40:10+00:00">29/11/2026 17:40</time>
+        </span>
+    </footer>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/nav.js"></script>
+    <script src="assets/js/sidebar.js"></script>
+    
+<script>
+(function () {
+  var M = (window.RV_DATA && window.RV_DATA.modules && window.RV_DATA.modules.modules) || [];
+  var D = (window.RV_DATA && window.RV_DATA.deps) || { edges: [], cycles: [] };
+  var palco = document.getElementById("palco-d3"), dica = document.getElementById("dica-d3");
+  if (!window.d3 || !M.length) { palco.insertAdjacentHTML("beforeend", '<div class="carregando">Não foi possível montar o mapa (dados ou biblioteca ausentes).</div>'); return; }
+  var emCiclo = {}; (D.cycles || []).forEach(function (c) { c.forEach(function (id) { emCiclo[id] = true; }); });
+  document.getElementById("ciclos-d3").textContent = (D.cycles || []).length ? "Foram encontrados " + D.cycles.length + " círculos desse tipo." : "Nenhum círculo foi encontrado, o que é um bom sinal.";
+  document.getElementById("kpis-d3").innerHTML =
+    '<div class="kpi"><strong>' + M.length + '</strong><span>arquivos</span></div>' +
+    '<div class="kpi"><strong>' + D.edges.length + '</strong><span>ligações entre eles</span></div>' +
+    '<div class="kpi"><strong>' + (D.cycles || []).length + '</strong><span>dependências em círculo</span></div>';
+  var nos = M.map(function (m) { return Object.assign({}, m); }), porId = {};
+  nos.forEach(function (n) { porId[n.id] = n; });
+  var lig = D.edges.filter(function (e) { return porId[e.source] && porId[e.target]; }).map(function (e) { return { source: e.source, target: e.target, weight: e.weight }; });
+  var W = palco.clientWidth, H = palco.clientHeight, svg = d3.select("#d3-canvas").attr("viewBox", [0, 0, W, H]);
+  var g = svg.append("g");
+  svg.call(d3.zoom().scaleExtent([0.2, 5]).on("zoom", function (ev) { g.attr("transform", ev.transform); }));
+  var r = d3.scaleSqrt().domain([0, d3.max(nos, function (n) { return n.loc; })]).range([3, 26]);
+  var areas = Array.from(new Set(nos.map(function (n) { return n.area; }))).sort();
+  var cx = {}, cy = {}; areas.forEach(function (a, i) { var ang = 2 * Math.PI * i / areas.length; cx[a] = W / 2 + Math.cos(ang) * W * 0.3; cy[a] = H / 2 + Math.sin(ang) * H * 0.32; });
+  var sim = d3.forceSimulation(nos)
+    .force("link", d3.forceLink(lig).id(function (d) { return d.id; }).distance(45).strength(0.25))
+    .force("charge", d3.forceManyBody().strength(-90).distanceMax(260))
+    .force("x", d3.forceX(function (d) { return cx[d.area]; }).strength(0.07))
+    .force("y", d3.forceY(function (d) { return cy[d.area]; }).strength(0.07))
+    .force("colide", d3.forceCollide().radius(function (d) { return r(d.loc) + 2; }));
+  var linhas = g.append("g").attr("stroke", "#5a5a70").attr("stroke-opacity", 0.45).selectAll("line").data(lig).join("line").attr("stroke-width", function (d) { return Math.min(3, 0.6 + d.weight * 0.4); });
+  var bolas = g.append("g").selectAll("circle").data(nos).join("circle")
+    .attr("r", function (d) { return r(d.loc); }).attr("fill", function (d) { return d.color; })
+    .attr("stroke", function (d) { return emCiclo[d.id] ? "#e36f5b" : "#0a0a14"; }).attr("stroke-width", function (d) { return emCiclo[d.id] ? 3 : 1.2; })
+    .style("cursor", "grab")
+    .call(d3.drag().on("start", function (ev, d) { if (!ev.active) sim.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+      .on("drag", function (ev, d) { d.fx = ev.x; d.fy = ev.y; }).on("end", function (ev, d) { if (!ev.active) sim.alphaTarget(0); }));
+  var rotulos = g.append("g").selectAll("text").data(nos).join("text").text(function (d) { return d.name; })
+    .attr("font-size", 11).attr("font-family", "Inter, system-ui, sans-serif").attr("fill", "#eaeaea").attr("pointer-events", "none");
+  function filtrarRotulos(modo) { rotulos.attr("display", function (d) { return modo === "todos" || (modo === "grandes" && d.loc > 400) ? null : "none"; }); }
+  filtrarRotulos("grandes");
+  bolas.on("mouseenter", function (ev, d) {
+    var viz = {}; lig.forEach(function (l) { if (l.source.id === d.id) viz[l.target.id] = 1; if (l.target.id === d.id) viz[l.source.id] = 1; });
+    linhas.attr("stroke-opacity", function (l) { return l.source.id === d.id || l.target.id === d.id ? 0.95 : 0.06; }).attr("stroke", function (l) { return l.source.id === d.id || l.target.id === d.id ? "#d4af37" : "#5a5a70"; });
+    bolas.attr("opacity", function (n) { return n.id === d.id || viz[n.id] ? 1 : 0.25; });
+    var usa = lig.filter(function (l) { return l.source.id === d.id; }).length, usado = lig.filter(function (l) { return l.target.id === d.id; }).length;
+    dica.innerHTML = "<strong>" + d.id + "</strong><br>" + d.area + "<br>" + d.loc.toLocaleString("pt-BR") + " linhas<br>usa " + usa + " arquivo(s), é usado por " + usado;
+    var b = palco.getBoundingClientRect(); dica.style.display = "block"; dica.style.left = Math.min(b.width - 290, ev.clientX - b.left + 14) + "px"; dica.style.top = (ev.clientY - b.top + 14) + "px";
+  }).on("mouseleave", function () { linhas.attr("stroke-opacity", 0.45).attr("stroke", "#5a5a70"); bolas.attr("opacity", 1); dica.style.display = "none"; });
+  sim.on("tick", function () {
+    linhas.attr("x1", function (d) { return d.source.x; }).attr("y1", function (d) { return d.source.y; }).attr("x2", function (d) { return d.target.x; }).attr("y2", function (d) { return d.target.y; });
+    nos.forEach(function (d) { var m = r(d.loc) + 4; d.x = Math.max(m, Math.min(W - m, d.x)); d.y = Math.max(m, Math.min(H - m, d.y)); });
+    bolas.attr("cx", function (d) { return d.x; }).attr("cy", function (d) { return d.y; });
+    rotulos.attr("x", function (d) { return d.x + r(d.loc) + 3; }).attr("y", function (d) { return d.y + 4; });
+  });
+  document.getElementById("ctl-forca").addEventListener("input", function (e) { sim.force("charge").strength(-e.target.value); sim.alpha(0.6).restart(); });
+  document.getElementById("ctl-dist").addEventListener("input", function (e) { sim.force("link").distance(+e.target.value); sim.alpha(0.6).restart(); });
+  document.getElementById("ctl-rotulos").addEventListener("change", function (e) { filtrarRotulos(e.target.value); });
+  var cores = {}; nos.forEach(function (n) { cores[n.area] = n.color; });
+  var leg = document.getElementById("legenda-d3");
+  leg.innerHTML = areas.map(function (a) { return '<span data-area="' + a + '"><i style="background:' + cores[a] + '"></i>' + a + "</span>"; }).join("");
+  var ocultas = {};
+  leg.addEventListener("click", function (e) {
+    var s = e.target.closest("span[data-area]"); if (!s) return; s.classList.toggle("apagada"); ocultas[s.dataset.area] = s.classList.contains("apagada");
+    bolas.attr("display", function (d) { return ocultas[d.area] ? "none" : null; }); rotulos.attr("display", function (d) { return ocultas[d.area] ? "none" : null; });
+    linhas.attr("display", function (l) { return ocultas[l.source.area] || ocultas[l.target.area] ? "none" : null; });
+  });
+})();
+</script>
+
+</body>
+</html>

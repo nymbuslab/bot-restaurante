@@ -1,0 +1,385 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-29T20:35:03+00:00",
+  "sddRoot": "_reversa_sdd",
+  "specs": [
+    {
+      "id": "pedidos-e-clientes",
+      "slug": "pedidos-e-clientes",
+      "titulo": "Pedidos e clientes",
+      "plano": "Os dois planos",
+      "resumo": "Todos os pedidos, de qualquer canal, num lugar só, e o cadastro automático de quem compra.",
+      "visao": "Tabela única pedidos para todos os canais (web, PDV, mesa), isolada por empresa_id, com itens em jsonb e projeção relacional itens_venda por trigger. O cadastro automático do cliente final (clientes + enderecos) vem do checkout e serve ao bot para reconhecer quem volta.",
+      "casos": [
+        "cancelar-pedido"
+      ],
+      "correcoes": [
+        1,
+        2,
+        5
+      ],
+      "pontos": 5,
+      "path": "_reversa_sdd/pedidos-e-clientes",
+      "href": "features/pedidos-e-clientes.html",
+      "files": {
+        "requirements": true,
+        "design": true,
+        "tasks": true,
+        "contracts": false
+      }
+    },
+    {
+      "id": "cardapio-web-publico",
+      "slug": "cardapio-web-publico",
+      "titulo": "Cardápio online",
+      "plano": "Os dois planos",
+      "resumo": "A página onde o cliente escolhe e envia o pedido, sem precisar de conta.",
+      "visao": "Canal de pedido sem login em /c/:slug. O cliente vê o cardápio projetado, monta o carrinho no navegador e envia; o servidor recalcula tudo, baixa estoque e grava o pedido numa transação, e o bot confirma pelo WhatsApp. Não tem gate de plano: é o canal principal.",
+      "casos": [
+        "fazer-pedido-web"
+      ],
+      "correcoes": [],
+      "pontos": 4,
+      "path": "_reversa_sdd/cardapio-web-publico",
+      "href": "features/cardapio-web-publico.html",
+      "files": {
+        "requirements": true,
+        "design": true,
+        "tasks": true,
+        "contracts": true
+      }
+    },
+    {
+      "id": "bot-whatsapp",
+      "slug": "bot-whatsapp",
+      "titulo": "Bot do WhatsApp",
+      "plano": "Os dois planos",
+      "resumo": "A porta de entrada: cumprimenta, manda o link do cardápio e confirma o pedido.",
+      "visao": "Um número de WhatsApp por restaurante, conectado pelo painel com QR. O bot é a porta de entrada: cumprimenta, manda o link do cardápio web, oferece atendente humano e confirma os pedidos que chegam pela web. Ele não monta pedido.",
+      "casos": [],
+      "correcoes": [],
+      "pontos": 3,
+      "path": "_reversa_sdd/bot-whatsapp",
+      "href": "features/bot-whatsapp.html",
+      "files": {
+        "requirements": true,
+        "design": true,
+        "tasks": true,
+        "contracts": true
+      }
+    },
+    {
+      "id": "cardapio",
+      "slug": "cardapio",
+      "titulo": "Cardápio e configurações",
+      "plano": "Os dois planos",
+      "resumo": "Produtos, preços, opções, horário de funcionamento e formas de pagamento.",
+      "visao": "Guarda a configuração e o cardápio de cada restaurante como documentos jsonb na linha empresas, com cache em memória, normaliza tudo no servidor ao salvar e define as regras puras compartilhadas com o navegador: grupos de opções, variações, horário e formas de pagamento.",
+      "casos": [],
+      "correcoes": [],
+      "pontos": 4,
+      "path": "_reversa_sdd/cardapio",
+      "href": "features/cardapio.html",
+      "files": {
+        "requirements": true,
+        "design": true,
+        "tasks": true,
+        "contracts": false
+      }
+    },
+    {
+      "id": "caixa",
+      "slug": "caixa",
+      "titulo": "Caixa",
+      "plano": "Plano Completo",
+      "resumo": "Abertura, recebimentos, sangria e o fechamento com conferência do turno.",
+      "visao": "Caixa do turno do Plano Completo: abre com fundo de troco, recebe pedidos a receber, registra sangria e suprimento, estorna e cancela com rastro, e fecha com conferência por forma de pagamento e relatório 80 mm montado no servidor.",
+      "casos": [
+        "fechar-caixa",
+        "receber-e-estornar"
+      ],
+      "correcoes": [
+        5
+      ],
+      "pontos": 3,
+      "path": "_reversa_sdd/caixa",
+      "href": "features/caixa.html",
+      "files": {
+        "requirements": true,
+        "design": true,
+        "tasks": true,
+        "contracts": false
+      }
+    },
+    {
+      "id": "pdv",
+      "slug": "pdv",
+      "titulo": "PDV (balcão)",
+      "plano": "Plano Completo",
+      "resumo": "Venda no local com desconto, pagamento dividido e troco.",
+      "visao": "Venda no balcão do Plano Completo: grade de produtos e carrinho com opções, variações e itens por kg; tela de pagamento com desconto, split e troco; quatro tipos de venda (Balcão, Entrega, Retirada, Comanda) com comportamento financeiro diferente. Exige caixa aberto do dia.",
+      "casos": [
+        "vender-no-pdv"
+      ],
+      "correcoes": [
+        6,
+        7
+      ],
+      "pontos": 2,
+      "path": "_reversa_sdd/pdv",
+      "href": "features/pdv.html",
+      "files": {
+        "requirements": true,
+        "design": true,
+        "tasks": true,
+        "contracts": false
+      }
+    },
+    {
+      "id": "mesas-e-comandas",
+      "slug": "mesas-e-comandas",
+      "titulo": "Mesas e comandas",
+      "plano": "Plano Completo",
+      "resumo": "Atendimento no salão: rodadas, conta, taxa de serviço e comandas abertas.",
+      "visao": "Salão presencial do Plano Completo (gate temPdv). Na mesma aba convivem as mesas físicas (sessão, rodadas, taxa de serviço, pagamento parcial e final, transferência) e as comandas abertas do PDV (pedidos origem='pdv', tipo_entrega='Comanda', a receber).",
+      "casos": [
+        "atender-mesa",
+        "comanda-aberta"
+      ],
+      "correcoes": [
+        2,
+        8
+      ],
+      "pontos": 5,
+      "path": "_reversa_sdd/mesas-e-comandas",
+      "href": "features/mesas-e-comandas.html",
+      "files": {
+        "requirements": true,
+        "design": true,
+        "tasks": true,
+        "contracts": false
+      }
+    },
+    {
+      "id": "estoque-e-insumos",
+      "slug": "estoque-e-insumos",
+      "titulo": "Estoque",
+      "plano": "Plano Completo",
+      "resumo": "Saldo de cada produto, baixa automática na venda e o histórico de movimentações.",
+      "visao": "Controle de estoque de produto do Plano Completo (gate temPdv), com saldo no jsonb do cardápio e trilha relacional estoque_movimentos gravada na mesma transação. Insumos e ficha técnica existem como fundação inerte: nenhuma venda consome ingrediente hoje.",
+      "casos": [
+        "movimentar-estoque"
+      ],
+      "correcoes": [
+        13
+      ],
+      "pontos": 4,
+      "path": "_reversa_sdd/estoque-e-insumos",
+      "href": "features/estoque-e-insumos.html",
+      "files": {
+        "requirements": true,
+        "design": true,
+        "tasks": true,
+        "contracts": false
+      }
+    },
+    {
+      "id": "frete-e-endereco",
+      "slug": "frete-e-endereco",
+      "titulo": "Frete e endereço",
+      "plano": "Fixo nos dois planos; por distância ou bairro no Completo",
+      "resumo": "Cálculo da taxa de entrega e busca de endereço pelo CEP.",
+      "visao": "Três modos de taxa de entrega (fixo, raio por distância, bairro) com uma fonte de verdade para cardápio web, PDV e painel. Busca de CEP e geocodificação com cache global no Postgres. Raio e bairro são do Plano Completo.",
+      "casos": [],
+      "correcoes": [
+        4
+      ],
+      "pontos": 4,
+      "path": "_reversa_sdd/frete-e-endereco",
+      "href": "features/frete-e-endereco.html",
+      "files": {
+        "requirements": true,
+        "design": true,
+        "tasks": true,
+        "contracts": false
+      }
+    },
+    {
+      "id": "impressao",
+      "slug": "impressao",
+      "titulo": "Impressão",
+      "plano": "Plano Completo",
+      "resumo": "Vias da cozinha, cupons e relatórios impressos sozinhos por um aplicativo na loja.",
+      "visao": "Impressão 80 mm automática do Plano Completo por um agente desktop (Electron) instalado no Windows da loja. O servidor enfileira o texto pronto das vias de PDV, mesas, caixa e reimpressão; o agente também imprime o delivery dos pedidos web, montando o texto localmente. O caminho pelo navegador foi removido.",
+      "casos": [
+        "imprimir-pela-fila"
+      ],
+      "correcoes": [],
+      "pontos": 3,
+      "path": "_reversa_sdd/impressao",
+      "href": "features/impressao.html",
+      "files": {
+        "requirements": true,
+        "design": true,
+        "tasks": true,
+        "contracts": true
+      }
+    },
+    {
+      "id": "assinatura-e-planos",
+      "slug": "assinatura-e-planos",
+      "titulo": "Assinatura e planos",
+      "plano": "Os dois planos",
+      "resumo": "Cobrança mensal no cartão, teste grátis e troca de plano.",
+      "visao": "Monetização por assinatura mensal no Stripe, com dois planos (Essencial R$ 79 e Completo R$ 99) e trial de 7 dias com cartão. O webhook do Stripe é a fonte do assinatura_status, que alimenta os porteiros de acesso.",
+      "casos": [
+        "processar-webhook"
+      ],
+      "correcoes": [
+        14,
+        17
+      ],
+      "pontos": 2,
+      "path": "_reversa_sdd/assinatura-e-planos",
+      "href": "features/assinatura-e-planos.html",
+      "files": {
+        "requirements": true,
+        "design": true,
+        "tasks": true,
+        "contracts": true
+      }
+    },
+    {
+      "id": "dashboard",
+      "slug": "dashboard",
+      "titulo": "Dashboard",
+      "plano": "Os dois planos",
+      "resumo": "Faturamento do dia, da semana e do mês, canais e produtos mais vendidos.",
+      "visao": "Visão de vendas do restaurante com agregados calculados no banco (sete consultas em paralelo) e montagem pura no servidor; o navegador só exibe.",
+      "casos": [],
+      "correcoes": [
+        16
+      ],
+      "pontos": 3,
+      "path": "_reversa_sdd/dashboard",
+      "href": "features/dashboard.html",
+      "files": {
+        "requirements": true,
+        "design": true,
+        "tasks": true,
+        "contracts": false
+      }
+    },
+    {
+      "id": "fornecedores-e-financeiro",
+      "slug": "fornecedores-e-financeiro",
+      "titulo": "Fornecedores e financeiro",
+      "plano": "Plano Completo (ainda sem tela)",
+      "resumo": "A base de compras e contas a pagar que está sendo construída.",
+      "visao": "Fundação do ERP (Sprints 01 a 04 do programa de estoque e custos): registro-ponte relacional do catálogo, cadastro de fornecedores com identificadores e vínculos, e financeiro com razão imutável separado do caixa do PDV. Em produção sem tela, só API. Plano Completo (temPdv).",
+      "casos": [],
+      "correcoes": [
+        9
+      ],
+      "pontos": 2,
+      "path": "_reversa_sdd/fornecedores-e-financeiro",
+      "href": "features/fornecedores-e-financeiro.html",
+      "files": {
+        "requirements": true,
+        "design": true,
+        "tasks": true,
+        "contracts": false
+      }
+    },
+    {
+      "id": "autenticacao-e-empresas",
+      "slug": "autenticacao-e-empresas",
+      "titulo": "Conta e acesso",
+      "plano": "Os dois planos",
+      "resumo": "Cadastro do restaurante, login nos aparelhos da loja e recuperação de senha.",
+      "visao": "Cadastro do tenant (restaurante), login, sessão com refresh token, validação do JWT e os porteiros de acesso por assinatura e plano. É a porta de toda rota autenticada: resolve quem é o tenant a partir do token, nunca do cliente.",
+      "casos": [
+        "login-e-sessao"
+      ],
+      "correcoes": [
+        14
+      ],
+      "pontos": 5,
+      "path": "_reversa_sdd/autenticacao-e-empresas",
+      "href": "features/autenticacao-e-empresas.html",
+      "files": {
+        "requirements": true,
+        "design": true,
+        "tasks": true,
+        "contracts": false
+      }
+    },
+    {
+      "id": "lgpd-auditoria-e-email",
+      "slug": "lgpd-auditoria-e-email",
+      "titulo": "Privacidade e e-mails",
+      "plano": "Os dois planos",
+      "resumo": "Exportar e excluir dados, prazos de guarda e os e-mails automáticos.",
+      "visao": "Direitos do titular (exportar e excluir a conta), retenção automática de dados, duas trilhas de auditoria sem dado pessoal e e-mail transacional pelo Resend.",
+      "casos": [
+        "excluir-conta"
+      ],
+      "correcoes": [
+        12,
+        13
+      ],
+      "pontos": 3,
+      "path": "_reversa_sdd/lgpd-auditoria-e-email",
+      "href": "features/lgpd-auditoria-e-email.html",
+      "files": {
+        "requirements": true,
+        "design": true,
+        "tasks": true,
+        "contracts": false
+      }
+    },
+    {
+      "id": "super-admin-e-plataforma",
+      "slug": "super-admin-e-plataforma",
+      "titulo": "Painel da Nymbus",
+      "plano": "Uso interno da Nymbus",
+      "resumo": "Onde a Nymbus acompanha e administra todos os restaurantes.",
+      "visao": "Painel da Nymbus para administrar todos os restaurantes: lista, métricas, diagnóstico, incidentes, suspender/reativar/excluir com reflexo no Stripe, plano e cortesia por tenant, e configurações da plataforma (dados legais, redes, suporte e credencial do master).",
+      "casos": [],
+      "correcoes": [
+        11
+      ],
+      "pontos": 3,
+      "path": "_reversa_sdd/super-admin-e-plataforma",
+      "href": "features/super-admin-e-plataforma.html",
+      "files": {
+        "requirements": true,
+        "design": true,
+        "tasks": true,
+        "contracts": false
+      }
+    },
+    {
+      "id": "infraestrutura",
+      "slug": "infraestrutura",
+      "titulo": "Infraestrutura",
+      "plano": "Uso interno",
+      "resumo": "Onde o sistema roda, como é testado, protegido e copiado todo dia.",
+      "visao": "Como o sistema sobe, roda, é testado, protegido e copiado: uma VM no Fly.io, app stateless em disco com Postgres/Auth/Storage no Supabase, CSP estrita, rate limit pelo IP real, quatro baterias de teste e backup diário criptografado.",
+      "casos": [],
+      "correcoes": [
+        10,
+        15
+      ],
+      "pontos": 3,
+      "path": "_reversa_sdd/infraestrutura",
+      "href": "features/infraestrutura.html",
+      "files": {
+        "requirements": true,
+        "design": true,
+        "tasks": true,
+        "contracts": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "infraestrutura",
+  "path": "index.js",
+  "purpose": "Execução em instância única no Fly.io (stateless, dados no Supabase), boot com restauração de bots e jobs, segurança HTTP (helmet/CSP, rate limit por Fly-Client-IP), trava de banco nos testes, CI com integração em banco descartável e backup diário criptografado",
+  "primary_files": ["index.js", "src/servidor.js", "src/db.js", "src/supabase.js", "Dockerfile", "fly.toml", ".github/workflows/test.yml", ".github/workflows/backup.yml", ".githooks/pre-push", "scripts/backup.js", "scripts/restaurar-backup.js", "scripts/test-ci.js", "scripts/test-integracao.js"],
+  "functions": [
+    { "name": "restaurarBots", "file": "index.js", "params": [], "returns": "Promise<void>", "confidence": "confirmed" },
+    { "name": "chaveDoIp", "file": "src/servidor.js", "params": ["req"], "returns": "string", "confidence": "confirmed" },
+    { "name": "limitador", "file": "src/servidor.js", "params": ["windowMin", "max", "msg"], "returns": "middleware", "confidence": "confirmed" },
+    { "name": "query", "file": "src/db.js", "params": ["text", "params"], "returns": "Promise<result>", "confidence": "confirmed" }
+  ],
+  "entities": [
+    { "name": "AmbienteExecucao", "fields": [
+      { "name": "DATABASE_URL", "type": "env", "required": true },
+      { "name": "SUPABASE_URL", "type": "env", "required": true },
+      { "name": "SUPABASE_ANON_KEY", "type": "env", "required": true },
+      { "name": "SUPABASE_SERVICE_ROLE_KEY", "type": "env", "required": true },
+      { "name": "PORT", "type": "env", "required": false }
+    ], "confidence": "confirmed" }
+  ],
+  "business_rules": [
+    { "description": "Uma máquina sempre ligada; bot precisa de socket vivo", "location": "fly.toml", "confidence": "confirmed" },
+    { "description": "Health check não consulta o banco (evita restart em loop)", "location": "src/servidor.js:91-98", "confidence": "confirmed" },
+    { "description": "Restauração de bots só com credencial salva e acesso liberado, espaçada em 1,5 s", "location": "index.js:145-168", "confidence": "confirmed" },
+    { "description": "Rate limit chaveado pelo Fly-Client-IP", "location": "src/servidor.js:101-131", "confidence": "confirmed" },
+    { "description": "CSP sem unsafe-inline em scripts; origens externas explícitas", "location": "src/servidor.js:62-89", "confidence": "confirmed" },
+    { "description": "Banco recusado dentro do runner de teste", "location": "src/db.js:29-57", "confidence": "confirmed" },
+    { "description": "Integração só contra projeto descartável marcado", "location": "scripts/test-integracao.js; CLAUDE.md", "confidence": "confirmed" },
+    { "description": "Backup diário criptografado do schema public e do Storage", "location": ".github/workflows/backup.yml; scripts/backup.js", "confidence": "confirmed" },
+    { "description": "Contas do Supabase Auth fora do backup", "location": "scripts/backup.js:7; scripts/restaurar-backup.js:8", "confidence": "gap" },
+    { "description": "Estado em memória exige instância única", "location": "index.js:150-152; src/store.js:5-9", "confidence": "confirmed" }
+  ],
+  "dependencies": ["bot-whatsapp", "autenticacao-e-empresas", "lgpd-auditoria-e-email", "assinatura-e-planos"],
+  "algorithms": ["boot escalonado", "rate limit por IP real do proxy"],
+  "complexity": "medium"
+}
