@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Clientes no celular: lista</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{--bg-primary:#0F1117;--bg-surface:#1A1D27;--bg-elevated:#222533;--bg-overlay:#2A2E3F;--border:#2E3247;--border-subtle:#242738;--text-primary:#F0F2FA;--text-secondary:#8B92B3;--text-secondary-fg:#9AA1BF;--text-disabled:#4A5068;--accent:#6344BC;--accent-fg:#A589EA;--info:#3B82F6;--info-subtle:rgba(59,130,246,0.12);--secondary:#73D2E6;--radius-sm:6px;--radius:10px}
+body{margin:0;background:var(--bg-primary);color:var(--text-primary);font-family:'Plus Jakarta Sans',-apple-system,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--secondary)}a:hover{color:#5BC2D8}
+.chip{background:transparent;border:none;color:var(--text-secondary);font:600 13px 'Plus Jakarta Sans',sans-serif;padding:8px 14px;border-radius:var(--radius-sm);white-space:nowrap;min-height:36px;cursor:pointer}
+.chip.ativo{background:var(--accent);color:#fff}
+.chip .n{font-weight:500;opacity:.75;margin-left:4px;font-variant-numeric:tabular-nums}
+.card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;color:var(--text-primary);font-family:inherit;cursor:pointer;min-height:64px;box-sizing:border-box}
+.nome{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:12px;color:var(--text-secondary-fg);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.selo{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap;flex-shrink:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--bg-primary); overflow: hidden;">
+  <header style="height: 56px; flex-shrink: 0; padding: 0 8px 0 4px; display: flex; align-items: center; gap: 4px; background: var(--bg-surface); border-bottom: 1px solid var(--border);">
+    <button type="button" aria-label="Abrir menu" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: none; color: var(--text-primary);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
+    <h1 style="margin: 0; font-size: 15px; font-weight: 700; flex: 1;">Clientes</h1>
+    <button type="button" style="display: inline-flex; align-items: center; gap: 6px; font: 600 13px 'Plus Jakarta Sans', sans-serif; padding: 9px 14px; min-height: 40px; border-radius: var(--radius-sm); border: none; background: var(--accent); color: #fff;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Novo</button>
+  </header>
+
+  <div style="padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <label style="position: relative; display: flex; align-items: center;">
+      <span style="position: absolute; left: 12px; display: flex; color: var(--text-secondary);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+      <input type="search" aria-label="Buscar cliente" placeholder="Nome, telefone ou CPF" style="width: 100%; box-sizing: border-box; padding: 10px 12px 10px 36px; font: 16px 'Plus Jakarta Sans', sans-serif; color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); outline: none;">
+    </label>
+    <div role="group" aria-label="Filtrar clientes" style="display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; width: fit-content; max-width: 100%; box-sizing: border-box; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius);">
+      <button class="chip ativo" type="button">Todos<span class="n">128</span></button>
+      <button class="chip" type="button">Pessoa física</button>
+      <button class="chip" type="button">Pessoa jurídica</button>
+      <button class="chip" type="button">Veio do WhatsApp</button>
+    </div>
+  </div>
+
+  <div style="flex: 1; overflow: hidden; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 8px;">
+    <button class="card" type="button">
+      <span style="display: flex; flex-direction: column; min-width: 0; flex: 1;"><span class="nome">Maria Aparecida Souza</span><span class="meta">(19) 98765-4321 · Dona Maria</span></span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B92B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button class="card" type="button">
+      <span style="display: flex; flex-direction: column; min-width: 0; flex: 1;"><span style="display: flex; align-items: center; gap: 6px; min-width: 0;"><span class="nome">Bom Sabor Comércio de Refeições Coletivas e Marmitas Ltda</span><span class="selo" style="background: var(--info-subtle); color: var(--info);">PJ</span></span><span class="meta">(19) 3232-1010 · 11.222.333/0001-81</span></span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B92B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button class="card" type="button">
+      <span style="display: flex; flex-direction: column; min-width: 0; flex: 1;"><span style="display: flex; align-items: center; gap: 6px;"><span class="nome">João Pedro</span><span class="selo" style="background: var(--bg-elevated); color: var(--text-secondary);">Veio do WhatsApp</span></span><span class="meta">(19) 91234-5678</span></span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B92B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button class="card" type="button">
+      <span style="display: flex; flex-direction: column; min-width: 0; flex: 1;"><span class="nome">Carlos Eduardo Lima</span><span class="meta">(19) 99812-0034 · Carlão da oficina</span></span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B92B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button class="card" type="button">
+      <span style="display: flex; flex-direction: column; min-width: 0; flex: 1;"><span style="display: flex; align-items: center; gap: 6px;"><span class="nome">Fernanda</span><span class="selo" style="background: var(--bg-elevated); color: var(--text-secondary);">Veio do WhatsApp</span></span><span class="meta">(19) 98100-7766</span></span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B92B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button class="card" type="button">
+      <span style="display: flex; flex-direction: column; min-width: 0; flex: 1;"><span class="nome">Ana Beatriz Rocha</span><span class="meta">(19) 99654-1200</span></span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B92B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button class="card" type="button">
+      <span style="display: flex; flex-direction: column; min-width: 0; flex: 1;"><span style="display: flex; align-items: center; gap: 6px;"><span class="nome">Padaria Pão Quente</span><span class="selo" style="background: var(--info-subtle); color: var(--info);">PJ</span></span><span class="meta">45.723.174/0001-10</span></span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B92B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button type="button" style="margin-top: 4px; font: 600 13px 'Plus Jakarta Sans', sans-serif; padding: 10px; min-height: 44px; background: transparent; color: var(--text-primary); border: 1px solid var(--border); border-radius: var(--radius-sm);">Carregar mais</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

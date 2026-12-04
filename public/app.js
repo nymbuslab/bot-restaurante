@@ -7410,6 +7410,11 @@ async function carregarVersaoAgente() {
   } catch (_) { el.textContent = ""; }
 }
 
+
+function podeClientes() {
+  if (typeof painelAtor === "undefined" || !painelAtor || painelAtor.tipo === "dono") return true;
+  return (painelAtor.permissoes || []).includes("configuracoes.editar");
+}
 async function inicial() {
   const dono = !painelAtor || painelAtor.tipo === "dono";
   const pode = (permissao) => dono || (painelAtor.permissoes || []).includes(permissao);
@@ -7441,6 +7446,9 @@ async function inicial() {
     if (rc && rc.ok) { cardapioAtual = await rc.json(); renderCardapio(); renderCategorias(); renderComplementos(); }
     carregarLinkCardapio();
   }
+  var navClientes = document.querySelector('nav button[data-aba="clientes"]');
+  if (navClientes) navClientes.hidden = !podeClientes();
+  if (podeClientes()) { carregarClientes(); cliAtualizarContadores(); }
   await carregarConfig();
   if (dono) {
     await carregarConta();        // e-mail de acesso (aba Empresa)
@@ -8855,3 +8863,425 @@ try {
 
 // Boot: obtém a sessão pelo cookie (refresh) e só então carrega o painel.
 iniciarSessao().then((ok) => { if (ok) inicial(); });
+
+
+// ============================================================
+// CLIENTES (Cadastros)
+// ============================================================
+var cliState = { itens: [], total: 0, page: 1, limit: 20, busca: "", filtro: "todos", carregando: false, erro: null, buscaTimer: null, voltaFoco: null, foto: "", fechando: false };
+
+function cliDigitos(v) { return String(v == null ? "" : v).replace(/\D/g, ""); }
+function cliMascaraTelefone(v) {
+  var d = cliDigitos(v).slice(0, 11);
+  if (d.length <= 2) return d ? "(" + d : "";
+  if (d.length <= 6) return "(" + d.slice(0, 2) + ") " + d.slice(2);
+  if (d.length <= 10) return "(" + d.slice(0, 2) + ") " + d.slice(2, 6) + "-" + d.slice(6);
+  return "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7, 11);
+}
+function cliMascaraDocumento(v, tipo) {
+  var d = cliDigitos(v);
+  if (tipo === "PJ") {
+    d = d.slice(0, 14);
+    if (d.length <= 2) return d;
+    if (d.length <= 5) return d.slice(0, 2) + "." + d.slice(2);
+    if (d.length <= 8) return d.slice(0, 2) + "." + d.slice(2, 5) + "." + d.slice(5);
+    if (d.length <= 12) return d.slice(0, 2) + "." + d.slice(2, 5) + "." + d.slice(5, 8) + "/" + d.slice(8);
+    return d.slice(0, 2) + "." + d.slice(2, 5) + "." + d.slice(5, 8) + "/" + d.slice(8, 12) + "-" + d.slice(12, 14);
+  }
+  d = d.slice(0, 11);
+  if (d.length <= 3) return d;
+  if (d.length <= 6) return d.slice(0, 3) + "." + d.slice(3);
+  if (d.length <= 9) return d.slice(0, 3) + "." + d.slice(3, 6) + "." + d.slice(6);
+  return d.slice(0, 3) + "." + d.slice(3, 6) + "." + d.slice(6, 9) + "-" + d.slice(9, 11);
+}
+function cliMascaraCep(v) {
+  var d = cliDigitos(v).slice(0, 8);
+  if (d.length <= 5) return d;
+  return d.slice(0, 5) + "-" + d.slice(5);
+}
+function cliFmtTelefone(v) { var d = cliDigitos(v); return d ? cliMascaraTelefone(d) : ""; }
+function cliFmtDocumento(v, tipo) { var d = cliDigitos(v); return d ? cliMascaraDocumento(d, tipo) : ""; }
+
+function cliValidarCpf(valor) {
+  var c = cliDigitos(valor);
+  if (c.length !== 11 || /^(\d)\1{10}$/.test(c)) return false;
+  var soma = 0, i, d1, d2;
+  for (i = 0; i < 9; i++) soma += Number(c[i]) * (10 - i);
+  d1 = (soma * 10) % 11; if (d1 === 10) d1 = 0;
+  if (d1 !== Number(c[9])) return false;
+  soma = 0;
+  for (i = 0; i < 10; i++) soma += Number(c[i]) * (11 - i);
+  d2 = (soma * 10) % 11; if (d2 === 10) d2 = 0;
+  return d2 === Number(c[10]);
+}
+function cliValidarCnpj(valor) {
+  var c = cliDigitos(valor);
+  if (c.length !== 14 || /^(\d)\1{13}$/.test(c)) return false;
+  function dig(base) { var len = base.length, pos = len - 7, soma = 0, i, r; for (i = 0; i < len; i++) { soma += Number(base[i]) * pos--; if (pos < 2) pos = 9; } r = soma % 11; return r < 2 ? 0 : 11 - r; }
+  if (dig(c.slice(0, 12)) !== Number(c[12])) return false;
+  return dig(c.slice(0, 13)) === Number(c[13]);
+}
+function cliValidarDocumento(tipo, valor) {
+  var d = cliDigitos(valor);
+  if (!d) return true;
+  return tipo === "PJ" ? cliValidarCnpj(d) : cliValidarCpf(d);
+}
+function cliValidarTelefone(v) { var d = cliDigitos(v); return d.length === 10 || d.length === 11; }
+
+async function carregarClientes(opts) {
+  opts = opts || {};
+  if (!podeClientes()) return;
+  if (opts.silencioso && cliState.carregando) return;
+  cliState.carregando = true;
+  cliState.erro = null;
+  if (!opts.silencioso) renderClientes();
+  var params = new URLSearchParams();
+  if (cliState.busca) params.set("busca", cliState.busca);
+  if (cliState.filtro === "PF" || cliState.filtro === "PJ") params.set("tipo", cliState.filtro);
+  if (cliState.filtro === "whatsapp") params.set("origem", "whatsapp");
+  params.set("page", String(cliState.page));
+  params.set("limit", String(cliState.limit));
+  try {
+    var r = await api("GET", "/api/clientes?" + params.toString());
+    if (!r || !r.ok) throw new Error("Falha ao listar clientes.");
+    var d = await r.json();
+    cliState.itens = d.itens || [];
+    cliState.total = Number(d.total || 0);
+    cliState.page = Number(d.page || cliState.page);
+    cliState.limit = Number(d.limit || cliState.limit);
+  } catch (e) {
+    cliState.erro = e.message || "Não foi possível carregar os clientes.";
+  } finally {
+    cliState.carregando = false;
+    renderClientes();
+  }
+}
+
+function renderClientes() {
+  var tbody = $("cliLista");
+  var estado = $("cliEstado");
+  var pag = $("cliPaginacao");
+  if (!tbody || !estado) return;
+  $("cliCountTodos").textContent = cliState.filtro === "todos" && !cliState.busca ? String(cliState.total) : $("cliCountTodos").textContent || "0";
+  if (cliState.carregando) {
+    tbody.innerHTML = "";
+    estado.hidden = false;
+    estado.innerHTML = '<div class="cli-estado-tit">Carregando clientes…</div><p class="sub">Um instante.</p>';
+    if (pag) pag.hidden = true;
+    return;
+  }
+  if (cliState.erro) {
+    tbody.innerHTML = "";
+    estado.hidden = false;
+    estado.innerHTML = '<div class="cli-estado-tit">Não foi possível carregar os clientes</div><p class="sub">' + escapar(cliState.erro) + '</p><div class="cli-estado-acoes"><button type="button" class="secundario mini" id="cliTentar">Tentar de novo</button></div>';
+    var btn = $("cliTentar"); if (btn) btn.addEventListener("click", function () { carregarClientes(); });
+    if (pag) pag.hidden = true;
+    return;
+  }
+  if (!cliState.itens.length) {
+    tbody.innerHTML = "";
+    estado.hidden = false;
+    var temFiltro = !!cliState.busca || cliState.filtro !== "todos";
+    if (temFiltro) {
+      estado.innerHTML = '<div class="cli-estado-tit">Nenhum cliente encontrado</div><p class="sub">Tente outro nome, telefone ou documento.</p><div class="cli-estado-acoes"><button type="button" class="secundario mini" id="cliLimparBusca">Limpar busca</button></div>';
+      var bl = $("cliLimparBusca"); if (bl) bl.addEventListener("click", function () { cliState.busca = ""; if ($("cliBusca")) $("cliBusca").value = ""; cliState.page = 1; carregarClientes(); });
+    } else {
+      estado.innerHTML = '<div class="cli-estado-tit">Nenhum cliente cadastrado</div><p class="sub">Quando alguém pedir pelo WhatsApp, o cliente aparece aqui. Você também pode cadastrar na mão.</p><div class="cli-estado-acoes"><button type="button" class="primario mini" id="cliVazioNovo">Novo cliente</button></div>';
+      var bn = $("cliVazioNovo"); if (bn) bn.addEventListener("click", function () { abrirModalCliente(); });
+    }
+    if (pag) pag.hidden = true;
+    return;
+  }
+
+  estado.hidden = true;
+  estado.innerHTML = "";
+  tbody.innerHTML = cliState.itens.map(function (c) {
+    var nome = escapar(c.nome || "Sem nome");
+    var sub = c.apelido ? '<div class="cli-sub">' + escapar(c.apelido) + '</div>' : (!c.editadoPainelEm ? '' : '<div class="cli-sub cli-vazio">Sem apelido</div>');
+    var selos = '';
+    if (c.tipo === "PJ") selos += '<span class="cli-selo cli-selo-pj">PJ</span>';
+    if (c.veioDoWhatsApp) selos += '<span class="cli-selo cli-selo-whats">Veio do WhatsApp</span>';
+    var tel = c.telefone ? escapar(cliFmtTelefone(c.telefone)) : '<span class="cli-vazio">Não informado</span>';
+    var doc = c.documento ? '<span class="num">' + escapar(cliFmtDocumento(c.documento, c.tipo)) + '</span>' : '<span class="cli-vazio">Não informado</span>';
+    var local = (c.bairro || c.cidade) ? escapar([c.bairro, c.cidade].filter(Boolean).join(" · ")) : '<span class="cli-vazio">Não informado</span>';
+    return '<tr data-cli-id="' + c.id + '">' +
+      '<td><div class="cli-nome">' + nome + selos + '</div>' + sub + '</td>' +
+      '<td class="num cli-td-tel' + (c.telefone ? '' : ' cli-td-vazio') + '">' + tel + '</td>' +
+      '<td class="cli-td-doc' + (c.documento ? '' : ' cli-td-vazio') + '">' + doc + '</td>' +
+      '<td class="cli-td-local' + ((c.bairro || c.cidade) ? '' : ' cli-td-vazio') + '">' + local + '</td>' +
+      '<td class="cli-acoes"><button type="button" class="cli-acao-btn" data-cli-editar="' + c.id + '" aria-label="Editar ' + escapar(c.nome || "cliente") + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></button></td>' +
+      '</tr>';
+  }).join("");
+
+  tbody.querySelectorAll("[data-cli-editar]").forEach(function (btn) {
+    btn.addEventListener("click", function (e) { e.stopPropagation(); abrirModalCliente(btn.dataset.cliEditar); });
+  });
+  tbody.querySelectorAll("tr[data-cli-id]").forEach(function (tr) {
+    tr.addEventListener("click", function (e) { if (e.target.closest("button")) return; abrirModalCliente(tr.dataset.cliId); });
+    tr.style.cursor = "pointer";
+  });
+
+  var total = cliState.total;
+  var ini = total ? ((cliState.page - 1) * cliState.limit + 1) : 0;
+  var fim = Math.min(cliState.page * cliState.limit, total);
+  if (pag) {
+    pag.hidden = total <= cliState.limit;
+    $("cliPaginacaoInfo").textContent = "Mostrando " + ini + " a " + fim + " de " + total;
+    $("cliPrev").disabled = cliState.page <= 1;
+    $("cliNext").disabled = fim >= total;
+  }
+}
+
+function cliSetFiltro(filtro) {
+  cliState.filtro = filtro;
+  cliState.page = 1;
+  document.querySelectorAll("#cliFiltros [data-cli-filtro]").forEach(function (b) { var on = b.dataset.cliFiltro === filtro; b.classList.toggle("ativo", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  carregarClientes();
+}
+
+function cliAtualizarContadores() {
+  // contadores simples: recarrega totais por filtro sem bloquear a UI principal
+  ["todos", "PF", "PJ", "whatsapp"].forEach(function (f) {
+    var params = new URLSearchParams();
+    if (f === "PF" || f === "PJ") params.set("tipo", f);
+    if (f === "whatsapp") params.set("origem", "whatsapp");
+    params.set("page", "1"); params.set("limit", "1");
+    api("GET", "/api/clientes?" + params.toString()).then(function (r) { return r && r.ok ? r.json() : null; }).then(function (d) {
+      if (!d) return;
+      var id = f === "todos" ? "cliCountTodos" : f === "PF" ? "cliCountPF" : f === "PJ" ? "cliCountPJ" : "cliCountWhats";
+      var el = $(id); if (el) el.textContent = String(d.total || 0);
+    }).catch(function () {});
+  });
+}
+
+function abrirModalCliente(id) {
+  if (!podeClientes()) return;
+  cliState.voltaFoco = document.activeElement;
+  cliLimparErros();
+  $("cliId").value = id ? String(id) : "";
+  $("cliModalTitulo").textContent = id ? "Editar cliente" : "Novo cliente";
+  $("cliBtnExcluir").hidden = !id;
+  $("cliErroGeral").textContent = "";
+  $("cliForm").reset();
+  cliSetTipo("PF");
+  $("cliLimiteCredito").value = "0,00";
+  $("cliVencimentoTipo").value = "dia_fixo";
+  $("cliVencimentoValor").value = "10";
+  $("cliAoEstourar").value = "avisar";
+  $("cliPermitePrazo").checked = false;
+  $("cliCepNota").textContent = "Digite o CEP para preencher o endereço.";
+  $("cliCepNota").className = "campo-nota";
+  $("cliModalOverlay").style.display = "flex";
+  cliState.foto = cliFotoForm();
+  if (id) {
+    $("cliBtnSalvar").disabled = true;
+    api("GET", "/api/clientes/" + id).then(function (r) { return r && r.ok ? r.json() : Promise.reject(); }).then(function (c) {
+      cliPreencherForm(c);
+      cliState.foto = cliFotoForm();
+      $("cliBtnSalvar").disabled = false;
+    }).catch(function () {
+      $("cliErroGeral").textContent = "Não foi possível carregar este cliente.";
+      $("cliBtnSalvar").disabled = false;
+    });
+  } else {
+    $("cliBtnSalvar").disabled = false;
+  }
+}
+
+// Foto do formulário: compara antes de fechar para não descartar digitação sem avisar.
+function cliFotoForm() { try { return JSON.stringify(cliLerForm()); } catch (_) { return ""; } }
+
+async function fecharModalCliente(forcar) {
+  var ov = $("cliModalOverlay");
+  if (!ov || ov.style.display === "none" || cliState.fechando) return;
+  var perguntou = false;
+  if (forcar !== true && cliFotoForm() !== cliState.foto) {
+    perguntou = true;
+    cliState.fechando = true;
+    var sair = await confirmar("Descartar alterações?", "O que você digitou neste cliente ainda não foi salvo.", "Descartar", "Continuar editando");
+    cliState.fechando = false;
+    if (!sair) return;
+  }
+  ov.style.display = "none";
+  var volta = cliState.voltaFoco;
+  cliState.voltaFoco = null;
+  var devolver = function () { if (volta && document.contains(volta) && typeof volta.focus === "function") { try { volta.focus(); } catch (_) {} } };
+  // depois do confirmar, espera a animação de saída dele (0,15s): enquanto visível, o a11y.js prende o foco lá
+  if (perguntou) setTimeout(devolver, 220); else devolver();
+}
+
+function cliPreencherForm(c) {
+  $("cliId").value = String(c.id || "");
+  cliSetTipo(c.tipo || "PF");
+  $("cliNome").value = c.nome || "";
+  $("cliApelido").value = c.apelido || "";
+  $("cliTelefone").value = cliFmtTelefone(c.telefone || "");
+  $("cliDocumento").value = cliFmtDocumento(c.documento || "", c.tipo || "PF");
+  $("cliIeRg").value = c.ieRg || "";
+  $("cliEmail").value = c.email || "";
+  $("cliCep").value = cliMascaraCep(c.cep || "");
+  $("cliLogradouro").value = c.logradouro || "";
+  $("cliNumero").value = c.numero || "";
+  $("cliComplemento").value = c.complemento || "";
+  $("cliBairro").value = c.bairro || "";
+  $("cliCidade").value = c.cidade || "";
+  $("cliUf").value = c.uf || "";
+  $("cliObservacoes").value = c.observacoes || "";
+  $("cliPermitePrazo").checked = !!c.permitePrazo;
+  $("cliLimiteCredito").value = Dinheiro.formatar(Number(c.limiteCredito || 0));
+  $("cliAoEstourar").value = c.aoEstourar || "avisar";
+  $("cliVencimentoTipo").value = c.vencimentoTipo || "dia_fixo";
+  $("cliVencimentoValor").value = String(c.vencimentoValor || (c.vencimentoTipo === "dias_apos" ? 30 : 10));
+  cliSyncVencimento();
+}
+
+function cliSetTipo(tipo) {
+  var t = tipo === "PJ" ? "PJ" : "PF";
+  document.querySelectorAll('input[name="cliTipo"]').forEach(function (r) { r.checked = r.value === t; var chip = r.closest(".cli-tipo-chip"); if (chip) chip.classList.toggle("ativo", r.checked); });
+  $("cliNomeLabel").innerHTML = (t === "PJ" ? "Razão social" : "Nome completo") + ' <span class="obrig">*</span>';
+  $("cliApelidoLabel").textContent = t === "PJ" ? "Nome fantasia" : "Apelido";
+  $("cliApelidoNota").textContent = t === "PJ" ? "Como a empresa é conhecida." : "Como a equipe chama no balcão.";
+  $("cliDocumentoLabel").textContent = t === "PJ" ? "CNPJ" : "CPF";
+  $("cliDocumento").placeholder = t === "PJ" ? "00.000.000/0000-00" : "000.000.000-00";
+  $("cliDocumento").maxLength = t === "PJ" ? 18 : 14;
+  $("cliIeRgLabel").textContent = t === "PJ" ? "Inscrição estadual" : "RG";
+  $("cliDocumento").value = cliMascaraDocumento($("cliDocumento").value, t);
+}
+
+function cliSyncVencimento() {
+  var tipo = $("cliVencimentoTipo").value;
+  var lbl = $("cliVencimentoValorLabel");
+  var inp = $("cliVencimentoValor");
+  if (tipo === "dias_apos") { lbl.textContent = "Quantidade de dias"; inp.min = "1"; inp.max = "365"; if (Number(inp.value) > 31) inp.value = inp.value; else if (!inp.value) inp.value = "30"; }
+  else { lbl.textContent = "Dia do mês"; inp.min = "1"; inp.max = "31"; if (Number(inp.value) > 31) inp.value = "10"; if (!inp.value) inp.value = "10"; }
+}
+
+function cliLimparErros() {
+  ["cliErroNome","cliErroTelefone","cliErroDocumento","cliErroEmail","cliErroGeral"].forEach(function (id) { var el = $(id); if (el) el.textContent = ""; });
+  document.querySelectorAll("#cliForm .campo.invalido").forEach(function (el) { el.classList.remove("invalido"); });
+  document.querySelectorAll("#cliForm [aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); });
+}
+function cliErroCampo(idCampo, idErro, msg) {
+  var e = $(idErro); if (e) e.textContent = msg || "";
+  var c = $(idCampo); if (c) { var campo = c.closest(".campo"); if (campo) campo.classList.toggle("invalido", !!msg); if (msg) c.setAttribute("aria-invalid", "true"); else c.removeAttribute("aria-invalid"); }
+}
+
+function cliLerForm() {
+  var tipo = document.querySelector('input[name="cliTipo"]:checked');
+  tipo = tipo ? tipo.value : "PF";
+  return {
+    tipo: tipo,
+    nome: $("cliNome").value.trim(),
+    apelido: $("cliApelido").value.trim(),
+    telefone: cliDigitos($("cliTelefone").value),
+    documento: cliDigitos($("cliDocumento").value),
+    ieRg: $("cliIeRg").value.trim(),
+    email: $("cliEmail").value.trim(),
+    cep: cliDigitos($("cliCep").value),
+    logradouro: $("cliLogradouro").value.trim(),
+    numero: $("cliNumero").value.trim(),
+    complemento: $("cliComplemento").value.trim(),
+    bairro: $("cliBairro").value.trim(),
+    cidade: $("cliCidade").value.trim(),
+    uf: $("cliUf").value.trim().toUpperCase(),
+    observacoes: $("cliObservacoes").value.trim(),
+    permitePrazo: !!$("cliPermitePrazo").checked,
+    limiteCredito: Dinheiro.valor("cliLimiteCredito"),
+    aoEstourar: $("cliAoEstourar").value,
+    vencimentoTipo: $("cliVencimentoTipo").value,
+    vencimentoValor: parseInt($("cliVencimentoValor").value, 10) || 10,
+  };
+}
+
+function cliValidarForm(d) {
+  cliLimparErros();
+  var ok = true;
+  if (!d.nome) { cliErroCampo("cliNome", "cliErroNome", "Informe o nome do cliente."); ok = false; }
+  if (!d.telefone) { cliErroCampo("cliTelefone", "cliErroTelefone", "Informe o telefone com DDD."); ok = false; }
+  else if (!cliValidarTelefone(d.telefone)) { cliErroCampo("cliTelefone", "cliErroTelefone", "Telefone inválido. Use DDD + número."); ok = false; }
+  if (d.documento && !cliValidarDocumento(d.tipo, d.documento)) { cliErroCampo("cliDocumento", "cliErroDocumento", d.tipo === "PJ" ? "CNPJ inválido. Confira os números." : "CPF inválido. Confira os números."); ok = false; }
+  if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { cliErroCampo("cliEmail", "cliErroEmail", "E-mail inválido."); ok = false; }
+  if (!Number.isFinite(d.limiteCredito) || d.limiteCredito < 0) { $("cliErroGeral").textContent = "Limite de crédito inválido."; ok = false; }
+  if (d.vencimentoTipo === "dia_fixo" && (d.vencimentoValor < 1 || d.vencimentoValor > 31)) { $("cliErroGeral").textContent = "Dia de vencimento inválido."; ok = false; }
+  if (d.vencimentoTipo === "dias_apos" && (d.vencimentoValor < 1 || d.vencimentoValor > 365)) { $("cliErroGeral").textContent = "Quantidade de dias inválida."; ok = false; }
+  return ok;
+}
+
+async function salvarClienteForm(e) {
+  e.preventDefault();
+  var d = cliLerForm();
+  if (!cliValidarForm(d)) { var inv = document.querySelector("#cliForm [aria-invalid=\"true\"]"); if (inv) inv.focus(); return; }
+  var id = $("cliId").value.trim();
+  var btn = $("cliBtnSalvar");
+  btn.disabled = true; btn.textContent = "Salvando…";
+  try {
+    var r = await api(id ? "PUT" : "POST", id ? "/api/clientes/" + id : "/api/clientes", d);
+    var body = r ? await r.json().catch(function () { return {}; }) : {};
+    if (!r || !r.ok) {
+      if (r && r.status === 409) {
+        if (body.codigo === "telefone_duplicado") cliErroCampo("cliTelefone", "cliErroTelefone", body.erro || "Já existe um cliente com esse telefone.");
+        else if (body.codigo === "documento_duplicado") cliErroCampo("cliDocumento", "cliErroDocumento", body.erro || "Já existe um cliente com esse CPF/CNPJ.");
+        else $("cliErroGeral").textContent = body.erro || "Já existe um cliente com esses dados.";
+        var inv409 = document.querySelector("#cliForm [aria-invalid=\"true\"]"); if (inv409) inv409.focus();
+        return;
+      }
+      if (r && r.status === 400) {
+        $("cliErroGeral").textContent = body.erro || "Confira os dados do cliente.";
+        return;
+      }
+      throw new Error(body.erro || "Falha ao salvar cliente.");
+    }
+    toast(id ? "Cliente atualizado." : "Cliente cadastrado.");
+    fecharModalCliente(true);
+    cliAtualizarContadores();
+    carregarClientes({ silencioso: true });
+  } catch (err) {
+    $("cliErroGeral").textContent = err.message || "Não foi possível salvar o cliente.";
+  } finally {
+    btn.disabled = false; btn.textContent = "Salvar cliente";
+  }
+}
+
+async function excluirClienteAtual() {
+  var id = $("cliId").value.trim();
+  if (!id) return;
+  var nome = $("cliNome").value.trim() || "este cliente";
+  var ok = await confirmar("Excluir cliente", 'Excluir "' + nome + '"? Os dados do cadastro serão removidos.', "Excluir", "Cancelar");
+  if (!ok) return;
+  var btn = $("cliBtnExcluir"); btn.disabled = true;
+  try {
+    var r = await api("DELETE", "/api/clientes/" + id);
+    var body = r ? await r.json().catch(function () { return {}; }) : {};
+    if (!r || !r.ok) throw new Error(body.erro || "Falha ao excluir cliente.");
+    toast("Cliente excluído.");
+    fecharModalCliente(true);
+    cliAtualizarContadores();
+    carregarClientes({ silencioso: true });
+  } catch (e) {
+    $("cliErroGeral").textContent = e.message || "Não foi possível excluir o cliente.";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function initClientesUI() {
+  if ($("btnNovoCliente")) $("btnNovoCliente").addEventListener("click", function () { abrirModalCliente(); });
+  if ($("cliModalFechar")) $("cliModalFechar").addEventListener("click", function () { fecharModalCliente(); });
+  if ($("cliBtnCancelar")) $("cliBtnCancelar").addEventListener("click", function () { fecharModalCliente(); });
+  if ($("cliModalOverlay")) $("cliModalOverlay").addEventListener("click", function (e) { if (e.target === $("cliModalOverlay")) fecharModalCliente(); });
+  if ($("cliForm")) $("cliForm").addEventListener("submit", salvarClienteForm);
+  if ($("cliBtnExcluir")) $("cliBtnExcluir").addEventListener("click", excluirClienteAtual);
+  document.querySelectorAll('input[name="cliTipo"]').forEach(function (r) { r.addEventListener("change", function () { cliSetTipo(r.value); }); });
+  if ($("cliTelefone")) $("cliTelefone").addEventListener("input", function (e) { e.target.value = cliMascaraTelefone(e.target.value); });
+  if ($("cliDocumento")) $("cliDocumento").addEventListener("input", function (e) { var t = document.querySelector('input[name="cliTipo"]:checked'); e.target.value = cliMascaraDocumento(e.target.value, t ? t.value : "PF"); });
+  // CEP pelo util do projeto: passa pelo nosso /api/cep (a CSP não libera o ViaCEP direto no navegador)
+  if (window.EnderecoCep) EnderecoCep.ligarBuscaCep({ cep: "cliCep", hint: "cliCepNota", hintClass: "campo-nota", logradouro: "cliLogradouro", numero: "cliNumero", bairro: "cliBairro", cidade: "cliCidade", uf: "cliUf" });
+  if (window.Dinheiro) Dinheiro.mascarar("cliLimiteCredito");
+  if ($("cliVencimentoTipo")) $("cliVencimentoTipo").addEventListener("change", cliSyncVencimento);
+  if ($("cliBusca")) $("cliBusca").addEventListener("input", function (e) { clearTimeout(cliState.buscaTimer); var v = e.target.value; cliState.buscaTimer = setTimeout(function () { cliState.busca = v.trim(); cliState.page = 1; carregarClientes(); }, 300); });
+  document.querySelectorAll("#cliFiltros [data-cli-filtro]").forEach(function (b) { b.addEventListener("click", function () { cliSetFiltro(b.dataset.cliFiltro); }); });
+  if ($("cliPrev")) $("cliPrev").addEventListener("click", function () { if (cliState.page > 1) { cliState.page--; carregarClientes(); } });
+  if ($("cliNext")) $("cliNext").addEventListener("click", function () { var max = Math.ceil(cliState.total / cliState.limit); if (cliState.page < max) { cliState.page++; carregarClientes(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("cliModalOverlay") && $("cliModalOverlay").style.display === "flex") fecharModalCliente(); });
+}
+initClientesUI();

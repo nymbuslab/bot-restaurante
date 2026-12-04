@@ -1,0 +1,21 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-11-27T15:00:00Z" },
+  "title": "Nymbus · Cadastro de Clientes",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 900, "title": "Lista de clientes (desktop)", "expand": "fill" },
+    "Cadastro.dc.html": { "x": 1520, "y": 0, "w": 760, "h": 1300, "title": "Novo cliente (pessoa física)" },
+    "EditarPJ.dc.html": { "x": 2360, "y": 0, "w": 760, "h": 760, "title": "Editar cliente (pessoa jurídica, com erro)" },
+    "Estados.dc.html": { "x": 0, "y": 1420, "w": 1440, "h": 860, "title": "Estados da tela" },
+    "CelularLista.dc.html": { "x": 1520, "y": 1420, "w": 390, "h": 844, "title": "Celular: lista" },
+    "CelularCadastro.dc.html": { "x": 1990, "y": 1420, "w": 390, "h": 844, "title": "Celular: cadastro" }
+  },
+  "order": ["Main.dc.html", "Cadastro.dc.html", "EditarPJ.dc.html", "Estados.dc.html", "CelularLista.dc.html", "CelularCadastro.dc.html"],
+  "notes": {
+    "nota-credito": { "x": 3200, "y": 0, "w": 320, "text": "Seção Venda A Prazo: os campos já entram no banco nesta entrega, mas a seção fica escondida na tela até a etapa 3 (A Prazo no PDV) ir ao ar. Assim o desenho é aprovado uma vez só.", "fill": "purple" },
+    "nota-whatsapp": { "x": 3200, "y": 460, "w": 320, "text": "Quem pede pelo WhatsApp ou pelo cardápio web já entra aqui sozinho, só com nome e telefone. O selo 'Veio do WhatsApp' mostra quem ainda pode ser completado.", "fill": "teal" }
+  },
+  "designSystems": []
+}

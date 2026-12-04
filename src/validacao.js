@@ -91,6 +91,19 @@ function validarDocumento(tipo, valor) {
   return tipo === "PJ" ? validarCnpj(c) : validarCpf(c);
 }
 
+function validarTelefone(valor) {
+  const d = soDigitos(valor);
+  return d.length === 10 || d.length === 11;
+}
+
+function normalizarTelefone(valor) {
+  return soDigitos(valor).slice(0, 11);
+}
+
+function normalizarDocumento(valor) {
+  return soDigitos(valor).slice(0, 14);
+}
+
 // Detecta o tipo REAL da imagem pelos magic bytes (não confia no MIME do header,
 // que é falsificável). Retorna { ext, mime } ou null se não for imagem suportada.
 function tipoImagemPorAssinatura(buf) {
@@ -108,6 +121,10 @@ module.exports = {
   validarCpf,
   validarCnpj,
   validarDocumento,
+  validarTelefone,
+  normalizarTelefone,
+  normalizarDocumento,
+  soDigitos,
   tipoImagemPorAssinatura,
   LIMITE_CONFIG_BYTES,
   LIMITE_CARDAPIO_BYTES,

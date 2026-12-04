@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Clientes no celular: cadastro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{--bg-primary:#0F1117;--bg-surface:#1A1D27;--bg-elevated:#222533;--bg-overlay:#2A2E3F;--border:#2E3247;--border-subtle:#242738;--text-primary:#F0F2FA;--text-secondary:#8B92B3;--text-secondary-fg:#9AA1BF;--accent:#6344BC;--accent-fg:#A589EA;--secondary:#73D2E6;--success:#22C55E;--radius-sm:6px;--radius:10px}
+body{margin:0;background:var(--bg-primary);color:var(--text-primary);font-family:'Plus Jakarta Sans',-apple-system,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--secondary)}a:hover{color:#5BC2D8}
+.campo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.campo label{font-size:11px;font-weight:700;color:var(--text-secondary-fg);text-transform:uppercase;letter-spacing:.5px}
+.campo input{font:16px 'Plus Jakarta Sans',sans-serif;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-elevated);color:var(--text-primary);width:100%;box-sizing:border-box;outline:none;min-height:44px}
+.dica{font-size:12px;color:var(--text-secondary-fg);margin:0}
+.obrig{color:var(--accent-fg);margin-left:2px}
+.sec-tit{margin:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-secondary-fg);padding-bottom:12px;border-bottom:1px solid var(--border-subtle)}
+.chip{flex:1;background:transparent;border:none;color:var(--text-secondary);font:600 13px 'Plus Jakarta Sans',sans-serif;padding:9px 12px;border-radius:var(--radius-sm);min-height:40px}
+.chip.ativo{background:var(--accent);color:#fff}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;font:600 14px 'Plus Jakarta Sans',sans-serif;padding:12px 16px;min-height:48px;border-radius:var(--radius-sm);border:1px solid transparent;background:var(--accent);color:#fff}
+.btn-sec{background:transparent;color:var(--text-primary);border-color:var(--border)}
+.num{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--bg-overlay); overflow: hidden;">
+  <div style="flex-shrink: 0; padding: 16px 16px 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px;">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 700;">Novo cliente</h2>
+    <div role="radiogroup" aria-label="Tipo de cliente" style="display: flex; gap: 2px; padding: 3px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius);">
+      <button class="chip ativo" type="button" role="radio" aria-checked="true">Pessoa física</button>
+      <button class="chip" type="button" role="radio" aria-checked="false">Pessoa jurídica</button>
+    </div>
+  </div>
+
+  <div style="flex: 1; overflow: hidden; padding: 16px; display: flex; flex-direction: column; gap: 16px;">
+    <h3 class="sec-tit">Identificação</h3>
+    <div class="campo"><label for="m-nome">Nome completo<span class="obrig" aria-hidden="true">*</span></label><input id="m-nome" value="Maria Aparecida Souza"></div>
+    <div class="campo"><label for="m-apelido">Apelido</label><input id="m-apelido" value="Dona Maria"></div>
+    <div class="campo"><label for="m-tel">Telefone (WhatsApp)<span class="obrig" aria-hidden="true">*</span></label><input id="m-tel" class="num" inputmode="tel" value="(19) 98765-4321"><p class="dica">O mesmo número do WhatsApp. Assim o bot reconhece o cliente.</p></div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+      <div class="campo"><label for="m-cpf">CPF</label><input id="m-cpf" class="num" inputmode="numeric" placeholder="000.000.000-00"></div>
+      <div class="campo"><label for="m-rg">RG</label><input id="m-rg" class="num" placeholder="Opcional"></div>
+    </div>
+    <h3 class="sec-tit" style="margin-top: 8px;">Endereço</h3>
+    <div style="display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 12px;">
+      <div class="campo"><label for="m-cep">CEP</label><input id="m-cep" class="num" inputmode="numeric" value="13010-111"></div>
+      <div class="campo"><label for="m-num">Número</label><input id="m-num" class="num" value="1250"></div>
+    </div>
+    <div class="campo"><label for="m-rua">Rua</label><input id="m-rua" value="Rua Barão de Jaguara"></div>
+  </div>
+
+  <div style="flex-shrink: 0; display: flex; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--border); background: var(--bg-overlay);">
+    <button class="btn btn-sec" type="button">Cancelar</button>
+    <button class="btn" type="button">Salvar cliente</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

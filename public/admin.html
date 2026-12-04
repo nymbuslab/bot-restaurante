@@ -82,10 +82,9 @@
             <span class="nav-tag">Em breve</span>
           </button>
         </div>
-        <button type="button" class="nav-breve" disabled aria-disabled="true">
+        <button data-aba="clientes">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           <span>Clientes</span>
-          <span class="nav-tag">Em breve</span>
         </button>
         <button type="button" class="nav-breve" disabled aria-disabled="true">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
@@ -1422,6 +1421,56 @@
       </div>
     </section>
 
+    <section class="aba" id="aba-clientes">
+      <div class="cardapio-topo">
+        <div class="cardapio-topo-texto">
+          <h2 class="cardapio-titulo">Clientes</h2>
+          <p class="sub">Quem compra com você. Quem pede pelo WhatsApp entra aqui sozinho.</p>
+        </div>
+        <div class="cardapio-topo-acoes">
+          <button class="primario" id="btnNovoCliente">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Novo cliente
+          </button>
+        </div>
+      </div>
+
+      <div class="pedidos-filtros clientes-filtros">
+        <div class="filtro-chips" id="cliFiltros" role="group" aria-label="Filtrar clientes">
+          <button type="button" class="filtro-chip ativo" data-cli-filtro="todos" aria-pressed="true">Todos <span class="num" id="cliCountTodos">0</span></button>
+          <button type="button" class="filtro-chip" data-cli-filtro="PF" aria-pressed="false">Pessoa física <span class="num" id="cliCountPF">0</span></button>
+          <button type="button" class="filtro-chip" data-cli-filtro="PJ" aria-pressed="false">Pessoa jurídica <span class="num" id="cliCountPJ">0</span></button>
+          <button type="button" class="filtro-chip" data-cli-filtro="whatsapp" aria-pressed="false">Veio do WhatsApp <span class="num" id="cliCountWhats">0</span></button>
+        </div>
+        <input type="search" id="cliBusca" class="grp-busca" placeholder="Buscar por nome, apelido, telefone ou CPF/CNPJ…" aria-label="Buscar cliente" autocomplete="off">
+      </div>
+
+      <div class="card">
+        <div id="cliEstado" class="cli-estado" aria-live="polite" hidden></div>
+        <div class="tabela-wrap cli-tabela-wrap">
+          <table class="tabela cli-tabela">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Telefone</th>
+                <th>CPF / CNPJ</th>
+                <th>Bairro / cidade</th>
+                <th class="cli-col-acoes"><span class="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody id="cliLista"></tbody>
+          </table>
+        </div>
+        <div class="cli-paginacao" id="cliPaginacao" hidden>
+          <span class="num" id="cliPaginacaoInfo"></span>
+          <div class="cli-paginacao-acoes">
+            <button type="button" class="secundario mini" id="cliPrev">Anterior</button>
+            <button type="button" class="secundario mini" id="cliNext">Próxima</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- CONTROLE DE ESTOQUE (Cadastros → Produtos → Controle de estoque) — Plano Completo.
          Uma linha por SALDO: o produto e, quando houver, cada variação recuada sob ele. -->
     <section class="aba" id="aba-estoque">
@@ -1668,6 +1717,134 @@
         <button class="secundario" id="vincularCancelar">Cancelar</button>
         <button id="vincularConfirmar">Vincular</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal: cliente (cadastro/edição) -->
+  <div id="cliModalOverlay" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="cliModalTitulo">
+    <div class="modal-caixa cli-modal-caixa">
+      <div class="cli-modal-topo">
+        <div>
+          <h3 id="cliModalTitulo">Novo cliente</h3>
+          <p class="sub" id="cliModalSub">Só o nome e o telefone são obrigatórios. O resto você completa quando quiser.</p>
+        </div>
+        <button type="button" class="gaveta-fechar cli-modal-fechar" id="cliModalFechar" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="cliForm" novalidate autocomplete="off">
+        <input type="hidden" id="cliId">
+
+        <div class="cli-secao">
+          <div class="cli-secao-tit">Tipo de pessoa</div>
+          <div class="filtro-chips" role="radiogroup" aria-label="Tipo de pessoa">
+            <label class="filtro-chip ativo cli-tipo-chip"><input type="radio" name="cliTipo" value="PF" checked> Pessoa física</label>
+            <label class="filtro-chip cli-tipo-chip"><input type="radio" name="cliTipo" value="PJ"> Pessoa jurídica</label>
+          </div>
+        </div>
+
+        <div class="cli-secao">
+          <div class="cli-secao-tit">Dados principais</div>
+          <div class="cli-grid">
+            <div class="campo cli-col-2">
+              <label for="cliNome" id="cliNomeLabel">Nome completo <span class="obrig">*</span></label>
+              <input id="cliNome" name="nome" maxlength="200" required autocomplete="off" aria-describedby="cliErroNome">
+              <p class="campo-erro" id="cliErroNome" aria-live="polite"></p>
+            </div>
+            <div class="campo">
+              <label for="cliApelido" id="cliApelidoLabel">Apelido</label>
+              <input id="cliApelido" name="apelido" maxlength="120" autocomplete="off" aria-describedby="cliApelidoNota">
+              <p class="campo-nota" id="cliApelidoNota">Como a equipe chama no balcão.</p>
+            </div>
+            <div class="campo">
+              <label for="cliTelefone">Telefone (WhatsApp) <span class="obrig">*</span></label>
+              <input id="cliTelefone" name="telefone" type="tel" inputmode="tel" maxlength="15" placeholder="(00) 00000-0000" required autocomplete="off" aria-describedby="cliTelefoneNota cliErroTelefone">
+              <p class="campo-nota" id="cliTelefoneNota">O mesmo número do WhatsApp. Assim o bot reconhece o cliente.</p>
+              <p class="campo-erro" id="cliErroTelefone" aria-live="polite"></p>
+            </div>
+            <div class="campo">
+              <label for="cliDocumento" id="cliDocumentoLabel">CPF</label>
+              <input id="cliDocumento" name="documento" inputmode="numeric" maxlength="18" placeholder="000.000.000-00" autocomplete="off" aria-describedby="cliErroDocumento">
+              <p class="campo-erro" id="cliErroDocumento" aria-live="polite"></p>
+            </div>
+            <div class="campo">
+              <label for="cliIeRg" id="cliIeRgLabel">RG</label>
+              <input id="cliIeRg" name="ie_rg" maxlength="30" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="cliEmail">E-mail</label>
+              <input id="cliEmail" name="email" type="email" inputmode="email" maxlength="254" placeholder="Opcional" autocomplete="off" spellcheck="false" aria-describedby="cliErroEmail">
+              <p class="campo-erro" id="cliErroEmail" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="cli-secao">
+          <div class="cli-secao-tit">Endereço</div>
+          <div class="cli-grid">
+            <div class="campo">
+              <label for="cliCep">CEP</label>
+              <input id="cliCep" name="cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="off" aria-describedby="cliCepNota">
+              <p class="campo-nota" id="cliCepNota" aria-live="polite">Digite o CEP para preencher o endereço.</p>
+            </div>
+            <div class="campo cli-col-2">
+              <label for="cliLogradouro">Rua / avenida</label>
+              <input id="cliLogradouro" name="logradouro" maxlength="200" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="cliNumero">Número</label>
+              <input id="cliNumero" name="numero" maxlength="30" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="cliComplemento">Complemento</label>
+              <input id="cliComplemento" name="complemento" maxlength="120" placeholder="Apto, bloco, sala…" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="cliBairro">Bairro</label>
+              <input id="cliBairro" name="bairro" maxlength="120" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="cliCidade">Cidade</label>
+              <input id="cliCidade" name="cidade" maxlength="120" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="cliUf">UF</label>
+              <input id="cliUf" name="uf" maxlength="2" placeholder="SP" autocomplete="off">
+            </div>
+          </div>
+        </div>
+
+        <div class="cli-secao">
+          <div class="campo">
+            <label for="cliObservacoes">Observações</label>
+            <textarea id="cliObservacoes" rows="3" maxlength="2000" placeholder="Ex.: prefere entrega depois das 18h, sem cebola"></textarea>
+          </div>
+        </div>
+
+        <div class="cli-secao cli-secao-prazo" id="cliSecaoPrazo" hidden>
+          <div class="cli-secao-tit">Venda A Prazo</div>
+          <p class="campo-nota">Campos preparados para a etapa de Contas a Receber. Nesta etapa, esta seção fica oculta.</p>
+          <label class="caixa-alternar"><input type="checkbox" id="cliPermitePrazo"><span>Permitir venda A Prazo</span></label>
+          <div class="cli-grid">
+            <div class="campo"><label for="cliLimiteCredito">Limite de crédito</label><input id="cliLimiteCredito" name="limite_credito" type="text" inputmode="numeric" value="0,00" autocomplete="off"><p class="campo-nota">Deixe 0,00 para não ter limite.</p></div>
+            <div class="campo"><label for="cliAoEstourar">Quando passar do limite</label><select id="cliAoEstourar"><option value="avisar">Avisar e deixar confirmar</option><option value="bloquear">Bloquear a venda</option></select></div>
+            <div class="campo"><label for="cliVencimentoTipo">Vencimento</label><select id="cliVencimentoTipo"><option value="dia_fixo">Todo dia X do mês</option><option value="dias_apos">X dias após a compra</option></select></div>
+            <div class="campo"><label for="cliVencimentoValor" id="cliVencimentoValorLabel">Dia do mês</label><input id="cliVencimentoValor" type="number" min="1" max="31" value="10"></div>
+          </div>
+        </div>
+
+        <div class="cli-modal-acoes">
+          <div class="cli-modal-acoes-esq">
+            <button type="button" class="perigo mini" id="cliBtnExcluir" hidden>Excluir cliente</button>
+          </div>
+          <div class="cli-modal-acoes-dir">
+            <button type="button" class="secundario" id="cliBtnCancelar">Cancelar</button>
+            <button type="submit" class="primario" id="cliBtnSalvar">Salvar cliente</button>
+          </div>
+        </div>
+        <p class="campo-erro cli-erro-geral" id="cliErroGeral" aria-live="polite"></p>
+      </form>
     </div>
   </div>
 

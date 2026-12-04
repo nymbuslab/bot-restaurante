@@ -1,12 +1,12 @@
-// ============================================================
-// CLIENTES + ENDEREÇOS — cadastro do cliente final por empresa.
+﻿// ============================================================
+// CLIENTES + ENDERECOS - cadastro do cliente por empresa.
 //
-// Alimentado pelo checkout do cardápio web (best-effort: nunca bloqueia o
-// pedido — se falhar, o pedido já foi salvo). Habilita o bot reconhecer o
-// cliente ("Bem-vindo de novo, Fulano") e o checkout pré-preencher dados.
+// Alimentado pelo checkout do cardapio web (best-effort: nunca bloqueia o
+// pedido - se falhar, o pedido ja foi salvo). Tambem usado pelo painel admin
+// para cadastro manual (etapa 1 clientes-contas-receber).
 //
 // Isolado por empresa_id (basename do `dir` = slug), igual a pedidos.js.
-// PII → coberto pelo fluxo LGPD (export/excluir/retenção).
+// PII -> coberto pelo fluxo LGPD (export/excluir/retencao).
 // ============================================================
 
 const path = require("path");
@@ -15,39 +15,140 @@ const db = require("./db");
 const slugDe = (dir) => path.basename(dir);
 const idCache = {}; // slug -> empresa_id (uuid)
 
+const COLUNAS_CLIENTE = `
+  id, empresa_id, telefone, chat_id, nome, tipo, apelido, documento, ie_rg, email,
+  observacoes, cep, logradouro, numero, complemento, bairro, cidade, uf,
+  permite_prazo, limite_credito, ao_estourar, vencimento_tipo, vencimento_valor,
+  editado_painel_em, criado_em, atualizado_em
+`;
+
 async function empresaId(dir) {
   const slug = slugDe(dir);
   if (idCache[slug]) return idCache[slug];
   const r = await db.query("SELECT id FROM empresas WHERE slug = $1", [slug]);
-  if (!r.rows[0]) throw new Error("Tenant não encontrado: " + slug);
+  if (!r.rows[0]) throw new Error("Tenant nao encontrado: " + slug);
   idCache[slug] = r.rows[0].id;
   return idCache[slug];
 }
 
-// Upsert por (empresa, telefone). Atualiza nome/chat_id SÓ quando vierem
-// preenchidos — não apaga o que já existe. Retorna o id do cliente.
+function erroNegocio(codigo, mensagem) {
+  const e = new Error(mensagem);
+  e.codigo = codigo;
+  return e;
+}
+
+function texto(v) {
+  return String(v == null ? "" : v).trim();
+}
+
+function telefoneDigitos(v) {
+  return texto(v).replace(/\D/g, "").slice(0, 11);
+}
+
+function documentoDigitos(v) {
+  return texto(v).replace(/\D/g, "").slice(0, 14);
+}
+
+function normalizarClienteEntrada(dados = {}) {
+  const tipo = texto(dados.tipo).toUpperCase() === "PJ" ? "PJ" : "PF";
+  const limite = Number(String(dados.limite_credito ?? dados.limiteCredito ?? 0).replace(",", "."));
+  const vencTipo = texto(dados.vencimento_tipo || dados.vencimentoTipo) === "dias_apos" ? "dias_apos" : "dia_fixo";
+  const vencValorBruto = Number(dados.vencimento_valor ?? dados.vencimentoValor ?? (vencTipo === "dia_fixo" ? 10 : 30));
+  const vencValor = Number.isFinite(vencValorBruto) ? Math.trunc(vencValorBruto) : (vencTipo === "dia_fixo" ? 10 : 30);
+  return {
+    tipo,
+    nome: texto(dados.nome),
+    apelido: texto(dados.apelido),
+    telefone: telefoneDigitos(dados.telefone),
+    documento: documentoDigitos(dados.documento),
+    ie_rg: texto(dados.ie_rg || dados.ieRg).slice(0, 30),
+    email: texto(dados.email).slice(0, 254),
+    observacoes: texto(dados.observacoes).slice(0, 2000),
+    cep: texto(dados.cep).replace(/\D/g, "").slice(0, 8),
+    logradouro: texto(dados.logradouro).slice(0, 200),
+    numero: texto(dados.numero).slice(0, 30),
+    complemento: texto(dados.complemento).slice(0, 120),
+    bairro: texto(dados.bairro).slice(0, 120),
+    cidade: texto(dados.cidade).slice(0, 120),
+    uf: texto(dados.uf).toUpperCase().slice(0, 2),
+    permite_prazo: !!dados.permite_prazo || !!dados.permitePrazo,
+    limite_credito: Number.isFinite(limite) && limite >= 0 ? Math.round(limite * 100) / 100 : 0,
+    ao_estourar: texto(dados.ao_estourar || dados.aoEstourar) === "bloquear" ? "bloquear" : "avisar",
+    vencimento_tipo: vencTipo,
+    vencimento_valor: vencTipo === "dia_fixo"
+      ? Math.min(31, Math.max(1, vencValor || 10))
+      : Math.min(365, Math.max(1, vencValor || 30)),
+  };
+}
+
+function mapCliente(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    telefone: row.telefone || "",
+    chatId: row.chat_id || "",
+    nome: row.nome || "",
+    tipo: row.tipo || "PF",
+    apelido: row.apelido || "",
+    documento: row.documento || "",
+    ieRg: row.ie_rg || "",
+    email: row.email || "",
+    observacoes: row.observacoes || "",
+    cep: row.cep || "",
+    logradouro: row.logradouro || "",
+    numero: row.numero || "",
+    complemento: row.complemento || "",
+    bairro: row.bairro || "",
+    cidade: row.cidade || "",
+    uf: row.uf || "",
+    permitePrazo: !!row.permite_prazo,
+    limiteCredito: Number(row.limite_credito || 0),
+    aoEstourar: row.ao_estourar || "avisar",
+    vencimentoTipo: row.vencimento_tipo || "dia_fixo",
+    vencimentoValor: Number(row.vencimento_valor || 10),
+    editadoPainelEm: row.editado_painel_em ? new Date(row.editado_painel_em).toISOString() : null,
+    criadoEm: row.criado_em ? new Date(row.criado_em).toISOString() : null,
+    atualizadoEm: row.atualizado_em ? new Date(row.atualizado_em).toISOString() : null,
+  };
+}
+
+function veioDoWhatsApp(row) {
+  return !row.editado_painel_em;
+}
+
+// Upsert por (empresa, telefone). Usado pelo checkout/bot.
+// Nao sobrescreve nome de cliente ja editado no painel (editado_painel_em != NULL).
 async function upsertCliente(empId, { telefone, chatId, nome }) {
+  const tel = telefoneDigitos(telefone);
+  const chat = texto(chatId);
+  const nom = texto(nome);
   const r = await db.query(
     `INSERT INTO clientes (empresa_id, telefone, chat_id, nome)
        VALUES ($1, $2, $3, $4)
      ON CONFLICT (empresa_id, telefone) WHERE telefone <> '' DO UPDATE
-       SET nome    = CASE WHEN EXCLUDED.nome    <> '' THEN EXCLUDED.nome    ELSE clientes.nome    END,
+       SET nome = CASE
+             WHEN clientes.editado_painel_em IS NOT NULL THEN clientes.nome
+             WHEN EXCLUDED.nome <> '' THEN EXCLUDED.nome
+             ELSE clientes.nome
+           END,
            chat_id = CASE WHEN EXCLUDED.chat_id <> '' THEN EXCLUDED.chat_id ELSE clientes.chat_id END,
            atualizado_em = now()
      RETURNING id`,
-    [empId, telefone || "", chatId || "", nome || ""]
+    [empId, tel, chat, nom]
   );
   return r.rows[0].id;
 }
 
-// Salva o endereço do cliente sem duplicar (mesma rua + número + cep).
 async function salvarEndereco(empId, clienteId, e) {
   if (!e || (!e.logradouro && !e.cep)) return null;
+  const cep = texto(e.cep).replace(/\D/g, "").slice(0, 8);
+  const logradouro = texto(e.logradouro).slice(0, 200);
+  const numero = texto(e.numero).slice(0, 30);
   const dup = await db.query(
     `SELECT id FROM enderecos
        WHERE cliente_id = $1 AND cep = $2 AND logradouro = $3 AND numero = $4
        LIMIT 1`,
-    [clienteId, e.cep || "", e.logradouro || "", e.numero || ""]
+    [clienteId, cep, logradouro, numero]
   );
   if (dup.rows[0]) return dup.rows[0].id;
   const r = await db.query(
@@ -55,32 +156,27 @@ async function salvarEndereco(empId, clienteId, e) {
        (cliente_id, empresa_id, cep, logradouro, numero, complemento, bairro, cidade, uf)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
      RETURNING id`,
-    [clienteId, empId, e.cep || "", e.logradouro || "", e.numero || "",
-     e.complemento || "", e.bairro || "", e.cidade || "", e.uf || ""]
+    [clienteId, empId, cep, logradouro, numero,
+     texto(e.complemento).slice(0, 120), texto(e.bairro).slice(0, 120),
+     texto(e.cidade).slice(0, 120), texto(e.uf).toUpperCase().slice(0, 2)]
   );
   return r.rows[0].id;
 }
 
-// Registra cliente (+ endereço, se for entrega) a partir de um pedido salvo.
-// Best-effort: o chamador roda sem await e captura o erro. Sem telefone não há
-// chave de cliente → não persiste.
 async function registrarDoPedido(dir, { telefone, chatId, nome, tipoEntrega, endereco }) {
-  if (!telefone) return null;
+  const tel = telefoneDigitos(telefone);
+  if (!tel) return null;
   const empId = await empresaId(dir);
-  const clienteId = await upsertCliente(empId, { telefone, chatId, nome });
+  const clienteId = await upsertCliente(empId, { telefone: tel, chatId, nome });
   if (tipoEntrega === "Entrega" && endereco) {
     await salvarEndereco(empId, clienteId, endereco);
   }
   return clienteId;
 }
 
-// Reconhece o cliente por chat_id (chave forte, vinda do token) ou, em fallback,
-// pelo telefone. Ignora nome vazio e "anonimizado" (LGPD) → retorna null nesses
-// casos (saudação genérica). Best-effort: erro de banco também retorna null,
-// para nunca quebrar o atendimento do bot.
 async function buscarCliente(dir, { chatId, telefone } = {}) {
-  const chat = (chatId || "").trim();
-  const tel = (telefone || "").replace(/\D/g, "");
+  const chat = texto(chatId);
+  const tel = telefoneDigitos(telefone);
   if (!chat && !tel) return null;
   try {
     const empId = await empresaId(dir);
@@ -100,12 +196,152 @@ async function buscarCliente(dir, { chatId, telefone } = {}) {
   }
 }
 
-// LGPD — exporta os clientes do tenant (cada um com seus endereços), p/ o
-// "exportar meus dados". Inclui só o que é útil ao dono (sem o chat_id interno).
+function mapClienteLista(row) {
+  const base = mapCliente(row);
+  return {
+    ...base,
+    veioDoWhatsApp: veioDoWhatsApp(row),
+  };
+}
+
+async function listar(dir, { busca = "", tipo = "", origem = "", page = 1, limit = 20 } = {}) {
+  const empId = await empresaId(dir);
+  const q = texto(busca);
+  const tipoFiltro = texto(tipo).toUpperCase();
+  const origemFiltro = texto(origem).toLowerCase();
+  const lim = Math.min(100, Math.max(1, Number(limit) || 20));
+  const pag = Math.max(1, Number(page) || 1);
+  const offset = (pag - 1) * lim;
+  const where = ["empresa_id = $1"];
+  const params = [empId];
+
+  if (tipoFiltro === "PF" || tipoFiltro === "PJ") {
+    params.push(tipoFiltro);
+    where.push(`tipo = $${params.length}`);
+  }
+  if (origemFiltro === "whatsapp") where.push("editado_painel_em IS NULL");
+  if (origemFiltro === "painel") where.push("editado_painel_em IS NOT NULL");
+  if (q) {
+    const dig = q.replace(/\D/g, "");
+    params.push(`%${q}%`);
+    const iq = `$${params.length}`;
+    if (dig) {
+      params.push(`%${dig}%`);
+      const dq = `$${params.length}`;
+      where.push(`(nome ILIKE ${iq} OR apelido ILIKE ${iq} OR email ILIKE ${iq} OR telefone ILIKE ${dq} OR documento ILIKE ${dq})`);
+    } else {
+      where.push(`(nome ILIKE ${iq} OR apelido ILIKE ${iq} OR email ILIKE ${iq})`);
+    }
+  }
+
+  const whereSql = where.join(" AND ");
+  const count = await db.query(`SELECT COUNT(*)::int AS total FROM clientes WHERE ${whereSql}`, params);
+  const total = count.rows[0] ? count.rows[0].total : 0;
+  const dataParams = params.concat([lim, offset]);
+  const r = await db.query(
+    `SELECT ${COLUNAS_CLIENTE}
+       FROM clientes
+      WHERE ${whereSql}
+      ORDER BY atualizado_em DESC, criado_em DESC
+      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+    dataParams
+  );
+  return { itens: r.rows.map(mapClienteLista), total, page: pag, limit: lim };
+}
+
+// clientes.id é uuid: valida o formato antes de ir ao banco (id inválido = não encontrado, nunca 500)
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function idCliente(id) {
+  const v = String(id ?? "").trim();
+  return UUID_RE.test(v) ? v : null;
+}
+
+async function obter(dir, id) {
+  const empId = await empresaId(dir);
+  const clienteId = idCliente(id);
+  if (!clienteId) return null;
+  const r = await db.query(`SELECT ${COLUNAS_CLIENTE} FROM clientes WHERE empresa_id = $1 AND id = $2::uuid`, [empId, clienteId]);
+  return r.rows[0] ? mapClienteLista(r.rows[0]) : null;
+}
+
+async function garantirUnicidade(empId, { telefone, documento }, ignoreId = null) {
+  const idIgnorar = idCliente(ignoreId);
+  if (telefone) {
+    const r = await db.query(
+      `SELECT id FROM clientes WHERE empresa_id = $1 AND telefone = $2 AND ($3::uuid IS NULL OR id <> $3::uuid) LIMIT 1`,
+      [empId, telefone, idIgnorar]
+    );
+    if (r.rows[0]) throw erroNegocio("telefone_duplicado", "Já existe um cliente com esse telefone.");
+  }
+  if (documento) {
+    const r = await db.query(
+      `SELECT id FROM clientes WHERE empresa_id = $1 AND documento = $2 AND ($3::uuid IS NULL OR id <> $3::uuid) LIMIT 1`,
+      [empId, documento, idIgnorar]
+    );
+    if (r.rows[0]) throw erroNegocio("documento_duplicado", "Já existe um cliente com esse CPF/CNPJ.");
+  }
+}
+
+async function criar(dir, dados) {
+  const empId = await empresaId(dir);
+  const c = normalizarClienteEntrada(dados);
+  await garantirUnicidade(empId, c);
+  const r = await db.query(
+    `INSERT INTO clientes (
+       empresa_id, telefone, nome, tipo, apelido, documento, ie_rg, email, observacoes,
+       cep, logradouro, numero, complemento, bairro, cidade, uf,
+       permite_prazo, limite_credito, ao_estourar, vencimento_tipo, vencimento_valor,
+       editado_painel_em, atualizado_em
+     ) VALUES (
+       $1,$2,$3,$4,$5,$6,$7,$8,$9,
+       $10,$11,$12,$13,$14,$15,$16,
+       $17,$18,$19,$20,$21,
+       now(), now()
+     )
+     RETURNING ${COLUNAS_CLIENTE}`,
+    [empId, c.telefone, c.nome, c.tipo, c.apelido, c.documento, c.ie_rg, c.email, c.observacoes,
+     c.cep, c.logradouro, c.numero, c.complemento, c.bairro, c.cidade, c.uf,
+     c.permite_prazo, c.limite_credito, c.ao_estourar, c.vencimento_tipo, c.vencimento_valor]
+  );
+  return mapClienteLista(r.rows[0]);
+}
+
+async function atualizar(dir, id, dados) {
+  const empId = await empresaId(dir);
+  const clienteId = idCliente(id);
+  if (!clienteId) throw erroNegocio("nao_encontrado", "Cliente não encontrado.");
+  const atual = await db.query(`SELECT id FROM clientes WHERE empresa_id = $1 AND id = $2::uuid`, [empId, clienteId]);
+  if (!atual.rows[0]) throw erroNegocio("nao_encontrado", "Cliente não encontrado.");
+  const c = normalizarClienteEntrada(dados);
+  await garantirUnicidade(empId, c, clienteId);
+  const r = await db.query(
+    `UPDATE clientes SET
+       telefone = $3, nome = $4, tipo = $5, apelido = $6, documento = $7, ie_rg = $8, email = $9, observacoes = $10,
+       cep = $11, logradouro = $12, numero = $13, complemento = $14, bairro = $15, cidade = $16, uf = $17,
+       permite_prazo = $18, limite_credito = $19, ao_estourar = $20, vencimento_tipo = $21, vencimento_valor = $22,
+       editado_painel_em = now(), atualizado_em = now()
+     WHERE empresa_id = $1 AND id = $2::uuid
+     RETURNING ${COLUNAS_CLIENTE}`,
+    [empId, clienteId, c.telefone, c.nome, c.tipo, c.apelido, c.documento, c.ie_rg, c.email, c.observacoes,
+     c.cep, c.logradouro, c.numero, c.complemento, c.bairro, c.cidade, c.uf,
+     c.permite_prazo, c.limite_credito, c.ao_estourar, c.vencimento_tipo, c.vencimento_valor]
+  );
+  return mapClienteLista(r.rows[0]);
+}
+
+async function excluir(dir, id) {
+  const empId = await empresaId(dir);
+  const clienteId = idCliente(id);
+  if (!clienteId) throw erroNegocio("nao_encontrado", "Cliente não encontrado.");
+  const r = await db.query("DELETE FROM clientes WHERE empresa_id = $1 AND id = $2::uuid RETURNING id", [empId, clienteId]);
+  if (!r.rows[0]) throw erroNegocio("nao_encontrado", "Cliente não encontrado.");
+  return { ok: true };
+}
+
 async function exportar(dir) {
   const empId = await empresaId(dir);
   const r = await db.query(
-    `SELECT c.nome, c.telefone, c.criado_em, c.atualizado_em,
+    `SELECT ${COLUNAS_CLIENTE},
             COALESCE((
               SELECT jsonb_agg(jsonb_build_object(
                        'cep', e.cep, 'logradouro', e.logradouro, 'numero', e.numero,
@@ -120,29 +356,58 @@ async function exportar(dir) {
     [empId]
   );
   return r.rows.map((x) => ({
-    nome: x.nome,
-    telefone: x.telefone,
+    nome: x.nome || "",
+    telefone: x.telefone || "",
+    tipo: x.tipo || "PF",
+    apelido: x.apelido || "",
+    documento: x.documento || "",
+    ieRg: x.ie_rg || "",
+    email: x.email || "",
+    observacoes: x.observacoes || "",
+    cep: x.cep || "",
+    logradouro: x.logradouro || "",
+    numero: x.numero || "",
+    complemento: x.complemento || "",
+    bairro: x.bairro || "",
+    cidade: x.cidade || "",
+    uf: x.uf || "",
+    permitePrazo: !!x.permite_prazo,
+    limiteCredito: Number(x.limite_credito || 0),
+    aoEstourar: x.ao_estourar || "avisar",
+    vencimentoTipo: x.vencimento_tipo || "dia_fixo",
+    vencimentoValor: Number(x.vencimento_valor || 10),
+    editadoPainelEm: x.editado_painel_em ? new Date(x.editado_painel_em).toISOString() : null,
     criadoEm: x.criado_em ? new Date(x.criado_em).toISOString() : null,
     atualizadoEm: x.atualizado_em ? new Date(x.atualizado_em).toISOString() : null,
     enderecos: x.enderecos || [],
   }));
 }
 
-// Retenção (LGPD): remove clientes inativos há mais de `meses` (por
-// atualizado_em). Cascata apaga os endereços. Diferente de pedidos (que
-// anonimiza p/ manter estatística), aqui é PII pura sem valor estatístico →
-// apaga de vez. Global (todos os tenants), idempotente.
+// Retencao LGPD: remove clientes automaticos inativos ha mais de `meses`.
+// Nao apaga cadastro feito/editado no painel (editado_painel_em IS NOT NULL).
 async function removerInativos(meses = 12) {
   const r = await db.query(
-    "DELETE FROM clientes WHERE atualizado_em < now() - make_interval(months => $1)",
+    `DELETE FROM clientes
+      WHERE editado_painel_em IS NULL
+        AND atualizado_em < now() - make_interval(months => $1)`,
     [meses]
   );
   return r.rowCount;
 }
 
-// Limpa o empresa_id cacheado de um slug (ex.: ao excluir um tenant).
 function esquecer(slug) { delete idCache[slug]; }
 
 module.exports = {
-  registrarDoPedido, buscarCliente, exportar, removerInativos, esquecer,
+  registrarDoPedido,
+  buscarCliente,
+  exportar,
+  removerInativos,
+  esquecer,
+  listar,
+  obter,
+  criar,
+  atualizar,
+  excluir,
+  normalizarClienteEntrada,
+  _interno: { empresaId, garantirUnicidade, mapCliente },
 };

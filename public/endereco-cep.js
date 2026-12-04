@@ -41,7 +41,7 @@
     }
 
     async function buscar(cep) {
-      setHint("Buscando endereço...");
+      setHint("Buscando endereço…");
       try {
         // Nosso backend (cache no banco + ViaCEP no servidor). Devolve
         // { logradouro, bairro, cidade, uf } ou { erro: true }.

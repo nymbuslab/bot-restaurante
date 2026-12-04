@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Novo cliente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{--bg-primary:#0F1117;--bg-surface:#1A1D27;--bg-elevated:#222533;--bg-overlay:#2A2E3F;--border:#2E3247;--border-subtle:#242738;--text-primary:#F0F2FA;--text-secondary:#8B92B3;--text-secondary-fg:#9AA1BF;--text-disabled:#4A5068;--accent:#6344BC;--accent-hover:#7150D0;--accent-fg:#A589EA;--accent-subtle:rgba(99,68,188,0.16);--secondary:#73D2E6;--success:#22C55E;--error:#EF4444;--error-fg:#F87171;--radius-sm:6px;--radius:10px;--radius-xl:18px;--shadow-lg:0 8px 32px rgba(0,0,0,0.6)}
+body{margin:0;background:var(--bg-primary);color:var(--text-primary);font-family:'Plus Jakarta Sans',-apple-system,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--secondary)}a:hover{color:#5BC2D8}
+.campo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.campo label,.rotulo{font-size:11px;font-weight:700;color:var(--text-secondary-fg);text-transform:uppercase;letter-spacing:.5px}
+.campo input,.campo textarea,.campo select{font:16px 'Plus Jakarta Sans',sans-serif;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-elevated);color:var(--text-primary);width:100%;box-sizing:border-box;outline:none}
+.campo input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,68,188,0.25)}
+.dica{font-size:12px;color:var(--text-secondary-fg);margin:0}
+.obrig{color:var(--accent-fg);margin-left:2px}
+.sec-tit{margin:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-secondary-fg);padding-bottom:12px;border-bottom:1px solid var(--border-subtle)}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 13px 'Plus Jakarta Sans',sans-serif;padding:9px 16px;border-radius:var(--radius-sm);border:1px solid transparent;background:var(--accent);color:#fff;cursor:pointer;white-space:nowrap;min-height:40px}
+.btn:hover{background:var(--accent-hover)}
+.btn-sec{background:transparent;color:var(--text-primary);border-color:var(--border)}
+.chip{background:transparent;border:none;color:var(--text-secondary);font:600 13px 'Plus Jakarta Sans',sans-serif;padding:7px 14px;border-radius:var(--radius-sm);cursor:pointer}
+.chip.ativo{background:var(--accent);color:#fff}
+.opcao{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-elevated);cursor:pointer;flex:1;min-width:0}
+.opcao.sel{border-color:var(--accent);background:var(--accent-subtle)}
+.opcao input{margin:3px 0 0;accent-color:#6344BC}
+.num{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width: 760px; height: 1300px; box-sizing: border-box; padding: 40px; background: rgba(0,0,0,0.55); display: flex; align-items: flex-start; justify-content: center;">
+  <section role="dialog" aria-modal="true" aria-labelledby="tit-novo" style="width: 680px; box-sizing: border-box; background: var(--bg-overlay); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); display: flex; flex-direction: column;">
+
+    <div style="padding: 24px 24px 16px; display: flex; flex-direction: column; gap: 16px;">
+      <div>
+        <h2 id="tit-novo" style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.2px;">Novo cliente</h2>
+        <p class="dica" style="margin-top: 4px; font-size: 13px;">Só o nome e o telefone são obrigatórios. O resto você completa quando quiser.</p>
+      </div>
+      <div role="radiogroup" aria-label="Tipo de cliente" style="display: inline-flex; align-self: flex-start; gap: 2px; padding: 3px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius);">
+        <button class="chip ativo" type="button" role="radio" aria-checked="true">Pessoa física</button>
+        <button class="chip" type="button" role="radio" aria-checked="false">Pessoa jurídica</button>
+      </div>
+    </div>
+
+    <div style="padding: 8px 24px 24px; display: flex; flex-direction: column; gap: 28px;">
+
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <h3 class="sec-tit">Identificação</h3>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
+          <div class="campo"><label for="f-nome">Nome completo<span class="obrig" aria-hidden="true">*</span></label><input id="f-nome" value="Maria Aparecida Souza" required></div>
+          <div class="campo"><label for="f-apelido">Apelido</label><input id="f-apelido" value="Dona Maria"><p class="dica">Como a equipe chama no balcão.</p></div>
+          <div class="campo"><label for="f-tel">Telefone (WhatsApp)<span class="obrig" aria-hidden="true">*</span></label><input id="f-tel" class="num" inputmode="tel" value="(19) 98765-4321" required><p class="dica">O mesmo número do WhatsApp. Assim o bot reconhece o cliente.</p></div>
+          <div class="campo"><label for="f-cpf">CPF</label><input id="f-cpf" class="num" inputmode="numeric" placeholder="000.000.000-00" value="529.982.247-25"></div>
+          <div class="campo"><label for="f-rg">RG</label><input id="f-rg" class="num" placeholder="Opcional"></div>
+          <div class="campo"><label for="f-email">E-mail</label><input id="f-email" type="email" inputmode="email" placeholder="Opcional"></div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <h3 class="sec-tit">Endereço</h3>
+        <div style="display: grid; grid-template-columns: 160px minmax(0, 1fr) 120px; gap: 16px;">
+          <div class="campo"><label for="f-cep">CEP</label><input id="f-cep" class="num" inputmode="numeric" value="13010-111"><p class="dica" style="display: flex; align-items: center; gap: 4px; color: var(--success);"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Endereço encontrado</p></div>
+          <div class="campo"><label for="f-rua">Rua</label><input id="f-rua" value="Rua Barão de Jaguara"></div>
+          <div class="campo"><label for="f-num">Número</label><input id="f-num" class="num" value="1250"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 80px; gap: 16px;">
+          <div class="campo"><label for="f-comp">Complemento</label><input id="f-comp" value="Apto 32"></div>
+          <div class="campo"><label for="f-bairro">Bairro</label><input id="f-bairro" value="Centro"></div>
+          <div class="campo"><label for="f-cidade">Cidade</label><input id="f-cidade" value="Campinas"></div>
+          <div class="campo"><label for="f-uf">UF</label><input id="f-uf" value="SP" maxlength="2"></div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <h3 class="sec-tit">Venda A Prazo</h3>
+        <label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer;">
+          <span style="display: flex; flex-direction: column; gap: 2px;">
+            <span style="font-weight: 600;">Permitir venda A Prazo</span>
+            <span class="dica">Desligado, o cliente não aparece na hora de vender fiado. O histórico continua salvo.</span>
+          </span>
+          <span style="position: relative; width: 40px; height: 22px; flex-shrink: 0;">
+            <input type="checkbox" checked aria-label="Permitir venda A Prazo" style="appearance: none; -webkit-appearance: none; margin: 0; width: 40px; height: 22px; border-radius: 999px; background: var(--accent); border: 1.5px solid var(--accent); cursor: pointer;">
+            <span aria-hidden="true" style="position: absolute; top: 4px; left: 22px; width: 14px; height: 14px; border-radius: 50%; background: #fff; pointer-events: none;"></span>
+          </span>
+        </label>
+
+        <div style="display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; align-items: start;">
+          <div class="campo"><label for="f-limite">Limite de crédito</label>
+            <div style="position: relative; display: flex; align-items: center;"><span style="position: absolute; left: 12px; color: var(--text-secondary); font-size: 14px;">R$</span><input id="f-limite" class="num" inputmode="numeric" value="300,00" style="padding-left: 38px; text-align: right;"></div>
+            <p class="dica">Deixe 0,00 para não ter limite.</p>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0;">
+            <span class="rotulo" id="r-estouro">Quando passar do limite</span>
+            <div role="radiogroup" aria-labelledby="r-estouro" style="display: flex; gap: 8px;">
+              <label class="opcao sel"><input type="radio" name="estouro" checked><span><span style="display: block; font-weight: 600;">Avisar</span><span class="dica">O operador vê o aviso e decide.</span></span></label>
+              <label class="opcao"><input type="radio" name="estouro"><span><span style="display: block; font-weight: 600;">Bloquear</span><span class="dica">A venda não passa.</span></span></label>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <span class="rotulo" id="r-venc">Vencimento da conta</span>
+          <div role="radiogroup" aria-labelledby="r-venc" style="display: flex; gap: 8px;">
+            <label class="opcao sel" style="align-items: center;"><input type="radio" name="venc" checked style="margin: 0;"><span style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">Todo dia <input class="num" aria-label="Dia do mês" value="10" inputmode="numeric" style="width: 56px; box-sizing: border-box; text-align: center; font: 16px 'Plus Jakarta Sans', sans-serif; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-primary);"> do mês</span></label>
+            <label class="opcao" style="align-items: center;"><input type="radio" name="venc" style="margin: 0;"><span style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;"><input class="num" aria-label="Quantidade de dias" value="30" inputmode="numeric" style="width: 56px; box-sizing: border-box; text-align: center; font: 16px 'Plus Jakarta Sans', sans-serif; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-secondary);"> dias depois da compra</span></label>
+          </div>
+          <p class="dica">Uma compra no dia 27 vence em 10/12. Na venda, a data aparece e pode ser trocada.</p>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <h3 class="sec-tit">Observações</h3>
+        <div class="campo"><label for="f-obs" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Observações</label><textarea id="f-obs" rows="3" placeholder="Ex.: prefere receber pelo portão lateral" style="resize: vertical;"></textarea></div>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--border); background: var(--bg-overlay); border-radius: 0 0 var(--radius-xl) var(--radius-xl);">
+      <button class="btn btn-sec" type="button">Cancelar</button>
+      <button class="btn" type="button">Salvar cliente</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { validarConfig, validarCardapio, tipoImagemPorAssinatura, validarCpf, validarCnpj, validarDocumento } = require("../src/validacao");
+const { validarConfig, validarCardapio, tipoImagemPorAssinatura, validarCpf, validarCnpj, validarDocumento, validarTelefone, normalizarTelefone, normalizarDocumento } = require("../src/validacao");
 
 // ---- validarCpf / validarCnpj / validarDocumento ----
 test("validarCpf: aceita CPF válido (com e sem máscara)", () => {
@@ -79,4 +79,17 @@ test("tipoImagemPorAssinatura: rejeita arquivo falso (MIME mente) ou curto", () 
   assert.equal(tipoImagemPorAssinatura(Buffer.from("<?php system($_GET[0]); ?>")), null);
   assert.equal(tipoImagemPorAssinatura(Buffer.from([0xff, 0xd8])), null); // curto demais
   assert.equal(tipoImagemPorAssinatura(null), null);
+});
+
+
+test("validarTelefone: aceita 10 ou 11 digitos e rejeita tamanho invalido", () => {
+  assert.equal(validarTelefone("(19) 98765-4321"), true);
+  assert.equal(validarTelefone("1932321010"), true);
+  assert.equal(validarTelefone("123"), false);
+  assert.equal(validarTelefone(""), false);
+});
+
+test("normalizadores de telefone/documento: retornam apenas digitos", () => {
+  assert.equal(normalizarTelefone("(19) 98765-4321"), "19987654321");
+  assert.equal(normalizarDocumento("529.982.247-25"), "52998224725");
 });

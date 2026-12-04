@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Editar cliente pessoa jurídica</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{--bg-primary:#0F1117;--bg-surface:#1A1D27;--bg-elevated:#222533;--bg-overlay:#2A2E3F;--border:#2E3247;--border-subtle:#242738;--text-primary:#F0F2FA;--text-secondary:#8B92B3;--text-secondary-fg:#9AA1BF;--text-disabled:#4A5068;--accent:#6344BC;--accent-hover:#7150D0;--accent-fg:#A589EA;--accent-subtle:rgba(99,68,188,0.16);--secondary:#73D2E6;--error:#EF4444;--error-fg:#F87171;--error-subtle:rgba(239,68,68,0.12);--radius-sm:6px;--radius:10px;--radius-xl:18px;--shadow-lg:0 8px 32px rgba(0,0,0,0.6)}
+body{margin:0;background:var(--bg-primary);color:var(--text-primary);font-family:'Plus Jakarta Sans',-apple-system,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--secondary)}a:hover{color:#5BC2D8}
+.campo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.campo label{font-size:11px;font-weight:700;color:var(--text-secondary-fg);text-transform:uppercase;letter-spacing:.5px}
+.campo input{font:16px 'Plus Jakarta Sans',sans-serif;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-elevated);color:var(--text-primary);width:100%;box-sizing:border-box;outline:none}
+.dica{font-size:12px;color:var(--text-secondary-fg);margin:0}
+.obrig{color:var(--accent-fg);margin-left:2px}
+.sec-tit{margin:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-secondary-fg);padding-bottom:12px;border-bottom:1px solid var(--border-subtle)}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 13px 'Plus Jakarta Sans',sans-serif;padding:9px 16px;border-radius:var(--radius-sm);border:1px solid transparent;background:var(--accent);color:#fff;cursor:pointer;white-space:nowrap;min-height:40px}
+.btn-sec{background:transparent;color:var(--text-primary);border-color:var(--border)}
+.btn-perigo{background:transparent;color:var(--error-fg);border-color:transparent;padding-left:8px;padding-right:8px}
+.btn-perigo:hover{background:var(--error-subtle)}
+.chip{background:transparent;border:none;color:var(--text-secondary);font:600 13px 'Plus Jakarta Sans',sans-serif;padding:7px 14px;border-radius:var(--radius-sm);cursor:pointer}
+.chip.ativo{background:var(--accent);color:#fff}
+.num{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width: 760px; height: 760px; box-sizing: border-box; padding: 40px; background: rgba(0,0,0,0.55); display: flex; align-items: flex-start; justify-content: center;">
+  <section role="dialog" aria-modal="true" aria-labelledby="tit-edit" style="width: 680px; box-sizing: border-box; background: var(--bg-overlay); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); display: flex; flex-direction: column;">
+
+    <div style="padding: 24px 24px 16px; display: flex; flex-direction: column; gap: 16px;">
+      <div>
+        <h2 id="tit-edit" style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.2px;">Editar cliente</h2>
+        <p class="dica num" style="margin-top: 4px; font-size: 13px;">Cadastrado em 12/03/2026</p>
+      </div>
+      <div role="radiogroup" aria-label="Tipo de cliente" style="display: inline-flex; align-self: flex-start; gap: 2px; padding: 3px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius);">
+        <button class="chip" type="button" role="radio" aria-checked="false">Pessoa física</button>
+        <button class="chip ativo" type="button" role="radio" aria-checked="true">Pessoa jurídica</button>
+      </div>
+    </div>
+
+    <div style="padding: 8px 24px 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div role="alert" style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius); background: var(--error-subtle); color: var(--text-primary);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px;"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+        <span style="font-size: 13px;">Confira o campo marcado. Nada foi perdido do que você digitou.</span>
+      </div>
+      <h3 class="sec-tit">Identificação</h3>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
+        <div class="campo" style="grid-column: 1 / -1;"><label for="p-razao">Razão social<span class="obrig" aria-hidden="true">*</span></label><input id="p-razao" value="Bom Sabor Comércio de Refeições Coletivas e Marmitas Ltda" required></div>
+        <div class="campo"><label for="p-fantasia">Nome fantasia</label><input id="p-fantasia" value="Bom Sabor Marmitas"></div>
+        <div class="campo"><label for="p-cnpj">CNPJ</label><input id="p-cnpj" class="num" inputmode="numeric" value="11.222.333/0001-80" aria-invalid="true" aria-describedby="p-cnpj-erro" style="border-color: var(--error);"><p id="p-cnpj-erro" class="dica" style="display: flex; align-items: center; gap: 4px; color: var(--error-fg);"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>CNPJ inválido. Confira os 14 números.</p></div>
+        <div class="campo"><label for="p-ie">Inscrição estadual</label><input id="p-ie" class="num" placeholder="Opcional ou ISENTO"></div>
+        <div class="campo"><label for="p-tel">Telefone (WhatsApp)<span class="obrig" aria-hidden="true">*</span></label><input id="p-tel" class="num" inputmode="tel" value="(19) 3232-1010" required></div>
+      </div>
+      <p class="dica">Endereço, Venda A Prazo e Observações seguem iguais ao cadastro de pessoa física.</p>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--border); border-radius: 0 0 var(--radius-xl) var(--radius-xl);">
+      <button class="btn btn-perigo" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>Excluir cliente</button>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-sec" type="button">Cancelar</button>
+        <button class="btn" type="button">Salvar alterações</button>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

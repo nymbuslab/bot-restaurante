@@ -29,7 +29,7 @@ const db = require("./db");
 const multiBot = require("./multi-bot");
 const { supabaseAdmin, supabaseAnon } = require("./supabase");
 const stripeBilling = require("./stripe");
-const { validarConfig, validarCardapio, tipoImagemPorAssinatura } = require("./validacao");
+const { validarConfig, validarCardapio, tipoImagemPorAssinatura, validarDocumento, validarTelefone, normalizarTelefone, normalizarDocumento } = require("./validacao");
 const formasPag = require("../public/pagamentos");
 const { getSessao, resetSessao } = require("./sessoes");
 const { processarMensagem, estaAberto } = require("./fluxo");
@@ -1932,6 +1932,99 @@ app.delete("/api/conta", contaLimiter, exigeAuth, exigePermissao("conta.excluir"
     res.status(500).json({ erro: "Falha ao excluir a conta." });
   }
 });
+
+function validarClientePainel(body = {}) {
+  const tipo = String(body.tipo || "PF").toUpperCase() === "PJ" ? "PJ" : "PF";
+  const nome = String(body.nome || "").trim();
+  const telefone = normalizarTelefone(body.telefone);
+  const documento = normalizarDocumento(body.documento);
+  const email = String(body.email || "").trim();
+  const limite = Number(String(body.limite_credito ?? body.limiteCredito ?? 0).replace(",", "."));
+  const vencTipo = String(body.vencimento_tipo || body.vencimentoTipo || "dia_fixo") === "dias_apos" ? "dias_apos" : "dia_fixo";
+  const vencValor = Number(body.vencimento_valor ?? body.vencimentoValor ?? (vencTipo === "dia_fixo" ? 10 : 30));
+
+  if (!nome) return "Informe o nome do cliente.";
+  if (nome.length > 200) return "Nome grande demais.";
+  if (!telefone) return "Informe o telefone com DDD.";
+  if (!validarTelefone(telefone)) return "Telefone inválido. Use DDD + número.";
+  if (documento && !validarDocumento(tipo, documento)) {
+    return tipo === "PJ" ? "CNPJ inválido. Confira os números." : "CPF inválido. Confira os números.";
+  }
+  if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return "E-mail inválido.";
+  if (!Number.isFinite(limite) || limite < 0) return "Limite de crédito inválido.";
+  if (vencTipo === "dia_fixo" && (!Number.isInteger(vencValor) || vencValor < 1 || vencValor > 31)) return "Dia de vencimento inválido.";
+  if (vencTipo === "dias_apos" && (!Number.isInteger(vencValor) || vencValor < 1 || vencValor > 365)) return "Quantidade de dias inválida.";
+  return null;
+}
+
+app.get("/api/clientes", exigeAuth, exigePermissao("configuracoes.editar"), async (req, res) => {
+  try {
+    const busca = String(req.query.busca || "").trim();
+    const tipo = String(req.query.tipo || "").trim();
+    const origem = String(req.query.origem || "").trim();
+    const page = Math.max(1, parseInt(req.query.page || "1", 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit || "20", 10) || 20));
+    const dados = await clientes.listar(req.tenantDir, { busca, tipo, origem, page, limit });
+    res.json(dados);
+  } catch (e) {
+    console.error("GET /api/clientes:", e.message);
+    res.status(500).json({ erro: "Falha ao listar clientes." });
+  }
+});
+
+app.get("/api/clientes/:id", exigeAuth, exigePermissao("configuracoes.editar"), async (req, res) => {
+  try {
+    const item = await clientes.obter(req.tenantDir, req.params.id);
+    if (!item) return res.status(404).json({ erro: "Cliente não encontrado." });
+    res.json(item);
+  } catch (e) {
+    console.error("GET /api/clientes/:id:", e.message);
+    res.status(500).json({ erro: "Falha ao carregar cliente." });
+  }
+});
+
+app.post("/api/clientes", exigeAuth, exigePermissao("configuracoes.editar"), async (req, res) => {
+  const invalido = validarClientePainel(req.body || {});
+  if (invalido) return res.status(400).json({ erro: invalido });
+  try {
+    const item = await clientes.criar(req.tenantDir, req.body || {});
+    res.status(201).json(item);
+  } catch (e) {
+    if (e && (e.codigo === "telefone_duplicado" || e.codigo === "documento_duplicado")) {
+      return res.status(409).json({ erro: e.message, codigo: e.codigo });
+    }
+    console.error("POST /api/clientes:", e.message);
+    res.status(500).json({ erro: "Falha ao salvar cliente." });
+  }
+});
+
+app.put("/api/clientes/:id", exigeAuth, exigePermissao("configuracoes.editar"), async (req, res) => {
+  const invalido = validarClientePainel(req.body || {});
+  if (invalido) return res.status(400).json({ erro: invalido });
+  try {
+    const item = await clientes.atualizar(req.tenantDir, req.params.id, req.body || {});
+    res.json(item);
+  } catch (e) {
+    if (e && e.codigo === "nao_encontrado") return res.status(404).json({ erro: e.message });
+    if (e && (e.codigo === "telefone_duplicado" || e.codigo === "documento_duplicado")) {
+      return res.status(409).json({ erro: e.message, codigo: e.codigo });
+    }
+    console.error("PUT /api/clientes/:id:", e.message);
+    res.status(500).json({ erro: "Falha ao salvar cliente." });
+  }
+});
+
+app.delete("/api/clientes/:id", exigeAuth, exigePermissao("configuracoes.editar"), async (req, res) => {
+  try {
+    await clientes.excluir(req.tenantDir, req.params.id);
+    res.json({ ok: true });
+  } catch (e) {
+    if (e && e.codigo === "nao_encontrado") return res.status(404).json({ erro: e.message });
+    console.error("DELETE /api/clientes/:id:", e.message);
+    res.status(500).json({ erro: "Falha ao excluir cliente." });
+  }
+});
+
 
 app.get("/api/cardapio", exigeAuth, async (req, res) => {
   try {

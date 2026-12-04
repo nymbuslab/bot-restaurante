@@ -1227,7 +1227,7 @@ button:disabled {
 .editor-flags { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 16px; margin-bottom: 14px; }
 .editor-flags .campo.toggle { margin-bottom: 0; }
 
-.itens-tabela { display: flex; flex-direction: column; }
+.itens-tabela { display: flex; flex-direction: column; container: itens / inline-size; }
 
 /* grid compartilhado pelo cabeçalho e pelas linhas (colunas alinhadas) */
 .il-grid {
@@ -1307,8 +1307,10 @@ button:disabled {
 }
 .item-add-linha:hover { border-color: var(--accent-fg); background: var(--accent-subtle); }
 
-/* Mobile: a tabela vira cartões por linha, cada coluna com seu rótulo */
-@media (max-width: 640px) {
+/* Estreito: a tabela vira cartões por linha, cada coluna com seu rótulo. Decide pela largura
+   da PRÓPRIA tabela (não da tela): com o menu lateral aberto em tablet sobra pouco espaço e as
+   colunas fixas esmagavam a coluna Produto a zero. */
+@container itens (max-width: 719px) {
   .itens-tabela-head { display: none; }
   .item-linha.il-grid {
     display: block;
@@ -3425,7 +3427,12 @@ tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--accent-fg); }
   border-radius: var(--radius);
   width: fit-content;
   margin: 12px 24px 0;
+  max-width: calc(100% - 48px);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.editor-tabs::-webkit-scrollbar { display: none; }
+.editor-tabs .editor-tab { flex-shrink: 0; }
 .editor-tab {
   padding: 8px 18px;
   border: none;
@@ -6761,3 +6768,106 @@ button.est-acao:hover { border-color: var(--accent-fg); }
    (variante perigo) para não competir com Entrada/Perda/Contagem. */
 .est-g-desligar { border-top: 1px solid var(--border); padding-top: var(--space-4); }
 .est-g-desligar .campo-nota { margin-top: var(--space-2); }
+
+
+/* ====== CLIENTES (Cadastros) ====== */
+.clientes-filtros { gap: 12px; align-items: center; }
+.clientes-filtros .grp-busca { min-width: 280px; flex: 1; }
+#cliFiltros .filtro-chip .num { margin-left: 4px; opacity: .75; font-variant-numeric: tabular-nums; }
+.cli-tabela-wrap { overflow-x: auto; container: clitab / inline-size; }
+.cli-tabela { width: 100%; min-width: 680px; border-collapse: collapse; }
+.cli-tabela th, .cli-tabela td { padding: 12px 14px; border-bottom: 1px solid var(--border-subtle); text-align: left; vertical-align: middle; }
+.cli-tabela th { font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--text-secondary); background: transparent; }
+.cli-tabela tbody tr:hover td { background: var(--bg-elevated); }
+.cli-tabela tbody tr:last-child td { border-bottom: 0; }
+.cli-nome { font-weight: 600; color: var(--text-primary); }
+.cli-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.cli-selo { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; margin-left: 8px; white-space: nowrap; }
+.cli-selo-pj { background: var(--info-subtle); color: var(--info); }
+.cli-selo-whats { background: var(--bg-elevated); color: var(--text-secondary); }
+.cli-vazio { color: var(--text-disabled); }
+.cli-col-acoes { width: 56px; }
+.cli-acoes { text-align: right; }
+.cli-acao-btn { width: 36px; height: 36px; padding: 0; flex-shrink: 0; border: 1px solid transparent; background: transparent; color: var(--text-secondary); border-radius: var(--radius-sm); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.cli-acao-btn:hover { background: var(--bg-elevated); color: var(--text-primary); border-color: var(--border); }
+.cli-estado { padding: 32px 20px; text-align: center; color: var(--text-secondary); }
+.cli-estado-tit { font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+.cli-estado-acoes { margin-top: 14px; display: flex; gap: 8px; justify-content: center; }
+.cli-paginacao { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); font-size: 13px; }
+.cli-paginacao-acoes { display: flex; gap: 8px; }
+.cli-modal-caixa { width: min(760px, calc(100vw - 32px)); max-width: 760px; max-height: calc(100vh - 32px); overflow: auto; }
+.cli-modal-caixa .cli-modal-topo .sub { margin: 4px 0 0; }
+.cli-modal-caixa .cli-grid .campo { margin-bottom: 0; }
+.cli-modal-caixa .campo-nota { margin: 4px 0 0; font-size: 11px; }
+.cli-modal-caixa .campo-erro { margin: 4px 0 0; font-size: 12px; min-height: 0; }
+.cli-modal-caixa .campo-erro:empty { display: none; }
+.cli-modal-fechar { width: 36px; height: 36px; }
+.cli-acao-btn svg { flex-shrink: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.cli-modal-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.cli-modal-topo h3 { margin: 0; font-size: 20px; }
+.cli-secao { padding: 18px 0; border-top: 1px solid var(--border-subtle); }
+.cli-secao:first-of-type { border-top: 0; padding-top: 0; }
+.cli-secao-tit { font-size: 12px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 12px; }
+.cli-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+.cli-col-2 { grid-column: span 2; }
+.cli-tipo-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.cli-tipo-chip { position: relative; }
+.cli-modal-acoes { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+.cli-modal-acoes-dir, .cli-modal-acoes-esq { display: flex; gap: 8px; align-items: center; }
+.cli-erro-geral { margin-top: 10px; min-height: 20px; }
+.campo-erro { color: var(--error-fg); font-size: 12px; margin-top: 4px; min-height: 18px; }
+.campo.invalido input, .campo.invalido select, .campo.invalido textarea { border-color: var(--error); }
+@media (max-width: 760px) {
+  .cli-grid { grid-template-columns: 1fr; }
+  .cli-col-2 { grid-column: auto; }
+  .clientes-filtros .grp-busca { min-width: 0; width: 100%; }
+  .clientes-filtros { flex-direction: column; align-items: stretch; }
+  #cliFiltros { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  #cliFiltros::-webkit-scrollbar { display: none; }
+  #cliFiltros .filtro-chip { flex-shrink: 0; white-space: nowrap; min-height: 36px; }
+  .cli-modal-acoes { flex-direction: column-reverse; align-items: stretch; }
+  .cli-modal-acoes-dir, .cli-modal-acoes-esq { width: 100%; }
+  .cli-modal-acoes-dir button, .cli-modal-acoes-esq button { flex: 1; }
+}
+/* Lista vira linhas empilhadas quando a TABELA (não a tela) fica estreita: nada escondido à direita */
+@container clitab (max-width: 679px) {
+  .cli-tabela { min-width: 0; }
+  .cli-tabela thead { display: none; }
+  .cli-tabela, .cli-tabela tbody { display: block; }
+  .cli-tabela tbody tr { display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 8px; row-gap: 2px; padding: 12px 4px; border-bottom: 1px solid var(--border-subtle); }
+  .cli-tabela tbody tr:last-child { border-bottom: 0; }
+  .cli-tabela tbody td { display: block; padding: 0; border: 0; grid-column: 1; font-size: 13px; color: var(--text-secondary); }
+  .cli-tabela tbody td:first-child { color: var(--text-primary); font-size: 14px; margin-bottom: 2px; }
+  .cli-tabela tbody td.cli-td-vazio { display: none; }
+  .cli-tabela tbody td.cli-acoes { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+  .cli-tabela tbody tr:hover td { background: transparent; }
+  .cli-nome { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .cli-nome .cli-selo { margin-left: 0; }
+}
+
+/* Produtos em telas estreitas: nada empurra a página para o lado */
+@media (max-width: 760px) {
+  #grpFiltroTipo, #grpFiltros { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  #grpFiltroTipo::-webkit-scrollbar, #grpFiltros::-webkit-scrollbar { display: none; }
+  #grpFiltroTipo .filtro-chip, #grpFiltros .filtro-chip { flex-shrink: 0; white-space: nowrap; }
+}
+@media (max-width: 400px) {
+  .cardapio-topo-acoes { flex-wrap: wrap; }
+  .cardapio-topo-acoes button { flex: 1 1 auto; }
+  .cardapio-busca { flex-wrap: wrap; }
+  .cardapio-busca input { min-width: 0; flex: 1 1 140px; }
+  .cardapio-arq-toggle { flex-basis: 100%; }
+}
+
+/* Clientes: foco visível nos chips de tipo (o rádio fica invisível), rolagem presa ao modal,
+   números alinhados e cor do aviso de CEP (classes do EnderecoCep) */
+.cli-tipo-chip:focus-within { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+.cli-modal-caixa { overscroll-behavior: contain; }
+.cli-tabela td.num { font-variant-numeric: tabular-nums; }
+.cli-modal-caixa .campo-nota.ok-hint { color: var(--success); }
+.cli-modal-caixa .campo-nota.erro-hint { color: var(--error-fg); }
+/* Editor de item: abas mais compactas no celular para caberem sem rolar */
+@media (max-width: 480px) {
+  .editor-tabs .editor-tab { padding: 8px 10px; }
+}
