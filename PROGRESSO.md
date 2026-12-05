@@ -4,7 +4,7 @@ titulo: Progresso do Projeto
 proposito: Onde o trabalho parou e onde continuar (etapas operacionais).
 secoes: ["🔄 Em Andamento", "📋 Próximos Passos", "✅ Concluído"]
 manutencao: Skills iniciar-sessao / salvar-contexto / concluir-tarefa. Arquitetura fica no CLAUDE.md.
-atualizado: 2026-12-04
+atualizado: 2026-12-05
 relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 ---
 
@@ -34,9 +34,7 @@ _(nada no momento)_
 
 - [ ] **(P2) Agente: validar impressão por Rede e sessão após atualização** — fluxo USB do instalador 0.3.0 validado em restaurante real. Ainda falta imprimir em uma térmica real por Rede (TCP 9100) e verificar se a sessão é preservada ao atualizar uma instalação existente.
 
-- [ ] **(P1) Incluir as contas do Auth no backup e ensaiar a restauração (nº 10)** — o backup atual só inclui os dados do schema `public` e o Storage. Proposta registrada em `.reversa/context/correcoes-pendentes.md`: manter UUIDs e hashes, restaurar identidades no Auth provisionado pelo Supabase e confirmar logins e permissões com dados fictícios em projeto descartável. Aguardando aprovação da implementação.
 - [ ] **(P1) Restringir tipos reservados na criação avulsa de movimentos financeiros (nº 9)** — a rota aceita os tipos internos `estorno`, `implantacao` e `transferencia_*`. Revisar os tipos usados pelos chamadores antes de rejeitar os reservados e concluir o Bloco 1 com `/reversa-sync`.
-- [ ] **(P1) Conferir uma venda no PDV após a release v160** — o deploy do PR #19 e o `/health` foram confirmados. Falta acompanhar uma venda real autorizada para conferir o registro no caixa.
 - [ ] **(P2) Decisões herdadas da extração do Reversa** — abordagem da nº 4 (downgrade e frete)
   e MFA do super-admin (nº 11); gaps G-01 a G-07 em `_reversa_sdd/gaps.md`;
   versionar ou não `.reversa/`, `_reversa_sdd/`, `_reversa_docs/` e `_reversa_refactor/` (o
@@ -1040,7 +1038,7 @@ _(nada no momento)_
   `20260813120000` (diz 12 meses) ficou como está de propósito: migração aplicada é histórico. Testes
   novos em `test/estoque-db.test.js` (padrão 60 no `DELETE` e a constante no `index.js`), vistos
   falhando com 12 antes da correção. `npm test` e `test:ci` 720/720, `npm run check` ok. Vale em
-  produção só depois do próximo deploy, sem pressa: o primeiro corte com 12 meses seria em ago/2027.
+  produção desde a release v160 (04/12/2026), sem pressa: o primeiro corte com 12 meses seria em ago/2027.
   — 2026-11-29
 
 - [x] **Correção nº 5: estorno e cancelamento de pedido pago travam o caixa** — `estornarRecebimento`
@@ -1184,26 +1182,28 @@ _(nada no momento)_
 
 - [x] **Cadastro de clientes validado no Sabor D’Casa** — o dono confirmou a validação no tenant `sabor-d-casa`. A rodada anterior de Playwright cobriu login, lista, modal, CEP, validação de campos e aviso de descarte em sete larguras de 320 a 1440 px. A cobertura dos demais cenários segue em Próximos Passos. — 2026-12-04
 
-- [x] **Correções do PR #19 publicadas no Fly.io** — merge `4337d06` na `main` em 2026-12-01 e release `v160` concluída em 2026-12-04 às 00h57 (Brasília). As duas máquinas usavam a mesma imagem, sete arquivos da imagem conferida correspondiam à `main` e `/health` respondeu HTTP 200. A conferência de uma venda no PDV segue em Próximos Passos. — 2026-12-04
+- [x] **Correções do PR #19 publicadas no Fly.io** — merge `4337d06` na `main` em 2026-12-01 e release `v160` concluída em 2026-12-04 às 00h57 (Brasília). As duas máquinas usavam a mesma imagem, sete arquivos da imagem conferida correspondiam à `main` e `/health` respondeu HTTP 200. A venda no PDV foi conferida depois, na release v161 (ver ✅ de 05/12/2026). — 2026-12-04
 
-- [x] **PDV Balcão recusa pagamento em cortesia e Financeiro grava um só estorno por movimento** — correção nº 7 e parte de estorno da nº 9. A venda de R$ 0 com pagamento foi recusada sem gravar pedido, recebimento ou baixa. A cortesia sem pagamento gravou o pedido e baixou o estoque. Dois estornos simultâneos de R$ 20 retornaram 201 e 409, com um estorno no extrato e saldo final de R$ 100. Pedido de estorno por outro restaurante retornou 404. Validação local: `npm run check` (188 arquivos), `npm run test:ci` (745/745), `npm run test:integracao` (125/125, banco descartável). Correções aguardam publicação. — 2026-12-04
+- [x] **PDV Balcão recusa pagamento em cortesia e Financeiro grava um só estorno por movimento** — correção nº 7 e parte de estorno da nº 9. A venda de R$ 0 com pagamento foi recusada sem gravar pedido, recebimento ou baixa. A cortesia sem pagamento gravou o pedido e baixou o estoque. Dois estornos simultâneos de R$ 20 retornaram 201 e 409, com um estorno no extrato e saldo final de R$ 100. Pedido de estorno por outro restaurante retornou 404. Validação local: `npm run check` (188 arquivos), `npm run test:ci` (745/745), `npm run test:integracao` (125/125, banco descartável). Correções disponíveis na release v161 desde 04/12/2026. — 2026-12-04
 
-- [x] **Pedidos e Relatórios cabem em telas estreitas** — Pedidos mostra os cartões existentes até 730 px de área útil. Os filtros de Relatórios quebram em mais de uma linha. Chromium com marcação local e dados fictícios em 320, 390, 640, 768, 1024 e 1440 px. Checagem de sintaxe e 745 testes passaram. Aguardando publicação. — 2026-12-04
+- [x] **Pedidos e Relatórios cabem em telas estreitas** — Pedidos mostra os cartões existentes até 730 px de área útil. Os filtros de Relatórios quebram em mais de uma linha. Chromium com marcação local e dados fictícios em 320, 390, 640, 768, 1024 e 1440 px. Checagem de sintaxe e 745 testes passaram. Disponível na release v161 desde 04/12/2026. — 2026-12-04
 
 - [x] **Instalador Windows do agente 0.3.0 validado por USB em restaurante real** — instalação e funcionamento confirmados pelo dono. A impressão por Rede segue em Próximos Passos. — 2026-12-04
 
 - [x] **Homologação do cadastro de clientes concluída em ambiente descartável** — aplicada a migração existente `20261128120000_clientes_cadastro_painel.sql` apenas no banco de testes. Pela API, criação retornou UUID, edição manteve o ID e persistiu após reiniciar o Express, exclusão removeu o cadastro e telefone ou documento duplicados retornaram 409. Sem sessão, a lista retornou 401. A segunda empresa não viu o cadastro na lista e recebeu 404 ao tentar consultar, editar ou excluir. No Chromium (1440 e 390 px), confirmados cadastro, mensagem de telefone duplicado no campo, edição após carregar os dados, persistência ao recarregar e exclusão com confirmação. Empresas fictícias removidas ao final. Checagem de sintaxe e 745 testes passaram. — 2026-12-04
 
-- [x] **Modal de clientes protege a edição durante o carregamento** — exibe o estado de carregamento e só libera o formulário quando o cadastro chega. Se a consulta falhar, orienta a fechar e tentar de novo. Resposta de um modal anterior não sobrescreve os dados de outro cliente. Validado no Chromium em 1440 e 390 px com consulta atrasada, fechamento e reabertura, falha de rede e novo cadastro. Checagem de sintaxe e 745 testes passaram. Aguardando publicação. — 2026-12-04
+- [x] **Modal de clientes protege a edição durante o carregamento** — exibe o estado de carregamento e só libera o formulário quando o cadastro chega. Se a consulta falhar, orienta a fechar e tentar de novo. Resposta de um modal anterior não sobrescreve os dados de outro cliente. Validado no Chromium em 1440 e 390 px com consulta atrasada, fechamento e reabertura, falha de rede e novo cadastro. Checagem de sintaxe e 745 testes passaram. Disponível na release v161 desde 04/12/2026. — 2026-12-04
 
 - [x] **Caixa e Configurações conferidos em tablet com dados fictícios** — Chromium com toque emulado em 768 × 1024 px e menu lateral de 200 px. Um deslize moveu o extrato 230 px e expôs toda a ação Estornar. O primeiro toque após deslizar não acionou o botão na emulação. O segundo abriu a confirmação, dispensada sem estornar. Nas oito subabas de Configurações, incluindo horários e frete por bairro preenchidos, nenhum controle medido ficou fora da janela. A página manteve 768 px em ambas as áreas. Teste local com banco descartável. — 2026-12-04
 
-- [x] **Fechamento final da mesa exige saldo exato** — o servidor recalcula o saldo dentro da transação com caixa e mesa travados, recusa diferença de um centavo e usa os valores conferidos no comprovante. Integração no banco descartável confirmou recusa em PIX e cartão sem novo movimento, R$ 30 líquidos com R$ 40 entregues e R$ 10 de troco, fechamento sem cobrança extra após quitação parcial e apenas um recebimento quando parcial e fechamento concorrem. Checagem de sintaxe, 745 testes da suíte e 12 testes de integração de Mesas passaram. Aguardando publicação. — 2026-12-04
+- [x] **Fechamento final da mesa exige saldo exato** — o servidor recalcula o saldo dentro da transação com caixa e mesa travados, recusa diferença de um centavo e usa os valores conferidos no comprovante. Integração no banco descartável confirmou recusa em PIX e cartão sem novo movimento, R$ 30 líquidos com R$ 40 entregues e R$ 10 de troco, fechamento sem cobrança extra após quitação parcial e apenas um recebimento quando parcial e fechamento concorrem. Checagem de sintaxe, 745 testes da suíte e 12 testes de integração de Mesas passaram. Disponível na release v161 desde 04/12/2026. — 2026-12-04
 
-- [x] **Painel fecha mesa já quitada por parciais** — o modal mostra saldo zero e permite fechar sem informar outra forma de pagamento. No Chromium (1440 e 390 px), duas mesas pagas com dois parciais de R$ 5 ficaram livres sem novo movimento no caixa. Com saldo de R$ 10, o formulário continuou visível e a confirmação bloqueada até informar pagamento. Checagem de sintaxe e 745 testes passaram. Aguardando publicação. — 2026-12-04
+- [x] **Painel fecha mesa já quitada por parciais** — o modal mostra saldo zero e permite fechar sem informar outra forma de pagamento. No Chromium (1440 e 390 px), duas mesas pagas com dois parciais de R$ 5 ficaram livres sem novo movimento no caixa. Com saldo de R$ 10, o formulário continuou visível e a confirmação bloqueada até informar pagamento. Checagem de sintaxe e 745 testes passaram. Disponível na release v161 desde 04/12/2026. — 2026-12-04
 
-- [x] **API do PDV recusa venda de Retirada** — `POST /api/pdv/vender` retorna 400 mesmo com caixa aberto, sem gravar pedido, baixar estoque ou movimentar o caixa. Balcão, Entrega e Comanda passaram pela integração, assim como Retirada pelo cardápio web. Checagem de sintaxe, 745 testes da suíte e 71 testes de integração selecionados passaram no ambiente descartável. Aguardando publicação. — 2026-12-04
+- [x] **API do PDV recusa venda de Retirada** — `POST /api/pdv/vender` retorna 400 mesmo com caixa aberto, sem gravar pedido, baixar estoque ou movimentar o caixa. Balcão, Entrega e Comanda passaram pela integração, assim como Retirada pelo cardápio web. Checagem de sintaxe, 745 testes da suíte e 71 testes de integração selecionados passaram no ambiente descartável. Disponível na release v161 desde 04/12/2026. — 2026-12-04
 
 - [x] **Investigação da rolagem horizontal em Mesas encerrada sem reprodução** — o relato anterior registrou largura de 952 px em uma janela de 768 px. No painel autenticado, com empresa fictícia no banco descartável, o Chromium manteve a largura do documento igual à da janela e scrollX em zero a cada quadro registrado em 768 e 390 px, inclusive ao redimensionar. Testados quatro ciclos com mesa ocupada, ida e volta do PDV por Lançar, fechamento por botão e Esc, clique fora no tablet, troca para Clientes e abertura de mesa livre. A causa do relato anterior não foi confirmada. Nenhuma mudança no painel foi necessária para os cenários testados. Checagem de sintaxe e 745 testes passaram. — 2026-12-04
 
 - [x] **Painel de homologação separado da produção** — `npm run dev` escuta apenas em 127.0.0.1:3001 com o Supabase do `.env.test`. Exige a marca de teste, valida banco e Auth contra o projeto de produção e inicia em diretório sem fallback de configuração. Stripe, envio de e-mail, jobs e conexão com o WhatsApp ficam desativados. O teste em Chromium criou uma categoria fictícia, conferiu seu ID no banco descartável após recarregar e removeu a categoria pelo painel. Checagem de sintaxe, 749 testes da suíte e três testes do auxiliar de integração passaram. — 2026-12-04
+
+- [x] **Correções de 04/12 publicadas e venda conferida no PDV** — a release `v161` subiu no Fly.io em 04/12/2026 às 23h34 (Brasília), com as duas máquinas na mesma imagem e `/health` respondendo 200. A imagem contém as correções de caixa, mesas, PDV, financeiro e clientes. O dono confirmou que o Sabor D'Casa vendeu normalmente, sem problema, depois dos ajustes. — 2026-12-05

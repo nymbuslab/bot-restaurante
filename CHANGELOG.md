@@ -4,7 +4,7 @@ titulo: Changelog
 proposito: Marcos entregues com efeito observável (mais recente por último).
 formato: '"## [versão] — título" + bullets em linguagem do usuário. Sem hashes/migrations/arquivos.'
 manutencao: Uma entrada por marco. Registro via skill concluir-tarefa.
-atualizado: 2026-12-04
+atualizado: 2026-12-05
 relacionados: [PROGRESSO.md, ROADMAP.md]
 ---
 
@@ -1204,8 +1204,8 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
   certa. Para impressoras que não informam o próprio estado, imprime 5 linhas numeradas e a pessoa
   escolhe a que saiu legível.
 - Mensagens de erro da impressão USB chegam com acento certo e em português claro.
-- Disponível baixando a versão 0.3.0 do agente pelo painel. A dica nova da Central de Ajuda vale a
-  partir do próximo deploy do servidor.
+- Disponível baixando a versão 0.3.0 do agente pelo painel. A dica nova da Central de Ajuda já está
+  no painel.
 
 ## [1.2.21] - Cadastro de clientes e telas que cabem no celular e no tablet - 2026-12-04
 
@@ -1215,4 +1215,18 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - A lista de produtos e a de clientes viram cartões quando falta espaço, inclusive no tablet com o
   menu aberto. Antes a coluna do nome sumia e a lixeira saía da tela.
 - Nenhuma tela de Produtos ou Clientes empurra mais a página para o lado no celular.
-- Vale em produção a partir do próximo deploy.
+- Disponível em produção desde 04/12/2026.
+
+## [1.2.22] - Caixa, mesas e PDV mais seguros - 2026-12-04
+
+- Fechar a conta de uma mesa agora só conclui com o valor exato que falta. Pagamento
+  a mais ou a menos é recusado, e uma mesa já quitada por pagamentos parciais fecha
+  sem cobrança extra.
+- O PDV não aceita mais venda de Retirada pela API (ela continua pelo cardápio web) e
+  uma venda de total zero não registra pagamento.
+- Dois estornos do mesmo movimento financeiro pedidos ao mesmo tempo geram um estorno
+  só, nunca o dobro.
+- O modal de edição de cliente fica travado enquanto o cadastro carrega, sem deixar
+  salvar os dados de outro cliente por engano.
+- A aba Pedidos passa a mostrar os cartões antes que a tabela aperte, e os filtros de
+  Relatórios quebram em mais de uma linha no celular.
