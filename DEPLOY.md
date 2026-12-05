@@ -390,10 +390,10 @@ node scripts/restaurar-backup.js backup-ensaio.age chave-ensaio.txt --com-auth
 
 O primeiro comando usa a chave pública indicada por `BACKUP_AGE_PUBLIC_KEY` e salva
 localmente sem enviar ao R2. O segundo restaura usuários e identidades sem copiar sessões
-ou tokens. O banco e o Auth são restaurados na mesma transação. O destino só será aceito
-se o Auth estiver vazio. A restauração recria o schema `public` do destino. Os novos
-pacotes com Auth preservam as permissões SQL do schema para recuperar o acesso da API
-sob as políticas existentes.
+ou tokens. O banco e o Auth são restaurados na mesma transação. O destino deve ter o
+Auth e o schema `public` vazios. O processo mantém o schema e as permissões padrão
+provisionados pelo Supabase e recupera os objetos da aplicação com suas permissões
+SQL e políticas de acesso.
 
 Confira, no projeto restaurado, o login de dono e de super-admin com a senha anterior,
 o vínculo com o restaurante e a ausência de acesso entre empresas. O backup diário

@@ -16,7 +16,7 @@ const { Client } = require("pg");
 const dotenv = require("dotenv");
 const { ambientePainel } = require("./painel-dev");
 const { ambienteAuthLocal } = require("./backup-auth-local");
-const { ambientePostgres, urlParaLibpq, sqlRestaurarAuth } = require("./backup-auth");
+const { ambientePostgres, urlParaLibpq, sqlRestaurarAuth, filtrarSumarioPublico } = require("./backup-auth");
 const { tipoImagemPorAssinatura } = require("../src/validacao");
 
 const RAIZ = path.join(__dirname, "..");
@@ -106,15 +106,28 @@ async function main() {
     IF EXISTS (SELECT 1 FROM auth.users) THEN
       RAISE EXCEPTION 'O Auth do destino deve estar vazio';
     END IF;
+    IF EXISTS (
+      SELECT FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S')
+    ) THEN
+      RAISE EXCEPTION 'O schema public do destino com Auth deve começar vazio';
+    END IF;
   END $$;
   ${sqlRestaurarAuth(lerPacoteAuth(authPath))}
-  ` : "";
-    fs.writeFileSync(prepararSql, preparar + "\nDROP SCHEMA IF EXISTS public CASCADE;\n", { mode: 0o600 });
+  ` : "DROP SCHEMA IF EXISTS public CASCADE;\n";
+    fs.writeFileSync(prepararSql, preparar, { mode: 0o600 });
     // Valida o dump antes de transferir objetos ou alterar o banco.
     try {
-      const opcoes = ["--no-owner", "--file", publicoSql, dumpPath];
-      if (!comAuth) opcoes.push("--no-privileges");
-      execFileSync("pg_restore", opcoes, { stdio: "ignore" });
+      const opcoes = ["--no-owner", "--file", publicoSql];
+      if (comAuth) {
+        const sumario = execFileSync("pg_restore", ["--list", dumpPath], { encoding: "utf8" });
+        const arquivoSumario = path.join(tmp, "sumario.list");
+        fs.writeFileSync(arquivoSumario, filtrarSumarioPublico(sumario), { mode: 0o600 });
+        opcoes.push("--use-list", arquivoSumario);
+      } else {
+        opcoes.push("--no-privileges");
+      }
+      execFileSync("pg_restore", [...opcoes, dumpPath], { stdio: "ignore" });
     } catch {
       throw new Error("Não foi possível preparar o dump para restauração.");
     }

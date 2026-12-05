@@ -55,4 +55,17 @@ SELECT ${IDENTIDADES.join(", ")}
 FROM jsonb_populate_recordset(NULL::auth.identities, ${jsonSql(pacote.identidades)});`;
 }
 
-module.exports = { ambientePostgres, urlParaLibpq, exportarAuth, sqlRestaurarAuth };
+function filtrarSumarioPublico(sumario) {
+  // O destino já tem o schema public e os privilégios padrão da plataforma.
+  // Restaure as ACLs dos objetos e os padrões da aplicação.
+  return sumario.split(/\r?\n/).map((linha) => {
+    const entrada = /^\d+;\s+\d+\s+\d+\s+(.*)$/.exec(linha)?.[1];
+    if (entrada && (/^SCHEMA - public /.test(entrada) ||
+        /^DEFAULT ACL public .* supabase_admin\s*$/.test(entrada))) {
+      return ";" + linha;
+    }
+    return linha;
+  }).join("\n");
+}
+
+module.exports = { ambientePostgres, urlParaLibpq, exportarAuth, sqlRestaurarAuth, filtrarSumarioPublico };
