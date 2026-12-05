@@ -144,9 +144,14 @@ async function main() {
     try {
       execFileSync("psql", [
         "-X", "--single-transaction", "--set", "ON_ERROR_STOP=1",
-        "--dbname", urlParaLibpq(ambiente.DATABASE_URL), "--file", prepararSql, "--file", publicoSql,
-      ], { stdio: "ignore", env: ambientePostgres() });
-    } catch {
+        "--set", "VERBOSITY=terse", "--dbname", urlParaLibpq(ambiente.DATABASE_URL),
+        "--file", prepararSql, "--file", publicoSql,
+      ], { stdio: ["ignore", "ignore", local ? "pipe" : "ignore"], env: ambientePostgres() });
+    } catch (erro) {
+      if (local) {
+        const erroSql = erro.stderr?.toString().match(/\bERROR: [^\r\n]+/);
+        if (erroSql) console.error(erroSql[0]);
+      }
       throw new Error("Banco não restaurado. Confira o psql, o pacote e as permissões. Para Auth, o destino precisa estar vazio.");
     }
     console.log("Restauração concluída no projeto de testes.");
