@@ -102,17 +102,29 @@ test("estorno registra ator, aponta para o movimento original e não edita a lin
   assert.equal(linhaOriginal.valor, -50, "o movimento original não foi editado");
 });
 
-test("estornar o mesmo movimento duas vezes é recusado (409)", async () => {
+test("estornos simultâneos registram um único movimento e preservam o saldo", async () => {
   const conta = await criarContaHttp("Conta Estorno Duplo", 100);
   const pagamento = await app.pedir(`/api/financeiro/contas/${conta.id}/movimentos`, {
     token: loja.token, corpo: { tipo: "pagamento", valor: -20 },
   });
   const movimentoId = pagamento.corpo.movimento.id;
 
-  const primeiro = await app.pedir(`/api/financeiro/movimentos/${movimentoId}/estornar`, { token: loja.token, corpo: {} });
-  assert.equal(primeiro.status, 201);
-  const segundo = await app.pedir(`/api/financeiro/movimentos/${movimentoId}/estornar`, { token: loja.token, corpo: {} });
-  assert.equal(segundo.status, 409);
+  const rota = `/api/financeiro/movimentos/${movimentoId}/estornar`;
+  const outraLoja = await tenant.criarEmpresa("financeiro-outro", { plano: "completo" });
+  const acessoExterno = await app.pedir(rota, { token: outraLoja.token, corpo: {} });
+  assert.equal(acessoExterno.status, 404);
+
+  const respostas = await Promise.all([
+    app.pedir(rota, { token: loja.token, corpo: {} }),
+    app.pedir(rota, { token: loja.token, corpo: {} }),
+  ]);
+  assert.deepEqual(respostas.map((r) => r.status).sort(), [201, 409]);
+  const contaDepois = await app.pedir(`/api/financeiro/contas/${conta.id}`, { token: loja.token });
+  assert.equal(contaDepois.corpo.conta.saldo, 100);
+  const extrato = await app.pedir(`/api/financeiro/contas/${conta.id}/movimentos`, { token: loja.token });
+  const estornos = extrato.corpo.movimentos.filter((m) => m.estornoDe === movimentoId);
+  assert.equal(estornos.length, 1);
+  assert.equal(estornos[0].valor, 20);
 });
 
 test("conciliação marca o movimento sem alterar valor nem saldo_depois", async () => {

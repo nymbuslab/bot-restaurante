@@ -243,18 +243,26 @@ async function transferir(dir, { contaOrigemId, contaDestinoId, valor, descricao
 // original. Um movimento só pode ser estornado uma vez.
 async function estornar(dir, movimentoId, { motivo = "" } = {}, ator = {}) {
   const empId = await empresaId(dir);
-  const original = await buscarMovimento(dir, movimentoId);
-  if (original.tipo === "estorno") throw erro("MOVIMENTO_JA_E_ESTORNO", "Não é possível estornar um estorno.");
-  const jaEstornado = await db.query(
-    "SELECT 1 FROM financeiro_movimentos WHERE empresa_id = $1 AND estorno_de = $2",
-    [empId, original.id]
-  );
-  if (jaEstornado.rows.length) throw erro("ESTORNO_DUPLICADO", "Este movimento já foi estornado.");
+  return db.comTransacao(async (client) => {
+    // A segunda solicitação aguarda a primeira gravar o estorno antes de conferir.
+    const r = await client.query(
+      "SELECT * FROM financeiro_movimentos WHERE empresa_id = $1 AND id = $2 FOR UPDATE",
+      [empId, Number(movimentoId)]
+    );
+    if (!r.rows[0]) throw erro("MOVIMENTO_NAO_ENCONTRADO", "Movimento não encontrado.");
+    const original = mapMovimento(r.rows[0]);
+    if (original.tipo === "estorno") throw erro("MOVIMENTO_JA_E_ESTORNO", "Não é possível estornar um estorno.");
+    const jaEstornado = await client.query(
+      "SELECT 1 FROM financeiro_movimentos WHERE empresa_id = $1 AND estorno_de = $2",
+      [empId, original.id]
+    );
+    if (jaEstornado.rows.length) throw erro("ESTORNO_DUPLICADO", "Este movimento já foi estornado.");
 
-  const descricao = motivo ? `Estorno: ${String(motivo).slice(0, 180)}` : `Estorno do movimento #${original.id}`;
-  return registrarMovimento(dir, original.contaId, {
-    tipo: "estorno", valor: -original.valor, descricao, estornoDe: original.id,
-  }, ator);
+    const descricao = motivo ? `Estorno: ${String(motivo).slice(0, 180)}` : `Estorno do movimento #${original.id}`;
+    return registrarMovimentoTx(client, empId, original.contaId, {
+      tipo: "estorno", valor: -original.valor, descricao, estornoDe: original.id,
+    }, ator);
+  });
 }
 
 // Conciliação manual (D-18): metadata pura — nunca toca valor/saldo_depois.
