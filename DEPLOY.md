@@ -361,7 +361,11 @@ imagens apagadas. A política precisa incluir cópia própria dos objetos do buc
 
 Antes de qualquer migration, seguir
 [`docs/estoque-e-custos/03-CHECKLIST-ROLLOUT-E-ROLLBACK.md`](docs/estoque-e-custos/03-CHECKLIST-ROLLOUT-E-ROLLBACK.md),
-incluindo ensaio de restauração em projeto descartável.
+incluindo ensaio de restauração em ambiente descartável.
+
+O workflow diário `backup.yml` exporta `public`, as contas e identidades do Supabase
+Auth e os objetos de `cardapio`. O pacote inteiro é criptografado com `age` antes
+do envio ao Cloudflare R2. O Auth e `public` saem do mesmo snapshot do PostgreSQL.
 
 ### Ensaio das contas do Supabase Auth
 
@@ -396,8 +400,8 @@ provisionados pelo Supabase e recupera os objetos da aplicação com suas permis
 SQL e políticas de acesso.
 
 Confira, no projeto restaurado, o login de dono e de super-admin com a senha anterior,
-o vínculo com o restaurante e a ausência de acesso entre empresas. O backup diário
-continua no formato atual até esse ensaio completo passar.
+o vínculo com o restaurante e a ausência de acesso entre empresas. O [ensaio no GitHub
+Actions](https://github.com/nymbuslab/bot-restaurante/actions/runs/47518176278) e o [primeiro envio com Auth ao R2](https://github.com/nymbuslab/bot-restaurante/actions/runs/47518431861) passaram em 2026-12-05.
 
 Não há nada relevante em disco, então não há backup do lado do app. O antigo `npm run backup`
 (e a aba Backup do super-admin), da era SQLite, foi **removido na v0.18.0** por ter ficado

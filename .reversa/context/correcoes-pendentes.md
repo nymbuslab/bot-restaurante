@@ -52,10 +52,9 @@
    - `POST /api/financeiro/contas/:id/movimentos` aceita do cliente os tipos `estorno`, `implantacao` e `transferencia_*`, que deveriam nascer só pelo próprio sistema.
    - Área sem tela ainda, então o risco hoje é de API. Corrigir antes de a tela de Financeiro sair.
 
-10. **Backup não cobre as contas do Supabase Auth** (módulo infraestrutura)
-    - `scripts/backup.js` faz `pg_dump` só do schema `public`. As contas ficam fora, e `empresas.user_id` referencia `auth.users(id)`. Um projeto novo precisa recuperar esses IDs para restabelecer o vínculo dos donos com seus restaurantes.
-    - Proposta de 2026-12-04: restaurar dados de usuários e identidades mantendo UUIDs e hashes, com novo login no destino. Usar o schema gerenciado que o Supabase já provisiona e manter os dados do Auth no pacote criptografado. A recriação manual exige reconstruir identidades e vínculos.
-    - Antes de alterar a rotina diária, ensaiar com dados fictícios em projeto descartável. Conferir login de dono, funcionário e master, permissões e isolamento entre restaurantes. Remover do log de restauração a URL de conexão completa. [Orientação do Supabase](https://supabase.com/kb/troubleshooting/migrating-auth-users-between-projects)
+10. ✅ **Feito em 2026-12-05. Backup e restauração das contas do Supabase Auth** (módulo infraestrutura)
+    - O [ensaio no GitHub Actions](https://github.com/nymbuslab/bot-restaurante/actions/runs/47518176278) confirmou login com as senhas originais, UUIDs e identidades preservados, sem sessões antigas, isolamento e Storage.
+    - O backup diário inclui as contas no pacote criptografado. O [primeiro envio com Auth ao R2](https://github.com/nymbuslab/bot-restaurante/actions/runs/47518431861) foi confirmado. Ver [DEPLOY.md](../../DEPLOY.md).
 
 11. **Super-admin sem auditoria e sem MFA** (módulo super-admin-e-plataforma)
     - Suspender, reativar, excluir, trocar plano, cortesia e cancelamento não gravam em `auditoria`. A conta master entra só com e-mail e senha.

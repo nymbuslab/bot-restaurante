@@ -70,11 +70,12 @@
   Transaction pooler (6543) — `db.js` avisa no boot se detectar 6543.
 - **Backup não é consequência de ser stateless**: dados e sessões estão no Postgres e imagens no
   Storage. Sem Supabase Pro não há PITR nem backup automático do projeto, então a proteção é
-  própria: `.github/workflows/backup.yml` roda todo dia, faz `pg_dump` (custom format) +
-  download de todo o bucket `cardapio` do Storage, empacota, criptografa com `age` (chave
-  assimétrica) e envia pro Cloudflare R2 (`scripts/backup.js`). Restauração/ensaio é
-  `scripts/restaurar-backup.js`, que só roda contra o projeto Supabase de testes (mesmo do
-  `test:integracao`) — nunca contra produção. Retenção de objetos antigos é uma lifecycle rule
+  própria: `.github/workflows/backup.yml` roda todo dia e reúne o dump de `public`, as contas
+  e identidades do Supabase Auth e os objetos do bucket `cardapio`. `scripts/backup.js`
+  criptografa o pacote inteiro com `age` antes de enviá-lo ao Cloudflare R2. O workflow
+  manual de ensaio restaura em Supabase locais temporários e confere login, isolamento e
+  Storage. Veja [DEPLOY.md](../DEPLOY.md#ensaio-das-contas-do-supabase-auth). A retenção
+  de objetos antigos é uma lifecycle rule
   configurada direto no bucket R2 (painel Cloudflare, não código) — apaga com mais de 60 dias.
   Ver o programa maior de
   estoque/custos em [`estoque-e-custos/`](estoque-e-custos/README.md).
