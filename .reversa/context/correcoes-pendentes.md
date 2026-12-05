@@ -24,7 +24,7 @@
 
 4. ✅ **G-03 corrigido e homologado. Downgrade do frete avançado** (módulo frete-e-endereco)
    - O servidor confere o plano na vitrine, na cotação e na cobrança. O Essencial usa a taxa fixa ou oferece somente retirada se ela for zero. A configuração avançada volta a valer no Completo.
-   - A correção da branch `feat/downgrade-frete-avancado` foi aplicada à cópia local da `main`, com testes de API e navegador. A publicação está em [Próximos Passos](../../PROGRESSO.md).
+   - Publicada na release v164 do Fly.io em 2026-12-05. Checkout conferido com dados fictícios no navegador e a regra validada na imagem publicada. A consulta de produção encontrou zero restaurantes ativos no Essencial. Ver [PROGRESSO.md](../../PROGRESSO.md).
 
 5. ✅ **Feito em 2026-11-29.** **Estorno e cancelamento de pedido pago não travam o caixa** (módulo caixa)
    - `estornarRecebimento` e `cancelarRecebido` (`src/caixa.js:302-308`, `364-370`) leem o caixa antes do `BEGIN`. Um fechamento concorrente pode fechar o turno no meio, e o movimento entra num caixa já conferido e impresso.
@@ -56,7 +56,7 @@
 11. ✅ **G-05 corrigido e homologado. Super-admin com MFA e auditoria** (módulo super-admin-e-plataforma)
     - O super-admin pode cadastrar autenticadores TOTP. O servidor exige nível `aal2` de contas com fator verificado e permite exigir MFA para o acesso administrativo com `SUPERADMIN_MFA_OBRIGATORIO=1`.
     - As alterações administrativas registram ator, ação, restaurante e horário na trilha existente. O ensaio confirmou TOTP, bloqueio da senha sozinha e registros de auditoria no banco descartável.
-    - Aguardam publicação e configuração em produção. A ordem de ativação e recuperação está no [DEPLOY.md](../../DEPLOY.md#ativar-mfa-do-super-admin-e-reaceite-dos-termos).
+    - Publicados na release v164 em 2026-12-05. Ative a obrigatoriedade após cadastrar e validar os autenticadores da conta master. O procedimento de ativação e recuperação está no [DEPLOY.md](../../DEPLOY.md#ativar-mfa-do-super-admin-e-reaceite-dos-termos).
 
 12. **Exportação LGPD incompleta** (módulo lgpd-auditoria-e-email)
     - `GET /api/conta/exportar` não inclui caixa, mesas, estoque, fornecedores, financeiro nem equipe.
