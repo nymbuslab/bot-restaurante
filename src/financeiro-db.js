@@ -19,6 +19,9 @@ const path = require("path");
 const db = require("./db");
 
 const TIPOS_MOVIMENTO = ["implantacao", "pagamento", "estorno", "transferencia_debito", "transferencia_credito"];
+// Tipos que o cliente pode lançar pela rota de movimento avulso. Os demais
+// nascem só dos fluxos do sistema (implantação, transferência e estorno).
+const TIPOS_LANCAMENTO_MANUAL = ["pagamento"];
 const slugDe = (dir) => path.basename(dir);
 const idCache = {}; // slug -> empresa_id (uuid)
 
@@ -293,5 +296,5 @@ module.exports = {
   empresaId, criarConta, listarContas, buscarConta, arquivarConta,
   registrarMovimentoTx, registrarMovimento, listarMovimentos, buscarMovimento,
   transferir, estornar, marcarConciliado, esquecer,
-  TIPOS_MOVIMENTO,
+  TIPOS_MOVIMENTO, TIPOS_LANCAMENTO_MANUAL,
 };

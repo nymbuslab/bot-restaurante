@@ -102,6 +102,24 @@ test("estorno registra ator, aponta para o movimento original e não edita a lin
   assert.equal(linhaOriginal.valor, -50, "o movimento original não foi editado");
 });
 
+test("movimento avulso recusa os tipos reservados ao sistema (400) sem gravar nem mexer no saldo", async () => {
+  const conta = await criarContaHttp("Conta Tipos Reservados", 100);
+  const reservados = ["estorno", "implantacao", "transferencia_debito", "transferencia_credito"];
+
+  for (const tipo of reservados) {
+    const r = await app.pedir(`/api/financeiro/contas/${conta.id}/movimentos`, {
+      token: loja.token, corpo: { tipo, valor: 10 },
+    });
+    assert.equal(r.status, 400, `o tipo reservado "${tipo}" precisa ser recusado pela rota`);
+    assert.match(String(r.corpo.erro || ""), /Tipo de movimento/i, "a recusa explica o motivo");
+  }
+
+  const contaDepois = await app.pedir(`/api/financeiro/contas/${conta.id}`, { token: loja.token });
+  assert.equal(contaDepois.corpo.conta.saldo, 100, "saldo não muda quando o tipo é recusado");
+  const extrato = await app.pedir(`/api/financeiro/contas/${conta.id}/movimentos`, { token: loja.token });
+  assert.equal(extrato.corpo.movimentos.length, 1, "só a implantação do saldo inicial ficou no extrato");
+});
+
 test("estornos simultâneos registram um único movimento e preservam o saldo", async () => {
   const conta = await criarContaHttp("Conta Estorno Duplo", 100);
   const pagamento = await app.pedir(`/api/financeiro/contas/${conta.id}/movimentos`, {

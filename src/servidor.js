@@ -2496,9 +2496,15 @@ app.get("/api/financeiro/contas/:id/movimentos", exigeAuth, exigePermissao("fina
 app.post("/api/financeiro/contas/:id/movimentos", exigeAuth, exigePermissao("financeiro.gerenciar"), async (req, res) => {
   if (!(await exigePdv(req, res))) return;
   const b = req.body || {};
+  // Lançamento avulso é só manual. Implantação, transferência e estorno nascem
+  // dos próprios fluxos do sistema, com vínculo e sinal calculados lá dentro.
+  const tipo = String(b.tipo || "").trim();
+  if (!financeiroDb.TIPOS_LANCAMENTO_MANUAL.includes(tipo)) {
+    return res.status(400).json({ erro: "Tipo de movimento inválido. Use pagamento para lançamentos manuais." });
+  }
   try {
     const movimento = await financeiroDb.registrarMovimento(req.tenantDir, req.params.id, {
-      tipo: b.tipo, valor: b.valor, descricao: b.descricao,
+      tipo, valor: b.valor, descricao: b.descricao,
     }, req.ator);
     res.status(201).json({ movimento });
   } catch (e) { responderErroFinanceiro(res, e); }

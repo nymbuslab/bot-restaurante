@@ -2,9 +2,9 @@
 
 > Decisão do Pabllo em 2026-11-29: seguir a análise e corrigir tudo em lote no fim, com um plano só.
 > Atualizado em 2026-12-01: o Reversa está liberado (`allowLegacyEdits: true`) e o Bloco 1 começou a ser
-> corrigido fora do Reversa, com plano e aprovação por item. Feitos: nº 13, 5, 8, 6 e a parte de doc da nº 15
-> (marcados com ✅). Linhas de código conferidas em 2026-12-01; nos itens feitos, as linhas citadas são
-> as de antes da correção.
+> corrigido fora do Reversa, com plano e aprovação por item. Feitos: nº 13, 5, 8, 6, a nº 9 (2026-12-05) e a
+> parte de doc da nº 15 (marcados com ✅). Linhas de código conferidas em 2026-12-01; nos itens feitos, as
+> linhas citadas são as de antes da correção.
 > Ordem: vermelhos primeiro.
 
 ## 🔴 Prioridade alta
@@ -47,10 +47,10 @@
    - Correção natural: travar a mesa (`FOR UPDATE`) e o caixa dentro da transação e recalcular a falta lá dentro.
    - Aplicado: `receberParcial` em `db.comTransacao`, trava caixa → mesa e recalcula a falta lá dentro; `finalizarFechamento` também trava o caixa. Testes em `test/mesas-db.test.js` e `test/integracao/mesas.test.js`.
 
-9. **Financeiro: estorno duplicado e tipo de movimento livre** (módulo fornecedores-e-financeiro)
+9. ✅ **Feito em 2026-12-05.** **Financeiro: estorno duplicado e tipo de movimento livre** (módulo fornecedores-e-financeiro)
    - ✅ Estorno concorrente corrigido no código em 2026-12-04. `estornar` trava o movimento original e checa a duplicidade na transação que grava o estorno e atualiza o saldo. Integração confirmou 201/409, saldo correto e isolamento entre empresas.
-   - `POST /api/financeiro/contas/:id/movimentos` aceita do cliente os tipos `estorno`, `implantacao` e `transferencia_*`, que deveriam nascer só pelo próprio sistema.
-   - Área sem tela ainda, então o risco hoje é de API. Corrigir antes de a tela de Financeiro sair.
+   - ✅ Tipo de movimento restrito em 2026-12-05. `POST /api/financeiro/contas/:id/movimentos` recusa com 400 todo tipo fora de `TIPOS_LANCAMENTO_MANUAL` (`pagamento`, exportado por `src/financeiro-db.js`). Os tipos `estorno`, `implantacao` e `transferencia_*` seguem nascendo só dos fluxos internos, que passam por `registrarMovimentoTx`. Integração em `test/integracao/financeiro.test.js` confirma 400 sem gravar movimento nem mexer no saldo, e `pagamento` continua 201.
+   - Área sem tela ainda, então o risco era de API. Fechado antes de a tela de Financeiro sair.
 
 10. ✅ **Feito em 2026-12-05. Backup e restauração das contas do Supabase Auth** (módulo infraestrutura)
     - O [ensaio no GitHub Actions](https://github.com/nymbuslab/bot-restaurante/actions/runs/47518176278) confirmou login com as senhas originais, UUIDs e identidades preservados, sem sessões antigas, isolamento e Storage.

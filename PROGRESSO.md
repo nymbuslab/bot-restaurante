@@ -34,17 +34,12 @@ _(nada no momento)_
 
 - [ ] **(P2) Agente: validar impressão por Rede e sessão após atualização** — fluxo USB do instalador 0.3.0 validado em restaurante real. Ainda falta imprimir em uma térmica real por Rede (TCP 9100) e verificar se a sessão é preservada ao atualizar uma instalação existente.
 
-- [ ] **(P1) Restringir tipos reservados na criação avulsa de movimentos financeiros (nº 9)** — a rota aceita os tipos internos `estorno`, `implantacao` e `transferencia_*`. Revisar os tipos usados pelos chamadores antes de rejeitar os reservados e concluir o Bloco 1 com `/reversa-sync`.
 - [ ] **(P2) Decisões herdadas da extração do Reversa** — abordagem da nº 4 (downgrade e frete)
   e MFA do super-admin (nº 11); gaps G-01 a G-07 em `_reversa_sdd/gaps.md`;
   versionar ou não `.reversa/`, `_reversa_sdd/`, `_reversa_docs/` e `_reversa_refactor/` (o
   `.gitignore` com as linhas do Reversa segue sem commit por isso); sobreposição entre
   `docs/arquitetura/` e `_reversa_sdd/`.
 
-- [ ] **(P2) Travar o Fly em uma máquina no `fly.toml`** — o `docs/gotchas.md` já avisa para não
-  escalar para 2+ (correção nº 15, 2026-12-01), mas nada impede um `fly deploy`/`fly scale` de subir
-  duas. Avaliar `max_machines_running`/`auto_start_machines` no `fly.toml`. Parado porque mexe em
-  deploy de produção e precisa de decisão do dono.
 
 
 
@@ -1207,5 +1202,13 @@ _(nada no momento)_
 - [x] **Painel de homologação separado da produção** — `npm run dev` escuta apenas em 127.0.0.1:3001 com o Supabase do `.env.test`. Exige a marca de teste, valida banco e Auth contra o projeto de produção e inicia em diretório sem fallback de configuração. Stripe, envio de e-mail, jobs e conexão com o WhatsApp ficam desativados. O teste em Chromium criou uma categoria fictícia, conferiu seu ID no banco descartável após recarregar e removeu a categoria pelo painel. Checagem de sintaxe, 749 testes da suíte e três testes do auxiliar de integração passaram. — 2026-12-04
 
 - [x] **Correções de 04/12 publicadas e venda conferida no PDV** — a release `v161` subiu no Fly.io em 04/12/2026 às 23h34 (Brasília), com as duas máquinas na mesma imagem e `/health` respondendo 200. A imagem contém as correções de caixa, mesas, PDV, financeiro e clientes. O dono confirmou que o Sabor D'Casa vendeu normalmente, sem problema, depois dos ajustes. — 2026-12-05
+
+- [x] **Movimento avulso do Financeiro só aceita lançamento manual (nº 9)** — `POST /api/financeiro/contas/:id/movimentos` passou a recusar com 400 os tipos internos `estorno`, `implantacao` e `transferencia_*`; só `pagamento` entra pela rota, pela lista `TIPOS_LANCAMENTO_MANUAL`. Transferência e estorno continuam pelos fluxos do sistema, que não passam pela rota. Integração no banco descartável confirmou 400 sem gravar movimento nem mexer no saldo, `pagamento` em 201 e as suítes de transferência/estorno verdes. Checagem de sintaxe (191 arquivos), 749 testes da suíte e 126 testes de integração passaram. — 2026-12-05
+
+- [x] **Deploy do Fly.io confere a frota antes e depois de publicar** — `npm run deploy:fly` exige uma máquina ativa em `gru`, aplica `--ha=false` e confere o `/health`. A opção `--check` rejeitou a frota atual de duas máquinas sem publicar. O `fly.toml` foi validado. — 2026-12-05
+
+- [x] **Código de backup e restauração do Auth preparado para ensaio** — exportação de contas e identidades no mesmo snapshot do dump, com pacote criptografado e sem sessões. A integração recuperou uma conta fictícia com o mesmo UUID e a senha original, preservou o vínculo e confirmou isolamento. Validação de sintaxe e 751 testes da suíte passaram. O ensaio do pacote completo e a ativação no agendamento estão em Próximos Passos. — 2026-12-05
+
+- [x] **Produção do Fly.io reduzida para uma máquina em gru** — após autorização, a frota caiu de duas máquinas para uma por `flyctl scale count`. O check da frota passou, o health check do Fly permaneceu saudável e `/health`, login e cardápio público responderam 200. A operação não publicou outra imagem. Os logs recentes não permitiram confirmar a conexão ativa do WhatsApp. — 2026-12-05
 
 - [x] **Backup diário inclui as contas do Supabase Auth (nº 10)** — o [ensaio](https://github.com/nymbuslab/bot-restaurante/actions/runs/47518176278) restaurou três contas fictícias com os UUIDs, identidades e senhas originais em dois Supabase locais no GitHub Actions. Confirmados ausência de sessões antigas, isolamento entre restaurantes e os bytes do objeto do Storage. O [primeiro backup de produção com Auth](https://github.com/nymbuslab/bot-restaurante/actions/runs/47518431861) foi criptografado e enviado ao Cloudflare R2. A produção foi usada apenas como origem da cópia. — 2026-12-05
