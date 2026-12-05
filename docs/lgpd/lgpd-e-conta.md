@@ -41,5 +41,11 @@ Na mesma sub-aba **Empresa**, seção "Privacidade e dados" (sob `exigeAuth`):
   trava a criação) e os documentos abrem em **modal (iframe `?embed`)** sem tirar o usuário do cadastro
   (classe `.embed` esconde nav/footer/voltar; "Li e aceito" marca o checkbox; links entre docs mantêm o embed).
 
+- **Versão dos Termos:** o cadastro envia a versão exibida no formulário. Se ela estiver desatualizada,
+  o servidor pede que a página seja recarregada antes de criar a conta.
+- **Reaceite:** quando exigido, o painel solicita confirmação explícita e registra a versão e a data.
+  A opção **Gerenciar assinatura** abre o portal do Stripe sem registrar o aceite. Se o portal estiver
+  indisponível, o aviso indica o e-mail de suporte para solicitar o cancelamento.
+
 > Os textos de Termos e Privacidade são base sólida adaptada, mas **merecem revisão jurídica** antes de
 > oficializar (limite de responsabilidade, prazo de retenção, figura do DPO).

@@ -313,6 +313,7 @@ sessão do tenant na tabela `wa_auth` (Postgres) e gera um QR novo — não há 
   assinatura permite cancelar a renovação com o aceite pendente, ative `TERMO_REACEITE_OBRIGATORIO=1`.
   O painel pede aceite explícito, e as APIs de operação respondem 428 até a confirmação.
   O aceite, a exportação, a exclusão da conta e a saída continuam disponíveis.
+  O link **Gerenciar assinatura** no aviso abre o portal para o titular, sem registrar o aceite.
   A consulta e a confirmação da fila pelo agente de impressão também seguem disponíveis.
   Cadastros com aceite explícito já registram a versão vigente. Contas provisionadas
   pelo super-admin recebem o pedido de aceite no primeiro acesso com o reaceite ativo.

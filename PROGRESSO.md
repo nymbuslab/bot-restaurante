@@ -14,7 +14,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 
 ## 🔄 Em Andamento
 
-- [ ] [Reversa] Publicar os Termos de Uso de 2026-12-05 e validar acesso ao portal de assinatura com aceite pendente antes de ativar o reaceite.
+_(nada no momento)_
 
 ## 📋 Próximos Passos
 
@@ -35,7 +35,10 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 - [ ] **(P2) Agente: validar impressão por Rede e sessão após atualização** — fluxo USB do instalador 0.3.0 validado em restaurante real. Ainda falta imprimir em uma térmica real por Rede (TCP 9100) e verificar se a sessão é preservada ao atualizar uma instalação existente.
 
 - [ ] **(P1) Restringir tipos reservados na criação avulsa de movimentos financeiros (nº 9)** — a rota aceita os tipos internos `estorno`, `implantacao` e `transferencia_*`. Revisar os tipos usados pelos chamadores antes de rejeitar os reservados e concluir o Bloco 1 com `/reversa-sync`.
-- [ ] **(P2) Concluir a ativação do MFA obrigatório e do reaceite dos Termos** — cadastre e valide os autenticadores do super-admin na versão publicada antes de ativar o MFA obrigatório. O reaceite depende da aprovação e publicação da próxima versão dos Termos. Ver [DEPLOY.md](DEPLOY.md#ativar-mfa-do-super-admin-e-reaceite-dos-termos).
+- [ ] **(P2) Ativar MFA obrigatório do super-admin**
+  - [ ] Cadastrar e validar os autenticadores da conta master.
+  - [ ] Ativar a obrigatoriedade e conferir o login conforme o [DEPLOY.md](DEPLOY.md#ativar-mfa-do-super-admin-e-reaceite-dos-termos).
+  - Parado: a conta master ainda precisa de autenticadores validados.
 
 - [ ] **(P1) Sprint 05: Compras e confirmação atômica** — rascunho, rateio, parcelas e
   confirmação que atualiza estoque, custo e financeiro num único commit. Depende da
@@ -1205,4 +1208,6 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 
   **Relatório de testes.** Passaram 767 testes da suíte e 143 de integração. O Playwright conferiu em 1440 e 390 px o checkout com taxa fixa ou Entrega pausada, as preferências de contato, o aviso do WhatsApp, o desafio de MFA e o reaceite. A integração no Supabase descartável usou TOTP real de uma conta fictícia e conferiu o bloqueio de sessão com apenas senha, auditoria, isolamento, persistência e repetição do aceite. A recusa do WhatsApp foi simulada. A publicação está registrada abaixo.
 
-- [x] **Correções G-01 a G-06 publicadas no Fly.io** — versão 1.2.23 na release v164, em 05/12/2026 às 12h09 (Brasília). Uma máquina em gru, health check aprovado, domínio e login respondendo 200. As preferências de contato e o checkout foram conferidos em 1440 e 390 px, com respostas fictícias nas APIs do navegador. O código de frete da imagem publicada passou por cenários sintéticos de taxa fixa, Entrega pausada e retorno ao Completo. A consulta de produção encontrou zero restaurantes ativos no Essencial. [CI da publicação](https://github.com/nymbuslab/bot-restaurante/actions/runs/47534072645) verde com 765 testes e 142 de integração. A v162 falhou ao iniciar por CRLF no script de entrada do contêiner. A v163 restaurou a imagem da v161 e a v164 saiu após a correção e a checagem do script no build. A ativação dos dois controles obrigatórios está em Próximos Passos. — 2026-12-05
+- [x] **Correções G-01 a G-06 publicadas no Fly.io** — versão 1.2.23 na release v164, em 05/12/2026 às 12h09 (Brasília). Uma máquina em gru, health check aprovado, domínio e login respondendo 200. As preferências de contato e o checkout foram conferidos em 1440 e 390 px, com respostas fictícias nas APIs do navegador. O código de frete da imagem publicada passou por cenários sintéticos de taxa fixa, Entrega pausada e retorno ao Completo. A consulta de produção encontrou zero restaurantes ativos no Essencial. [CI da publicação](https://github.com/nymbuslab/bot-restaurante/actions/runs/47534072645) verde com 765 testes e 142 de integração. A v162 falhou ao iniciar por CRLF no script de entrada do contêiner. A v163 restaurou a imagem da v161 e a v164 saiu após a correção e a checagem do script no build. Nesta release, os dois controles obrigatórios ainda estavam desligados. — 2026-12-05
+
+- [x] [Reversa] **Termos de Uso de 05/12 publicados com reaceite ativo**. Release v165 no Fly.io, em uma máquina com health check aprovado. A versão foi conferida na página pública, no cadastro e no servidor. O aviso mantém o portal Stripe disponível para o titular cancelar a renovação sem aceitar. O teste em 390 e 1440 px cobriu abertura dos Termos, portal, falha do portal e aceite explícito. O banco descartável confirmou versão e data, isolamento do portal pela sessão e bloqueio de cadastro desatualizado. A configuração do Stripe de produção permite cancelamento ao fim do período. [CI com 765 testes e 142 de integração](https://github.com/nymbuslab/bot-restaurante/actions/runs/47536026165). — 2026-12-05
