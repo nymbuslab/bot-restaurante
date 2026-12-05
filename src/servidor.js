@@ -3460,25 +3460,12 @@ app.post("/api/mesas/:id/receber-parcial", exigeAuth, exigePermissao("mesas.oper
   }
 });
 
-// Fechamento FINAL: valida que recebido + pagamentos cobrem o total e libera a mesa.
+// Fechamento FINAL: confere o saldo exato sob as travas e libera a mesa.
 app.post("/api/mesas/:id/pagar", exigeAuth, exigePermissao("mesas.operar"), exigePermissao("caixa.movimentar"), async (req, res) => {
   if (!(await exigePdv(req, res))) return;
   try {
     const mesaId = Number(req.params.id);
     const b = req.body || {};
-    const mesa = await mesasDb.buscarPorId(req.tenantDir, mesaId);
-    if (!mesa || mesa.status === "livre") return res.status(400).json({ erro: "Mesa não está aberta." });
-    // Só fecha a partir de um estado de fechamento (pediu_conta/fechando) — esses estados
-    // BLOQUEIAM novos lançamentos (/pedido), então nada entra entre a validação do total
-    // e o UPDATE que libera a mesa. Fecha a corrida que liberaria a mesa cobrando a menos.
-    if (mesa.status !== "fechando" && mesa.status !== "pediu_conta") {
-      return res.status(400).json({ erro: "Peça a conta antes de fechar (a mesa precisa estar em fechamento)." });
-    }
-    const peds = await mesasDb.pedidosDaMesa(req.tenantDir, mesaId);
-    if (!peds.filter((p) => p.status !== "cancelado").length) return res.status(400).json({ erro: "A mesa não possui pedidos." });
-    const resumo = mesas.calcularTotalMesa(peds, mesa.taxaServico);
-    const total = resumo.total; // mesa não tem desconto — não afrouxa a validação com b.desconto
-    const recebidoAntes = await mesasDb.recebidoDaMesa(req.tenantDir, mesaId);
     // Normaliza troco no SERVIDOR (não confia no cliente): valor líquido por forma.
     // Confere a forma contra a lista do tenant, como o PDV já faz. Sem isto,
     // qualquer texto do cliente virava forma de pagamento no caixa — e a lista de
@@ -3490,19 +3477,14 @@ app.post("/api/mesas/:id/pagar", exigeAuth, exigePermissao("mesas.operar"), exig
     if (pagamentos.some((pg) => !formasPag.formaPermitida(cfgMesa.pagamentos, pg.forma))) {
       return res.status(400).json({ erro: "Forma de pagamento inválida." });
     }
-    const somaAgora = Math.round(pagamentos.reduce((s, p) => s + (Number(p.valor) || 0), 0) * 100) / 100;
-    if (recebidoAntes + somaAgora + 0.01 < total) {
-      return res.status(400).json({ erro: "Pagamento insuficiente para fechar a conta." });
-    }
-    const fechada = await mesasDb.finalizarFechamento(req.tenantDir, mesaId, { pagamentos }, mesa.nome);
+    const { mesa: fechada, total, recebidoAntes, pagoAgora } = await mesasDb.finalizarFechamento(req.tenantDir, mesaId, { pagamentos });
     // Comprovante final de pagamento da mesa (impressão automática pelo agente; best-effort).
     try {
       const cfg = store.getConfig(req.tenantDir) || {};
-      const pagoAgora = Math.round(somaAgora * 100) / 100;
       // Troco é a soma do troco por forma (só dinheiro) — o `valor` já é líquido, então
       // (recebido+pago − total) daria sempre ~0 e o impresso mostrava Troco R$ 0,00.
       const troco = Math.round(pagamentos.reduce((s, p) => s + (Number(p.troco) || 0), 0) * 100) / 100;
-      const texto = Comanda.montarComprovante({ nome: mesa.nome }, {
+      const texto = Comanda.montarComprovante({ nome: fechada.nome }, {
         modo: "final", pagamentos,
         total, recebidoAntes: Math.round(recebidoAntes * 100) / 100,
         pagoAgora, troco,

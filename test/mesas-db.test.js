@@ -198,11 +198,13 @@ test("transferir: no merge nao recua a abertura do destino", async () => {
 test("finalizarFechamento: não marca pedido cancelado como recebido", async () => {
   await comPoolFake([
     [/FROM caixas[\s\S]*FOR UPDATE/i, { rows: [{ id: 9 }] }], // caixa aberto, travado na transação
-    [/SELECT id, status, aberta_em FROM mesas/i, { rows: [{ id: 1, status: "ocupada", aberta_em: new Date("2026-08-20T18:00:00.000Z") }] }],
+    [/FROM mesas[\s\S]*FOR UPDATE/i, { rows: [{ id: 1, status: "fechando", taxa_servico: 0, aberta_em: new Date("2026-08-20T18:00:00.000Z") }] }],
+    [/FROM pedidos p JOIN mesas/i, { rows: [{ id: 7, status: "novo", total: 30 }] }],
+    [/FROM caixa_movimentos cm/i, { rows: [{ s: 0 }] }],
     [/SELECT forma_pagamento AS forma/i, { rows: [{ forma: "PIX", total: 30 }] }],
     [/UPDATE mesas SET status = 'livre'/i, { rows: [{ id: 1, nome: "01", status: "livre", taxa_servico: 0, pessoas: 1, total_consumido: 0 }] }],
   ], async (c) => {
-    await mesasDb.finalizarFechamento("/x/slug-fech", 1, [{ forma: "PIX", valor: 30 }], "01");
+    await mesasDb.finalizarFechamento("/x/slug-fech", 1, { pagamentos: [{ forma: "PIX", valor: 30 }] });
     const up = c.calls.find((q) => /UPDATE pedidos SET recebido_em/i.test(q.sql));
     assert.ok(up, "o fechamento precisa quitar os pedidos da sessão");
     assert.match(up.sql, /status <> 'cancelado'/i);
@@ -343,7 +345,10 @@ test("receberParcial: mesa que já foi liberada é recusada sem gravar", async (
 
 test("finalizarFechamento: trava o caixa dentro da transação, antes da mesa", async () => {
   const c = clienteParcial();
-  await comPool(c, () => mesasDb.finalizarFechamento("/x/slug-parcial-5", 5, { pagamentos: [{ forma: "PIX", valor: 20 }] }, "Mesa 5").catch(() => {}));
+  await comPool(c, () => assert.rejects(
+    () => mesasDb.finalizarFechamento("/x/slug-parcial-5", 5, { pagamentos: [{ forma: "PIX", valor: 20 }] }),
+    /peça a conta/i
+  ));
   const sqls = c.calls.map((q) => q.sql);
   const iBegin = sqls.findIndex((s) => /^\s*BEGIN/i.test(s));
   const iCaixa = sqls.findIndex((s) => /FROM caixas[\s\S]*FOR UPDATE/i.test(s));

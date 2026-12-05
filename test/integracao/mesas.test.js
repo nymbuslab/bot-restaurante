@@ -34,6 +34,7 @@ before(async () => {
   loja = await tenant.criarEmpresa("mesas", { plano: "completo" });
   await tenant.prepararLoja(loja, {
     cardapio: tenant.cardapioDeUmItem({ idItem: ID_ITEM, nome: "Prato da " + loja.marca, preco: PRECO }),
+    config: { pagamentos: ["Dinheiro", "PIX", "Cartão de Crédito"] },
   });
   vizinha = await tenant.criarEmpresa("mesas-vizinha", { plano: "completo" });
   await tenant.prepararLoja(vizinha);
@@ -168,9 +169,28 @@ test("pedir a conta, pagar, e a mesa volta a ficar livre", async () => {
   const conta = await app.pedir("/api/mesas/" + mesaId + "/fechar-conta", { token: loja.token, metodo: "POST" });
   assert.equal(conta.status, 200, "falha ao pedir a conta: " + JSON.stringify(conta.corpo));
 
+  const total = PRECO * 3;
+  const antes = (await app.pedir("/api/caixa", { token: loja.token })).corpo.movimentos.length;
+  for (const forma of ["PIX", "Cartão de Crédito"]) {
+    const acima = await app.pedir("/api/mesas/" + mesaId + "/pagar", {
+      token: loja.token,
+      corpo: { pagamentos: [{ forma, valor: total + 0.01 }] },
+    });
+    assert.equal(acima.status, 400);
+    assert.match(acima.corpo.erro, /acima do que falta/i);
+  }
+  const abaixo = await app.pedir("/api/mesas/" + mesaId + "/pagar", {
+    token: loja.token,
+    corpo: { pagamentos: [{ forma: "PIX", valor: total - 0.01 }] },
+  });
+  assert.equal(abaixo.status, 400);
+  assert.match(abaixo.corpo.erro, /insuficiente/i);
+  assert.equal((await detalhe(mesaId)).status, "fechando");
+  assert.equal((await app.pedir("/api/caixa", { token: loja.token })).corpo.movimentos.length, antes);
+
   const r = await app.pedir("/api/mesas/" + mesaId + "/pagar", {
     token: loja.token,
-    corpo: { pagamentos: [{ forma: "Dinheiro", valor: PRECO * 3 }] },
+    corpo: { pagamentos: [{ forma: "Dinheiro", valor: total, valorPago: total + 10 }] },
   });
   assert.equal(r.status, 200, "falha ao pagar: " + JSON.stringify(r.corpo));
 
@@ -181,6 +201,8 @@ test("pedir a conta, pagar, e a mesa volta a ficar livre", async () => {
   const caixa = await app.pedir("/api/caixa", { token: loja.token });
   const movimento = caixa.corpo.movimentos.find((m) => m.forma === "Dinheiro" && m.valor === PRECO * 3);
   assert.ok(movimento, "o pagamento da mesa não apareceu no caixa");
+  assert.equal(movimento.valorPago, total + 10);
+  assert.equal(movimento.troco, 10);
 });
 
 test("com a mesa fechada, o caixa fecha", async () => {
@@ -228,4 +250,26 @@ test("dois pagamentos parciais simultâneos não passam do total da mesa", async
   const daMesa = caixa.corpo.movimentos.filter((m) => m.forma === "Dinheiro" && m.tipo === "recebimento");
   const soma = daMesa.reduce((s, m) => s + Number(m.valor), 0);
   assert.equal(soma, PRECO * 3, "CAIXA REGISTROU " + soma + " para uma conta de " + PRECO * 3);
+
+  const rota = "/api/mesas/" + id;
+  const fechamento = () => app.pedir(rota + "/fechar-conta", { token: outra.token, metodo: "POST" });
+  const pagar = (pagamentos) => app.pedir(rota + "/pagar", { token: outra.token, corpo: { pagamentos } });
+  assert.equal((await fechamento()).status, 200);
+  assert.equal((await pagar([])).status, 200, "mesa quitada por parciais fecha sem cobrar de novo");
+
+  assert.equal((await app.pedir(rota + "/abrir", { token: outra.token, corpo: { pessoas: 2 } })).status, 200);
+  assert.equal((await app.pedir(rota + "/pedido", {
+    token: outra.token, corpo: { itens: [{ id: ID_ITEM, qtd: 3 }] },
+  })).status, 200);
+  assert.equal((await fechamento()).status, 200);
+  const [parcial, final] = await Promise.all([cobrar(), pagar([{ forma: "Dinheiro", valor: PRECO * 3 }])]);
+  assert.deepEqual([parcial.status, final.status].sort(), [200, 400]);
+  if (parcial.status === 200) {
+    assert.match(final.corpo.erro, /acima do que falta/i);
+    assert.equal((await pagar([])).status, 200);
+  }
+  const caixaFinal = await app.pedir("/api/caixa", { token: outra.token });
+  const recebimentos = caixaFinal.corpo.movimentos.filter((m) => m.tipo === "recebimento");
+  assert.equal(recebimentos.length, 2, "cada sessão gera só um recebimento");
+  assert.equal(recebimentos.reduce((s, m) => s + m.valor, 0), PRECO * 6);
 });

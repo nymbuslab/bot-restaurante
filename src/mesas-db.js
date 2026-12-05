@@ -273,7 +273,7 @@ async function receberParcial(dir, mesaId, pagamentos, nomeMesa) {
 
 // Fechamento FINAL: lança os pagamentos do restante, marca todos os pedidos da
 // mesa como recebidos e libera a mesa — tudo numa transação.
-async function finalizarFechamento(dir, mesaId, { pagamentos }, nomeMesa) {
+async function finalizarFechamento(dir, mesaId, { pagamentos }) {
   const empId = await empresaId(dir);
   // Confere cedo para dar erro claro; quem vale é a releitura travada lá dentro.
   if (!(await caixa.caixaAberto(dir))) throw new Error("Abra o caixa antes de fechar a conta.");
@@ -283,24 +283,39 @@ async function finalizarFechamento(dir, mesaId, { pagamentos }, nomeMesa) {
     // Caixa antes da mesa: mesma ordem de travas do receberParcial.
     const cx = await caixa.travarCaixaAberto(client, empId);
     const m = await client.query(
-      "SELECT id, status, aberta_em FROM mesas WHERE empresa_id = $1 AND id = $2 FOR UPDATE",
+      "SELECT id, nome, status, taxa_servico, aberta_em FROM mesas WHERE empresa_id = $1 AND id = $2 FOR UPDATE",
       [empId, mesaId]
     );
     if (!m.rows[0]) throw new Error("Mesa não encontrada.");
     if (m.rows[0].status === "livre") throw new Error("Mesa não está aberta.");
+    const mesa = m.rows[0];
+    if (mesa.status !== "fechando" && mesa.status !== "pediu_conta") {
+      throw new Error("Peça a conta antes de fechar (a mesa precisa estar em fechamento).");
+    }
+    const pedidos = await pedidosDaMesa(dir, mesaId, client);
+    if (!pedidos.some((p) => p.status !== "cancelado")) throw new Error("A mesa não possui pedidos.");
+    const { total } = mesas.calcularTotalMesa(pedidos, mesa.taxa_servico);
+    const recebidoAntes = await recebidoDaMesa(dir, mesaId, client);
+    const faltaCentavos = Math.max(0, Math.round(total * 100) - Math.round(recebidoAntes * 100));
+    if (pags.some((p) => !Number.isFinite(Number(p.valor)) || Number(p.valor) <= 0)) {
+      throw new Error("Valor de pagamento inválido.");
+    }
+    const pagoCentavos = pags.reduce((soma, p) => soma + Math.round(Number(p.valor) * 100), 0);
+    if (pagoCentavos < faltaCentavos) throw new Error("Pagamento insuficiente para fechar a conta.");
+    if (pagoCentavos > faltaCentavos) {
+      throw new Error("Valor acima do que falta (R$ " + (faltaCentavos / 100).toFixed(2).replace(".", ",") + ").");
+    }
     for (const p of pags) {
-      const v = Number(p.valor) || 0;
-      if (v <= 0) continue;
       await client.query(
         `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, forma_pagamento, valor, mesa_id, descricao, valor_pago, troco)
          VALUES ($1, $2, 'recebimento', $3, $4, $5, $6, $7, $8)`,
-        [cx.id, empId, p.forma || "Outros", v, mesaId, "Mesa " + (nomeMesa || mesaId), cent2(p.valorPago), cent2(p.troco)]
+        [cx.id, empId, p.forma || "Outros", cent2(p.valor), mesaId, "Mesa " + (mesa.nome || mesaId), cent2(p.valorPago), cent2(p.troco)]
       );
     }
     // Resumo das formas da SESSÃO (parciais + fechamento) → grava em pedidos.pagamento,
     // como PDV/Receber já fazem — sem isto a receita de mesa some do gráfico de formas
     // do Dashboard (que agrega por pedidos.pagamento).
-    const abertaEm = m.rows[0].aberta_em;
+    const abertaEm = mesa.aberta_em;
     let resumo = "";
     let formaUnica = "";
     if (abertaEm) {
@@ -338,7 +353,7 @@ async function finalizarFechamento(dir, mesaId, { pagamentos }, nomeMesa) {
          WHERE empresa_id = $1 AND id = $2 RETURNING *`,
       [empId, mesaId]
     );
-    return mapRow(r.rows[0]);
+    return { mesa: mapRow(r.rows[0]), total, recebidoAntes, pagoAgora: pagoCentavos / 100 };
   });
 }
 

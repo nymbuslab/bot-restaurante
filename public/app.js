@@ -8661,13 +8661,14 @@ function abrirMesaPagar(modo, preservar) {
   var recebido = d.recebido || 0;
   var falta = d.falta != null ? d.falta : Math.max(0, (resumo.total || 0) - recebido);
   mesaPagarAlvo = Math.round(falta * 100) / 100;
+  var semSaldo = mesaPagarModo === "fechar" && mesaPagarAlvo === 0;
   mesaPagamentos = [];
   var formas = mesaFormasPagamento();
   if (!preservar) { mesaPgFormaSel = formas[0] || "Dinheiro"; }
   var titulo = mesaPagarModo === "parcial" ? "Receber Parcial" : "Fechar Conta";
   var btnLabel = mesaPagarModo === "parcial" ? "Registrar" : "Fechar conta";
   var X = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-  var tiles = formas.map(function (f) {
+  var tiles = semSaldo ? "" : formas.map(function (f) {
     return '<button type="button" class="pdv-forma' + (f === mesaPgFormaSel ? " ativo" : "") + '" data-mforma="' + pdvEsc(f) + '">' + pdvIconeForma(f) + "<span>" + pdvEsc(f) + "</span></button>";
   }).join("");
   $("mesasPagarCaixa").innerHTML =
@@ -8682,7 +8683,7 @@ function abrirMesaPagar(modo, preservar) {
         (recebido > 0 ? '<div class="mesa-pagar-linha recebido"><span>Já recebido</span><span>' + pdvMoney(recebido) + "</span></div>" : "") +
         '<div class="mesa-pagar-linha falta"><span>Falta</span><span>' + pdvMoney(falta) + "</span></div>" +
       "</div>" +
-      '<span class="pdv-ops-tit">Forma de pagamento</span>' +
+      (semSaldo ? "" : '<span class="pdv-ops-tit">Forma de pagamento</span>' +
       '<div class="pdv-formas">' + tiles + "</div>" +
       '<div class="pdv-pg-add-row"><div class="campo-prefixo pdv-pg-campo"><span class="campo-prefixo-moeda">R$</span><input id="mesaPgValor" type="text" inputmode="numeric" placeholder="0,00" /></div><button type="button" class="pdv-pg-addbtn" id="mesaPgAdd">Adicionar</button></div>' +
       '<div class="pdv-pg-lista" id="mesaPgLista"></div>' +
@@ -8693,15 +8694,17 @@ function abrirMesaPagar(modo, preservar) {
         // números diferentes na mesma tela fazia o operador duvidar dos dois.
         '<div class="mesa-pagar-linha falta"><span>Restante</span><span id="mesaPgRestante">' + pdvMoney(falta) + "</span></div>" +
         '<div class="mesa-pagar-linha"><span>Troco</span><span id="mesaPgTroco">R$ 0,00</span></div>' +
-      "</div>" +
+      "</div>") +
     "</div>" +
     '<div class="pdv-modal-rodape">' +
       '<button type="button" class="secundario" id="mesasPagarFechar2">Cancelar</button>' +
-      '<button type="button" class="primario" id="btnMesaConfirmarPag" disabled>' + btnLabel + "</button>" +
+      '<button type="button" class="primario" id="btnMesaConfirmarPag"' + (semSaldo ? "" : " disabled") + ">" + btnLabel + "</button>" +
     "</div>";
   $("mesasPagarOverlay").hidden = false;
   $("mesasPagarFechar").addEventListener("click", function () { $("mesasPagarOverlay").hidden = true; });
   $("mesasPagarFechar2").addEventListener("click", function () { $("mesasPagarOverlay").hidden = true; });
+  $("btnMesaConfirmarPag").addEventListener("click", mesaConfirmarPagamento);
+  if (semSaldo) return;
   $("mesasPagarCaixa").querySelectorAll("[data-mforma]").forEach(function (b) {
     b.addEventListener("click", function () {
       mesaPgFormaSel = b.dataset.mforma;
@@ -8709,7 +8712,6 @@ function abrirMesaPagar(modo, preservar) {
       var inp = $("mesaPgValor"); if (inp) inp.focus();
     });
   });
-  $("btnMesaConfirmarPag").addEventListener("click", mesaConfirmarPagamento);
   var valInp = $("mesaPgValor");
   if (window.Dinheiro) { Dinheiro.mascarar(valInp); Dinheiro.setValor(valInp, mesaPagarAlvo); } // mascarar já seleciona ao focar
   $("mesaPgAdd").addEventListener("click", mesaPagAdd);
@@ -8761,7 +8763,8 @@ function mesaPagRecalc() {
 async function mesaConfirmarPagamento() {
   var d = mesaState.detalhe;
   if (!d) return;
-  if (!mesaPagamentos.length) { toast("Adicione ao menos um pagamento.", "erro"); return; }
+  var semSaldo = mesaPagarModo === "fechar" && mesaPagarAlvo === 0;
+  if (!semSaldo && !mesaPagamentos.length) { toast("Adicione ao menos um pagamento.", "erro"); return; }
   var registrados = montarPagamentosRegistrados(mesaPagamentos, mesaPagarAlvo);
   var pagoAgora = Math.round(registrados.reduce(function (s, p) { return s + p.valor; }, 0) * 100) / 100;
   var btn = $("btnMesaConfirmarPag");
