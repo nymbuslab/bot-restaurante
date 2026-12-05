@@ -14,7 +14,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md]
 
 ## 🔄 Em Andamento
 
-_(nada no momento)_
+- [ ] [Reversa] Publicar os Termos de Uso de 2026-12-05 e validar acesso ao portal de assinatura com aceite pendente antes de ativar o reaceite.
 
 ## 📋 Próximos Passos
 

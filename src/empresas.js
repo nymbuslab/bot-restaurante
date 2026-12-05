@@ -76,7 +76,7 @@ function configInicial(nomeRestaurante) {
 
 // Versão dos Termos/Privacidade vigente — gravada junto do aceite no cadastro (prova de
 // consentimento). Atualizar quando o conteúdo legal mudar de forma relevante.
-const TERMOS_VERSAO = "2026-06-24";
+const TERMOS_VERSAO = "2026-12-05";
 const TERMO_REACEITE_OBRIGATORIO = process.env.TERMO_REACEITE_OBRIGATORIO === "1";
 
 function precisaReaceitarTermos(empresa) {

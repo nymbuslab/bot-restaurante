@@ -309,7 +309,8 @@ sessão do tenant na tabela `wa_auth` (Postgres) e gera um QR novo — não há 
   para recuperar a conta. O backup do sistema restaura usuários e identidades. Depois de
   restaurar, cadastre e confira novamente os fatores do master antes de exigir MFA.
 - **Termos.** Após aprovar a nova versão, publique o conteúdo em `public/termos.html`,
-  atualize `TERMOS_VERSAO` em `src/empresas.js` e ative `TERMO_REACEITE_OBRIGATORIO=1`.
+  atualize `TERMOS_VERSAO` em `src/empresas.js`. Depois de verificar que o portal de
+  assinatura permite cancelar a renovação com o aceite pendente, ative `TERMO_REACEITE_OBRIGATORIO=1`.
   O painel pede aceite explícito, e as APIs de operação respondem 428 até a confirmação.
   O aceite, a exportação, a exclusão da conta e a saída continuam disponíveis.
   A consulta e a confirmação da fila pelo agente de impressão também seguem disponíveis.

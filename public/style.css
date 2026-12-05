@@ -80,7 +80,15 @@
 .cfg-contatos-publicos input,
 .termos-reaceite-opcao input { accent-color: var(--accent); width: 18px; height: 18px; flex: none; margin: 0; }
 .modal-caixa.termos-reaceite { color: var(--text-primary); max-width: min(460px, calc(100% - 32px)); animation: none; }
-.termos-reaceite a { color: var(--accent-fg); }
+.termos-reaceite a,
+.termos-reaceite .termos-reaceite-link { color: var(--accent-fg); }
+.termos-reaceite .termos-reaceite-link {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-decoration: underline;
+}
 .termos-reaceite::backdrop { background: rgba(15, 17, 23, .82); }
 #mfaQr { display: block; max-width: 100%; height: auto; }
 .auth-verificacao .auth-marca { background: var(--accent); }

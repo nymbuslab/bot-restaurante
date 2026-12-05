@@ -204,6 +204,9 @@ function enviarHtml(res, arquivo) {
     let html = _htmlCache.get(arquivo);
     if (html == null) {
       html = assets.injetarVersao(fs.readFileSync(path.join(PUBLIC_DIR, arquivo), "utf8"), ASSET_V);
+      if (arquivo === "cadastro.html") {
+        html = html.replace('data-termos-versao=""', 'data-termos-versao="' + empresas.TERMOS_VERSAO + '"');
+      }
       _htmlCache.set(arquivo, html);
     }
     res.set("Cache-Control", "no-cache").type("html").send(html);
@@ -243,10 +246,11 @@ async function exigeAuth(req, res, next) {
     return res.status(500).json({ erro: "Falha ao validar a sessão." });
   }
   if (!emp || !emp.ativo || !ator) return res.status(401).json({ erro: "Não autorizado" });
-  // Mantenha as rotas de aceite e de acesso aos próprios dados disponíveis.
+  // Preserve o aceite, o acesso aos próprios dados e o cancelamento da assinatura.
   const rota = req.path.toLowerCase().replace(/\/$/, "");
   const acessoConta = rota === "/api/conta/termos" || rota === "/api/conta/exportar" ||
-    (rota === "/api/conta" && req.method === "DELETE");
+    (rota === "/api/conta" && req.method === "DELETE") ||
+    (rota === "/api/assinatura/portal" && req.method === "POST");
   const impressaoDePedidos = rota === "/api/agente/pendentes" || rota === "/api/agente/fila" ||
     /^\/api\/agente\/(pedidos|fila)\/[^/]+\/impresso$/.test(rota);
   if (empresas.TERMO_REACEITE_OBRIGATORIO && !acessoConta && !impressaoDePedidos && empresas.precisaReaceitarTermos(emp)) {
@@ -383,10 +387,13 @@ function auditarAlteracaoAdmin(req, evento, slug, detalhe = {}) {
 
 app.post("/api/cadastro", cadastroLimiter, async (req, res) => {
   try {
-    const { nome, email, senha, aceite } = req.body || {};
+    const { nome, email, senha, aceite, versaoTermos } = req.body || {};
     if (!nome || !email || !senha) return res.status(400).json({ erro: "Preencha todos os campos." });
     if (senha.length < 6) return res.status(400).json({ erro: "Senha deve ter pelo menos 6 caracteres." });
     if (aceite !== true) return res.status(400).json({ erro: "É necessário aceitar os Termos de Uso e a Política de Privacidade." });
+    if (versaoTermos !== empresas.TERMOS_VERSAO) {
+      return res.status(409).json({ erro: "Recarregue o cadastro e leia a versão atual dos Termos de Uso antes de aceitar." });
+    }
     const empresa = await empresas.cadastrar({ nome, email, senha, aceite });
     mail.boasVindas(email, empresa.nome).catch((e) => console.error("email boas-vindas:", e.message));
     res.json({ ok: true, slug: empresa.slug, nome: empresa.nome });

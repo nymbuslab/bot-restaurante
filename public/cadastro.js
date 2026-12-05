@@ -69,7 +69,7 @@
         const r = await fetch("/api/cadastro", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ nome, email, senha, aceite: true }),
+          body: JSON.stringify({ nome, email, senha, aceite: true, versaoTermos: $("aceiteTermos").dataset.termosVersao }),
         });
         const data = await r.json();
         if (!r.ok) {

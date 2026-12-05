@@ -103,6 +103,7 @@ function mostrarReaceiteTermos(versao) {
 
 $("termosReaceite").addEventListener("cancel", (e) => e.preventDefault());
 $("termosReaceiteSair").addEventListener("click", sair);
+$("termosReaceitePortal")?.addEventListener("click", abrirPortal);
 $("termosReaceiteCheck").addEventListener("change", (e) => { $("termosReaceiteEnviar").disabled = !e.target.checked; });
 $("formTermosReaceite").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -2157,12 +2158,18 @@ function iniciarCheckout(e) {
 async function abrirPortal(e) {
   const btn = e && e.currentTarget;
   if (btn) btn.disabled = true;
-  const r = await api("POST", "/api/assinatura/portal");
-  if (r && r.ok) {
-    const d = await r.json();
-    if (d.url) { location.href = d.url; return; }
+  const erroReaceite = btn?.id === "termosReaceitePortal" ? $("termosReaceiteErro") : null;
+  if (erroReaceite) erroReaceite.textContent = "";
+  try {
+    const r = await api("POST", "/api/assinatura/portal");
+    const d = await r?.json();
+    if (r?.ok && d?.url) { location.href = d.url; return; }
+  } catch {
+    // O painel e o aviso de reaceite tratam falhas do portal abaixo.
   }
-  toast("Não foi possível abrir o portal de assinatura.", "erro");
+  const mensagem = "Não foi possível abrir o portal de assinatura.";
+  if (erroReaceite) erroReaceite.textContent = mensagem + " Para cancelar, escreva para atendimento@nymbuslab.com.br.";
+  else toast(mensagem, "erro");
   if (btn) btn.disabled = false;
 }
 
