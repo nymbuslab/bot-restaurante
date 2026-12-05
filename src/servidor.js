@@ -1699,6 +1699,9 @@ app.get("/api/status", exigeAuth, (req, res) => {
 // ---- Bot ----
 
 app.post("/api/bot/conectar", botLimiter, exigeAuth, exigePermissao("configuracoes.editar"), exigeAssinatura, (req, res) => {
+  if (process.env.PAINEL_HOMOLOGACAO === "1") {
+    return res.status(403).json({ erro: "A conexão com o WhatsApp está desativada no painel de homologação." });
+  }
   multiBot.iniciar(req.slug, req.tenantDir);
   res.json({ ok: true });
 });
@@ -3649,12 +3652,12 @@ app.post("/api/simulador/reset", exigeAuth, exigePermissao("configuracoes.editar
   res.json({ ok: true });
 });
 
-function iniciar(porta) {
+function iniciar(porta, host) {
   // Devolve o servidor (em vez de descartar): a bateria de integração sobe o app
   // numa porta livre e precisa desligá-lo no fim, senão o processo de teste nunca
   // termina. O index.js ignora o retorno, então produção segue idêntica.
-  return app.listen(porta, () => {
-    console.log("🌐 Painel disponível em http://localhost:" + porta);
+  return app.listen({ port: porta, host }, function () {
+    console.log("🌐 Painel disponível em http://" + (host || "localhost") + ":" + this.address().port);
   });
 }
 

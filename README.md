@@ -94,6 +94,16 @@ npm start
 
 Abra o painel na porta configurada (`PORT` no `.env`, padrão 3000).
 
+### Painel local para homologação
+
+Prepare o projeto Supabase descartável conforme a seção de testes e execute `npm run dev`.
+Abra **http://127.0.0.1:3001** e use uma conta fictícia do Supabase de teste. O comando exige
+`BANCO_DE_TESTE=1` no `.env.test`, verifica se banco e Auth pertencem ao mesmo projeto e
+compara esse projeto com o de produção definido no `.env` antes de subir.
+
+Esse modo roda apenas o painel. A conexão com WhatsApp, os jobs, o Stripe e o envio de e-mail
+ficam desativados. Para testar telas que gravam dados, use sempre `npm run dev`.
+
 **Primeiro acesso:** acesse `/cadastro.html` e crie a primeira empresa (nome, e-mail e
 senha). O tenant nasce limpo e o login é feito automaticamente. A conta é criada no
 **Supabase Auth** (senha em bcrypt).

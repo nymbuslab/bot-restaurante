@@ -52,7 +52,11 @@ Idioma do projeto: **português (Brasil)**. Mensagens, comentários e UI em pt-B
 ```bash
 npm install
 npm start            # inicia o painel (porta de PORT no .env, ex.: 3001)
+npm run dev          # painel de homologação em 127.0.0.1:3001, com .env.test
 ```
+
+Para teste visual ou navegação com gravação, use `npm run dev`. O comando valida o projeto
+descartável contra o `.env` e roda só o servidor web. Ver [README.md](README.md#painel-local-para-homologação).
 
 **Requer `.env`** (ver `.env.example`) com as credenciais do Supabase — sem elas o app não sobe:
 

@@ -4,7 +4,8 @@ O terminal do VS Code serve só para teste. Para uso real, use uma das opções 
 
 > Backup lógico criptografado + cópia do Storage + restauração ensaiada (P0-B)
 > resolvido em 2026-09-16 — ver `docs/gotchas.md`. `npm start` usa `.env`, que pode
-> apontar para produção; somente o harness protegido de `.env.test` é descartável.
+> apontar para produção. Para homologar no navegador, use `npm run dev`, que só sobe
+> com o Supabase descartável do `.env.test`. Ver [README.md](README.md#painel-local-para-homologação).
 
 **Conexão do WhatsApp:** o bot não conecta sozinho. Depois de subir, abra o painel,
 faça login, vá na aba **Conexão** e clique em **"Conectar ao WhatsApp"**. O QR só
