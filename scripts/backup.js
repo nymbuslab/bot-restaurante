@@ -3,9 +3,7 @@
 // enviado para o bucket R2 (Cloudflare, S3-compatible).
 //
 // Sem Supabase Pro não há PITR nem backup automático do projeto, então
-// esta é a proteção própria: `pg_dump` (custom format, só schema `public` —
-// os schemas internos do Supabase como auth/storage/realtime não são nossos
-// e qualquer projeto novo já nasce com eles prontos) + download de todo o
+// esta é a proteção própria: `pg_dump` (schema `public`) + download de todo o
 // bucket `cardapio` do Storage, empacotados num .tar.gz, criptografados
 // com `age` (chave assimétrica — só quem tem a privada restaura) e
 // enviados ao R2 via AWS CLI (endpoint compatível com S3).
@@ -15,22 +13,18 @@
 //   node scripts/backup.js
 //
 // Restauração/ensaio: ver scripts/restaurar-backup.js.
+// --incluir-auth acrescenta auth.json ao pacote cifrado, sem sessões e tokens.
 // ============================================================
 
-require("dotenv").config();
 const { execFileSync } = require("child_process");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { createClient } = require("@supabase/supabase-js");
-
-// O tar do Git Bash (MSYS) confunde "\" seguido de certas letras (ex.: o "\n"
-// que aparece em "...\nymbu\..." de um path com usuário/pasta começando com
-// "n") com escape de controle e corrompe o argumento. Barra normal funciona
-// igual no Windows e evita a ambiguidade inteira; no Linux já é assim mesmo.
-function paraTar(caminho) {
-  return caminho.replace(/\\/g, "/");
-}
+const { Client } = require("pg");
+const { ambientePostgres, urlParaLibpq, exportarAuth } = require("./backup-auth");
+const { ambientePainel } = require("./painel-dev");
+const { ambienteAuthLocal } = require("./backup-auth-local");
 
 function exigirEnv(nome) {
   const valor = process.env[nome];
@@ -58,11 +52,8 @@ async function listarArquivosStorage(supabase, bucket, prefixo = "") {
   return arquivos;
 }
 
-async function baixarStorage(destino) {
-  const supabase = createClient(
-    exigirEnv("SUPABASE_URL"),
-    exigirEnv("SUPABASE_SERVICE_ROLE_KEY")
-  );
+async function baixarStorage(destino, ambiente) {
+  const supabase = createClient(ambiente.SUPABASE_URL, ambiente.SUPABASE_SERVICE_ROLE_KEY);
   const bucket = "cardapio";
 
   const arquivos = await listarArquivosStorage(supabase, bucket);
@@ -77,63 +68,104 @@ async function baixarStorage(destino) {
   }
 }
 
-async function main() {
-  const databaseUrl = exigirEnv("DATABASE_URL");
-  const chavePublica = exigirEnv("BACKUP_AGE_PUBLIC_KEY");
-  const bucketR2 = exigirEnv("R2_BUCKET");
-  const accountId = exigirEnv("R2_ACCOUNT_ID");
-  const accessKeyId = exigirEnv("R2_ACCESS_KEY_ID");
-  const secretAccessKey = exigirEnv("R2_SECRET_ACCESS_KEY");
-
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "nymbus-backup-"));
-  const dumpPath = path.join(tmp, "banco.dump");
-  const storageDir = path.join(tmp, "storage");
-  fs.mkdirSync(storageDir);
-
-  console.log("Gerando dump do Postgres (schema public — o resto é infra do Supabase, já pronta em qualquer projeto)...");
-  execFileSync(
-    "pg_dump",
-    // --no-privileges: os GRANT/ALTER DEFAULT PRIVILEGES do dump citam roles
-    // (supabase_admin) e RLS do projeto ORIGEM — no destino isso já vem das
-    // migrations versionadas (supabase/migrations/), não precisa duplicar
-    // aqui e só gera erro de permissão ao restaurar em outro projeto.
-    ["--format=custom", "--schema=public", "--no-privileges", "--file", dumpPath, databaseUrl],
-    { stdio: "inherit" }
-  );
-
-  console.log("Baixando objetos do Storage...");
-  await baixarStorage(storageDir);
-
-  const dataHora = new Date().toISOString().replace(/[:.]/g, "-");
-  const nomePacote = `backup-${dataHora}.tar.gz`;
-  const pacotePath = path.join(tmp, nomePacote);
-  console.log("Empacotando dump + storage...");
-  // --force-local: sem isso, o tar do Git Bash lê "C:\..." como host remoto
-  // (sintaxe antiga host:caminho) ao rodar localmente no Windows. Inócuo no Linux.
-  execFileSync("tar", ["--force-local", "-czf", paraTar(pacotePath), "-C", paraTar(tmp), "banco.dump", "storage"]);
-
-  const cifradoPath = `${pacotePath}.age`;
-  console.log("Criptografando com age...");
-  execFileSync("age", ["-r", chavePublica, "-o", cifradoPath, pacotePath]);
-
-  const endpoint = `https://${accountId}.r2.cloudflarestorage.com`;
-  const destinoS3 = `s3://${bucketR2}/${path.basename(cifradoPath)}`;
-  console.log(`Enviando para ${destinoS3}...`);
-  execFileSync("aws", ["s3", "cp", cifradoPath, destinoS3, "--endpoint-url", endpoint], {
-    stdio: "inherit",
-    env: {
-      ...process.env,
-      AWS_ACCESS_KEY_ID: accessKeyId,
-      AWS_SECRET_ACCESS_KEY: secretAccessKey,
-      AWS_DEFAULT_REGION: "auto",
-    },
-  });
-
-  fs.rmSync(tmp, { recursive: true, force: true });
-  console.log("Backup concluído: " + nomePacote + ".age");
+async function gerarDump(databaseUrl, diretorio, incluirAuth) {
+  const args = ["--format=custom", "--schema=public",
+    "--file", path.join(diretorio, "banco.dump")];
+  if (!incluirAuth) args.push("--no-privileges");
+  const cliente = incluirAuth ? new Client({ connectionString: databaseUrl }) : null;
+  try {
+    if (cliente) {
+      await cliente.connect();
+      await cliente.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+      const { rows: [snapshot] } = await cliente.query("SELECT pg_export_snapshot() AS id");
+      args.push("--snapshot", snapshot.id);
+      const auth = await exportarAuth(cliente);
+      fs.writeFileSync(path.join(diretorio, "auth.json"), JSON.stringify(auth), { mode: 0o600 });
+    }
+    execFileSync("pg_dump", [...args, urlParaLibpq(databaseUrl)], { stdio: "ignore", env: ambientePostgres() });
+    if (cliente) await cliente.query("COMMIT");
+  } catch {
+    throw new Error("Falha ao gerar o dump de banco. Confira a conexão, a versão do pg_dump e as permissões da conta de backup.");
+  } finally {
+    if (cliente) await cliente.end();
+  }
 }
 
-main().catch((erro) => {
-  console.error("Falha no backup:", erro);
+async function main() {
+  const [modo, saida, ...extras] = process.argv.slice(2);
+  const local = modo === "--ensaio-auth-local";
+  const ensaio = modo === "--ensaio-auth" || local;
+  if (extras.length || (modo && modo !== "--incluir-auth" && !ensaio) ||
+      (ensaio ? !saida?.endsWith(".age") : Boolean(saida))) {
+    console.error("Uso: node scripts/backup.js [--incluir-auth | --ensaio-auth arquivo.age | --ensaio-auth-local arquivo.age]");
+    process.exitCode = 1;
+    return;
+  }
+  const incluirAuth = ensaio || modo === "--incluir-auth";
+  if (!local) require("dotenv").config();
+  const ambiente = local ? ambienteAuthLocal(process.env) : ensaio ? ambientePainel(
+    require("dotenv").parse(fs.readFileSync(path.join(__dirname, "..", ".env.test"))),
+    require("dotenv").parse(fs.readFileSync(path.join(__dirname, "..", ".env")))
+  ) : {
+    DATABASE_URL: exigirEnv("DATABASE_URL"),
+    SUPABASE_URL: exigirEnv("SUPABASE_URL"),
+    SUPABASE_SERVICE_ROLE_KEY: exigirEnv("SUPABASE_SERVICE_ROLE_KEY"),
+  };
+  const chavePublica = exigirEnv("BACKUP_AGE_PUBLIC_KEY");
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "nymbus-backup-"));
+  try {
+    const storageDir = path.join(tmp, "storage");
+    fs.mkdirSync(storageDir);
+
+    console.log(incluirAuth ? "Gerando dump do Postgres e das contas do Auth..." : "Gerando dump do Postgres...");
+    await gerarDump(ambiente.DATABASE_URL, tmp, incluirAuth);
+
+    console.log("Baixando objetos do Storage...");
+    await baixarStorage(storageDir, ambiente);
+
+    const dataHora = new Date().toISOString().replace(/[:.]/g, "-");
+    const nomePacote = `backup-${dataHora}.tar.gz`;
+    const pacotePath = path.join(tmp, nomePacote);
+    console.log("Empacotando dump + storage...");
+    const arquivos = incluirAuth ? ["banco.dump", "storage", "auth.json"] : ["banco.dump", "storage"];
+    // Nome relativo funciona tanto no GNU tar quanto no bsdtar do Windows.
+    execFileSync("tar", ["-czf", nomePacote, ...arquivos], { cwd: tmp });
+
+    const cifradoPath = `${pacotePath}.age`;
+    console.log("Criptografando com age...");
+    execFileSync("age", ["-r", chavePublica, "-o", cifradoPath, pacotePath]);
+
+    if (ensaio) {
+      fs.copyFileSync(cifradoPath, saida, fs.constants.COPYFILE_EXCL);
+      console.log("Pacote de ensaio gravado localmente.");
+      return;
+    }
+
+    const bucketR2 = exigirEnv("R2_BUCKET");
+    const accountId = exigirEnv("R2_ACCOUNT_ID");
+    const accessKeyId = exigirEnv("R2_ACCESS_KEY_ID");
+    const secretAccessKey = exigirEnv("R2_SECRET_ACCESS_KEY");
+    const endpoint = `https://${accountId}.r2.cloudflarestorage.com`;
+    const destinoS3 = `s3://${bucketR2}/${path.basename(cifradoPath)}`;
+    console.log(`Enviando para ${destinoS3}...`);
+    execFileSync("aws", ["s3", "cp", cifradoPath, destinoS3, "--endpoint-url", endpoint], {
+      stdio: "inherit",
+      env: {
+        ...process.env,
+        AWS_ACCESS_KEY_ID: accessKeyId,
+        AWS_SECRET_ACCESS_KEY: secretAccessKey,
+        AWS_DEFAULT_REGION: "auto",
+      },
+    });
+
+    console.log("Backup concluído: " + nomePacote + ".age");
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+main().catch(() => {
+  console.error("Falha no backup. O pacote não foi confirmado no destino.");
   process.exit(1);
 });

@@ -19,6 +19,9 @@ function urlValida(valor) {
 function refBanco(valor) {
   const url = urlValida(valor);
   if (!url || !["postgres:", "postgresql:"].includes(url.protocol)) return "";
+  // O driver e o libpq podem aceitar um host ou usuário diferente pela query.
+  const opcoesPermitidas = ["sslmode", "pgbouncer", "connect_timeout", "application_name"];
+  if ([...url.searchParams.keys()].some((chave) => !opcoesPermitidas.includes(chave))) return "";
   const direto = url.hostname.match(/^db\.([a-z0-9]{20})\.supabase\.co$/);
   if (direto) return direto[1];
   if (!/^[a-z0-9-]+\.pooler\.supabase\.com$/.test(url.hostname)) return "";

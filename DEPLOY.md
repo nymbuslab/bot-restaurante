@@ -363,6 +363,42 @@ Antes de qualquer migration, seguir
 [`docs/estoque-e-custos/03-CHECKLIST-ROLLOUT-E-ROLLBACK.md`](docs/estoque-e-custos/03-CHECKLIST-ROLLOUT-E-ROLLBACK.md),
 incluindo ensaio de restauração em projeto descartável.
 
+### Ensaio das contas do Supabase Auth
+
+O workflow manual **Ensaio do backup com Auth** cria dois ambientes Supabase em
+Docker no runner do GitHub Actions. Cada ambiente usa portas e credenciais locais.
+Os projetos hospedados, `.env.test`, os segredos do repositório e o Cloudflare R2
+ficam fora do ensaio. O runner cria a chave do `age`, testa o pacote e apaga os arquivos
+e os ambientes ao sair.
+
+O teste automatizado confere o UUID, a senha original, as identidades e a ausência
+das sessões anteriores. Usa dois donos fictícios e uma conta com perfil fictício de
+super-admin. Também confere que cada dono só lê o próprio restaurante na API
+de teste com RLS e compara os bytes de um objeto recuperado do Storage.
+
+Se houver dois projetos descartáveis hospedados disponíveis, também é possível
+usar o procedimento abaixo. Configure a origem fictícia em `.env.test` e o destino
+vazio em `.env.restore` seguindo o modelo `.env.test.example`. Os ambientes devem
+ser distintos da produção e entre si. Prepare o bucket `cardapio` no destino e
+disponibilize `pg_dump`, `pg_restore`, `psql` e `age`. Use as ferramentas PostgreSQL
+da mesma versão principal do banco.
+
+```bash
+node scripts/backup.js --ensaio-auth backup-ensaio.age
+node scripts/restaurar-backup.js backup-ensaio.age chave-ensaio.txt --com-auth
+```
+
+O primeiro comando usa a chave pública indicada por `BACKUP_AGE_PUBLIC_KEY` e salva
+localmente sem enviar ao R2. O segundo restaura usuários e identidades sem copiar sessões
+ou tokens. O banco e o Auth são restaurados na mesma transação. O destino só será aceito
+se o Auth estiver vazio. A restauração recria o schema `public` do destino. Os novos
+pacotes com Auth preservam as permissões SQL do schema para recuperar o acesso da API
+sob as políticas existentes.
+
+Confira, no projeto restaurado, o login de dono e de super-admin com a senha anterior,
+o vínculo com o restaurante e a ausência de acesso entre empresas. O backup diário
+continua no formato atual até esse ensaio completo passar.
+
 Não há nada relevante em disco, então não há backup do lado do app. O antigo `npm run backup`
 (e a aba Backup do super-admin), da era SQLite, foi **removido na v0.18.0** por ter ficado
 obsoleto com o app stateless.

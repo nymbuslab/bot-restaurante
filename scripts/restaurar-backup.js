@@ -1,20 +1,10 @@
 // ============================================================
 // RESTAURAR-BACKUP — decripta um pacote gerado pelo scripts/backup.js e
-// restaura banco (schema public) + Storage no projeto Supabase DE TESTES.
-//
-// Apaga e recria o schema public do projeto de testes antes de restaurar
-// (ele é descartável — os testes de integração recriam o que precisam na
-// próxima rodada). Evita ter que reconciliar "clean" contra estado antigo,
-// e nem tenta tocar nos schemas internos do Supabase (auth/storage/etc.):
-// esses não são nossos e já vêm prontos em qualquer projeto.
-//
-// Nunca roda contra produção: exige `.env.test` (o mesmo projeto descartável
-// do `test:integracao`) com `BANCO_DE_TESTE=1`, e recusa se o DATABASE_URL
-// dali for igual ao do `.env` de produção. É o ensaio que prova que o
-// backup realmente restaura, não só que ele "existe".
+// restaura public e Storage em um Supabase descartável. Pacotes com Auth
+// recuperam contas em um projeto com Auth vazio e exigem novo login.
 //
 // Uso:
-//   node scripts/restaurar-backup.js <arquivo.tar.gz.age> <chave-privada-age.txt>
+//   node scripts/restaurar-backup.js <arquivo.tar.gz.age> <chave-privada-age.txt> [--com-auth]
 // ============================================================
 
 const { execFileSync } = require("child_process");
@@ -23,23 +13,18 @@ const os = require("os");
 const path = require("path");
 const { createClient } = require("@supabase/supabase-js");
 const { Client } = require("pg");
+const dotenv = require("dotenv");
+const { ambientePainel } = require("./painel-dev");
+const { ambienteAuthLocal } = require("./backup-auth-local");
+const { ambientePostgres, urlParaLibpq, sqlRestaurarAuth } = require("./backup-auth");
 const { tipoImagemPorAssinatura } = require("../src/validacao");
 
-// O tar do Git Bash (MSYS) confunde "\" seguido de certas letras (ex.: o "\n"
-// que aparece em "...\nymbu\..." de um path com usuário/pasta começando com
-// "n") com escape de controle e corrompe o argumento. Barra normal funciona
-// igual no Windows e evita a ambiguidade inteira; no Linux já é assim mesmo.
-function paraTar(caminho) {
-  return caminho.replace(/\\/g, "/");
-}
-
 const RAIZ = path.join(__dirname, "..");
-const ENV_TESTE = path.join(RAIZ, ".env.test");
-const ENV_PRODUCAO = path.join(RAIZ, ".env");
-
-const [arquivoCifrado, chavePrivada] = process.argv.slice(2);
-if (!arquivoCifrado || !chavePrivada) {
-  console.error("Uso: node scripts/restaurar-backup.js <arquivo.tar.gz.age> <chave-privada-age.txt>");
+const [arquivoCifrado, chavePrivada, modo, ...extras] = process.argv.slice(2);
+const local = modo === "--com-auth-local";
+const comAuth = modo === "--com-auth" || local;
+if (!arquivoCifrado || !chavePrivada || (modo && !comAuth) || extras.length) {
+  console.error("Uso: node scripts/restaurar-backup.js <arquivo.tar.gz.age> <chave-privada-age.txt> [--com-auth | --com-auth-local]");
   process.exit(1);
 }
 if (!fs.existsSync(arquivoCifrado)) {
@@ -51,33 +36,18 @@ if (!fs.existsSync(chavePrivada)) {
   process.exit(1);
 }
 
-if (!fs.existsSync(ENV_TESTE)) {
-  console.error("Falta o .env.test na raiz do projeto (veja .env.test.example).");
-  process.exit(1);
-}
-require("dotenv").config({ path: ENV_TESTE });
-
-if (process.env.BANCO_DE_TESTE !== "1") {
-  console.error("Defina BANCO_DE_TESTE=1 no .env.test para confirmar que é o projeto descartável.");
-  process.exit(1);
+function lerEnv(nome) {
+  const arquivo = path.join(RAIZ, nome);
+  if (!fs.existsSync(arquivo)) throw new Error("Falta o arquivo " + nome + ".");
+  return dotenv.parse(fs.readFileSync(arquivo));
 }
 
-if (fs.existsSync(ENV_PRODUCAO)) {
-  const match = fs.readFileSync(ENV_PRODUCAO, "utf8").match(/^DATABASE_URL\s*=\s*(.*)$/m);
-  const urlProducao = match ? match[1].trim() : null;
-  if (urlProducao && urlProducao === (process.env.DATABASE_URL || "").trim()) {
-    console.error("DATABASE_URL do .env.test é igual ao do .env de produção. Abortando.");
-    process.exit(1);
+function lerPacoteAuth(arquivo) {
+  try {
+    return JSON.parse(fs.readFileSync(arquivo, "utf8"));
+  } catch {
+    throw new Error("O arquivo de contas do Auth está ilegível.");
   }
-}
-
-function exigirEnv(nome) {
-  const valor = process.env[nome];
-  if (!valor) {
-    console.error(`Falta a variável de ambiente ${nome} no .env.test.`);
-    process.exit(1);
-  }
-  return valor;
 }
 
 async function subirStorage(supabase, pastaLocal, prefixo = "") {
@@ -100,61 +70,92 @@ async function subirStorage(supabase, pastaLocal, prefixo = "") {
   }
 }
 
+function ambienteRestauracao() {
+  if (local) return ambienteAuthLocal(process.env);
+  const producao = lerEnv(".env");
+  const destino = lerEnv(comAuth ? ".env.restore" : ".env.test");
+  const ambiente = ambientePainel(destino, producao);
+  if (comAuth) ambientePainel(destino, lerEnv(".env.test"));
+  return ambiente;
+}
+
 async function main() {
-  const databaseUrlTeste = exigirEnv("DATABASE_URL");
-
+  const ambiente = ambienteRestauracao();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "nymbus-restore-"));
-  const pacotePath = path.join(tmp, "pacote.tar.gz");
-
-  console.log("Decriptando...");
-  execFileSync("age", ["--decrypt", "-i", chavePrivada, "-o", pacotePath, arquivoCifrado]);
-
-  console.log("Extraindo...");
-  // --force-local: sem isso, o tar do Git Bash lê "C:\..." como host remoto
-  // (sintaxe antiga host:caminho). Barra normal em vez de invertida: o tar
-  // do Git Bash (MSYS) confunde "\" seguido de certas letras (e.g. "\n" em
-  // "...\nymbu\...") com escape de controle e corrompe o argumento — barra
-  // normal funciona igual no Windows e é como o caminho já chega no Linux.
-  execFileSync("tar", ["--force-local", "-xzf", paraTar(pacotePath), "-C", paraTar(tmp)]);
-
-  const dumpPath = path.join(tmp, "banco.dump");
-  const storageDir = path.join(tmp, "storage");
-
-  console.log("Apagando o schema public do projeto de testes...");
-  // Só apaga — o dump (--schema=public) já traz o próprio "CREATE SCHEMA
-  // public" dele; recriar aqui também só duplicaria e o pg_restore acusaria
-  // "already exists".
-  const cliente = new Client({ connectionString: databaseUrlTeste });
-  await cliente.connect();
   try {
-    await cliente.query("DROP SCHEMA IF EXISTS public CASCADE;");
+    const pacotePath = path.join(tmp, "pacote.tar.gz");
+
+    console.log("Decriptando...");
+    execFileSync("age", ["--decrypt", "-i", chavePrivada, "-o", pacotePath, arquivoCifrado]);
+
+    console.log("Extraindo...");
+    execFileSync("tar", ["-xzf", path.basename(pacotePath)], { cwd: tmp });
+
+    const dumpPath = path.join(tmp, "banco.dump");
+    const storageDir = path.join(tmp, "storage");
+    const authPath = path.join(tmp, "auth.json");
+    if (fs.existsSync(authPath) !== comAuth) {
+      throw new Error(comAuth ? "O pacote não contém contas do Auth." : "Use --com-auth e um destino novo para este pacote.");
+    }
+    const prepararSql = path.join(tmp, "preparar.sql");
+    const publicoSql = path.join(tmp, "public.sql");
+    const preparar = comAuth ? `
+  LOCK TABLE auth.users, auth.identities IN SHARE ROW EXCLUSIVE MODE;
+  DO $$
+  BEGIN
+    IF EXISTS (SELECT 1 FROM auth.users) THEN
+      RAISE EXCEPTION 'O Auth do destino deve estar vazio';
+    END IF;
+  END $$;
+  ${sqlRestaurarAuth(lerPacoteAuth(authPath))}
+  ` : "";
+    fs.writeFileSync(prepararSql, preparar + "\nDROP SCHEMA IF EXISTS public CASCADE;\n", { mode: 0o600 });
+    // Valida o dump antes de transferir objetos ou alterar o banco.
+    try {
+      const opcoes = ["--no-owner", "--file", publicoSql, dumpPath];
+      if (!comAuth) opcoes.push("--no-privileges");
+      execFileSync("pg_restore", opcoes, { stdio: "ignore" });
+    } catch {
+      throw new Error("Não foi possível preparar o dump para restauração.");
+    }
+    if (comAuth) {
+      const cliente = new Client({ connectionString: ambiente.DATABASE_URL });
+      try {
+        await cliente.connect();
+        const { rows: [r] } = await cliente.query("SELECT EXISTS (SELECT 1 FROM auth.users) AS ocupado");
+        if (r.ocupado) throw new Error("O Auth do destino deve estar vazio.");
+      } finally {
+        await cliente.end();
+      }
+    }
+
+    // O upload usa upsert. Se falhar, o banco ainda não mudou e o mesmo
+    // pacote pode ser reaplicado no destino descartável.
+    console.log("Reenviando objetos do Storage para o projeto de testes...");
+    const supabaseTeste = createClient(
+      ambiente.SUPABASE_URL,
+      ambiente.SUPABASE_SERVICE_ROLE_KEY
+    );
+    if (fs.existsSync(storageDir)) {
+      await subirStorage(supabaseTeste, storageDir);
+    }
+
+    console.log("Restaurando o banco descartável em uma transação...");
+    try {
+      execFileSync("psql", [
+        "-X", "--single-transaction", "--set", "ON_ERROR_STOP=1",
+        "--dbname", urlParaLibpq(ambiente.DATABASE_URL), "--file", prepararSql, "--file", publicoSql,
+      ], { stdio: "ignore", env: ambientePostgres() });
+    } catch {
+      throw new Error("Banco não restaurado. Confira o psql, o pacote e as permissões. Para Auth, o destino precisa estar vazio.");
+    }
+    console.log("Restauração concluída no projeto de testes.");
   } finally {
-    await cliente.end();
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
-
-  console.log(`Restaurando banco (schema public) em ${databaseUrlTeste}...`);
-  execFileSync(
-    "pg_restore",
-    // --no-privileges: mesmo motivo do backup.js — dumps antigos podem ainda
-    // carregar GRANT/ALTER DEFAULT PRIVILEGES do projeto de origem.
-    ["--no-owner", "--no-privileges", "--dbname", databaseUrlTeste, dumpPath],
-    { stdio: "inherit" }
-  );
-
-  console.log("Reenviando objetos do Storage para o projeto de testes...");
-  const supabaseTeste = createClient(
-    exigirEnv("SUPABASE_URL"),
-    exigirEnv("SUPABASE_SERVICE_ROLE_KEY")
-  );
-  if (fs.existsSync(storageDir)) {
-    await subirStorage(supabaseTeste, storageDir);
-  }
-
-  fs.rmSync(tmp, { recursive: true, force: true });
-  console.log("Restauração concluída no projeto de testes.");
 }
 
 main().catch((erro) => {
-  console.error("Falha na restauração:", erro);
+  console.error("Falha na restauração. " + (erro.code ? "Confira os arquivos e as ferramentas locais." : erro.message));
   process.exit(1);
 });

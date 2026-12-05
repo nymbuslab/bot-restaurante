@@ -53,5 +53,8 @@ test("painel de homologação recusa produção mesmo por outro tipo de conexão
 test("painel de homologação recusa projetos misturados, destinos inválidos e chave ausente", () => {
   assert.throws(() => ambientePainel({ ...teste, SUPABASE_URL: auth(REF_PRODUCAO) }, producao), /mesmo projeto/);
   assert.throws(() => ambientePainel({ ...teste, DATABASE_URL: "postgresql://localhost/postgres" }, producao), /mesmo projeto/);
+  assert.throws(() => ambientePainel({
+    ...teste, DATABASE_URL: pooler(REF_TESTE) + "?host=db." + REF_PRODUCAO + ".supabase.co",
+  }, producao), /mesmo projeto/);
   assert.throws(() => ambientePainel({ ...teste, SUPABASE_SERVICE_ROLE_KEY: "" }, producao), /configuração do Supabase/);
 });

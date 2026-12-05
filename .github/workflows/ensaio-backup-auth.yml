@@ -1,0 +1,63 @@
+name: Ensaio do backup com Auth
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  ensaio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 2.84.2
+      - run: npm ci --omit=dev
+      - name: Instala PostgreSQL 17 e age
+        run: |
+          if [[ ! -x /usr/lib/postgresql/17/bin/pg_dump ]]; then
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          fi
+          sudo apt-get update
+          sudo apt-get install -y age postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - name: Restaura e confere um backup cifrado com contas fictícias
+        shell: bash
+        run: |
+          umask 077
+          temporario=$(mktemp -d "$RUNNER_TEMP/ensaio-auth.XXXXXX")
+          export TMPDIR="$temporario"
+          limpar() {
+            for instancia in origem destino; do
+              if [[ -f "$temporario/$instancia/supabase/config.toml" ]]; then
+                (cd "$temporario/$instancia" && supabase stop --no-backup >/dev/null 2>&1) || true
+              fi
+            done
+            rm -rf -- "$temporario"
+          }
+          trap limpar EXIT
+
+          for instancia in origem destino; do
+            mkdir "$temporario/$instancia"
+            (
+              cd "$temporario/$instancia"
+              supabase init >/dev/null
+              if [[ "$instancia" == destino ]]; then
+                sed -i -E 's/(port = )5432([0-9])/\15442\2/; s/(inspector_port = )8083/\19083/' supabase/config.toml
+              fi
+              if ! supabase start -x studio,postgres-meta,edge-runtime,logflare,vector,imgproxy >/dev/null 2>&1; then
+                echo "Falha ao iniciar a instância Supabase local de $instancia." >&2
+                exit 1
+              fi
+              supabase status -o env > "$temporario/$instancia.env"
+            )
+          done
+          node scripts/ensaiar-backup-auth.js "$temporario/origem.env" "$temporario/destino.env" "$temporario"
