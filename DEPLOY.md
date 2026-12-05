@@ -300,6 +300,22 @@ sessão do tenant na tabela `wa_auth` (Postgres) e gera um QR novo — não há 
 
 ---
 
+## Ativar MFA do super-admin e reaceite dos Termos
+
+- **MFA.** Em Configurações do painel master, cadastre e confira os autenticadores TOTP.
+  Verifique o login com um segundo autenticador antes de ativar `SUPERADMIN_MFA_OBRIGATORIO=1`.
+  Uma conta com fator verificado já exige uma sessão `aal2`, inclusive durante a preparação.
+  Se todos os autenticadores forem perdidos, use o procedimento administrativo do Supabase
+  para recuperar a conta. O backup do sistema restaura usuários e identidades. Depois de
+  restaurar, cadastre e confira novamente os fatores do master antes de exigir MFA.
+- **Termos.** Após aprovar a nova versão, publique o conteúdo em `public/termos.html`,
+  atualize `TERMOS_VERSAO` em `src/empresas.js` e ative `TERMO_REACEITE_OBRIGATORIO=1`.
+  O painel pede aceite explícito, e as APIs de operação respondem 428 até a confirmação.
+  O aceite, a exportação, a exclusão da conta e a saída continuam disponíveis.
+  A consulta e a confirmação da fila pelo agente de impressão também seguem disponíveis.
+  Cadastros com aceite explícito já registram a versão vigente. Contas provisionadas
+  pelo super-admin recebem o pedido de aceite no primeiro acesso com o reaceite ativo.
+
 ## 🌐 Domínio próprio (custom domain)
 
 Por padrão o app abre em `https://bot-restaurante.fly.dev`. Para usar um domínio seu

@@ -67,6 +67,21 @@
             <p id="erro" class="erro"></p>
           </form>
 
+          <form class="auth-card-form" id="formMfaMaster" hidden>
+            <h2>Verificação em duas etapas</h2>
+            <p class="sub">Abra seu aplicativo autenticador e digite o código de 6 dígitos.</p>
+            <div class="auth-campo" id="mfaMasterOpcao">
+              <label for="mfaMasterFator">Autenticador</label>
+              <select id="mfaMasterFator"></select>
+            </div>
+            <div class="auth-campo" id="mfaMasterCampo">
+              <label for="mfaMasterCodigo">Código do autenticador</label>
+              <input id="mfaMasterCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+            </div>
+            <button class="auth-btn" id="btnVerificarMfa" type="submit">Verificar código</button>
+            <button class="secundario" id="btnVoltarLoginMaster" type="button">Voltar ao login</button>
+            <p class="erro" id="mfaMasterErro" role="alert"></p>
+          </form>
           <p class="auth-copy">© 2026 Nymbus Lab</p>
         </div>
       </div>
@@ -269,6 +284,18 @@
                   <span class="aviso" id="acc-aviso"></span>
                 </div>
               </form>
+            </div>
+            <div class="card am-config-card">
+              <h3>Verificação em duas etapas</h3>
+              <p class="sub">Cadastre um segundo autenticador para manter o acesso se perder o primeiro.</p>
+              <button id="btnCadastrarMfa" type="button">Adicionar autenticador</button>
+              <form id="formCadastrarMfa" class="auth-card-form" hidden>
+                <p>Escaneie o QR com o aplicativo autenticador e digite o primeiro código.</p>
+                <img id="mfaQr" width="240" height="240" alt="QR para cadastrar o autenticador">
+                <div class="auth-campo"><label for="mfaCadastroCodigo">Código do autenticador</label><input id="mfaCadastroCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></div>
+                <button id="btnConfirmarCadastroMfa" type="submit">Confirmar autenticador</button>
+              </form>
+              <p id="mfaCadastroAviso" class="sub" role="status"></p>
             </div>
           </section>
 

@@ -21,6 +21,7 @@ const QRCode = require("qrcode");
 const { getSessao } = require("./sessoes");
 const { processarMensagem } = require("./fluxo");
 const { usePostgresAuthState, limparSessao } = require("./wa-auth");
+const incidentes = require("./incidentes");
 
 // Logger silencioso para o Baileys (não polui o console com debug interno).
 const logger = pino({ level: "silent" });
@@ -47,7 +48,9 @@ const FLOOD_MS = 1000;
 function getEstado(slug) {
   const t = tenants.get(slug);
   if (!t) return { status: "desligado", qr: null, numero: null };
-  return { status: t.status, qr: t.qrDataUrl, numero: t.numero || null };
+  const estado = { status: t.status, qr: t.qrDataUrl, numero: t.numero || null };
+  if (t.status === "desligado" && t.recusaAtiva) estado.motivo = "whatsapp_recusado";
+  return estado;
 }
 
 // Quantos bots estão conectados AGORA (varre o Map de sessões ativas). Barato:
@@ -66,6 +69,7 @@ function iniciar(slug, tenantDir) {
   if (existente && (existente.sock || existente.conectando)) return;
 
   const t = { sock: null, conectando: true, status: "iniciando", qrDataUrl: null, numero: null, prontoEm: null, fechandoManual: false, tentativas: 0, reconexaoTimer: null };
+  t.recusaAtiva = existente?.recusaAtiva === true;
   tenants.set(slug, t);
 
   conectar(slug, tenantDir).catch((err) => {
@@ -133,6 +137,7 @@ async function conectar(slug, tenantDir) {
 
     if (connection === "open") {
       tt.status = "conectado";
+      tt.recusaAtiva = false;
       tt.qrDataUrl = null;
       tt.prontoEm = Date.now();
       tt.tentativas = 0;
@@ -165,6 +170,10 @@ async function conectar(slug, tenantDir) {
         tt.status = "desligado";
         tt.sock = null;
         tt.qrDataUrl = null;
+        if (code === DisconnectReason.forbidden && !tt.recusaAtiva) {
+          tt.recusaAtiva = true;
+          void incidentes.registrar("whatsapp_recusado", slug, { agruparPorMensagem: true });
+        }
         console.warn(`[${slug}] ⚠️ Conexão encerrada (code ${code}) — sem reconexão automática.`);
         return;
       }

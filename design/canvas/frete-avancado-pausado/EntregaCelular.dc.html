@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Aba Entrega no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#A589EA}a:hover{color:#F0F2FA}
+input:focus{outline:2px solid #6344BC;outline-offset:1px}
+</style>
+</helmet>
+<div style="width: 390px; height: 760px; box-sizing: border-box; padding: 16px; background: #0F1117; color: #F0F2FA; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; line-height: 1.55; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 8px 0 0; font-size: 18px; font-weight: 700">Frete</h2>
+<p style="margin: 0 0 8px; font-size: 13px; color: #8B92B3">Como a taxa de entrega é calculada nos pedidos do cardápio.</p>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label style="display: flex; gap: 10px; padding: 14px; border: 1px solid #2E3247; border-radius: 10px; background: #222533">
+<input type="radio" name="modoc" value="fixo" style="accent-color: #6344BC; width: 18px; height: 18px; margin: 2px 0 0; flex: none">
+<span><strong style="font-size: 14px">Frete fixo</strong></span>
+</label>
+<label style="display: flex; gap: 10px; padding: 14px; border: 1px solid #6344BC; border-radius: 10px; background: rgba(99,68,188,0.16); justify-content: space-between">
+<span style="display: flex; gap: 10px"><input type="radio" name="modoc" value="bairro" checked="" style="accent-color: #6344BC; width: 18px; height: 18px; margin: 2px 0 0; flex: none"><strong style="font-size: 14px">Frete por bairro</strong></span>
+<span style="font-size: 11px; font-weight: 600; color: #A589EA; background: rgba(99,68,188,0.16); padding: 2px 8px; border-radius: 999px; align-self: center">Plano Completo</span>
+</label>
+</div>
+<div role="alert" style="display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 10px; border: 1px solid #EAB308; background: rgba(234,179,8,0.12); margin-top: 8px">
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EAB308" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+<div style="display: flex; flex-direction: column; gap: 12px; flex: 1; min-width: 0">
+<div>
+<strong style="font-size: 14px">Suas entregas estão desligadas</strong>
+<p style="margin: 2px 0 0; font-size: 13px">No Plano Essencial, a entrega cobra uma taxa fixa, e a sua está em branco. Preencha o valor para voltar a receber pedidos de entrega. A retirada continua funcionando.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="taxa3" style="font-size: 13px; font-weight: 600; color: #F0F2FA">Taxa de entrega fixa (R$)</label>
+<input id="taxa3" type="text" inputmode="numeric" placeholder="0,00" style="font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; width: 100%; height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 6px; border: 1px solid #2E3247; background: #0F1117; color: #F0F2FA">
+</div>
+<button type="button" style="font: inherit; font-size: 14px; font-weight: 600; height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #2E3247; background: #1A1D27; color: #F0F2FA; cursor: pointer; width: 100%">Ver planos</button>
+</div>
+</div>
+<button type="button" style="font: inherit; font-size: 15px; font-weight: 600; height: 48px; margin-top: auto; border-radius: 10px; border: 1px solid #6344BC; background: #6344BC; color: #FFFFFF; cursor: pointer; width: 100%">Salvar alterações</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":760}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

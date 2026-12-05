@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cardápio web com entrega indisponível</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#A589EA}a:hover{color:#F0F2FA}
+</style>
+</helmet>
+<div style="width: 390px; height: 640px; box-sizing: border-box; padding: 16px; background: #0F1117; color: #F0F2FA; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; line-height: 1.55; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 8px 0 0; font-size: 18px; font-weight: 700">Finalizar pedido</h2>
+<div style="background: #1A1D27; border: 1px solid #2E3247; border-radius: 14px; padding: 16px">
+<h3 style="margin: 0 0 10px; font-size: 15px">Como você quer receber?</h3>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button type="button" disabled="" aria-describedby="nota" style="font: inherit; font-weight: 600; height: 44px; border-radius: 10px; border: 1px solid #2E3247; background: #222533; color: #F0F2FA; opacity: 0.45; cursor: not-allowed">Entrega</button>
+<button type="button" aria-pressed="true" style="font: inherit; font-weight: 600; height: 44px; border-radius: 10px; border: 1px solid #6344BC; background: rgba(99,68,188,0.16); color: #A589EA; cursor: pointer">Retirada</button>
+</div>
+<p id="nota" style="font-size: 12px; color: #9AA1BF; margin: 8px 0 0; line-height: 1.4">No momento, este restaurante não está fazendo entregas. Disponível apenas para <strong style="color: #F0F2FA">Retirada</strong>.</p>
+<div style="display: flex; gap: 6px; align-items: center; font-size: 13px; color: #9AA1BF; margin-top: 12px">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+<span>Retirada no local: <strong style="color: #F0F2FA">[ENDEREÇO DO RESTAURANTE]</strong></span>
+</div>
+</div>
+<div style="background: #1A1D27; border: 1px solid #2E3247; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px; font-variant-numeric: tabular-nums">
+<div style="display: flex; justify-content: space-between"><span>Subtotal</span><span>R$ 42,00</span></div>
+<div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 16px"><span>Total</span><span>R$ 42,00</span></div>
+</div>
+<button type="button" style="font: inherit; font-size: 15px; font-weight: 600; height: 48px; border: 0; border-radius: 10px; background: #6344BC; color: #FFFFFF; cursor: pointer; width: 100%">Finalizar pedido</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":640}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

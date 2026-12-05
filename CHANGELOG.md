@@ -1230,3 +1230,11 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
   salvar os dados de outro cliente por engano.
 - A aba Pedidos passa a mostrar os cartões antes que a tabela aperte, e os filtros de
   Relatórios quebram em mais de uma linha no celular.
+
+## [1.2.23] - Frete, contatos do cardápio e segurança do painel - 2026-12-05
+
+- O Essencial usa a taxa fixa após o downgrade e guarda a configuração avançada para o retorno ao Completo.
+- O restaurante pode escolher se exibe telefone e endereço no cardápio.
+- O painel avisa quando o WhatsApp recusa a conexão.
+- O painel master oferece verificação em duas etapas e registra as alterações administrativas.
+- O painel pode solicitar o aceite da versão atualizada dos Termos de Uso.

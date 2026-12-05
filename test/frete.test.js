@@ -165,3 +165,79 @@ test("resolverFreteBairroEntre: continua tolerando acento e caixa, como o match 
   const r = frete.resolverFreteBairroEntre(cfgBairro, ["PARQUE DAS GAIVOTAS"]);
   assert.equal(r.valor_frete, 12);
 });
+
+// ---- freteEfetivo (feature 001-downgrade-frete-avancado) ----
+// O frete que vale numa cobrança é decidido pelo plano NA HORA, não pelo plano
+// de quando a configuração foi salva. Sem acesso ao frete avançado, raio e
+// bairro ficam pausados e vale a taxa fixa; com taxa fixa zero, a Entrega fica
+// indisponível em vez de virar entrega grátis sem ninguém ter decidido.
+const CFG_RAIO = {
+  atendimento: { taxaEntrega: 7 },
+  frete: { modo: "raio", raio: { coordEmpresa: { lat: 1, lon: 2 }, faixas: [{ ini: 0, fim: 5, valor: 8 }], foraDaArea: "bloqueia" } },
+};
+const CFG_BAIRRO_SEM_TAXA = {
+  atendimento: { taxaEntrega: 0 },
+  frete: { modo: "bairro", bairro: { faixas: [{ nome: "Centro", valor: 6 }] } },
+};
+
+test("freteEfetivo: com acesso, devolve o modo salvo, igual ao freteDeConfig", () => {
+  const f = frete.freteEfetivo(CFG_RAIO, true);
+  assert.deepEqual(f, freteDeConfig(CFG_RAIO));
+  assert.equal(f.modo, "raio");
+  assert.equal(f.entregaIndisponivel, undefined);
+});
+
+test("freteEfetivo: sem acesso e modo salvo raio com taxa > 0, cobra a taxa fixa", () => {
+  const f = frete.freteEfetivo(CFG_RAIO, false);
+  assert.equal(f.modo, "fixo");
+  assert.equal(f.taxaFixa, 7);
+  assert.equal(f.pausado, true);
+  assert.equal(f.modoSalvo, "raio");
+  assert.equal(f.entregaIndisponivel, false);
+});
+
+test("freteEfetivo: sem acesso, modo salvo bairro e taxa zero, Entrega indisponível com motivo sem_taxa", () => {
+  const f = frete.freteEfetivo(CFG_BAIRRO_SEM_TAXA, false);
+  assert.equal(f.modo, "fixo");
+  assert.equal(f.taxaFixa, 0);
+  assert.equal(f.modoSalvo, "bairro");
+  assert.equal(f.entregaIndisponivel, true);
+  assert.equal(f.motivo, "sem_taxa");
+});
+
+test("freteEfetivo: sem acesso e modo fixo com taxa zero continua entrega grátis (escolha do dono)", () => {
+  const cfg = { atendimento: { taxaEntrega: 0 }, frete: { modo: "fixo" } };
+  const f = frete.freteEfetivo(cfg, false);
+  assert.equal(f.modo, "fixo");
+  assert.equal(f.taxaFixa, 0);
+  assert.notEqual(f.entregaIndisponivel, true);
+  assert.notEqual(f.pausado, true);
+});
+
+test("freteEfetivo: nunca altera a configuração recebida (a config salva fica intacta)", () => {
+  const antes = JSON.stringify(CFG_RAIO);
+  frete.freteEfetivo(CFG_RAIO, false);
+  frete.freteEfetivo(CFG_BAIRRO_SEM_TAXA, false);
+  assert.equal(JSON.stringify(CFG_RAIO), antes);
+});
+
+// ---- taxaNoRebaixamento (feature 001, RN-F06) ----
+// Ao trocar para o Essencial pelo painel, quem usa raio/bairro com taxa fixa zero
+// precisa informar a taxa ANTES da troca; senão o rebaixamento viraria Entrega
+// indisponível sem o dono ter visto.
+test("taxaNoRebaixamento: modo fixo ou taxa preenchida segue direto", () => {
+  assert.deepEqual(frete.taxaNoRebaixamento({ frete: { modo: "fixo" } }, undefined), { ok: true });
+  assert.deepEqual(frete.taxaNoRebaixamento(CFG_RAIO, undefined), { ok: true });
+});
+
+test("taxaNoRebaixamento: avançado com taxa zero e sem taxa informada pede a taxa", () => {
+  assert.deepEqual(frete.taxaNoRebaixamento(CFG_BAIRRO_SEM_TAXA, undefined), { ok: false, precisaTaxaFixa: true, modo: "bairro" });
+  assert.deepEqual(frete.taxaNoRebaixamento(CFG_BAIRRO_SEM_TAXA, "0"), { ok: false, precisaTaxaFixa: true, modo: "bairro" });
+  assert.deepEqual(frete.taxaNoRebaixamento(CFG_BAIRRO_SEM_TAXA, "abc"), { ok: false, precisaTaxaFixa: true, modo: "bairro" });
+  assert.deepEqual(frete.taxaNoRebaixamento(CFG_BAIRRO_SEM_TAXA, -5), { ok: false, precisaTaxaFixa: true, modo: "bairro" });
+});
+
+test("taxaNoRebaixamento: avançado com taxa zero e taxa válida devolve o valor a gravar, em centavos", () => {
+  assert.deepEqual(frete.taxaNoRebaixamento(CFG_BAIRRO_SEM_TAXA, 7.456), { ok: true, gravarTaxaFixa: 7.46 });
+  assert.deepEqual(frete.taxaNoRebaixamento(CFG_BAIRRO_SEM_TAXA, "5"), { ok: true, gravarTaxaFixa: 5 });
+});

@@ -184,11 +184,15 @@ item de preço trocado + proration; downgrade de volta) + cadastro escolhendo Co
 
 ## Tratamento de erros / bordas
 
+- ViaCEP e Geoapify têm limite de 3 segundos por consulta externa. Falhas ficam fora do cache.
+  O formulário permite digitar o endereço quando o CEP não for localizado. No frete por raio,
+  se o servidor não conseguir calcular a distância, a entrega não é confirmada.
 - Geoapify fora do ar / sem resultado → frete indisponível com mensagem amigável; não derruba o
   checkout. Restaurante sem `coordEmpresa` ou sem faixas → modo raio se comporta como "configuração
   incompleta" (avisa o restaurante; pro cliente, cai em retirada/bloqueio conforme `foraDaArea`).
-- Downgrade Completo→Essencial com frete por raio ligado: o modo volta a "fixo" no efeito (o
-  `temFreteRaio` passa a `false`); a config de raio fica guardada, mas não é aplicada.
+- Downgrade Completo → Essencial com frete por raio ou bairro: o servidor usa a taxa fixa na
+  vitrine, na cotação e no pedido. Se ela for zero, o cardápio oferece apenas retirada. Ao
+  voltar ao Completo, o frete avançado volta a valer com a configuração que ficou salva.
 - Proration do Stripe: validar faturas no ambiente de teste antes de produção.
 
 ## Fora de escopo (futuro)

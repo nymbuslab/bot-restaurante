@@ -35,18 +35,7 @@ _(nada no momento)_
 - [ ] **(P2) Agente: validar impressão por Rede e sessão após atualização** — fluxo USB do instalador 0.3.0 validado em restaurante real. Ainda falta imprimir em uma térmica real por Rede (TCP 9100) e verificar se a sessão é preservada ao atualizar uma instalação existente.
 
 - [ ] **(P1) Restringir tipos reservados na criação avulsa de movimentos financeiros (nº 9)** — a rota aceita os tipos internos `estorno`, `implantacao` e `transferencia_*`. Revisar os tipos usados pelos chamadores antes de rejeitar os reservados e concluir o Bloco 1 com `/reversa-sync`.
-- [ ] **(P2) Decisões herdadas da extração do Reversa** — abordagem da nº 4 (downgrade e frete)
-  e MFA do super-admin (nº 11); gaps G-01 a G-07 em `_reversa_sdd/gaps.md`;
-  versionar ou não `.reversa/`, `_reversa_sdd/`, `_reversa_docs/` e `_reversa_refactor/` (o
-  `.gitignore` com as linhas do Reversa segue sem commit por isso); sobreposição entre
-  `docs/arquitetura/` e `_reversa_sdd/`.
-
-- [ ] **(P2) Travar o Fly em uma máquina no `fly.toml`** — o `docs/gotchas.md` já avisa para não
-  escalar para 2+ (correção nº 15, 2026-12-01), mas nada impede um `fly deploy`/`fly scale` de subir
-  duas. Avaliar `max_machines_running`/`auto_start_machines` no `fly.toml`. Parado porque mexe em
-  deploy de produção e precisa de decisão do dono.
-
-
+- [ ] **(P2) Publicar as correções G-01 a G-06 do Reversa** — código implementado e homologado em ambiente descartável. Após a publicação, conferir no painel os contatos do cardápio e o frete do Essencial. Ativar a obrigatoriedade de MFA somente depois de cadastrar e validar os autenticadores do master. Ativar o reaceite quando a nova versão legal estiver aprovada e publicada. Ver [DEPLOY.md](DEPLOY.md#ativar-mfa-do-super-admin-e-reaceite-dos-termos).
 
 - [ ] **(P1) Sprint 05: Compras e confirmação atômica** — rascunho, rateio, parcelas e
   confirmação que atualiza estoque, custo e financeiro num único commit. Depende da
@@ -1209,3 +1198,9 @@ _(nada no momento)_
 - [x] **Correções de 04/12 publicadas e venda conferida no PDV** — a release `v161` subiu no Fly.io em 04/12/2026 às 23h34 (Brasília), com as duas máquinas na mesma imagem e `/health` respondendo 200. A imagem contém as correções de caixa, mesas, PDV, financeiro e clientes. O dono confirmou que o Sabor D'Casa vendeu normalmente, sem problema, depois dos ajustes. — 2026-12-05
 
 - [x] **Backup diário inclui as contas do Supabase Auth (nº 10)** — o [ensaio](https://github.com/nymbuslab/bot-restaurante/actions/runs/47518176278) restaurou três contas fictícias com os UUIDs, identidades e senhas originais em dois Supabase locais no GitHub Actions. Confirmados ausência de sessões antigas, isolamento entre restaurantes e os bytes do objeto do Storage. O [primeiro backup de produção com Auth](https://github.com/nymbuslab/bot-restaurante/actions/runs/47518431861) foi criptografado e enviado ao Cloudflare R2. A produção foi usada apenas como origem da cópia. — 2026-12-05
+
+- [x] **Registros da extração do Reversa atualizados** — G-07 encerrado com base na migração versionada e na homologação do cadastro de clientes. Mantido o versionamento atual do Reversa, com `docs/arquitetura/` como documentação viva. — 2026-12-05
+
+- [x] **Correções do Reversa G-01 a G-06 implementadas e homologadas** — downgrade do frete validado na vitrine, cotação e finalização, inclusive taxa fixa de R$ 7, Entrega recusada com taxa zero e retorno do frete avançado. ViaCEP e Geoapify limitados a 3 s por consulta. Configurações permitem ocultar telefone e endereço da API pública. A recusa do WhatsApp gera aviso no painel e incidente agrupado por restaurante. Super-admin ganhou TOTP e trilha de alterações; reaceite dos Termos registra versão e data uma única vez. — 2026-12-05
+
+  **Relatório de testes.** Passaram 767 testes da suíte e 143 de integração. O Playwright conferiu em 1440 e 390 px o checkout com taxa fixa ou Entrega pausada, as preferências de contato, o aviso do WhatsApp, o desafio de MFA e o reaceite. A integração no Supabase descartável usou TOTP real de uma conta fictícia e conferiu o bloqueio de sessão com apenas senha, auditoria, isolamento, persistência e repetição do aceite. A recusa do WhatsApp foi simulada. As alterações aguardam publicação.

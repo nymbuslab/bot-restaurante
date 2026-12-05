@@ -20,6 +20,12 @@ const tamanhoBytes = (v) => Buffer.byteLength(JSON.stringify(v), "utf8");
 function validarConfig(body) {
   if (!ehObjetoSimples(body)) return "Configuração inválida.";
   if (tamanhoBytes(body) > LIMITE_CONFIG_BYTES) return "Configuração grande demais.";
+  const restaurante = body.restaurante;
+  for (const campo of ["ocultarTelefonePublico", "ocultarEnderecoPublico"]) {
+    if (restaurante?.[campo] !== undefined && typeof restaurante[campo] !== "boolean") {
+      return "Preferência de visibilidade do cardápio inválida.";
+    }
+  }
   return null;
 }
 

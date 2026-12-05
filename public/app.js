@@ -6,6 +6,7 @@
 // XSS). O access token (JWT, ~1h) fica SÓ aqui na memória, nunca persistido.
 let token = null;
 let painelSlug = "", painelNome = "", painelAtor = null;
+let onboardingPendente = false;
 
 const cabecalhos = {
   "Content-Type": "application/json",
@@ -38,6 +39,7 @@ async function iniciarSessao() {
     cabecalhos.Authorization = "Bearer " + token;
     painelSlug = d.slug || "";
     painelNome = d.nome || "";
+    onboardingPendente = d.onboardingConcluido === false;
     painelAtor = { tipo: "dono", permissoes: ["*"] };
     CHAVE_PEDIDO_VISTO = "pedidoVisto:" + painelSlug;
     pedidoVistoNumero = Number(localStorage.getItem(CHAVE_PEDIDO_VISTO) || 0);
@@ -82,10 +84,56 @@ async function api(metodo, url, corpo) {
       return;
     }
   }
+  if (r.status === 428) {
+    const estado = await r.clone().json().catch(() => ({}));
+    if (estado.codigo === "termos_pendentes") mostrarReaceiteTermos(estado.versaoAtual);
+  }
   return r;
 }
 
 const $ = (id) => document.getElementById(id);
+let versaoReaceiteTermos;
+
+function mostrarReaceiteTermos(versao) {
+  const dialogo = $("termosReaceite");
+  if (!dialogo || !versao || dialogo.open) return;
+  versaoReaceiteTermos = versao;
+  dialogo.showModal();
+}
+
+$("termosReaceite").addEventListener("cancel", (e) => e.preventDefault());
+$("termosReaceiteSair").addEventListener("click", sair);
+$("termosReaceiteCheck").addEventListener("change", (e) => { $("termosReaceiteEnviar").disabled = !e.target.checked; });
+$("formTermosReaceite").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const botao = $("termosReaceiteEnviar");
+  const confirma = $("termosReaceiteCheck");
+  const erro = $("termosReaceiteErro");
+  if (botao.disabled || !confirma.checked) return;
+  botao.disabled = true;
+  confirma.disabled = true;
+  erro.textContent = "";
+  try {
+    const r = await api("POST", "/api/conta/termos", { versao: versaoReaceiteTermos, aceito: true });
+    if (r?.ok) {
+      if (onboardingPendente) location.replace("cadastro.html");
+      else location.reload();
+      return;
+    }
+    const resposta = await r?.json().catch(() => ({}));
+    if (resposta?.versaoAtual) {
+      versaoReaceiteTermos = resposta.versaoAtual;
+      confirma.checked = false;
+    }
+    erro.textContent = resposta?.erro || "Não foi possível registrar o aceite. Tente novamente.";
+  } catch {
+    erro.textContent = "Não foi possível registrar o aceite. Tente novamente.";
+  } finally {
+    confirma.disabled = false;
+    botao.disabled = !confirma.checked;
+  }
+});
+
 let cardapioAtual = { categorias: [] };
 let configAtual = {};
 
@@ -177,6 +225,9 @@ function confirmar(titulo, mensagem, txtConfirmar = "Confirmar", txtCancelar = "
       const foco = [$("modal-cancelar"), $("modal-confirmar")];
       const opcaoWrap = $("modal-opcao-wrap");
       if (opcaoWrap && !opcaoWrap.hidden) foco.splice(1, 0, $("modal-opcao"));
+      const freteCampo = $("modal-frete-campo");
+      if (freteCampo && !freteCampo.hidden && !$("modal-frete-wrap").hidden) foco.splice(foco.length - 1, 0, $("modal-frete-taxa"));
+      if ($("modal-confirmar").disabled) foco.pop(); // botão desabilitado não recebe foco
       const i = foco.indexOf(document.activeElement);
       if (i === -1) return;
       e.preventDefault();
@@ -1818,13 +1869,25 @@ async function trocarPlanoAcao(novoPlano) {
   const msg = ehUpgrade
     ? `A diferença é cobrada proporcionalmente pelo Stripe. Você passa a ter: ${recursos}.`
     : `O ajuste é proporcional. Você deixa de ter: ${recursos}.`;
-  const ok = await confirmar(
+  // Rebaixar com frete por raio/bairro: avisa o que passa a ser cobrado e, se a
+  // taxa fixa estiver zerada, pede o valor antes de confirmar (feature 001; o
+  // servidor confere de novo e responde 409 sem ela).
+  const frete = ehUpgrade ? null : await freteParaRebaixar();
+  const pedeTaxa = !!(frete && frete.precisaTaxa);
+  if (frete) prepararAvisoFrete(frete);
+  const promessa = confirmar(
     `Mudar para o ${info.nome} (${precoPlano(info.valorMes)}/mês)?`,
     msg,
     ehUpgrade ? "Fazer upgrade" : "Mudar de plano"
   );
+  if (pedeTaxa) $("modal-frete-taxa").focus();
+  const ok = await promessa;
+  const taxaFixa = pedeTaxa ? Dinheiro.valor("modal-frete-taxa") : undefined;
+  limparAvisoFrete();
   if (!ok) return;
-  const r = await api("POST", "/api/assinatura/plano", { plano: novoPlano });
+  const corpo = { plano: novoPlano };
+  if (pedeTaxa) corpo.taxaFixa = taxaFixa;
+  const r = await api("POST", "/api/assinatura/plano", corpo);
   if (r && r.ok) {
     toast("Plano atualizado!");
     await carregarConta();      // atualiza planoAtual (gating da aba Entrega)
@@ -1834,6 +1897,54 @@ async function trocarPlanoAcao(novoPlano) {
     try { d = r ? await r.json() : {}; } catch (_) { /* sem corpo */ }
     toast(d.erro || "Não foi possível trocar de plano.", "erro");
   }
+}
+
+// Lê a config para saber se o rebaixamento pausa um frete por raio/bairro.
+// Mesma regra de taxa do servidor (frete.freteDeConfig): frete.taxaFixa, senão
+// atendimento.taxaEntrega. Devolve null quando não há frete avançado salvo.
+async function freteParaRebaixar() {
+  const r = await api("GET", "/api/config");
+  if (!r || !r.ok) return null;
+  const c = await r.json();
+  const f = c.frete || {};
+  if (f.modo !== "raio" && f.modo !== "bairro") return null;
+  const taxa = Number(f.taxaFixa != null ? f.taxaFixa : (c.atendimento && c.atendimento.taxaEntrega)) || 0;
+  return { modo: f.modo, taxa, precisaTaxa: !(taxa > 0) };
+}
+
+// Textos aprovados em _reversa_forward/001-downgrade-frete-avancado/textos.md.
+function prepararAvisoFrete(frete) {
+  const nomeModo = frete.modo === "raio" ? "por raio" : "por bairro";
+  $("modal-frete-texto").textContent = frete.precisaTaxa
+    ? "Seu frete " + nomeModo + " fica pausado. No Essencial, as entregas cobram uma taxa fixa. Quanto você quer cobrar?"
+    : "Seu frete " + nomeModo + " fica pausado, e as entregas passam a cobrar a taxa fixa de " + Dinheiro.comPrefixo(frete.taxa) + ". As faixas continuam salvas para quando você voltar.";
+  $("modal-frete-campo").hidden = !frete.precisaTaxa;
+  $("modal-frete-wrap").hidden = false;
+  if (frete.precisaTaxa) {
+    Dinheiro.mascarar("modal-frete-taxa");
+    $("modal-frete-taxa").value = "";
+    $("modal-frete-taxa").removeAttribute("aria-invalid");
+    $("modal-frete-erro").hidden = true;
+    $("modal-confirmar").disabled = true;
+  }
+}
+
+// O botão só libera com valor; campo apagado depois de digitar mostra o erro.
+if ($("modal-frete-taxa")) {
+  $("modal-frete-taxa").addEventListener("input", () => {
+    const tem = Dinheiro.valor("modal-frete-taxa") > 0;
+    $("modal-confirmar").disabled = !tem;
+    $("modal-frete-erro").hidden = tem;
+    if (tem) $("modal-frete-taxa").removeAttribute("aria-invalid");
+    else $("modal-frete-taxa").setAttribute("aria-invalid", "true");
+  });
+}
+
+// O modal é compartilhado: nenhuma outra confirmação pode herdar o aviso.
+function limparAvisoFrete() {
+  $("modal-frete-wrap").hidden = true;
+  $("modal-frete-campo").hidden = true;
+  $("modal-confirmar").disabled = false;
 }
 
 function diasRestantes(iso) {
@@ -2214,14 +2325,20 @@ const SVG_CONECTAR = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height=
 const SVG_RESET = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`;
 
 let _statusKey = null; // chave do último render (status|qr|numero) — evita reescrever o DOM à toa
+let avisoRecusaWhatsAppVisto = false;
 async function atualizarStatus() {
   try {
     const r = await api("GET", "/api/status");
     if (!r) return; // 401 → api() já redirecionou para o login
     const s = await r.json();
     const box = $("statusBox");
+    if (s.status === "conectado") avisoRecusaWhatsAppVisto = false;
+    if (s.motivo === "whatsapp_recusado" && !avisoRecusaWhatsAppVisto) {
+      avisoRecusaWhatsAppVisto = true;
+      toast("O WhatsApp recusou a conexão. Veja os detalhes em Configurações, na aba Conexão.", "erro");
+    }
     // Só reescreve o DOM quando algo muda — antes recriava o <img> do QR a cada 4s (flicker).
-    const chave = s.status + "|" + (s.qr || "") + "|" + (s.numero || "");
+    const chave = s.status + "|" + (s.qr || "") + "|" + (s.numero || "") + "|" + (s.motivo || "");
     if (chave === _statusKey) return;
     _statusKey = chave;
 
@@ -2265,10 +2382,13 @@ async function atualizarStatus() {
           <div class="conexao-icone-grande">
             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.84 12.25l1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71"/><path d="M5.17 11.75l-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71"/><line x1="8" y1="2" x2="8" y2="5"/><line x1="2" y1="8" x2="5" y2="8"/><line x1="16" y1="19" x2="16" y2="22"/><line x1="19" y1="16" x2="22" y2="16"/></svg>
           </div>
-          <button id="btnConectar">${SVG_CONECTAR} Conectar ao WhatsApp</button>
+          ${s.motivo === "whatsapp_recusado" ? '<p class="conexao-estado-txt" role="status"><strong>O WhatsApp recusou a conexão.</strong> Confira se o número pode ser usado no aplicativo oficial antes de tentar novamente.</p>' : ""}
+          <button id="btnConectar">${SVG_CONECTAR} ${s.motivo === "whatsapp_recusado" ? "Tentar conectar novamente" : "Conectar ao WhatsApp"}</button>
+          ${s.motivo === "whatsapp_recusado" ? '<button class="secundario" id="btnAjudaConexao" type="button">Abrir Central de Ajuda</button>' : ""}
           <button class="link-discreto" id="btnResetarDesligado">Problemas? Limpar sessão e gerar novo QR</button>
         </div>`;
       $("btnConectar").addEventListener("click", conectarBot);
+      $("btnAjudaConexao")?.addEventListener("click", abrirAjuda);
       $("btnResetarDesligado").addEventListener("click", resetarBot);
     }
   } catch (e) {
@@ -3441,6 +3561,8 @@ function preencherConfig() {
   if (!c.mensagens) c.mensagens = {};
   $("cfgNome").value = c.restaurante.nome || "";
   $("cfgTelefone").value = c.restaurante.telefone || "";
+  $("cfgMostrarTelefone").checked = c.restaurante.ocultarTelefonePublico !== true;
+  $("cfgMostrarEndereco").checked = c.restaurante.ocultarEnderecoPublico !== true;
   // Identidade visual (capa + logo do cardápio web)
   identCapaUrl = c.restaurante.capa || "";
   identLogoUrl = c.restaurante.logo || "";
@@ -3638,6 +3760,7 @@ if (window.EnderecoCep) {
 // Máscara monetária (centavos primeiro) nos campos de dinheiro estáticos.
 if (window.Dinheiro) {
   Dinheiro.mascarar("cfgTaxaEntrega");
+  Dinheiro.mascarar("cfgTaxaEntregaPausado");
   Dinheiro.mascarar("editor-preco");
   Dinheiro.mascarar("editor-preco-custo");
 }
@@ -3650,6 +3773,8 @@ $("btnDescartarConfig").addEventListener("click", async () => {
 $("btnSalvarConfig").addEventListener("click", async (e) => {
   configAtual.restaurante.nome = $("cfgNome").value;
   configAtual.restaurante.telefone = $("cfgTelefone").value;
+  configAtual.restaurante.ocultarTelefonePublico = !$("cfgMostrarTelefone").checked;
+  configAtual.restaurante.ocultarEnderecoPublico = !$("cfgMostrarEndereco").checked;
   // Identidade visual (capa + logo do cardápio web)
   configAtual.restaurante.capa = identCapaUrl || "";
   configAtual.restaurante.logo = identLogoUrl || "";
@@ -3673,16 +3798,20 @@ $("btnSalvarConfig").addEventListener("click", async (e) => {
   configAtual.atendimento.aberto = $("cfgAberto").checked;
   configAtual.atendimento.tempoEstimado = $("cfgTempo").value;
   configAtual.atendimento.taxaEntrega = Dinheiro.valor("cfgTaxaEntrega");
-  // Modo de frete. "raio"/"bairro" só são permitidos no Plano Completo (servidor também valida em Parte 3).
+  // Modo de frete. O modo marcado é GUARDADO mesmo fora do Completo (feature 001):
+  // quem decide o que é cobrado é o servidor, pelo plano de agora, e o raio/bairro
+  // volta a valer no Completo. Antes isto trocava para "fixo" em silêncio e a
+  // escolha do dono sumia. Fora do Completo as faixas ficam ocultas na tela, então
+  // não são relidas do DOM: preserva as que já estão na config.
   const modoSel = (document.querySelector('input[name="freteModo"]:checked') || {}).value || "fixo";
   if (!configAtual.frete) configAtual.frete = {};
-  const modoPermitido = (planoAtual === "completo") ? modoSel : "fixo";
-  configAtual.frete.modo = ["raio", "bairro"].includes(modoPermitido) ? modoPermitido : "fixo";
-  if (configAtual.frete.modo === "raio") {
+  configAtual.frete.modo = ["raio", "bairro"].includes(modoSel) ? modoSel : "fixo";
+  const completo = planoAtual === "completo";
+  if (completo && configAtual.frete.modo === "raio") {
     if (!configAtual.frete.raio) configAtual.frete.raio = {};
     configAtual.frete.raio.faixas = lerFaixasDoDOM();           // coordEmpresa/enderecoBase: o servidor preenche
     configAtual.frete.raio.foraDaArea = (($("freteForaArea") || {}).value === "bloqueia") ? "bloqueia" : "retirada";
-  } else if (configAtual.frete.modo === "bairro") {
+  } else if (completo && configAtual.frete.modo === "bairro") {
     if (!configAtual.frete.bairro) configAtual.frete.bairro = {};
     configAtual.frete.bairro.faixas = lerBairrosDoDOM();
     configAtual.frete.bairro.foraDaArea = (($("freteBairroForaArea") || {}).value === "bloqueia") ? "bloqueia" : "retirada";
@@ -3734,12 +3863,19 @@ document.querySelectorAll(".cfg-subnav button").forEach((btn) => {
     btn.setAttribute("aria-selected", "true");
     $("cfg-sub-" + btn.dataset.sub).classList.add("ativa");
     if (btn.dataset.sub === "conexao") atualizarStatus();
+    // Entregas desligadas (taxa fixa zero com frete avançado pausado): foco no
+    // campo que resolve, como no protótipo aprovado.
+    if (btn.dataset.sub === "entrega" && $("fretePausado") && !$("fretePausadoPainel").hidden && $("fretePausado").classList.contains("alerta")) {
+      $("cfgTaxaEntregaPausado").focus();
+    }
   });
 });
 
 // ---- Aba Entrega: modo de frete (fixo | raio) + gating do raio por plano ----
-// "Frete por raio" é feature do Plano Completo: pro Essencial aparece com cadeado
-// e um upsell (não persiste como raio — o save clampa pra fixo).
+// "Frete por raio" é feature do Plano Completo: pro Essencial aparece com cadeado.
+// Raio/bairro salvo fora do Completo fica PAUSADO (feature 001): no lugar do
+// upsell aparece a faixa que diz a taxa fixa que vale hoje e traz o campo dela,
+// para o dono ajustar sem trocar o modo (trocar apagaria a escolha guardada).
 function renderEntregaModo() {
   const completo = planoAtual === "completo";
   // Cadeado nos dois modos avançados (raio e bairro).
@@ -3767,7 +3903,43 @@ function renderEntregaModo() {
   if ($("freteRaioConfig")) $("freteRaioConfig").hidden = !completo;
   if ($("freteBairroUpsell")) $("freteBairroUpsell").hidden = completo;
   if ($("freteBairroConfig")) $("freteBairroConfig").hidden = !completo;
+  renderFretePausado(completo, modoVisual);
 }
+
+// Faixa do frete avançado pausado. Textos aprovados em
+// _reversa_forward/001-downgrade-frete-avancado/textos.md.
+function renderFretePausado(completo, modoVisual) {
+  const painel = $("fretePausadoPainel");
+  if (!painel) return;
+  const pausado = !completo && (modoVisual === "raio" || modoVisual === "bairro");
+  painel.hidden = !pausado;
+  if (!pausado) return;
+  // A faixa substitui o upsell do modo avançado (mesmo lugar, outra mensagem).
+  if ($("fretePainelRaio")) $("fretePainelRaio").hidden = true;
+  if ($("fretePainelBairro")) $("fretePainelBairro").hidden = true;
+  const taxa = Dinheiro.valor("cfgTaxaEntrega") || 0;
+  const nomeModo = modoVisual === "raio" ? "por raio" : "por bairro";
+  const semTaxa = !(taxa > 0);
+  $("fretePausado").classList.toggle("alerta", semTaxa);
+  $("fretePausado").setAttribute("role", semTaxa ? "alert" : "status");
+  $("fretePausadoTitulo").textContent = semTaxa ? "Suas entregas estão desligadas" : "Seu frete " + nomeModo + " está pausado";
+  $("fretePausadoTexto").textContent = semTaxa
+    ? "No Plano Essencial, a entrega cobra uma taxa fixa, e a sua está em branco. Preencha o valor para voltar a receber pedidos de entrega. A retirada continua funcionando."
+    : "No Plano Essencial, toda entrega cobra a taxa fixa de " + Dinheiro.comPrefixo(taxa) + ". Suas faixas continuam salvas e voltam a valer quando você assinar o Completo.";
+  // O campo da faixa espelha o campo da taxa fixa, que é o que o salvar lê.
+  if (document.activeElement !== $("cfgTaxaEntregaPausado")) Dinheiro.setValor("cfgTaxaEntregaPausado", taxa);
+}
+
+// Os dois campos de taxa fixa (painel do frete fixo e faixa do pausado) são um
+// valor só: digitar em um atualiza o outro e o texto da faixa.
+if ($("cfgTaxaEntregaPausado")) {
+  $("cfgTaxaEntregaPausado").addEventListener("input", () => {
+    Dinheiro.setValor("cfgTaxaEntrega", Dinheiro.valor("cfgTaxaEntregaPausado") || 0);
+    renderEntregaModo();
+  });
+}
+if ($("cfgTaxaEntrega")) $("cfgTaxaEntrega").addEventListener("input", renderEntregaModo);
+if ($("btnVerPlanosPausado")) $("btnVerPlanosPausado").addEventListener("click", () => abrirUpsell("freteRaio"));
 
 document.querySelectorAll('input[name="freteModo"]').forEach((r) => {
   r.addEventListener("change", renderEntregaModo);
@@ -8865,7 +9037,12 @@ try {
 } catch (_) {}
 
 // Boot: obtém a sessão pelo cookie (refresh) e só então carrega o painel.
-iniciarSessao().then((ok) => { if (ok) inicial(); });
+iniciarSessao().then(async (ok) => {
+  if (!ok) return;
+  const estado = await api("GET", "/api/conta/termos").then((r) => r?.ok ? r.json() : null).catch(() => null);
+  if (estado?.obrigatorio && estado.reaceiteNecessario) mostrarReaceiteTermos(estado.versaoAtual);
+  else inicial();
+});
 
 
 // ============================================================

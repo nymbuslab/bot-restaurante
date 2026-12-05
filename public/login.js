@@ -13,7 +13,7 @@ const erro = document.getElementById("erro");
       if (!r.ok) { document.body.style.visibility = ""; return; }
       // Onboarding incompleto → retoma o cadastro (igual ao login manual); senão, painel.
       return r.json().then(function (d) {
-        location.replace(d && d.onboardingConcluido === false ? "cadastro.html" : "admin.html");
+        location.replace(d && !d.reaceiteNecessario && d.onboardingConcluido === false ? "cadastro.html" : "admin.html");
       });
     })
     .catch(function () { document.body.style.visibility = ""; });
@@ -59,9 +59,9 @@ async function entrar() {
       body: JSON.stringify({ email, senha, lembrar }),
     });
     if (r.ok) {
-      const { onboardingConcluido } = await r.json();
+      const { onboardingConcluido, reaceiteNecessario } = await r.json();
       // Onboarding incompleto → retoma o cadastro de onde parou. Senão, painel.
-      location.href = onboardingConcluido === false ? "cadastro.html" : "admin.html";
+      location.href = !reaceiteNecessario && onboardingConcluido === false ? "cadastro.html" : "admin.html";
       return;
     }
 

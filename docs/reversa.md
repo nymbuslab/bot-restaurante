@@ -18,6 +18,15 @@ Use o fluxo adequado no chat:
 - `/impeccable` — design de front-end: criticar, auditar e polir interfaces (Impeccable, Apache 2.0)
 - `/reversa-agents-help` — consultar o catálogo completo de agentes
 
+## Versionamento e documentação
+
+Mantenha os arquivos já rastreados de `.reversa/`, `_reversa_docs/` e `_reversa_refactor/`.
+O `.gitignore` já está versionado e mantém `_reversa_sdd/` e `.reversa/config.user.toml` fora do Git.
+
+Use [`docs/arquitetura/`](arquitetura/) como referência viva para arquitetura, modelo de dados e
+design system. Consulte `_reversa_sdd/` como registro da extração. Quando as duas fontes
+descreverem a mesma área, atualize o documento vivo conforme o código da `main`.
+
 ## Comportamento ao ativar
 
 Quando o usuário digitar `/reversa` ou a palavra `reversa` sozinha em uma mensagem:

@@ -12,6 +12,7 @@
 const db = require("./db");
 
 const GEOAPIFY_KEY = process.env.GEOAPIFY_API_KEY || "";
+const TIMEOUT_GEOAPIFY_MS = 3000;
 
 // Distância em km entre duas coordenadas (Haversine). Pura.
 function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
@@ -129,6 +130,40 @@ function freteDeConfig(config) {
   };
 }
 
+// Frete que VALE numa cobrança. Pura. O modo salvo na config só vale se o
+// restaurante tem acesso ao frete avançado AGORA (`temAcessoAvancado` =
+// empresas.temFreteRaio(emp), decidido por quem chama). Sem acesso, raio e bairro
+// ficam pausados: vale a taxa fixa, e a config salva não é tocada (volta a valer
+// no Completo). Modo avançado salvo com taxa fixa zero deixa a Entrega
+// indisponível (motivo `sem_taxa`) em vez de virar entrega grátis sem ninguém ter
+// decidido. Taxa zero escolhida no modo fixo continua grátis.
+// Feature _reversa_forward/001-downgrade-frete-avancado (correção nº 4).
+function freteEfetivo(config, temAcessoAvancado) {
+  const f = freteDeConfig(config);
+  if (temAcessoAvancado || f.modo === "fixo") return f;
+  const semTaxa = !(f.taxaFixa > 0);
+  return Object.assign({}, f, {
+    modo: "fixo",
+    modoSalvo: f.modo,
+    pausado: true,
+    entregaIndisponivel: semTaxa,
+    motivo: semTaxa ? "sem_taxa" : undefined,
+  });
+}
+
+// Decide, ANTES de trocar para o Essencial pelo painel, se falta a taxa fixa. Pura.
+// Quem usa raio/bairro com taxa fixa zero precisa informá-la (`taxaInformada`),
+// senão o rebaixamento deixaria a Entrega indisponível sem o dono ter visto
+// (RN-F06 da feature 001). Devolve { ok:true } (segue), { ok:true, gravarTaxaFixa }
+// (grava antes de trocar) ou { ok:false, precisaTaxaFixa:true, modo }.
+function taxaNoRebaixamento(config, taxaInformada) {
+  const f = freteDeConfig(config);
+  if (f.modo === "fixo" || f.taxaFixa > 0) return { ok: true };
+  const taxa = Number(String(taxaInformada == null ? "" : taxaInformada).replace(",", "."));
+  if (!Number.isFinite(taxa) || taxa <= 0) return { ok: false, precisaTaxaFixa: true, modo: f.modo };
+  return { ok: true, gravarTaxaFixa: Math.round(taxa * 100) / 100 };
+}
+
 // Resolve frete por raio a partir de coords já obtidas + faixas. Pura.
 // Retorna { entrega_disponivel, distancia_km, valor_frete }.
 function calcularFreteRaio(coordEmpresa, coordCliente, faixas) {
@@ -162,7 +197,7 @@ async function geocodificar(enderecoCompleto) {
     url.searchParams.set("format", "json");
     url.searchParams.set("limit", "1");
     url.searchParams.set("apiKey", GEOAPIFY_KEY);
-    const r = await fetch(url.toString());
+    const r = await fetch(url.toString(), { signal: AbortSignal.timeout(TIMEOUT_GEOAPIFY_MS) });
     if (!r.ok) return null;
     const d = await r.json();
     const res = d && d.results && d.results[0];
@@ -187,6 +222,6 @@ async function geocodificar(enderecoCompleto) {
 
 module.exports = {
   calcularDistanciaKm, encontrarFaixa, montarEnderecoCompleto, normalizar,
-  freteDeConfig, calcularFreteRaio, geocodificar,
+  freteDeConfig, freteEfetivo, taxaNoRebaixamento, calcularFreteRaio, geocodificar,
   normalizarNome, encontrarBairro, resolverFreteBairro, resolverFreteBairroEntre,
 };

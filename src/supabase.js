@@ -19,4 +19,8 @@ const opcoes = { auth: { autoRefreshToken: false, persistSession: false } };
 const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, opcoes);
 const supabaseAnon  = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, opcoes);
 
-module.exports = { supabaseAdmin, supabaseAnon };
+function criarClienteAuthIsolado() {
+  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, opcoes);
+}
+
+module.exports = { supabaseAdmin, supabaseAnon, criarClienteAuthIsolado };
