@@ -20,11 +20,7 @@ _(nada no momento)_
 
 ### Em aberto
 
-- [ ] **(P1) Validar salvar, editar e excluir cliente com o servidor reiniciado** — já visto em navegador real em 2026-12-04 (Playwright, 7 larguras de 320 a 1440px): login, lista, modal, CEP real pelo `/api/cep`, validação de campos e aviso de descarte. Falta ver rodando: criar, editar, salvar e excluir com ID UUID, duplicidade 409 na tela, persistência depois de recarregar e permissões. Parado porque o `npm start` local guarda HTML e código do servidor em memória e não foi reiniciado depois das correções.
 - [ ] **(P1) Abrir a próxima etapa de Clientes/Contas a Receber** — confirmar no `docs/sprintx/features/clientes-contas-receber/PLANO.md` qual das etapas 2 a 6 vem primeiro e registrar escopo e aprovação antes de implementar. A etapa 1 (cadastro) já foi entregue; o plano ainda tem Contas a Receber e A Prazo.
-- [ ] **(P2) Auditar as outras telas com tabela de colunas fixas no tablet com menu aberto** — Pedidos, Caixa, Mesas, Relatórios e Configurações. O padrão antigo só troca tabela por cartões abaixo de 640px de TELA; em 768px com o menu lateral aberto a tabela pode esmagar colunas, como aconteceu em Produtos → Itens (corrigido com container query em 2026-12-04). Ninguém olhou as demais ainda.
-- [ ] **(P2) Painel lateral de Mesas causa rolagem horizontal em 768px às vezes** — o `#mesasPainel` (gaveta escondida fora da tela) aumentou a largura da página para 952px durante o teste de Clientes. Fora do escopo daquela tarefa; causa não investigada.
-- [ ] **(P2) Validação visual sem tocar em dado real** — o servidor local usa o `.env` de produção, e um clique de teste já gravou dados (14 categorias "Nova categoria", removidas em 2026-12-04). Decidir entre subir o painel com o `.env.test` (banco descartável) para testes no navegador ou limitar os testes a fluxos que não gravam. Precisa de decisão do dono.
 
 - [ ] **(P2) Agente: conferir papel e tampa também na impressora de Rede (TCP 9100)** — a 0.3.0 confere o
   status só na Serial (decisão do dono em 2026-12-03, por falta de impressora de rede para testar). Na rede, o
@@ -36,25 +32,13 @@ _(nada no momento)_
   app só carrega arquivos locais, mas uma meta CSP restrita (`default-src 'self'`) fecha a porta para qualquer
   conteúdo injetado. Conferir se os ícones inline e o `style` dos avisos continuam funcionando.
 
-- [ ] **(P2) Agente: conferir o que a 0.2.8 não exercitou** — no teste de 2026-12-03 só a Serial (COM)
-  com Daruma DR700 foi vista imprimindo. Não vistos: impressão por Rede (TCP 9100) e se quem atualiza
-  do 0.2.7 para o 0.2.8 continua logado (o refresh token fica cifrado pelo `safeStorage`; se falhar, o
-  app só pede login de novo). Conferir no próximo restaurante que atualizar.
+- [ ] **(P2) Agente: validar impressão por Rede e sessão após atualização** — fluxo USB do instalador 0.3.0 validado em restaurante real. Ainda falta imprimir em uma térmica real por Rede (TCP 9100) e verificar se a sessão é preservada ao atualizar uma instalação existente.
 
-- [ ] **(P1) Correções restantes do Bloco 1: nº 7, 9 e 10** — lista em
-  `.reversa/context/correcoes-pendentes.md`. nº 7: PDV Balcão com total 0 aceita pagamento. nº 9:
-  estorno duplicado no financeiro (a função `estornar` não tem transação; o resto do arquivo já usa
-  `db.comTransacao`). nº 10:
-  backup sem as contas do Auth (abordagem a decidir). Cada uma com plano e aprovação; rodar
-  `/reversa-sync` ao fim do bloco. Já feitas: nº 13, 5, 8, 6 (ver ✅ Concluído).
-- [ ] **(P1) Deploy no Fly das correções do PR #19** — o merge já foi feito (2026-12-01), mas neste
-  projeto o deploy é manual (`flyctl deploy`; o GitHub Actions só roda testes e backup). Até o deploy,
-  a produção segue sem: a trava de pagamento parcial de mesa, a trava do caixa no estorno/cancelamento,
-  o caixa exigido em todo tipo de venda do PDV, a retenção de estoque de 60 meses, a resposta das rotas
-  de estoque quando o banco falha e as dependências corrigidas (inclusive a crítica do `proxy-addr`).
-  Nenhuma migração de banco é necessária. Depois do deploy, conferir o `/health` e uma venda no PDV.
-- [ ] **(P2) Decisões herdadas da extração do Reversa** — abordagem da nº 4 (downgrade e frete),
-  nº 10 (backup do Auth) e MFA do super-admin (nº 11); gaps G-01 a G-07 em `_reversa_sdd/gaps.md`;
+- [ ] **(P1) Incluir as contas do Auth no backup e ensaiar a restauração (nº 10)** — o backup atual só inclui os dados do schema `public` e o Storage. Proposta registrada em `.reversa/context/correcoes-pendentes.md`: manter UUIDs e hashes, restaurar identidades no Auth provisionado pelo Supabase e confirmar logins e permissões com dados fictícios em projeto descartável. Aguardando aprovação da implementação.
+- [ ] **(P1) Restringir tipos reservados na criação avulsa de movimentos financeiros (nº 9)** — a rota aceita os tipos internos `estorno`, `implantacao` e `transferencia_*`. Revisar os tipos usados pelos chamadores antes de rejeitar os reservados e concluir o Bloco 1 com `/reversa-sync`.
+- [ ] **(P1) Conferir uma venda no PDV após a release v160** — o deploy do PR #19 e o `/health` foram confirmados. Falta acompanhar uma venda real autorizada para conferir o registro no caixa.
+- [ ] **(P2) Decisões herdadas da extração do Reversa** — abordagem da nº 4 (downgrade e frete)
+  e MFA do super-admin (nº 11); gaps G-01 a G-07 em `_reversa_sdd/gaps.md`;
   versionar ou não `.reversa/`, `_reversa_sdd/`, `_reversa_docs/` e `_reversa_refactor/` (o
   `.gitignore` com as linhas do Reversa segue sem commit por isso); sobreposição entre
   `docs/arquitetura/` e `_reversa_sdd/`.
@@ -64,20 +48,7 @@ _(nada no momento)_
   duas. Avaliar `max_machines_running`/`auto_start_machines` no `fly.toml`. Parado porque mexe em
   deploy de produção e precisa de decisão do dono.
 
-- [ ] **(P2) Servidor do PDV ainda aceita venda do tipo Retirada** — a Retirada saiu da tela do PDV
-  no commit `0ea57e5` (ela nasce só pelo cardápio web), mas `POST /api/pdv/vender` ainda aceita
-  `tipoEntrega: "Retirada"` vindo de requisição direta. Desde a correção nº 6 (2026-12-01) ela também
-  exige caixa aberto, então não fura o caixa; é só um caminho que a tela não usa. Decidir se o servidor
-  deve recusar (400) ou tratar como Balcão. Atenção: vários testes de integração vendem Retirada pelo
-  PDV (`pdv`, `caixa`, `caixa-comprovantes`, `lancamento-status`) e precisariam migrar para Entrega
-  ou Comanda.
 
-- [ ] **(P2) Fechamento final da mesa não confere pagamento a mais** — `POST /api/mesas/:id/pagar`
-  só recusa pagamento *insuficiente*, e essa conta é feita na rota, fora da trava. Um pagamento em
-  cartão/PIX acima do restante entra inteiro no caixa (no dinheiro o troco já é normalizado). Levantado
-  na correção nº 8 (2026-11-30) e deixado de fora por ser regra de negócio à parte. Decidir se o
-  excedente deve ser recusado e, se sim, mover a validação para dentro de `finalizarFechamento`, como
-  foi feito no `receberParcial`.
 
 - [ ] **(P1) Sprint 05: Compras e confirmação atômica** — rascunho, rateio, parcelas e
   confirmação que atualiza estoque, custo e financeiro num único commit. Depende da
@@ -1152,14 +1123,15 @@ _(nada no momento)_
   `npm audit fix` sem `--force` tirou 7 dos 17 alertas (só ferramenta de build: cross-spawn, js-yaml,
   xmldom, brace-expansion, glob/minimatch; `serialport` intocado); testes do agente 18/18 e build do
   instalador gerado numa pasta temporária. Nenhuma versão nova do agente publicada. Os 10 restantes
-  viraram item P1. Vale em produção com o próximo deploy. — 2026-12-01
+  viraram item P1. As correções do servidor entraram em produção na release v160 (2026-12-04). — 2026-12-01
 
 - [x] **Merge do PR #19 (`refactor/helper-transacao` → `main`)** — commit de merge `4337d06`, em
   2026-12-01, com os testes do GitHub e o GitGuardian verdes e sem conflito. Leva para a `main` a
   refatoração das transações (`db.comTransacao`, `lancamento.js`, `porteiro-plano.js`), as correções
   nº 13, 5, 8 e 6, a resposta das rotas de estoque, as dependências corrigidas e os ajustes de docs.
   O portão da mergex (E2) barrou a entrega por falta de registro (sem `tasks.md` nem raio da legadox),
-  não por teste; o PR foi aberto e mergeado à mão, a pedido do dono. Falta o deploy (item P1). — 2026-12-01
+  não por teste; o PR foi aberto e mergeado à mão, a pedido do dono. Publicado na release v160
+  (2026-12-04). — 2026-12-01
 - [x] **Agente de impressão 0.2.8: Electron 31 → 45 e electron-builder 24 → 26** — o Dependabot
   contava 63 alertas (29 altos) no `agente-impressora/package-lock.json`, um por aviso; o `npm audit`
   mostrava os mesmos como 10 pacotes. O Electron vai dentro do `.exe` que roda no restaurante, apesar
@@ -1206,6 +1178,32 @@ _(nada no momento)_
   (o dono não relatou problema).
   **Teste com usuários (C):** não se aplica nesta feature.
 
-- [x] **Clientes + Contas a Receber + A Prazo (fiado), entrega 1: Cadastro de Clientes** — tela Cadastros → Clientes entregue no painel (PF/PJ, CPF/CNPJ validado, telefone, endereço por CEP, limite/regra de vencimento e campos de “Venda A Prazo” gravados com a seção oculta na UI até a etapa 3), usando a tabela `clientes` compartilhada com bot/checkout. Correções aplicadas: CRUD e checagem de duplicidade passaram a tratar `clientes.id` como UUID (sem `Number(id)`/`::bigint`), e o login passou a exibir a mensagem real do servidor em limite de tentativas (429) em vez de “E-mail ou senha incorretos.” — 2026-12-04 (`npm run -s check` OK; `node --test test/clientes.test.js test/validacao.test.js` 20 pass; `npm test` 745 pass; validação visual/E2E real em navegador/tenant pendente)
+- [x] **Clientes + Contas a Receber + A Prazo (fiado), entrega 1: Cadastro de Clientes** — tela Cadastros → Clientes entregue no painel (PF/PJ, CPF/CNPJ validado, telefone, endereço por CEP, limite/regra de vencimento e campos de “Venda A Prazo” gravados com a seção oculta na UI até a etapa 3), usando a tabela `clientes` compartilhada com bot/checkout. Correções aplicadas: CRUD e checagem de duplicidade passaram a tratar `clientes.id` como UUID (sem `Number(id)`/`::bigint`), e o login passou a exibir a mensagem real do servidor em limite de tentativas (429) em vez de “E-mail ou senha incorretos.” — 2026-12-04 (`npm run -s check` OK; `node --test test/clientes.test.js test/validacao.test.js` 20 pass; `npm test` 745 pass; validação no Sabor D’Casa registrada no fim desta seção)
 
-- [x] **Clientes e Produtos sem quebra de layout no celular e no tablet + revisão de acessibilidade do cadastro de clientes** — **Clientes:** lápis de editar visível, filtros sem empurrar a página, lista vira linhas empilhadas quando a tabela fica estreita (container query), modal largo em 2 colunas sem buracos, X discreto, editar abre o cliente certo (ID UUID no front). **Produtos:** a tabela de Itens vira cartões pela largura da própria tabela (em 768px com o menu lateral a coluna Produto zerava e a lixeira saía da tela); abas do editor de item, topo e busca de Itens e filtros de Complementos sem empurrar a página em 320px. **Acessibilidade (Web Interface Guidelines):** CEP do cadastro passa pelo `EnderecoCep`/`/api/cep` (a busca direta no ViaCEP era bloqueada pela CSP e falhava sempre), foco no primeiro campo com erro, aviso antes de descartar o que foi digitado, foco devolvido ao fechar, `aria-invalid`/`aria-describedby`/`aria-live`, `aria-pressed` nos filtros, foco visível nos chips de tipo e `autocomplete="off"`. **Incidente:** a validação automática criou por engano 14 categorias "Nova categoria" vazias no tenant de teste (o servidor local aponta para produção); removidas na mesma sessão pela tela de Categorias e conferidas após recarregar. — 2026-12-04 (`npm run check` OK; `npm run test:ci` 745 pass; Playwright em 320/375/414/768/1024/1280/1440: nenhuma tela de Clientes/Produtos rola na horizontal; salvar/editar/excluir com UUID não vistos rodando porque o servidor local não foi reiniciado)
+- [x] **Clientes e Produtos sem quebra de layout no celular e no tablet + revisão de acessibilidade do cadastro de clientes** — **Clientes:** lápis de editar visível, filtros sem empurrar a página, lista vira linhas empilhadas quando a tabela fica estreita (container query), modal largo em 2 colunas sem buracos, X discreto, editar abre o cliente certo (ID UUID no front). **Produtos:** a tabela de Itens vira cartões pela largura da própria tabela (em 768px com o menu lateral a coluna Produto zerava e a lixeira saía da tela); abas do editor de item, topo e busca de Itens e filtros de Complementos sem empurrar a página em 320px. **Acessibilidade (Web Interface Guidelines):** CEP do cadastro passa pelo `EnderecoCep`/`/api/cep` (a busca direta no ViaCEP era bloqueada pela CSP e falhava sempre), foco no primeiro campo com erro, aviso antes de descartar o que foi digitado, foco devolvido ao fechar, `aria-invalid`/`aria-describedby`/`aria-live`, `aria-pressed` nos filtros, foco visível nos chips de tipo e `autocomplete="off"`. **Incidente:** a validação automática criou por engano 14 categorias "Nova categoria" vazias no tenant de teste (o servidor local aponta para produção); removidas na mesma sessão pela tela de Categorias e conferidas após recarregar. — 2026-12-04 (`npm run check` OK; `npm run test:ci` 745 pass; Playwright em 320/375/414/768/1024/1280/1440: nenhuma tela de Clientes/Produtos rola na horizontal; salvar/editar/excluir com UUID ficaram fora da rodada local de Playwright)
+
+- [x] **Cadastro de clientes validado no Sabor D’Casa** — o dono confirmou a validação no tenant `sabor-d-casa`. A rodada anterior de Playwright cobriu login, lista, modal, CEP, validação de campos e aviso de descarte em sete larguras de 320 a 1440 px. A cobertura dos demais cenários segue em Próximos Passos. — 2026-12-04
+
+- [x] **Correções do PR #19 publicadas no Fly.io** — merge `4337d06` na `main` em 2026-12-01 e release `v160` concluída em 2026-12-04 às 00h57 (Brasília). As duas máquinas usavam a mesma imagem, sete arquivos da imagem conferida correspondiam à `main` e `/health` respondeu HTTP 200. A conferência de uma venda no PDV segue em Próximos Passos. — 2026-12-04
+
+- [x] **PDV Balcão recusa pagamento em cortesia e Financeiro grava um só estorno por movimento** — correção nº 7 e parte de estorno da nº 9. A venda de R$ 0 com pagamento foi recusada sem gravar pedido, recebimento ou baixa. A cortesia sem pagamento gravou o pedido e baixou o estoque. Dois estornos simultâneos de R$ 20 retornaram 201 e 409, com um estorno no extrato e saldo final de R$ 100. Pedido de estorno por outro restaurante retornou 404. Validação local: `npm run check` (188 arquivos), `npm run test:ci` (745/745), `npm run test:integracao` (125/125, banco descartável). Correções aguardam publicação. — 2026-12-04
+
+- [x] **Pedidos e Relatórios cabem em telas estreitas** — Pedidos mostra os cartões existentes até 730 px de área útil. Os filtros de Relatórios quebram em mais de uma linha. Chromium com marcação local e dados fictícios em 320, 390, 640, 768, 1024 e 1440 px. Checagem de sintaxe e 745 testes passaram. Aguardando publicação. — 2026-12-04
+
+- [x] **Instalador Windows do agente 0.3.0 validado por USB em restaurante real** — instalação e funcionamento confirmados pelo dono. A impressão por Rede segue em Próximos Passos. — 2026-12-04
+
+- [x] **Homologação do cadastro de clientes concluída em ambiente descartável** — aplicada a migração existente `20261128120000_clientes_cadastro_painel.sql` apenas no banco de testes. Pela API, criação retornou UUID, edição manteve o ID e persistiu após reiniciar o Express, exclusão removeu o cadastro e telefone ou documento duplicados retornaram 409. Sem sessão, a lista retornou 401. A segunda empresa não viu o cadastro na lista e recebeu 404 ao tentar consultar, editar ou excluir. No Chromium (1440 e 390 px), confirmados cadastro, mensagem de telefone duplicado no campo, edição após carregar os dados, persistência ao recarregar e exclusão com confirmação. Empresas fictícias removidas ao final. Checagem de sintaxe e 745 testes passaram. — 2026-12-04
+
+- [x] **Modal de clientes protege a edição durante o carregamento** — exibe o estado de carregamento e só libera o formulário quando o cadastro chega. Se a consulta falhar, orienta a fechar e tentar de novo. Resposta de um modal anterior não sobrescreve os dados de outro cliente. Validado no Chromium em 1440 e 390 px com consulta atrasada, fechamento e reabertura, falha de rede e novo cadastro. Checagem de sintaxe e 745 testes passaram. Aguardando publicação. — 2026-12-04
+
+- [x] **Caixa e Configurações conferidos em tablet com dados fictícios** — Chromium com toque emulado em 768 × 1024 px e menu lateral de 200 px. Um deslize moveu o extrato 230 px e expôs toda a ação Estornar. O primeiro toque após deslizar não acionou o botão na emulação. O segundo abriu a confirmação, dispensada sem estornar. Nas oito subabas de Configurações, incluindo horários e frete por bairro preenchidos, nenhum controle medido ficou fora da janela. A página manteve 768 px em ambas as áreas. Teste local com banco descartável. — 2026-12-04
+
+- [x] **Fechamento final da mesa exige saldo exato** — o servidor recalcula o saldo dentro da transação com caixa e mesa travados, recusa diferença de um centavo e usa os valores conferidos no comprovante. Integração no banco descartável confirmou recusa em PIX e cartão sem novo movimento, R$ 30 líquidos com R$ 40 entregues e R$ 10 de troco, fechamento sem cobrança extra após quitação parcial e apenas um recebimento quando parcial e fechamento concorrem. Checagem de sintaxe, 745 testes da suíte e 12 testes de integração de Mesas passaram. Aguardando publicação. — 2026-12-04
+
+- [x] **Painel fecha mesa já quitada por parciais** — o modal mostra saldo zero e permite fechar sem informar outra forma de pagamento. No Chromium (1440 e 390 px), duas mesas pagas com dois parciais de R$ 5 ficaram livres sem novo movimento no caixa. Com saldo de R$ 10, o formulário continuou visível e a confirmação bloqueada até informar pagamento. Checagem de sintaxe e 745 testes passaram. Aguardando publicação. — 2026-12-04
+
+- [x] **API do PDV recusa venda de Retirada** — `POST /api/pdv/vender` retorna 400 mesmo com caixa aberto, sem gravar pedido, baixar estoque ou movimentar o caixa. Balcão, Entrega e Comanda passaram pela integração, assim como Retirada pelo cardápio web. Checagem de sintaxe, 745 testes da suíte e 71 testes de integração selecionados passaram no ambiente descartável. Aguardando publicação. — 2026-12-04
+
+- [x] **Investigação da rolagem horizontal em Mesas encerrada sem reprodução** — o relato anterior registrou largura de 952 px em uma janela de 768 px. No painel autenticado, com empresa fictícia no banco descartável, o Chromium manteve a largura do documento igual à da janela e scrollX em zero a cada quadro registrado em 768 e 390 px, inclusive ao redimensionar. Testados quatro ciclos com mesa ocupada, ida e volta do PDV por Lançar, fechamento por botão e Esc, clique fora no tablet, troca para Clientes e abertura de mesa livre. A causa do relato anterior não foi confirmada. Nenhuma mudança no painel foi necessária para os cenários testados. Checagem de sintaxe e 745 testes passaram. — 2026-12-04
+
+- [x] **Painel de homologação separado da produção** — `npm run dev` escuta apenas em 127.0.0.1:3001 com o Supabase do `.env.test`. Exige a marca de teste, valida banco e Auth contra o projeto de produção e inicia em diretório sem fallback de configuração. Stripe, envio de e-mail, jobs e conexão com o WhatsApp ficam desativados. O teste em Chromium criou uma categoria fictícia, conferiu seu ID no banco descartável após recarregar e removeu a categoria pelo painel. Checagem de sintaxe, 749 testes da suíte e três testes do auxiliar de integração passaram. — 2026-12-04

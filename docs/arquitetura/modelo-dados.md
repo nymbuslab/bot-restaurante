@@ -120,8 +120,9 @@ troco_para (numeric; só no cardápio web e só em dinheiro: quanto o cliente va
 origem (text 'web' | 'pdv' | 'mesa'; de onde o pedido entrou — escopa o alerta de
   "novo pedido" e a impressão do agente ao 'web', e dá o "Canal" na lista de Pedidos)
 ```
-`tipo_entrega` = `Entrega` | `Retirada` | `Balcão` | **`Comanda`**. No **PDV** (`origem='pdv'`):
-**Balcão** nasce `recebido_em` (paga na hora, cai no caixa); **Entrega/Retirada/Comanda** nascem
+`tipo_entrega` = `Entrega` | `Retirada` | `Balcão` | **`Comanda`**. Novos pedidos de
+**Retirada** entram pelo cardápio web. No **PDV** (`origem='pdv'`), **Balcão** nasce com
+`recebido_em` (paga na hora, cai no caixa), e **Entrega/Comanda** nascem
 **a receber** (`recebido_em` nulo — recebimento feito depois em Pedidos). **Comanda** é o pedido "em
 aberto": o PDV abre sem cobrança nem cupom (D-14), e itens são acrescentados depois por
 `acrescentarItens` (`src/pedidos.js`, rota `POST /api/pedidos/:id/itens` — via de cozinha só da
@@ -342,6 +343,10 @@ mesmo com o destino já ocupado (mesa aberta há pouco que ainda não pediu nada
 "livre"), e acontece só no MOVE: no MERGE os pedidos movidos são apagados e os itens entram
 na comanda do destino, que já nasceu dentro da sessão dele.
 
+No fechamento final, o caixa e a mesa são travados antes de recalcular o saldo da sessão.
+A soma líquida dos pagamentos deve ser igual ao saldo em centavos. Em dinheiro, o valor
+entregue e o troco ficam separados do valor registrado no caixa.
+
 **Corridas.** `lancarItens` trava a mesa (`FOR UPDATE`) e reconfere o status dentro da
 transação: entre a checagem da rota e o INSERT cabe um `finalizarFechamento` inteiro, e a
 rodada nasceria presa a uma mesa já livre — invisível no painel, fora de qualquer conta e
@@ -355,7 +360,8 @@ nunca recebida.
   `caixa.venderLocal` (transação: **baixa de estoque ATÔMICA** `store.baixarEstoqueTx` — trava o
   tenant com `FOR UPDATE`, revalida e decrementa; falta de estoque desfaz a venda — + insere `pedidos`
   já `recebido_em` + **1 `caixa_movimentos` por forma** de pagamento, tudo num só commit). Exige
-  **caixa aberto e não vencido** (senão erro). Devolve o pedido (p/ impressão).
+  **caixa aberto e não vencido** (senão erro). Cortesia com total zero aceita lista de pagamentos
+  vazia e registra o pedido sem recebimento no caixa. Devolve o pedido para impressão.
 - Helpers PUROS em `src/pdv.js` (testados em `test/pdv.test.js`); tela em `public/app.js`
   (`carregarPdv`/`renderPdv*`), aba **PDV** no painel. Gate `temPdv` (front + back).
 
@@ -396,7 +402,8 @@ criado_em
 
 - **Recebimento por pedido:** marcar *Receber* cria um movimento `recebimento` (com `pedido_id`) e
   seta `pedidos.recebido_em = now()`; **estornar** insere um movimento `estorno` (que deduz, deixando
-  rastro) e zera `recebido_em` — restrito a recebimento de pedido a-receber (web/PDV-Entrega/Retirada),
+  rastro) e zera `recebido_em` — restrito a recebimentos de pedidos que nasceram a receber pelo
+  cardápio web ou pelo PDV, incluindo retiradas antigas do PDV,
   **não** em Mesa/Balcão. Pedido "a receber" = `recebido_em IS NULL`.
 - **Comprovantes avulsos:** `config.impressao.caixa` guarda os toggles `suprimento`, `sangria` e
   `cancelamento`. Quando ligados, o servidor enfileira um `caixa-comprovante` em `impressao_fila`

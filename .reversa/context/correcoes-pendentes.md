@@ -39,9 +39,8 @@
    - **Decidido em 2026-11-29:** vale para os quatro tipos no servidor.
    - Aplicado: `caixa.conferirCaixaParaVender`/`travarCaixaParaVender` usados pelos quatro tipos (os três via `gravarComBaixa(..., { antes })`). Testes em `test/caixa-trava.test.js`, `test/lancamento.test.js` e `test/integracao/pdv.test.js`.
 
-7. **PDV Balcão com total 0 aceita pagamentos** (módulo pdv)
-   - `validarPagamentos` (`src/pdv.js:122`) retorna antes de olhar a lista quando o total é 0; pagamentos enviados mesmo assim viram recebimentos no caixa.
-   - Correção natural: com total 0, descartar ou recusar pagamentos com valor.
+7. ✅ **Corrigido no código em 2026-12-04.** **PDV Balcão com total zero** (módulo pdv)
+   - `validarPagamentos` aceita a cortesia com lista vazia e recusa pagamento informado. A integração confirmou que a recusa preserva pedido, estoque e caixa.
 
 8. ✅ **Feito em 2026-11-30.** **Mesa: dois pagamentos parciais ao mesmo tempo podem passar do total** (módulo mesas-e-comandas)
    - `POST /api/mesas/:id/receber-parcial` calcula "falta" sem trava e `receberParcial` (`src/mesas-db.js:228-255`) não trava a mesa nem o caixa. Dois aparelhos pagando juntos entram os dois.
@@ -49,13 +48,14 @@
    - Aplicado: `receberParcial` em `db.comTransacao`, trava caixa → mesa e recalcula a falta lá dentro; `finalizarFechamento` também trava o caixa. Testes em `test/mesas-db.test.js` e `test/integracao/mesas.test.js`.
 
 9. **Financeiro: estorno duplicado e tipo de movimento livre** (módulo fornecedores-e-financeiro)
-   - `estornar` (`src/financeiro-db.js:268-282`) confere "já estornado" fora da transação e não há índice único em `estorno_de`; dois cliques simultâneos geram dois estornos.
+   - ✅ Estorno concorrente corrigido no código em 2026-12-04. `estornar` trava o movimento original e checa a duplicidade na transação que grava o estorno e atualiza o saldo. Integração confirmou 201/409, saldo correto e isolamento entre empresas.
    - `POST /api/financeiro/contas/:id/movimentos` aceita do cliente os tipos `estorno`, `implantacao` e `transferencia_*`, que deveriam nascer só pelo próprio sistema.
    - Área sem tela ainda, então o risco hoje é de API. Corrigir antes de a tela de Financeiro sair.
 
 10. **Backup não cobre as contas do Supabase Auth** (módulo infraestrutura)
-    - `scripts/backup.js` faz `pg_dump` só do schema `public`. `auth.users` fica fora: restaurar num projeto novo devolve os dados, mas nenhum restaurante, funcionário ou o master consegue entrar.
-    - **Confirmado em 2026-11-29: não existe procedimento hoje.** Decidir a abordagem: incluir o schema `auth` no dump ou escrever e testar o procedimento de recriação das contas.
+    - `scripts/backup.js` faz `pg_dump` só do schema `public`. As contas ficam fora, e `empresas.user_id` referencia `auth.users(id)`. Um projeto novo precisa recuperar esses IDs para restabelecer o vínculo dos donos com seus restaurantes.
+    - Proposta de 2026-12-04: restaurar dados de usuários e identidades mantendo UUIDs e hashes, com novo login no destino. Usar o schema gerenciado que o Supabase já provisiona e manter os dados do Auth no pacote criptografado. A recriação manual exige reconstruir identidades e vínculos.
+    - Antes de alterar a rotina diária, ensaiar com dados fictícios em projeto descartável. Conferir login de dono, funcionário e master, permissões e isolamento entre restaurantes. Remover do log de restauração a URL de conexão completa. [Orientação do Supabase](https://supabase.com/kb/troubleshooting/migrating-auth-users-between-projects)
 
 11. **Super-admin sem auditoria e sem MFA** (módulo super-admin-e-plataforma)
     - Suspender, reativar, excluir, trocar plano, cortesia e cancelamento não gravam em `auditoria`. A conta master entra só com e-mail e senha.

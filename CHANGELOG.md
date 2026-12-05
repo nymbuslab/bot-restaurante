@@ -1190,7 +1190,7 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
   Balcão. A tela já bloqueava; agora o servidor também recusa.
 - O histórico de movimentos do estoque passa a ser guardado por 5 anos, e não mais por 12 meses.
   Nada tinha sido apagado ainda.
-- Valem em produção a partir do próximo deploy.
+- Disponíveis em produção desde 04/12/2026.
 
 ## [1.2.20] - Impressora serial que se configura sozinha (agente 0.3.0) - 2026-12-03
 
