@@ -3071,6 +3071,9 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
   if (!(await exigePdv(req, res))) return;
   try {
     const b = req.body || {};
+    if (b.tipoEntrega === "Retirada") {
+      return res.status(400).json({ erro: "Retirada está disponível pelo cardápio web. No PDV, use Balcão, Entrega ou Comanda." });
+    }
     if (!Array.isArray(b.itens) || !b.itens.length) return res.status(400).json({ erro: "A venda está vazia." });
 
     await store.ensure(req.tenantDir);
@@ -3088,7 +3091,7 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
     // Mesma régua da rota do cardápio web: sem isso o nome ia cru para o banco
     // (qualquer tipo, qualquer tamanho) num campo que a comanda imprime.
     const cliente = String(b.cliente || "").trim().slice(0, 120);
-    const tipoEntrega = ["Entrega", "Retirada", "Comanda"].includes(b.tipoEntrega) ? b.tipoEntrega : "Balcão";
+    const tipoEntrega = ["Entrega", "Comanda"].includes(b.tipoEntrega) ? b.tipoEntrega : "Balcão";
     let endereco = "", telefone = "", taxaEntrega = 0;
     if (tipoEntrega === "Entrega") {
       endereco = String(b.endereco || "").trim().slice(0, 300);
@@ -3099,7 +3102,7 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
       // Não aceita entrega que o frete não cobre (em vez de cobrar 0 em silêncio):
       // endereço incompleto ou fora da área de entrega → erro claro p/ o operador.
       if (fr.incompleto) return res.status(400).json({ erro: "Para o frete por raio, informe o CEP e o número do endereço." });
-      if (fr.foraDaArea) return res.status(400).json({ erro: "Endereço fora da área de entrega. Use Retirada/Balcão ou ajuste o endereço." });
+      if (fr.foraDaArea) return res.status(400).json({ erro: "Endereço fora da área de entrega. Ajuste o endereço ou selecione Balcão." });
       taxaEntrega = pdv.freteEfetivo(b.taxaEntrega, fr.taxa); // aceita só 0 (cortesia) ou o calculado
     }
     if (tipoEntrega !== "Balcão") telefone = String(b.telefone || "").replace(/[^\d]/g, "").slice(0, 20);
@@ -3113,7 +3116,7 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
     // Comportamento por tipo de venda:
     //  • Balcão  → cliente paga na hora: pedido RECEBIDO + movimento no caixa (exige
     //    caixa aberto). Baixa de estoque atômica dentro de caixa.venderLocal.
-    //  • Entrega/Retirada → SEM pagamento agora: pedido nasce "a receber" e vai para a
+    //  • Entrega/Comanda → SEM pagamento agora: pedido nasce "a receber" e vai para a
     //    aba Pedidos (recebimento depois); baixa de estoque atômica, sem mexer no caixa.
     let pedido;
     if (tipoEntrega === "Balcão") {
@@ -3137,7 +3140,7 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
         observacao: obs, tipoEntrega, endereco, telefone, taxaEntrega,
       });
     } else {
-      // Entrega/Retirada/Comanda não lançam movimento no caixa, mas exigem caixa
+      // Entrega/Comanda não lançam movimento no caixa, mas exigem caixa
       // aberto e do dia, como o Balcão (decisão de 2026-11-29). A conferência cedo dá
       // o erro claro; a trava dentro da transação serializa com o fechamento do caixa.
       await caixa.conferirCaixaParaVender(req.tenantDir);
@@ -3158,13 +3161,13 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
 
     // Impressão automática pelo agente (best-effort: nunca derruba a venda já gravada).
     // A via da COZINHA só quando há itens marcados "Imprime na cozinha". O CUPOM da
-    // venda sai para Balcão e Entrega; Retirada e Comanda imprimem SÓ a cozinha.
+    // venda sai para Balcão e Entrega. Comanda imprime só a cozinha.
     try {
       const cfg = store.getConfig(req.tenantDir) || {};
       const cozItens = itensDeCozinha(cardapio, itens);
       const vias = [];
       if (cozItens.length) vias.push(Comanda.montarCozinha({ ...pedido, itens: cozItens }, cfg));
-      if (tipoEntrega !== "Retirada" && tipoEntrega !== "Comanda") vias.push(Comanda.montarCupom(pedido, cfg));
+      if (tipoEntrega !== "Comanda") vias.push(Comanda.montarCupom(pedido, cfg));
       if (vias.length) await impressaoFila.enfileirar(req.tenantDir, "pdv", vias);
     } catch (e) { console.error("enfileirar impressão PDV:", e.message); }
 

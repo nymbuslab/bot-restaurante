@@ -66,6 +66,7 @@ test("validarPagamentos: total 0 (cortesia/100% desconto) dispensa pagamento", (
   assert.equal(validarPagamentos(0, []), true);
   assert.equal(validarPagamentos(0, undefined), true);
   assert.equal(validarPagamentos(-0.001, []), true); // ruído de arredondamento também
+  assert.throws(() => validarPagamentos(0, [{ forma: "Dinheiro", valor: 1 }]), /total zero/);
 });
 
 test("normalizarPagamentos: troco só no dinheiro; demais formas zeram troco", () => {

@@ -104,7 +104,7 @@ test("mesa: acima do teto de quantidade responde 400 citando o máximo", async (
 test("PDV: acima do teto de quantidade responde 400 citando o máximo", async () => {
   const r = await app.pedir("/api/pdv/vender", {
     token: loja.token,
-    corpo: { itens: [{ id: ID_LIVRE, qtd: 150 }], tipoEntrega: "Retirada" },
+    corpo: { itens: [{ id: ID_LIVRE, qtd: 150 }], tipoEntrega: "Comanda" },
   });
   assert.equal(r.status, 400, "status mudou: " + r.status + " " + JSON.stringify(r.corpo));
   assert.match(String(r.corpo.erro), /99/);
@@ -113,7 +113,7 @@ test("PDV: acima do teto de quantidade responde 400 citando o máximo", async ()
 test("PDV: item fora do cardápio responde 400 (recálculo lança, catch da rota trata)", async () => {
   const r = await app.pedir("/api/pdv/vender", {
     token: loja.token,
-    corpo: { itens: [{ id: 999999, qtd: 1 }], tipoEntrega: "Retirada" },
+    corpo: { itens: [{ id: 999999, qtd: 1 }], tipoEntrega: "Comanda" },
   });
   assert.equal(r.status, 400, "status mudou: " + r.status + " " + JSON.stringify(r.corpo));
   assert.match(String(r.corpo.erro), /indisponível/i);

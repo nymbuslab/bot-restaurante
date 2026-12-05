@@ -119,8 +119,11 @@ function normalizarPagamentos(pagamentos) {
 
 function validarPagamentos(total, pagamentos) {
   // Venda quitada / cortesia total (100% de desconto): nada a cobrar, sem pagamento.
-  if (cent(total) <= 0) return true;
   const lista = Array.isArray(pagamentos) ? pagamentos : [];
+  if (cent(total) <= 0) {
+    if (lista.length) throw new Error("Venda com total zero não aceita pagamento.");
+    return true;
+  }
   if (!lista.length) throw new Error("Informe a forma de pagamento.");
   let soma = 0;
   for (const p of lista) {

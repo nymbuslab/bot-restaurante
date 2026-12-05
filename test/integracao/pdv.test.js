@@ -95,11 +95,10 @@ test("sem caixa aberto, a venda de balcão é recusada", async () => {
   assert.match(String(r.corpo.erro || ""), /caixa/i, "o erro deveria falar do caixa: " + JSON.stringify(r.corpo));
 });
 
-// Correção nº 6 (2026-12-01): Entrega, Retirada e Comanda gravavam o pedido sem
+// Correção nº 6 (2026-12-01): tipos a receber gravavam o pedido sem
 // olhar o caixa. A tela já bloqueava; uma requisição direta, não. Decisão de
-// 2026-11-29: a regra (caixa aberto e do dia) vale para os quatro tipos.
+// 2026-11-29: a regra (caixa aberto e do dia) vale para todos os tipos do PDV.
 const SEM_CAIXA = [
-  { tipoEntrega: "Retirada", cliente: "Cliente Retirada", telefone: "11999990000" },
   { tipoEntrega: "Comanda", cliente: "Comanda 12" },
   { tipoEntrega: "Entrega", cliente: "Cliente Entrega", telefone: "11999990000", endereco: "Rua do Teste, 100" },
 ];
@@ -149,7 +148,22 @@ test("venda acima do estoque é recusada, e o saldo fica intacto", async () => {
   assert.equal(await saldoDoItem(), saldoAntes, "a venda recusada mexeu no estoque");
 });
 
-test("Retirada nasce a receber e não toca o caixa", async () => {
+test("PDV recusa Retirada com caixa aberto sem gravar pedido, estoque ou caixa", async () => {
+  const pedidosAntes = (await pedidosDaLoja()).length;
+  const estoqueAntes = await saldoDoItem();
+  const movimentosAntes = (await app.pedir("/api/caixa", { token: loja.token })).corpo.movimentos;
+  const retirada = await app.pedir("/api/pdv/vender", {
+    token: loja.token,
+    corpo: vendaBalcao(1, { tipoEntrega: "Retirada" }),
+  });
+  assert.equal(retirada.status, 400);
+  assert.match(retirada.corpo.erro, /Retirada.*cardápio web/);
+  assert.equal((await pedidosDaLoja()).length, pedidosAntes);
+  assert.equal(await saldoDoItem(), estoqueAntes);
+  assert.deepEqual((await app.pedir("/api/caixa", { token: loja.token })).corpo.movimentos, movimentosAntes);
+});
+
+test("Entrega no PDV nasce a receber e não toca o caixa", async () => {
   const antes = await app.pedir("/api/caixa", { token: loja.token });
   const movimentosAntes = antes.corpo.movimentos.length;
 
@@ -157,20 +171,22 @@ test("Retirada nasce a receber e não toca o caixa", async () => {
     token: loja.token,
     corpo: {
       itens: [{ id: ID_ITEM, qtd: 1 }],
-      tipoEntrega: "Retirada",
-      cliente: "Cliente Retirada",
+      tipoEntrega: "Entrega",
+      cliente: "Cliente Entrega",
       telefone: "11999990000",
+      endereco: "Rua do Teste, 100",
     },
   });
-  assert.equal(r.status, 200, "falha na venda de retirada: " + JSON.stringify(r.corpo));
+  assert.equal(r.status, 200, "falha na venda de entrega: " + JSON.stringify(r.corpo));
+  assert.equal(r.corpo.pedido.tipoEntrega, "Entrega");
 
   const depois = await app.pedir("/api/caixa", { token: loja.token });
   assert.equal(
     depois.corpo.movimentos.length,
     movimentosAntes,
-    "Retirada não é paga na hora: não pode lançar movimento no caixa"
+    "Entrega não é paga na hora: não pode lançar movimento no caixa"
   );
-  assert.equal(depois.corpo.pedidosAReceber, 1, "a retirada tinha que ficar a receber");
+  assert.equal(depois.corpo.pedidosAReceber, 1, "a entrega tinha que ficar a receber");
 });
 
 test("os pedidos do PDV são marcados com origem pdv", async () => {
@@ -182,6 +198,31 @@ test("os pedidos do PDV são marcados com origem pdv", async () => {
   );
 });
 
+test("cortesia de balcão só é registrada sem pagamento", async () => {
+  const desconto = { tipo: "pct", valor: 100 };
+  const pedidosAntes = (await pedidosDaLoja()).length;
+  const estoqueAntes = await saldoDoItem();
+  const caixaAntes = await app.pedir("/api/caixa", { token: loja.token });
+
+  const recusada = await app.pedir("/api/pdv/vender", { token: loja.token, corpo: vendaBalcao(1, { desconto }) });
+  assert.equal(recusada.status, 400);
+  assert.match(recusada.corpo.erro, /total zero/);
+  assert.equal((await pedidosDaLoja()).length, pedidosAntes);
+  assert.equal(await saldoDoItem(), estoqueAntes);
+  const caixaAposRecusa = await app.pedir("/api/caixa", { token: loja.token });
+  assert.equal(caixaAposRecusa.corpo.movimentos.length, caixaAntes.corpo.movimentos.length);
+
+  const cortesia = await app.pedir("/api/pdv/vender", {
+    token: loja.token, corpo: vendaBalcao(1, { desconto, pagamentos: [] }),
+  });
+  assert.equal(cortesia.status, 200);
+  assert.equal(cortesia.corpo.pedido.total, 0);
+  assert.equal((await pedidosDaLoja()).length, pedidosAntes + 1);
+  assert.equal(await saldoDoItem(), estoqueAntes - 1);
+  const caixaDepois = await app.pedir("/api/caixa", { token: loja.token });
+  assert.equal(caixaDepois.corpo.movimentos.length, caixaAntes.corpo.movimentos.length);
+});
+
 test("o PDV é do Plano Completo: quem está no Essencial não entra", async () => {
   const r = await app.pedir("/api/pdv/vender", { token: essencial.token, corpo: vendaBalcao(1) });
   assert.equal(r.status, 403, "plano essencial conseguiu vender no PDV (status " + r.status + ")");
@@ -190,7 +231,7 @@ test("o PDV é do Plano Completo: quem está no Essencial não entra", async () 
 // Correção nº 6: caixa aberto em dia anterior (vencido) também barra os tipos
 // que não pagam na hora. Envelhece o caixa direto no banco, como em
 // comandas-abertas (T-02.02), porque não há como fazer isso pela API.
-test("com o caixa vencido, Retirada é recusada e o estoque fica intacto", async () => {
+test("com o caixa vencido, Entrega é recusada e o estoque fica intacto", async () => {
   const emp = await db.query("SELECT id FROM empresas WHERE slug = $1", [loja.slug]);
   await db.query(
     "UPDATE caixas SET aberto_em = now() - interval '2 days' WHERE empresa_id = $1 AND status = 'aberto'",
@@ -200,7 +241,7 @@ test("com o caixa vencido, Retirada é recusada e o estoque fica intacto", async
   const pedidosAntes = (await pedidosDaLoja()).length;
   const r = await app.pedir("/api/pdv/vender", {
     token: loja.token,
-    corpo: { itens: [{ id: ID_ITEM, qtd: 1 }], tipoEntrega: "Retirada", cliente: "Cliente Retirada", telefone: "11999990000" },
+    corpo: { itens: [{ id: ID_ITEM, qtd: 1 }], tipoEntrega: "Entrega", cliente: "Cliente Entrega", telefone: "11999990000", endereco: "Rua do Teste, 100" },
   });
   assert.equal(r.status, 400, "vendeu com caixa vencido: " + JSON.stringify(r.corpo));
   assert.match(String(r.corpo.erro || ""), /precisa ser fechado/i);
