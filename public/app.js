@@ -9057,15 +9057,23 @@ function cliAtualizarContadores() {
   });
 }
 
+var cliAberturaModal = 0;
+
 function abrirModalCliente(id) {
   if (!podeClientes()) return;
+  var abertura = ++cliAberturaModal;
+  var form = $("cliForm");
+  var status = $("cliModalStatus");
   cliState.voltaFoco = document.activeElement;
   cliLimparErros();
   $("cliId").value = id ? String(id) : "";
   $("cliModalTitulo").textContent = id ? "Editar cliente" : "Novo cliente";
   $("cliBtnExcluir").hidden = !id;
   $("cliErroGeral").textContent = "";
-  $("cliForm").reset();
+  form.reset();
+  form.hidden = Boolean(id);
+  $("cliModalSub").hidden = Boolean(id);
+  status.textContent = id ? "Carregando cadastro…" : "";
   cliSetTipo("PF");
   $("cliLimiteCredito").value = "0,00";
   $("cliVencimentoTipo").value = "dia_fixo";
@@ -9079,12 +9087,16 @@ function abrirModalCliente(id) {
   if (id) {
     $("cliBtnSalvar").disabled = true;
     api("GET", "/api/clientes/" + id).then(function (r) { return r && r.ok ? r.json() : Promise.reject(); }).then(function (c) {
+      if (abertura !== cliAberturaModal) return;
       cliPreencherForm(c);
       cliState.foto = cliFotoForm();
+      form.hidden = false;
+      $("cliModalSub").hidden = false;
+      status.textContent = "";
       $("cliBtnSalvar").disabled = false;
     }).catch(function () {
-      $("cliErroGeral").textContent = "Não foi possível carregar este cliente.";
-      $("cliBtnSalvar").disabled = false;
+      if (abertura !== cliAberturaModal) return;
+      status.textContent = "Não foi possível carregar este cliente. Feche a janela e tente novamente.";
     });
   } else {
     $("cliBtnSalvar").disabled = false;
@@ -9105,6 +9117,7 @@ async function fecharModalCliente(forcar) {
     cliState.fechando = false;
     if (!sair) return;
   }
+  cliAberturaModal++;
   ov.style.display = "none";
   var volta = cliState.voltaFoco;
   cliState.voltaFoco = null;
@@ -9212,6 +9225,7 @@ function cliValidarForm(d) {
 
 async function salvarClienteForm(e) {
   e.preventDefault();
+  if ($("cliForm").hidden) return;
   var d = cliLerForm();
   if (!cliValidarForm(d)) { var inv = document.querySelector("#cliForm [aria-invalid=\"true\"]"); if (inv) inv.focus(); return; }
   var id = $("cliId").value.trim();
@@ -9246,6 +9260,7 @@ async function salvarClienteForm(e) {
 }
 
 async function excluirClienteAtual() {
+  if ($("cliForm").hidden) return;
   var id = $("cliId").value.trim();
   if (!id) return;
   var nome = $("cliNome").value.trim() || "este cliente";
