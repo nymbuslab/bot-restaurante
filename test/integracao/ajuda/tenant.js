@@ -31,7 +31,7 @@ async function criarEmpresa(rotulo = "teste", opcoes = {}) {
   const senha = "Teste" + sufixo() + "!1";
 
   const { slug, nome } = await empresas.cadastrar({
-    nome: "Restaurante " + marca, email, senha,
+    nome: "Restaurante " + marca, email, senha, aceite: opcoes.aceite !== false,
   });
   criados.push(slug);
 

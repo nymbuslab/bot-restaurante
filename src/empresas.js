@@ -76,9 +76,47 @@ function configInicial(nomeRestaurante) {
 
 // Versão dos Termos/Privacidade vigente — gravada junto do aceite no cadastro (prova de
 // consentimento). Atualizar quando o conteúdo legal mudar de forma relevante.
-const TERMOS_VERSAO = "2026-06-24";
+const TERMOS_VERSAO = "2026-12-05";
+const TERMO_REACEITE_OBRIGATORIO = process.env.TERMO_REACEITE_OBRIGATORIO === "1";
 
-async function cadastrar({ nome, email, senha }) {
+function precisaReaceitarTermos(empresa) {
+  return empresa.termos_versao !== TERMOS_VERSAO || !empresa.termos_aceitos_em;
+}
+
+async function consultarAceiteTermos(empresaId) {
+  const { rows: [empresa] } = await db.query(
+    "SELECT termos_versao, termos_aceitos_em FROM empresas WHERE id = $1",
+    [empresaId],
+  );
+  if (!empresa) return null;
+  return {
+    versaoAtual: TERMOS_VERSAO,
+    versaoAceita: empresa.termos_versao,
+    aceitoEm: empresa.termos_aceitos_em,
+    reaceiteNecessario: precisaReaceitarTermos(empresa),
+    obrigatorio: TERMO_REACEITE_OBRIGATORIO,
+  };
+}
+
+async function aceitarTermos(empresaId) {
+  await db.comTransacao(async (client) => {
+    const { rows: [empresa] } = await client.query(
+      `UPDATE empresas SET termos_versao = $2, termos_aceitos_em = now()
+        WHERE id = $1 AND (termos_versao IS DISTINCT FROM $2 OR termos_aceitos_em IS NULL)
+        RETURNING slug`,
+      [empresaId, TERMOS_VERSAO],
+    );
+    if (empresa) {
+      await client.query(
+        "INSERT INTO auditoria (evento, slug, detalhe) VALUES ('termos_aceitos', $1, $2::jsonb)",
+        [empresa.slug, JSON.stringify({ versao: TERMOS_VERSAO })],
+      );
+    }
+  });
+  return consultarAceiteTermos(empresaId);
+}
+
+async function cadastrar({ nome, email, senha, aceite = false }) {
   if (!nome || !email || !senha) throw new Error("nome, email e senha são obrigatórios");
 
   // 1) cria o usuário no Supabase Auth (bcrypt). email_confirm: true → já ativo.
@@ -114,8 +152,8 @@ async function cadastrar({ nome, email, senha }) {
   try {
     await db.query(
       `INSERT INTO empresas (user_id, slug, nome, email, ativo, config, cardapio, termos_aceitos_em, termos_versao)
-       VALUES ($1, $2, $3, $4, true, $5::jsonb, $6::jsonb, now(), $7)`,
-      [userId, slug, nome, email, JSON.stringify(configInicial(nome)), JSON.stringify({ categorias: [] }), TERMOS_VERSAO]
+       VALUES ($1, $2, $3, $4, true, $5::jsonb, $6::jsonb, CASE WHEN $7::text IS NOT NULL THEN now() END, $7)`,
+      [userId, slug, nome, email, JSON.stringify(configInicial(nome)), JSON.stringify({ categorias: [] }), aceite === true ? TERMOS_VERSAO : null]
     );
   } catch (e) {
     // rollback do usuário Auth só se ACABAMOS de criá-lo (não em auto-reparo de órfã).
@@ -132,7 +170,7 @@ async function autenticar(email, senha) {
   const { data, error } = await supabaseAnon.auth.signInWithPassword({ email, password: senha });
   if (error || !data || !data.session) return null;
   const r = await db.query(
-    "SELECT slug, nome, ativo, config->'onboarding' AS onboarding FROM empresas WHERE user_id = $1",
+    "SELECT slug, nome, ativo, config->'onboarding' AS onboarding, termos_versao, termos_aceitos_em FROM empresas WHERE user_id = $1",
     [data.user.id]
   );
   const emp = r.rows[0];
@@ -146,6 +184,7 @@ async function autenticar(email, senha) {
     token: data.session.access_token,
     refreshToken: data.session.refresh_token,
     onboardingConcluido, onboardingEtapa,
+    reaceiteNecessario: TERMO_REACEITE_OBRIGATORIO && precisaReaceitarTermos(emp),
   };
 }
 
@@ -158,7 +197,7 @@ async function renovarSessao(refreshToken) {
   const { data, error } = await supabaseAnon.auth.refreshSession({ refresh_token: refreshToken });
   if (error || !data || !data.session) return null;
   const r = await db.query(
-    "SELECT slug, nome, ativo, config->'onboarding' AS onboarding FROM empresas WHERE user_id = $1",
+    "SELECT slug, nome, ativo, config->'onboarding' AS onboarding, termos_versao, termos_aceitos_em FROM empresas WHERE user_id = $1",
     [data.user.id]
   );
   const emp = r.rows[0];
@@ -169,6 +208,7 @@ async function renovarSessao(refreshToken) {
     refreshToken: data.session.refresh_token,
     slug: emp.slug, nome: emp.nome,
     onboardingConcluido: onb ? onb.concluido === true : true,
+    reaceiteNecessario: TERMO_REACEITE_OBRIGATORIO && precisaReaceitarTermos(emp),
   };
 }
 
@@ -206,7 +246,8 @@ async function resolverPorToken(token) {
   if (!userId) return null;
   const r = await db.query(
     `SELECT id, user_id AS "userId", slug, ativo, plano,
-            assinatura_status AS "assinaturaStatus", trial_ate AS "trialAte"
+            assinatura_status AS "assinaturaStatus", trial_ate AS "trialAte",
+            termos_versao, termos_aceitos_em
        FROM empresas WHERE user_id = $1`,
     [userId]
   );
@@ -223,11 +264,13 @@ async function emailDoToken(token) {
       issuer: `${process.env.SUPABASE_URL.replace(/\/$/, "")}/auth/v1`,
       audience: "authenticated",
     });
-    return { id: payload.sub, email: String(payload.email || "").toLowerCase() };
+    return { id: payload.sub, email: String(payload.email || "").toLowerCase(), aal: payload.aal };
   } catch (_) {
     const { data, error } = await supabaseAdmin.auth.getUser(token);
     if (error || !data || !data.user) return null;
-    return { id: data.user.id, email: String(data.user.email || "").toLowerCase() };
+    // getUser já validou o JWT no Auth. Só então leia o nível da mesma sessão.
+    const { jose } = await getJWKS();
+    return { id: data.user.id, email: String(data.user.email || "").toLowerCase(), aal: jose.decodeJwt(token).aal };
   }
 }
 
@@ -487,6 +530,7 @@ async function excluir(slug) {
 }
 
 module.exports = {
+  TERMOS_VERSAO, TERMO_REACEITE_OBRIGATORIO, precisaReaceitarTermos, consultarAceiteTermos, aceitarTermos,
   cadastrar, autenticar, renovarSessao, resolverPorToken, emailDoToken, acharAuthUserPorEmail, buscarPorSlug, buscarPorStripeCustomer, listar,
   tenantDir, setAtivo, excluir, slugBase,
   atualizarAssinatura, podeLogar, acessoLiberado, planoDe, temFreteRaio, temCaixa, temPdv, temImpressao,

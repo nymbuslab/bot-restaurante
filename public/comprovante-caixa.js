@@ -94,5 +94,19 @@
     return linhas.join("\n");
   }
 
-  return { montarComprovanteCaixa, fmtBR, podeReimprimirComprovante };
+  function montarRecebimentoConta(dados, restaurante) {
+    const linhas = [centro(restaurante || "Caixa"), centro("COMPROVANTE DE PAGAMENTO"),
+      linhaValor("Recebimento #" + dados.id, dataHoraBR(dados.criado_em)), sep(),
+      ...quebrar("Cliente: " + dados.cliente), ...quebrar("Forma: " + dados.forma)];
+    if (dados.estornado) linhas.push(centro("ESTORNADO"));
+    for (const conta of dados.contas || []) {
+      linhas.push(linhaValor("Conta #" + conta.id, "R$ " + fmtBR(Number(conta.valor) / 100)));
+    }
+    linhas.push(sep(), linhaValor("Recebido", "R$ " + fmtBR(Number(dados.valor) / 100)));
+    if (dados.saldo != null) linhas.push(linhaValor("Saldo após o recebimento", "R$ " + fmtBR(Number(dados.saldo) / 100)));
+    linhas.push(centro("COMPROVANTE NÃO FISCAL"));
+    return linhas.join("\n");
+  }
+
+  return { montarComprovanteCaixa, montarRecebimentoConta, fmtBR, podeReimprimirComprovante };
 });

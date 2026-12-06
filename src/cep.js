@@ -7,6 +7,7 @@
 // ============================================================
 
 const db = require("./db");
+const TIMEOUT_VIACEP_MS = 3000;
 
 // Devolve { logradouro, bairro, cidade, uf } ou null (CEP inválido/não achado/erro).
 async function buscarCep(cepBruto) {
@@ -23,7 +24,10 @@ async function buscarCep(cepBruto) {
   // 2) Miss → ViaCEP (servidor).
   let d;
   try {
-    const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+    const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`, {
+      signal: AbortSignal.timeout(TIMEOUT_VIACEP_MS),
+    });
+    if (!r.ok) return null;
     d = await r.json();
   } catch (e) {
     return null; // ViaCEP fora do ar → o front cai no preenchimento manual

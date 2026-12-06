@@ -853,7 +853,11 @@
     }).join("");
 
     var soLocal = carrinhoTemSoLocal();
-    if (soLocal) tipoEntrega = "Retirada"; // item só-local força Retirada
+    // Restaurante sem entrega agora (raio/bairro pausado com taxa fixa zero,
+    // feature 001): mesmo bloqueio do item só-local, com outro motivo na nota.
+    var semEntrega = !!(DADOS.frete && DADOS.frete.entregaIndisponivel);
+    var entregaOff = soLocal || semEntrega;
+    if (entregaOff) tipoEntrega = "Retirada"; // força Retirada
 
     v.innerHTML =
       '<button id="cdVoltar" class="cd-voltar" type="button">← Voltar ao cardápio</button>' +
@@ -866,10 +870,11 @@
       "</div>" +
       '<form id="cdForm" class="cd-form" novalidate>' +
         '<div class="cd-tipo">' +
-          '<button type="button" data-tipo="Entrega"' + (soLocal ? ' class="cd-tipo-off" disabled' : (tipoEntrega === "Entrega" ? ' class="ativo"' : "")) + ">Entrega</button>" +
+          '<button type="button" data-tipo="Entrega"' + (entregaOff ? ' class="cd-tipo-off" disabled aria-describedby="cdTipoNota"' : (tipoEntrega === "Entrega" ? ' class="ativo"' : "")) + ">Entrega</button>" +
           '<button type="button" data-tipo="Retirada"' + (tipoEntrega === "Retirada" ? ' class="ativo"' : "") + ">Retirada</button>" +
         "</div>" +
-        (soLocal ? '<p class="cd-tipo-nota">Seu carrinho tem itens vendidos só no local. Disponível apenas para <strong>Retirada</strong>.</p>' : "") +
+        (soLocal ? '<p class="cd-tipo-nota" id="cdTipoNota">Seu carrinho tem itens vendidos só no local. Disponível apenas para <strong>Retirada</strong>.</p>'
+          : semEntrega ? '<p class="cd-tipo-nota" id="cdTipoNota">No momento, este restaurante não está fazendo entregas. Disponível apenas para <strong>Retirada</strong>.</p>' : "") +
         '<label class="cd-campo"><span>Nome</span><input id="cdNomeCli" type="text" placeholder="Seu nome" autocomplete="name" /><p class="cd-erro-campo" id="cdErrNome" hidden></p></label>' +
         '<label class="cd-campo"><span>Telefone (WhatsApp)</span><input id="cdTel" type="tel" inputmode="tel" placeholder="(11) 99999-9999" autocomplete="tel" /><p class="cd-erro-campo" id="cdErrTel" hidden></p></label>' +
         '<div id="cdBlocoEndereco"></div>' +
@@ -975,12 +980,13 @@
     var st = $("cdFreteStatus");
     if (!st) return;
     if (j && j.entrega_disponivel) {
-      var km = j.distancia_km != null ? String(j.distancia_km).replace(".", ",") : "?";
-      st.innerHTML = '<span class="cd-frete-ok">' + IC.check + ' Entrega disponível · ~' + km + " km · Frete " + money(Number(j.valor_frete) || 0) + "</span>";
+      // Sem distância = frete fixo (raio pausado no Essencial, feature 001).
+      var km = j.distancia_km != null ? " · ~" + String(j.distancia_km).replace(".", ",") + " km" : "";
+      st.innerHTML = '<span class="cd-frete-ok">' + IC.check + " Entrega disponível" + km + " · Frete " + money(Number(j.valor_frete) || 0) + "</span>";
       return;
     }
     var msg = (j && j.mensagem) || "Endereço fora da área de entrega.";
-    var extra = (j && j.foraDaArea === "retirada") ? ' <button type="button" class="cd-frete-retirar" id="cdBtnRetirar">Mudar para retirada</button>' : "";
+    var extra = (j && (j.foraDaArea === "retirada" || j.motivo === "sem_taxa")) ? ' <button type="button" class="cd-frete-retirar" id="cdBtnRetirar">Mudar para retirada</button>' : "";
     st.innerHTML = '<span class="cd-frete-fora">' + IC.alerta + " " + esc(msg) + "</span>" + extra;
     var br = $("cdBtnRetirar");
     if (br) br.addEventListener("click", function () {
@@ -1019,7 +1025,7 @@
       return;
     }
     var msg = (j && j.mensagem) || "Não atendemos seu bairro.";
-    var extra = (j && j.foraDaArea === "retirada") ? ' <button type="button" class="cd-frete-retirar" id="cdBtnRetirar">Mudar para retirada</button>' : "";
+    var extra = (j && (j.foraDaArea === "retirada" || j.motivo === "sem_taxa")) ? ' <button type="button" class="cd-frete-retirar" id="cdBtnRetirar">Mudar para retirada</button>' : "";
     st.innerHTML = '<span class="cd-frete-fora">' + IC.alerta + " " + esc(msg) + "</span>" + extra;
     var br = $("cdBtnRetirar");
     if (br) br.addEventListener("click", function () {

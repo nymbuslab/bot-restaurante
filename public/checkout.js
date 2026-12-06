@@ -8,6 +8,7 @@ async function bootSessao() {
     const r = await fetch("/api/refresh", { method: "POST" }); // cookie httpOnly vai junto
     if (!r.ok) { location.href = "login.html"; return false; }
     const d = await r.json();
+    if (d.reaceiteNecessario) { location.replace("admin.html"); return false; }
     token = d.token;
     return true;
   } catch (e) {

@@ -15,6 +15,7 @@ primary_region = 'gru'
 # no Storage). Sem volume: mais barato e sem prender a máquina a uma região.
 
 [http_service]
+  # A contagem é da frota, não do TOML. Para atualizar a produção, use npm run deploy:fly.
   internal_port = 3000
   force_https = true
   auto_stop_machines = 'off'   # bot precisa ficar sempre ligado (WebSocket Baileys)

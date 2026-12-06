@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node index.js",
     "dev": "node scripts/painel-dev.js",
+    "deploy:fly": "node scripts/deploy-fly.js",
     "test": "node --test test/*.test.js",
     "check": "node scripts/check-syntax.js",
     "setup-storage": "node scripts/setup-storage.js",

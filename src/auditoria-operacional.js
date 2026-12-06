@@ -1,5 +1,6 @@
 const db = require("./db");
-const CAMPOS = new Set(["funcionarioId", "dispositivoId", "perfil", "ativo", "permissao", "rota", "metodo", "tentativas"]);
+const CAMPOS = new Set(["funcionarioId", "dispositivoId", "perfil", "ativo", "permissao", "rota", "metodo", "tentativas",
+  "pedidoId", "forma", "quantidadeTitulos"]);
 function detalheSeguro(detalhe = {}) {
   const seguro = {};
   for (const [chave, valor] of Object.entries(detalhe)) {

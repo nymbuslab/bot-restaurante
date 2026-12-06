@@ -19,6 +19,7 @@ const plataforma = require("./plataforma");
 const store = require("./store");
 const pedidos = require("./pedidos");
 const caixa = require("./caixa");
+const receber = require("./contas-receber");
 const clientes = require("./clientes");
 const auditoria = require("./auditoria");
 const cep = require("./cep");
@@ -27,7 +28,7 @@ const assets = require("./assets");
 const mail = require("./email");
 const db = require("./db");
 const multiBot = require("./multi-bot");
-const { supabaseAdmin, supabaseAnon } = require("./supabase");
+const { supabaseAdmin, supabaseAnon, criarClienteAuthIsolado } = require("./supabase");
 const stripeBilling = require("./stripe");
 const { validarConfig, validarCardapio, tipoImagemPorAssinatura, validarDocumento, validarTelefone, normalizarTelefone, normalizarDocumento } = require("./validacao");
 const formasPag = require("../public/pagamentos");
@@ -204,6 +205,9 @@ function enviarHtml(res, arquivo) {
     let html = _htmlCache.get(arquivo);
     if (html == null) {
       html = assets.injetarVersao(fs.readFileSync(path.join(PUBLIC_DIR, arquivo), "utf8"), ASSET_V);
+      if (arquivo === "cadastro.html") {
+        html = html.replace('data-termos-versao=""', 'data-termos-versao="' + empresas.TERMOS_VERSAO + '"');
+      }
       _htmlCache.set(arquivo, html);
     }
     res.set("Cache-Control", "no-cache").type("html").send(html);
@@ -243,6 +247,20 @@ async function exigeAuth(req, res, next) {
     return res.status(500).json({ erro: "Falha ao validar a sessão." });
   }
   if (!emp || !emp.ativo || !ator) return res.status(401).json({ erro: "Não autorizado" });
+  // Preserve o aceite, o acesso aos próprios dados e o cancelamento da assinatura.
+  const rota = req.path.toLowerCase().replace(/\/$/, "");
+  const acessoConta = rota === "/api/conta/termos" || rota === "/api/conta/exportar" ||
+    (rota === "/api/conta" && req.method === "DELETE") ||
+    (rota === "/api/assinatura/portal" && req.method === "POST");
+  const impressaoDePedidos = rota === "/api/agente/pendentes" || rota === "/api/agente/fila" ||
+    /^\/api\/agente\/(pedidos|fila)\/[^/]+\/impresso$/.test(rota);
+  if (empresas.TERMO_REACEITE_OBRIGATORIO && !acessoConta && !impressaoDePedidos && empresas.precisaReaceitarTermos(emp)) {
+    return res.status(428).json({
+      codigo: "termos_pendentes",
+      erro: "Aceite os Termos de Uso atualizados para continuar.",
+      versaoAtual: empresas.TERMOS_VERSAO,
+    });
+  }
   req.slug = emp.slug;
   req.empresaId = emp.id;
   req.ator = ator;
@@ -303,6 +321,7 @@ async function exigeAssinatura(req, res, next) {
 // Sem token em memória — o JWT do Supabase é validado localmente (jose/JWKS).
 const SUPERADMIN_EMAIL       = (process.env.SUPERADMIN_EMAIL || "").trim().toLowerCase();
 const SUPERADMIN_CONFIGURADO = Boolean(SUPERADMIN_EMAIL);
+const SUPERADMIN_MFA_OBRIGATORIO = process.env.SUPERADMIN_MFA_OBRIGATORIO === "1";
 
 // E-mail do master (allowlist): banco tem prioridade; env é o bootstrap.
 async function masterEmail() {
@@ -322,34 +341,61 @@ if (!SUPERADMIN_CONFIGURADO) {
 }
 
 // Valida o JWT do Supabase e exige que o e-mail seja o do master (allowlist).
-async function exigeSuperAdmin(req, res, next) {
+async function exigeIdentidadeMaster(req, res, next) {
   // O interruptor da env vale para as ROTAS, não só para o login. `masterEmail()`
   // cai no banco quando a env some, então sem esta linha tirar `SUPERADMIN_EMAIL`
   // fazia o login responder 503 enquanto quem já estava dentro seguia entrando:
   // fechava a porta da frente e deixava a lateral aberta.
   if (!SUPERADMIN_CONFIGURADO) return res.status(503).json({ erro: "Super-admin não configurado no servidor." });
   try {
-    const token = (req.headers["authorization"] || "").replace("Bearer ", "");
+    const token = String(req.headers.authorization || "").match(/^Bearer (\S+)$/i)?.[1];
     const info = await empresas.emailDoToken(token);
     const alvo = await masterEmail();
     if (!info || !alvo || info.email !== alvo) return res.status(401).json({ erro: "Não autorizado" });
     req.adminEmail = info.email;
     req.adminUserId = info.id;
+    req.adminToken = token;
+    req.adminAal = info.aal;
     next();
   } catch (e) {
     res.status(401).json({ erro: "Não autorizado" });
   }
 }
 
+function exigeSuperAdmin(req, res, next) {
+  return exigeIdentidadeMaster(req, res, async () => {
+    if (req.adminAal === "aal2") return next();
+    if (!SUPERADMIN_MFA_OBRIGATORIO) {
+      // A configuração de implantação permite cadastrar o primeiro fator.
+      // Depois disso, a senha sozinha nunca libera as rotas administrativas.
+      try {
+        const { data, error } = await supabaseAnon.auth.getUser(req.adminToken);
+        if (error || data.user?.id !== req.adminUserId) return res.status(401).json({ erro: "Sessão expirada." });
+        if (!data.user.factors?.some((fator) => fator.status === "verified")) return next();
+      } catch {
+        return res.status(503).json({ erro: "Não foi possível conferir a sessão de administração." });
+      }
+    }
+    return res.status(403).json({ erro: "Verifique o código do autenticador para continuar.", codigo: "mfa_necessario" });
+  });
+}
+
+function auditarAlteracaoAdmin(req, evento, slug, detalhe = {}) {
+  return auditoria.registrar(evento, slug, { ...detalhe, adminUserId: req.adminUserId });
+}
+
 // ---- Rotas públicas ----
 
 app.post("/api/cadastro", cadastroLimiter, async (req, res) => {
   try {
-    const { nome, email, senha, aceite } = req.body || {};
+    const { nome, email, senha, aceite, versaoTermos } = req.body || {};
     if (!nome || !email || !senha) return res.status(400).json({ erro: "Preencha todos os campos." });
     if (senha.length < 6) return res.status(400).json({ erro: "Senha deve ter pelo menos 6 caracteres." });
     if (aceite !== true) return res.status(400).json({ erro: "É necessário aceitar os Termos de Uso e a Política de Privacidade." });
-    const empresa = await empresas.cadastrar({ nome, email, senha });
+    if (versaoTermos !== empresas.TERMOS_VERSAO) {
+      return res.status(409).json({ erro: "Recarregue o cadastro e leia a versão atual dos Termos de Uso antes de aceitar." });
+    }
+    const empresa = await empresas.cadastrar({ nome, email, senha, aceite });
     mail.boasVindas(email, empresa.nome).catch((e) => console.error("email boas-vindas:", e.message));
     res.json({ ok: true, slug: empresa.slug, nome: empresa.nome });
   } catch (e) {
@@ -408,6 +454,7 @@ app.post("/api/login", loginLimiter, async (req, res) => {
     res.json({
       token: r.token, slug: r.slug, nome: r.nome,
       onboardingConcluido: r.onboardingConcluido, onboardingEtapa: r.onboardingEtapa,
+      reaceiteNecessario: r.reaceiteNecessario,
     });
   } catch (e) {
     res.status(500).json({ erro: "Falha ao entrar. Tente de novo." });
@@ -425,7 +472,7 @@ app.post("/api/refresh", refreshLimiter, async (req, res) => {
     }
     const lembrar = lerCookie(req, COOKIE_RTL) === "1";
     setSessaoCookies(req, res, r.refreshToken, lembrar);
-    res.json({ token: r.token, slug: r.slug, nome: r.nome, onboardingConcluido: r.onboardingConcluido });
+    res.json({ token: r.token, slug: r.slug, nome: r.nome, onboardingConcluido: r.onboardingConcluido, reaceiteNecessario: r.reaceiteNecessario });
   } catch (e) {
     res.status(401).json({ erro: "Sessão expirada. Faça login novamente." });
   }
@@ -477,9 +524,12 @@ app.post("/api/agente/pedidos/:numero/impresso", exigeAuth, exigePermissao("pedi
 
 // Fila GENÉRICA (PDV/Mesas/Caixa/reimpressão): cada item já traz o TEXTO das vias.
 app.get("/api/agente/fila", exigeAuth, async (req, res) => {
-  if (!(await exigeImpressao(req, res))) return;
   try {
-    res.json(await impressaoFila.pendentes(req.tenantDir, req.query.agente)); // `agente` = id da sessão (claim)
+    const completo = (await empresas.buscarPorSlug(req.slug))?.plano === "completo";
+    if (!completo && !await receber.temHistorico(req.empresaId)) {
+      if (!(await exigeImpressao(req, res))) return;
+    }
+    res.json(await impressaoFila.pendentes(req.tenantDir, req.query.agente, completo ? null : "recebimento-conta"));
   } catch (e) {
     res.status(500).json({ erro: "Falha ao consultar a fila." });
   }
@@ -601,6 +651,25 @@ app.post("/api/assinatura/plano", exigeAuth, exigePermissao("assinatura.gerencia
     const emp = await empresas.buscarPorSlug(req.slug);
     if (!emp.stripeSubscriptionId) return res.status(400).json({ erro: "Ative um plano antes de trocar." });
     if (empresas.planoDe(emp) === plano) return res.json({ ok: true, jaNoPlano: true });
+    // Rebaixar com raio/bairro e taxa fixa zero exige a taxa ANTES da troca
+    // (feature 001, RN-F06): sem ela a Entrega ficaria indisponível sem o dono ter
+    // visto. Conferido aqui, não só no modal, para um request direto não escapar.
+    if (plano === "essencial") {
+      await store.ensure(req.tenantDir);
+      const cfg = store.getConfig(req.tenantDir) || {};
+      const decisao = frete.taxaNoRebaixamento(cfg, req.body && req.body.taxaFixa);
+      if (!decisao.ok) {
+        return res.status(409).json({ erro: "Informe a taxa de entrega fixa para mudar para o Essencial.", precisaTaxaFixa: true, modo: decisao.modo });
+      }
+      if (decisao.gravarTaxaFixa) {
+        // Gravada antes da troca: se o provedor falhar, a taxa fica e o plano não
+        // muda, o que não altera a cobrança de quem segue no Completo (roadmap §4).
+        const novo = JSON.parse(JSON.stringify(cfg));
+        novo.atendimento = Object.assign({}, novo.atendimento, { taxaEntrega: decisao.gravarTaxaFixa });
+        if (novo.frete && novo.frete.taxaFixa != null) novo.frete.taxaFixa = decisao.gravarTaxaFixa;
+        await store.setConfig(req.tenantDir, novo);
+      }
+    }
     await stripeBilling.trocarPlano(emp.slug, emp.stripeSubscriptionId, plano);
     res.json({ ok: true });
   } catch (e) {
@@ -736,21 +805,24 @@ app.get("/api/c/:slug", publicoLimiter, async (req, res) => {
       aberto: estaAberto(dir),
       restaurante: {
         nome: r.nome || emp.nome,
-        telefone: r.telefone || "",
-        endereco: r.endereco || "",
+        ...(r.ocultarTelefonePublico === true ? {} : { telefone: r.telefone || "" }),
+        ...(r.ocultarEnderecoPublico === true ? {} : { endereco: r.endereco || "" }),
         horario: r.horario || "",
         logo: r.logo || "",
         capa: r.capa || "",
       },
       // Frete: modo + taxa fixa; no raio NÃO expõe faixas/coords (privado) —
       // só o modo e a política de fora-da-área; o valor sai do POST .../frete.
+      // O modo é o EFETIVO: sem acesso ao frete avançado vale a taxa fixa, e
+      // `entregaIndisponivel` avisa a página quando ela está zerada (feature 001).
       frete: (function () {
-        const f = frete.freteDeConfig(config);
+        const f = frete.freteEfetivo(config, empresas.temFreteRaio(emp));
         if (f.modo === "raio") return { modo: "raio", foraDaArea: f.raio.foraDaArea, configurado: !!(f.raio.coordEmpresa && f.raio.faixas.length) };
         if (f.modo === "bairro") return { modo: "bairro", foraDaArea: f.bairro.foraDaArea, configurado: f.bairro.faixas.length > 0 };
+        if (f.entregaIndisponivel) return { modo: "fixo", taxaFixa: f.taxaFixa, entregaIndisponivel: true };
         return { modo: "fixo", taxaFixa: f.taxaFixa };
       })(),
-      taxaEntrega: frete.freteDeConfig(config).taxaFixa, // compat (checkout antigo)
+      taxaEntrega: frete.freteEfetivo(config, empresas.temFreteRaio(emp)).taxaFixa, // compat (checkout antigo)
       // Teto de quantidade por item. O servidor SEMPRE recusa acima disso (com a
       // mensagem dizendo qual é o limite), mas descobrir no fechamento, depois de
       // montar o carrinho, é caminho longo demais. Publicando o número, o "+" da
@@ -856,6 +928,10 @@ app.post("/api/redefinir-senha", esqueciLimiter, async (req, res) => {
 // segurança (ver o porquê da ordem em `frete.resolverFreteBairroEntre`). A base
 // fora do ar não pode derrubar a entrega: sem CEP resolvido, sobra o digitado,
 // que é exatamente o comportamento antigo.
+// Textos aprovados em _reversa_forward/001-downgrade-frete-avancado/textos.md.
+const MSG_SEM_ENTREGA_FRETE = "No momento, este restaurante não está fazendo entregas. Escolha retirada.";
+const MSG_SEM_ENTREGA_PEDIDO = "No momento, este restaurante não está fazendo entregas. Escolha retirada para finalizar.";
+
 async function resolverBairroDoFrete(f, campos) {
   let bairroCep = "";
   const cepDig = String((campos && campos.cep) || "").replace(/\D/g, "");
@@ -874,8 +950,18 @@ app.post("/api/c/:slug/frete", publicoLimiter, async (req, res) => {
     if (!emp || !empresas.acessoLiberado(emp)) return res.status(404).json({ erro: "Indisponível." });
     const dir = empresas.tenantDir(emp.slug);
     await store.ensure(dir);
-    const f = frete.freteDeConfig(store.getConfig(dir));
+    const f = frete.freteEfetivo(store.getConfig(dir), empresas.temFreteRaio(emp));
     const b = req.body || {};
+
+    // Raio/bairro salvo sem acesso ao frete avançado (feature 001): vale a taxa
+    // fixa, sem CEP nem geocodificação. Uma página aberta antes da mudança ainda
+    // chama esta rota no modo antigo, por isso ela responde em vez de dar 400.
+    if (f.pausado) {
+      if (f.entregaIndisponivel) {
+        return res.json({ entrega_disponivel: false, motivo: "sem_taxa", mensagem: MSG_SEM_ENTREGA_FRETE });
+      }
+      return res.json({ entrega_disponivel: true, valor_frete: f.taxaFixa });
+    }
 
     // Modo BAIRRO: casa o bairro informado (sem geocodificar).
     if (f.modo === "bairro") {
@@ -1053,9 +1139,12 @@ app.post("/api/c/:slug/pedido", publicoLimiter, async (req, res) => {
 
     // Frete: o servidor é a fonte de verdade. Fixo = taxa única; Raio = recalcula
     // do endereço (geocode + Haversine + faixa) e barra se estiver fora da área.
-    const f = frete.freteDeConfig(config);
+    // O modo é o EFETIVO pelo plano de agora (feature 001): sem acesso ao frete
+    // avançado vale a taxa fixa, e com ela zerada a Entrega é recusada.
+    const f = frete.freteEfetivo(config, empresas.temFreteRaio(emp));
     let taxaEntrega = 0;
     if (tipoEntrega === "Entrega") {
+      if (f.entregaIndisponivel) return res.status(409).json({ erro: MSG_SEM_ENTREGA_PEDIDO });
       if (f.modo === "bairro") {
         const ec = sanitizarEnderecoCampos(b.enderecoCampos);
         const r = await resolverBairroDoFrete(f, ec);
@@ -1067,6 +1156,7 @@ app.post("/api/c/:slug/pedido", publicoLimiter, async (req, res) => {
         if (ec.cep.length !== 8 || !ec.numero) return res.status(400).json({ erro: "Endereço incompleto para entrega (CEP e número)." });
         const endCep = await cep.buscarCep(ec.cep);
         const coordCli = endCep ? await frete.geocodificar(frete.montarEnderecoCompleto(Object.assign({}, endCep, { numero: ec.numero }))) : null;
+        if (!coordCli) return res.status(409).json({ erro: "Não foi possível localizar o endereço. Confira o CEP e tente novamente." });
         const rr = frete.calcularFreteRaio(f.raio.coordEmpresa, coordCli, f.raio.faixas);
         if (!rr.entrega_disponivel) return res.status(409).json({ erro: "Endereço fora da área de entrega." });
         taxaEntrega = rr.valor_frete;
@@ -1210,6 +1300,73 @@ app.post("/api/admin/refresh", adminRefreshLimiter, async (req, res) => {
     res.json({ token: data.session.access_token, refresh: data.session.refresh_token });
   } catch (e) {
     res.status(401).json({ erro: "Sessão expirada" });
+  }
+});
+
+app.get("/api/admin/mfa", exigeIdentidadeMaster, async (req, res) => {
+  try {
+    const { data, error } = await supabaseAnon.auth.getUser(req.adminToken);
+    if (error || data.user?.id !== req.adminUserId) return res.status(401).json({ erro: "Sessão expirada." });
+    const verificados = (data.user.factors || []).filter((fator) => fator.status === "verified");
+    const fatores = verificados
+      .filter((fator) => fator.factor_type === "totp")
+      .map((fator, indice) => ({ id: fator.id, nome: fator.friendly_name || "Autenticador " + (indice + 1) }));
+    res.set("Cache-Control", "no-store").json({
+      fatores,
+      verificado: req.adminAal === "aal2",
+      necessario: SUPERADMIN_MFA_OBRIGATORIO || verificados.length > 0,
+    });
+  } catch {
+    res.status(503).json({ erro: "Não foi possível conferir o autenticador. Tente novamente." });
+  }
+});
+
+async function clienteMfaMaster(req) {
+  const refresh = req.body?.refresh;
+  if (typeof refresh !== "string" || !refresh) return null;
+  const cliente = criarClienteAuthIsolado();
+  const { data, error } = await cliente.auth.setSession({ access_token: req.adminToken, refresh_token: refresh });
+  if (error || data.user?.id !== req.adminUserId) return null;
+  return { cliente, user: data.user };
+}
+
+app.post("/api/admin/mfa/cadastrar", adminLoginLimiter, exigeSuperAdmin, async (req, res) => {
+  try {
+    const sessao = await clienteMfaMaster(req);
+    if (!sessao) return res.status(401).json({ erro: "Sessão expirada." });
+    if (req.adminAal !== "aal2" && sessao.user.factors?.some((fator) => fator.status === "verified")) {
+      return res.status(403).json({ erro: "Verifique o autenticador atual antes de adicionar outro." });
+    }
+    const { data, error } = await sessao.cliente.auth.mfa.enroll({ factorType: "totp" });
+    if (error || !data?.totp?.uri) return res.status(502).json({ erro: "Não foi possível cadastrar o autenticador." });
+    const qr = await QRCode.toDataURL(data.totp.uri, { margin: 2, width: 240 });
+    res.set("Cache-Control", "no-store").json({ fator: data.id, qr });
+  } catch {
+    res.status(502).json({ erro: "Não foi possível cadastrar o autenticador." });
+  }
+});
+
+app.post("/api/admin/mfa/verificar", adminLoginLimiter, exigeIdentidadeMaster, async (req, res) => {
+  const { fator, codigo } = req.body || {};
+  if (typeof fator !== "string" || !/^[0-9a-f-]{36}$/i.test(fator) || typeof codigo !== "string" || !/^\d{6}$/.test(codigo)) {
+    return res.status(400).json({ erro: "Selecione o autenticador e informe o código de 6 dígitos." });
+  }
+  try {
+    const sessao = await clienteMfaMaster(req);
+    if (!sessao) return res.status(401).json({ erro: "Sessão expirada." });
+    const selecionado = sessao.user.factors?.find((item) => item.id === fator && item.factor_type === "totp");
+    const temVerificado = sessao.user.factors?.some((item) => item.status === "verified");
+    const podeVerificarNovo = req.adminAal === "aal2" || (!SUPERADMIN_MFA_OBRIGATORIO && !temVerificado);
+    if (!selecionado || (selecionado.status !== "verified" && !podeVerificarNovo)) {
+      return res.status(403).json({ erro: "Use um autenticador já verificado." });
+    }
+    const { data, error } = await sessao.cliente.auth.mfa.challengeAndVerify({ factorId: fator, code: codigo });
+    if (error || !data?.access_token || !data?.refresh_token) {
+      return res.status(422).json({ erro: "Código inválido ou expirado. Confira o aplicativo e tente novamente." });
+    }
+    res.set("Cache-Control", "no-store").json({ token: data.access_token, refresh: data.refresh_token });
+  } catch {
+    res.status(502).json({ erro: "Não foi possível verificar o código. Tente novamente." });
   }
 });
 
@@ -1398,6 +1555,7 @@ app.put("/api/admin/plataforma", exigeSuperAdmin, async (req, res) => {
       endereco: b.endereco, telefone: b.telefone,
       facebook: b.facebook, instagram: b.instagram, suporteWhatsapp: b.suporteWhatsapp,
     });
+    await auditarAlteracaoAdmin(req, "admin_plataforma_atualizada", null);
     res.json({ ok: true, ...cfg });
   } catch (e) {
     res.status(400).json({ erro: e.message });
@@ -1441,6 +1599,9 @@ app.patch("/api/admin/conta", exigeSuperAdmin, async (req, res) => {
     }
     const oQue = (updates.password && novoEmail) ? "Sua senha e e-mail" : updates.password ? "Sua senha" : "Seu e-mail de acesso";
     mail.avisoSeguranca(novoEmail || alvo, oQue).catch((e) => console.error("email aviso master:", e.message));
+    await auditarAlteracaoAdmin(req, "admin_credenciais_atualizadas", null, {
+      emailAlterado: Boolean(novoEmail), senhaAlterada: Boolean(novaSenha),
+    });
     res.json({ ok: true, email: novoEmail || alvo });
   } catch (e) {
     console.error("admin conta:", e.message);
@@ -1454,6 +1615,7 @@ app.post("/api/admin/tenants", exigeSuperAdmin, async (req, res) => {
     if (!nome || !email || !senha) return res.status(400).json({ erro: "Preencha todos os campos." });
     if (senha.length < 6) return res.status(400).json({ erro: "Senha deve ter pelo menos 6 caracteres." });
     const empresa = await empresas.cadastrar({ nome, email, senha });
+    await auditarAlteracaoAdmin(req, "admin_restaurante_criado", empresa.slug);
     res.json({ ok: true, slug: empresa.slug, nome: empresa.nome });
   } catch (e) {
     res.status(400).json({ erro: e.message });
@@ -1480,6 +1642,7 @@ app.patch("/api/admin/tenants/:slug/suspender", exigeSuperAdmin, async (req, res
         avisoStripe = "Tenant suspenso, mas NÃO consegui pausar a cobrança no Stripe. Verifique no painel do Stripe ou contate o suporte para evitar cobrança indevida.";
       }
     }
+    await auditarAlteracaoAdmin(req, "admin_restaurante_suspenso", slug, { ajusteCobrancaPendente: Boolean(avisoStripe) });
     res.json({ ok: true, ativo: false, avisoStripe });
   } catch (e) {
     console.error("admin suspender tenant:", e.message);
@@ -1503,6 +1666,7 @@ app.patch("/api/admin/tenants/:slug/reativar", exigeSuperAdmin, async (req, res)
         avisoStripe = "Tenant reativado, mas NÃO consegui retomar a cobrança no Stripe. Verifique no painel do Stripe ou contate o suporte.";
       }
     }
+    await auditarAlteracaoAdmin(req, "admin_restaurante_reativado", slug, { ajusteCobrancaPendente: Boolean(avisoStripe) });
     res.json({ ok: true, ativo: true, avisoStripe });
   } catch (e) {
     console.error("admin reativar tenant:", e.message);
@@ -1545,6 +1709,7 @@ app.delete("/api/admin/tenants/:slug", exigeSuperAdmin, async (req, res) => {
       // pedidos + usuário do Auth + pasta do tenant).
       await multiBot.desconectar(slug);
       await empresas.excluir(slug);
+      await auditarAlteracaoAdmin(req, "admin_restaurante_excluido", slug);
     } catch (e) {
       console.error("admin excluir tenant:", e.message);
       return res.status(500).json({
@@ -1609,6 +1774,7 @@ app.patch("/api/admin/tenants/:slug/plano", exigeSuperAdmin, async (req, res) =>
       } else {
         await empresas.atualizarAssinatura(slug, { plano }); // override (cortesia / sem Stripe)
       }
+      await auditarAlteracaoAdmin(req, "admin_plano_alterado", slug, { anterior: empresas.planoDe(emp), plano });
       res.json({ ok: true, plano });
     } catch (e) {
       console.error("admin trocar plano:", e.message);
@@ -1640,6 +1806,7 @@ app.patch("/api/admin/tenants/:slug/assinatura/cortesia", exigeSuperAdmin, async
       catch (e) { pausado = false; console.error("cortesia: falha ao pausar/anular no Stripe:", e.message); }
     }
     await empresas.atualizarAssinatura(slug, { status: "cortesia", trialAte: null, proximaCobranca: null });
+    await auditarAlteracaoAdmin(req, "admin_cortesia_concedida", slug, { pausadoNoStripe: pausado });
     res.json({ ok: true, assinaturaStatus: "cortesia", pausadoNoStripe: pausado });
   } catch (e) {
     console.error("admin cortesia:", e.message);
@@ -1661,6 +1828,7 @@ app.patch("/api/admin/tenants/:slug/assinatura/revogar", exigeSuperAdmin, async 
     }
     await empresas.atualizarAssinatura(slug, { status: "nenhuma" });
     await multiBot.desconectar(slug).catch(() => {});
+    await auditarAlteracaoAdmin(req, "admin_cortesia_revogada", slug);
     res.json({ ok: true, assinaturaStatus: "nenhuma" });
   } catch (e) {
     console.error("admin revogar cortesia:", e.message);
@@ -1681,6 +1849,7 @@ app.patch("/api/admin/tenants/:slug/assinatura/cancelar", exigeSuperAdmin, async
       // Reflexo imediato (o webhook subscription.deleted confirma logo em seguida).
       await empresas.atualizarAssinatura(slug, { status: "canceled" });
       await multiBot.desconectar(slug).catch(() => {});
+      await auditarAlteracaoAdmin(req, "admin_assinatura_cancelada", slug);
       res.json({ ok: true, assinaturaStatus: "canceled" });
     } catch (e) {
       console.error("cancelar assinatura:", e.message);
@@ -1794,12 +1963,14 @@ app.put("/api/config", exigeAuth, exigePermissao("configuracoes.editar"), async 
     const body = req.body;
     normalizarConfigServidor(body);
     let avisoFrete = null;
-    // Frete por raio: feature do Plano Completo (gate no servidor, não confia no front).
-    if (body.frete && (body.frete.modo === "raio" || body.frete.modo === "bairro")) {
+    // Frete por raio/bairro: feature do Plano Completo. O modo escolhido é GUARDADO
+    // mesmo sem acesso: quem decide o que é cobrado é `freteEfetivo`, a cada
+    // cobrança, e a config volta a valer no Completo (feature 001). Trocar para
+    // fixo aqui apagava a escolha do dono em silêncio. Sem acesso, só pula a
+    // geocodificação, que gastaria chamada externa à toa.
+    if (body.frete && body.frete.modo === "raio") {
       const emp = await empresas.buscarPorSlug(req.slug);
-      if (!empresas.temFreteRaio(emp)) {
-        body.frete.modo = "fixo"; // sem Completo → não ativa frete avançado (raio/bairro)
-      } else if (body.frete.modo === "raio") {
+      if (empresas.temFreteRaio(emp)) {
         // Geocodifica o endereço da empresa 1x (regeocodifica só se o endereço mudou).
         const raio = body.frete.raio || (body.frete.raio = {});
         const endEmpresa = frete.montarEnderecoCompleto(body.restaurante || {});
@@ -1836,6 +2007,31 @@ app.get("/api/conta", exigeAuth, exigePermissao("conta.credenciais"), async (req
     res.json({ email: emp.email, nome: emp.nome, plano: empresas.planoDe(emp) });
   } catch (e) {
     res.status(500).json({ erro: "Falha ao ler a conta." });
+  }
+});
+
+app.get("/api/conta/termos", exigeAuth, exigePermissao("conta.credenciais"), async (req, res) => {
+  try {
+    const estado = await empresas.consultarAceiteTermos(req.empresaId);
+    if (!estado) return res.status(404).json({ erro: "Conta não encontrada." });
+    res.json(estado);
+  } catch {
+    res.status(500).json({ erro: "Não foi possível conferir o aceite dos Termos." });
+  }
+});
+
+app.post("/api/conta/termos", contaLimiter, exigeAuth, exigePermissao("conta.credenciais"), async (req, res) => {
+  const { aceito, versao } = req.body || {};
+  if (aceito !== true) return res.status(400).json({ erro: "Confirme que você aceita os Termos de Uso." });
+  if (versao !== empresas.TERMOS_VERSAO) {
+    return res.status(409).json({ erro: "Abra a versão atual dos Termos de Uso.", versaoAtual: empresas.TERMOS_VERSAO });
+  }
+  try {
+    const estado = await empresas.aceitarTermos(req.empresaId);
+    if (!estado) return res.status(404).json({ erro: "Conta não encontrada." });
+    res.json(estado);
+  } catch {
+    res.status(500).json({ erro: "Não foi possível registrar o aceite dos Termos. Tente novamente." });
   }
 });
 
@@ -1890,6 +2086,7 @@ app.get("/api/conta/exportar", exigeAuth, exigePermissao("conta.credenciais"), a
       cardapio: store.getCardapio(req.tenantDir),
       pedidos: await pedidos.lerTodos(req.tenantDir),
       clientes: await clientes.exportar(req.tenantDir),
+      contasReceber: await receber.exportar(req.empresaId),
     };
     await auditoria.registrar("dados_exportados", req.slug, {}); // trilha LGPD
     res.json(dados);
@@ -2023,6 +2220,7 @@ app.delete("/api/clientes/:id", exigeAuth, exigePermissao("configuracoes.editar"
     res.json({ ok: true });
   } catch (e) {
     if (e && e.codigo === "nao_encontrado") return res.status(404).json({ erro: e.message });
+    if (e && e.codigo === "tem_contas") return res.status(409).json({ erro: e.message });
     console.error("DELETE /api/clientes/:id:", e.message);
     res.status(500).json({ erro: "Falha ao excluir cliente." });
   }
@@ -2686,7 +2884,7 @@ app.post("/api/pedidos/:id/cancelar", exigeAuth, exigePermissao("pedidos.cancela
       // Pedido PAGO: cancela mantendo o rastro e deduz no caixa (exige caixa aberto).
       // Caixa é recurso do Plano Completo → gate de servidor.
       if (!(await exigeCaixa(req, res))) return;
-      const cancelado = await caixa.cancelarRecebido(req.tenantDir, id, { devolver });
+      const cancelado = await caixa.cancelarRecebido(req.tenantDir, id, { devolver, atorId: req.ator.id });
       const imp = await enfileirarComprovanteCaixa(req, "cancelamento", cancelado.cancelamentos || [], { pedido });
       avisoImpressao = imp.erro || null;
     } else {
@@ -2842,8 +3040,139 @@ app.post("/api/pedidos/:id/reimprimir", exigeAuth, exigePermissao("pedidos.ver")
 // estourasse deixaria a requisição sem resposta (ver src/porteiro-plano.js).
 const exigeCaixa = porteiroDePlano("temCaixa", "exigeCaixa");
 
+async function caixaComContasAnteriores(req, res) {
+  try { if (await receber.temHistorico(req.empresaId)) return true; }
+  catch (e) {
+    if (e.code !== "42P01") { res.status(500).json({ erro: "Falha ao verificar o caixa." }); return false; }
+  }
+  return exigeCaixa(req, res);
+}
+
+function prazoDaVenda(req) {
+  const prazo = req.body?.prazo;
+  if (!prazo) return null;
+  return { clienteId: prazo.clienteId, vencimento: prazo.vencimento, chave: prazo.chave, slug: req.slug,
+    confirmouLimite: req.ator.tipo === "dono" && prazo.confirmouLimite === true, atorId: req.ator.id };
+}
+
+function rotaReceber(handler) {
+  return async (req, res) => {
+    try { res.json(await handler(req)); }
+    catch (e) {
+      const status = e.status || 500;
+      if (status === 500) console.error("contas a receber:", e.code || e.name);
+      res.status(status).json({ erro: status === 500 ? "Não foi possível completar a operação." : e.message });
+    }
+  };
+}
+
+function caixaParaBaixa(executor, empresaId) {
+  return caixa.travarCaixaAberto(executor, empresaId).catch((e) => {
+    if (e.code) throw e;
+    throw receber.erro("Abra o caixa antes de movimentar Contas a Receber.", 409);
+  });
+}
+
+app.get("/api/receber/status", exigeAuth, exigePermissao("caixa.movimentar"), rotaReceber(async (req) => {
+  const novasVendas = await receber.podeVender(db, req.empresaId, req.slug);
+  return { novasVendas, visivel: novasVendas || await receber.temHistorico(req.empresaId) };
+}));
+
+app.get("/api/receber/clientes", exigeAuth, exigePermissao("caixa.movimentar"), rotaReceber(async (req) => {
+  if (!await receber.podeVender(db, req.empresaId, req.slug)) throw receber.erro("Vendas A Prazo indisponíveis.", 403);
+  return receber.buscarClientes(req.empresaId, req.query.q, req.query.todos !== "1");
+}));
+
+app.get("/api/receber/clientes/:id/credito", exigeAuth, exigePermissao("caixa.movimentar"), rotaReceber(async (req) => {
+  if (!await receber.podeVender(db, req.empresaId, req.slug)) throw receber.erro("Vendas A Prazo indisponíveis.", 403);
+  return receber.credito(db, req.empresaId, req.params.id);
+}));
+
+app.get("/api/receber", exigeAuth, exigePermissao("caixa.movimentar"), rotaReceber(
+  (req) => receber.listar(req.empresaId, req.query),
+));
+
+app.get("/api/receber/clientes/:id", exigeAuth, exigePermissao("caixa.movimentar"), rotaReceber(async (req) => ({
+  ...await receber.extrato(req.empresaId, req.params.id),
+  caixaAberto: Boolean(await caixa.caixaAberto(req.tenantDir)),
+})));
+
+app.get("/api/receber/avulsas/clientes", exigeAuth, exigePermissao("configuracoes.editar"), rotaReceber(async (req) => {
+  if (!await receber.podeVender(db, req.empresaId, req.slug)) throw receber.erro("Lançamento avulso indisponível.", 403);
+  return receber.clientesAvulsa(req.empresaId, req.query.q, req.query.id);
+}));
+
+app.get("/api/receber/avulsas/pedido/:numero", exigeAuth, exigePermissao("configuracoes.editar"),
+  exigePermissao("pedidos.editar"), exigePermissao("caixa.movimentar"), rotaReceber(async (req) => {
+    if (!await receber.podeVender(db, req.empresaId, req.slug)) throw receber.erro("Vendas A Prazo indisponíveis.", 403);
+    const p = await receber.pedidoParaPrazo(db, req.empresaId, { numero: req.params.numero });
+    return { id: p.id, numero: p.numero, cliente: p.cliente, valor: p.valor, pagamento: p.pagamento,
+      recebido: !!p.recebido_em, cancelado: p.status === "cancelado", mesa: p.origem === "mesa" };
+  }));
+
+app.post("/api/receber/avulsas/pedidos/:id", exigeAuth, exigePermissao("configuracoes.editar"),
+  exigePermissao("pedidos.editar"), exigePermissao("caixa.movimentar"), rotaReceber(async (req) => {
+    if (!await receber.podeVender(db, req.empresaId, req.slug)) throw receber.erro("Vendas A Prazo indisponíveis.", 403);
+    return receber.avulsa(req.empresaId, req.body || {}, {
+      pedidoId: req.params.id, slug: req.slug, ator: req.ator, travarCaixa: caixaParaBaixa,
+    });
+  }));
+
+app.patch("/api/pedidos/:id/pagamento", exigeAuth, exigePermissao("pedidos.editar"),
+  exigePermissao("caixa.movimentar"), rotaReceber(async (req) => {
+    const { forma, prazo, valor } = req.body || {};
+    if (forma === receber.A_PRAZO) {
+      if (!await receber.podeVender(db, req.empresaId, req.slug)) throw receber.erro("Vendas A Prazo indisponíveis.", 403);
+      if (prazo) await receber.avulsa(req.empresaId, { ...prazo, valor }, {
+        pedidoId: req.params.id, slug: req.slug, ator: req.ator, travarCaixa: caixaParaBaixa,
+      });
+      else await receber.alterarPagamento(req.empresaId, req.params.id, forma, req.ator);
+    } else {
+      if (!formasPag.formaPermitida((store.getConfig(req.tenantDir) || {}).pagamentos, forma)) {
+        throw receber.erro("Forma de pagamento inválida.");
+      }
+      await receber.alterarPagamento(req.empresaId, req.params.id, forma, req.ator);
+    }
+    return pedidos.lerPorId(req.tenantDir, req.params.id);
+  }));
+
+app.post("/api/receber/avulsas", exigeAuth, exigePermissao("configuracoes.editar"), rotaReceber(async (req) => {
+  if (!await receber.podeVender(db, req.empresaId, req.slug)) throw receber.erro("Lançamento avulso indisponível.", 403);
+  return receber.avulsa(req.empresaId, req.body || {});
+}));
+
+app.patch("/api/receber/titulos/:id", exigeAuth, exigePermissao("configuracoes.editar"), rotaReceber(async (req) => {
+  await receber.ajustar(req.empresaId, req.params.id, req.body || {}, req.ator.id);
+  return { ok: true };
+}));
+
+app.post("/api/receber/titulos/:id/cancelar", exigeAuth, exigePermissao("configuracoes.editar"), rotaReceber(async (req) => {
+  await receber.cancelarAvulsa(req.empresaId, req.params.id, req.body || {}, req.ator.id);
+  return { ok: true };
+}));
+
+app.post("/api/receber/baixas", exigeAuth, exigePermissao("caixa.movimentar"), rotaReceber(
+  (req) => receber.baixar(req.empresaId, req.body || {}, caixaParaBaixa, req.ator.id),
+));
+
+app.get("/api/receber/baixas/:id", exigeAuth, exigePermissao("caixa.movimentar"), rotaReceber(
+  (req) => receber.comprovante(req.empresaId, req.params.id),
+));
+
+app.post("/api/receber/baixas/:id/estornar", exigeAuth, exigePermissao("configuracoes.editar"), rotaReceber(async (req) => {
+  await receber.estornar(req.empresaId, req.params.id, req.body?.motivo, caixaParaBaixa, req.ator.id);
+  return { ok: true };
+}));
+
+app.post("/api/receber/baixas/:id/imprimir", exigeAuth, exigePermissao("caixa.movimentar"), rotaReceber(async (req) => {
+  const comprovante = await receber.comprovante(req.empresaId, req.params.id);
+  const nome = store.getConfig(req.tenantDir)?.restaurante?.nome || "";
+  await impressaoFila.enfileirar(req.tenantDir, "recebimento-conta", [ComprovanteCaixa.montarRecebimentoConta(comprovante, nome)]);
+  return { ok: true };
+}));
+
 app.get("/api/caixa", exigeAuth, exigePermissao("caixa.movimentar"), async (req, res) => {
-  if (!(await exigeCaixa(req, res))) return;
+  if (!(await caixaComContasAnteriores(req, res))) return;
   try {
     const data = await caixa.resumo(req.tenantDir);
     await store.ensure(req.tenantDir);
@@ -2857,7 +3186,7 @@ app.get("/api/caixa", exigeAuth, exigePermissao("caixa.movimentar"), async (req,
 });
 
 app.post("/api/caixa/abrir", exigeAuth, exigePermissao("caixa.abrir"), async (req, res) => {
-  if (!(await exigeCaixa(req, res))) return;
+  if (!(await caixaComContasAnteriores(req, res))) return;
   try { res.json(await caixa.abrirCaixa(req.tenantDir, { fundoTroco: req.body.fundoTroco, operador: req.body.operador, obsAbertura: req.body.obsAbertura })); }
   catch (e) { res.status(400).json({ erro: e.message }); }
 });
@@ -2872,16 +3201,18 @@ app.post("/api/caixa/receber/:pedidoId", exigeAuth, exigePermissao("caixa.movime
     // lista NORMALIZADA, a mesma que a tela recebeu (ver o porquê em 8a366eb).
     const cfgReceber = store.getConfig(req.tenantDir) || {};
     const informadas = Array.isArray(req.body.pagamentos) ? req.body.pagamentos : [{ forma: req.body.forma }];
-    if (informadas.some((pg) => !formasPag.formaPermitida(cfgReceber.pagamentos, pg && pg.forma))) {
+    if (informadas.some((pg) => pg?.forma !== receber.A_PRAZO && !formasPag.formaPermitida(cfgReceber.pagamentos, pg?.forma))) {
       return res.status(400).json({ erro: "Forma de pagamento inválida." });
     }
-    res.json(await caixa.receberPedido(req.tenantDir, Number(req.params.pedidoId), { pagamentos: req.body.pagamentos, forma: req.body.forma, valor: req.body.valor }));
-  } catch (e) { res.status(400).json({ erro: e.message }); }
+    res.json(await caixa.receberPedido(req.tenantDir, Number(req.params.pedidoId), {
+      pagamentos: req.body.pagamentos, forma: req.body.forma, valor: req.body.valor, prazo: prazoDaVenda(req),
+    }));
+  } catch (e) { res.status(e.status || 400).json({ erro: e.message }); }
 });
 
 app.post("/api/caixa/estornar/:pedidoId", exigeAuth, exigePermissao("caixa.movimentar"), async (req, res) => {
   if (!(await exigeCaixa(req, res))) return;
-  try { res.json(await caixa.estornarRecebimento(req.tenantDir, Number(req.params.pedidoId))); }
+  try { res.json(await caixa.estornarRecebimento(req.tenantDir, Number(req.params.pedidoId), req.ator.id)); }
   catch (e) { res.status(400).json({ erro: e.message }); }
 });
 
@@ -2983,7 +3314,7 @@ app.post("/api/caixa/movimento/:id/reimprimir", exigeAuth, exigePermissao("caixa
 });
 
 app.post("/api/caixa/fechar", exigeAuth, exigePermissao("caixa.fechar"), async (req, res) => {
-  if (!(await exigeCaixa(req, res))) return;
+  if (!(await caixaComContasAnteriores(req, res))) return;
   try {
     const resultado = await caixa.fecharCaixa(req.tenantDir, { contado: req.body.contado, contagem: req.body.contagem, eletronico: req.body.eletronico });
     // Enfileira o relatório de fechamento (texto montado no servidor) p/ o agente imprimir.
@@ -3081,6 +3412,10 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
       return res.status(400).json({ erro: "Retirada está disponível pelo cardápio web. No PDV, use Balcão, Entrega ou Comanda." });
     }
     if (!Array.isArray(b.itens) || !b.itens.length) return res.status(400).json({ erro: "A venda está vazia." });
+    if (Array.isArray(b.pagamentos) && b.prazo?.chave && b.pagamentos.some((p) => String(p?.forma || "").trim() === receber.A_PRAZO)) {
+      const id = await receber.vendaAnterior(db, req.empresaId, b.prazo.chave);
+      if (id) return res.json({ ok: true, pedido: await pedidos.lerPorId(req.tenantDir, id) });
+    }
 
     await store.ensure(req.tenantDir);
     const cardapio = store.getCardapio(req.tenantDir);
@@ -3136,13 +3471,18 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
       // vender, sem pista do motivo.
       const pagamentosNorm = pdv.normalizarPagamentos(b.pagamentos);
       const cfg = store.getConfig(req.tenantDir) || {};
-      if (pagamentosNorm.some((p) => !formasPag.formaPermitida(cfg.pagamentos, p.forma))) {
+      if (pagamentosNorm.some((p) => p.forma !== receber.A_PRAZO && !formasPag.formaPermitida(cfg.pagamentos, p.forma))) {
         return res.status(400).json({ erro: "Forma de pagamento inválida." });
       }
       pdv.validarPagamentos(total, pagamentosNorm);
+      if (pagamentosNorm.some((p) => p.forma === receber.A_PRAZO) &&
+          pagamentosNorm.reduce((s, p) => s + Math.round(p.valor * 100), 0) !== Math.round(total * 100)) {
+        throw receber.erro("A soma das formas precisa corresponder ao total da venda.");
+      }
       pedido = await caixa.venderLocal(req.tenantDir, {
         cliente, itens, total, desconto,
         pagamentos: pagamentosNorm,
+        prazo: prazoDaVenda(req),
         observacao: obs, tipoEntrega, endereco, telefone, taxaEntrega,
       });
     } else {
@@ -3165,6 +3505,7 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
       }
     }
 
+    if (pedido.repetido) return res.json({ ok: true, pedido });
     // Impressão automática pelo agente (best-effort: nunca derruba a venda já gravada).
     // A via da COZINHA só quando há itens marcados "Imprime na cozinha". O CUPOM da
     // venda sai para Balcão e Entrega. Comanda imprime só a cozinha.
@@ -3180,7 +3521,7 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
     res.json({ ok: true, pedido });
   } catch (e) {
     // Erros de validação (recalcular/desconto/split/caixa) → 400 com a mensagem.
-    res.status(400).json({ erro: e.message || "Falha ao registrar a venda." });
+    res.status(e.status || 400).json({ erro: e.message || "Falha ao registrar a venda." });
   }
 });
 
@@ -3483,10 +3824,10 @@ app.post("/api/mesas/:id/pagar", exigeAuth, exigePermissao("mesas.operar"), exig
     // lista NORMALIZADA, a mesma que a tela recebeu (ver o porquê em 8a366eb).
     const pagamentos = pdv.normalizarPagamentos(Array.isArray(b.pagamentos) ? b.pagamentos : []);
     const cfgMesa = store.getConfig(req.tenantDir) || {};
-    if (pagamentos.some((pg) => !formasPag.formaPermitida(cfgMesa.pagamentos, pg.forma))) {
+    if (pagamentos.some((pg) => pg.forma !== receber.A_PRAZO && !formasPag.formaPermitida(cfgMesa.pagamentos, pg.forma))) {
       return res.status(400).json({ erro: "Forma de pagamento inválida." });
     }
-    const { mesa: fechada, total, recebidoAntes, pagoAgora } = await mesasDb.finalizarFechamento(req.tenantDir, mesaId, { pagamentos });
+    const { mesa: fechada, total, recebidoAntes, pagoAgora } = await mesasDb.finalizarFechamento(req.tenantDir, mesaId, { pagamentos, prazo: prazoDaVenda(req) });
     // Comprovante final de pagamento da mesa (impressão automática pelo agente; best-effort).
     try {
       const cfg = store.getConfig(req.tenantDir) || {};

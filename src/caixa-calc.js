@@ -11,19 +11,26 @@ function resumoCaixa(caixa, movimentos) {
   const recebidoPorForma = {}, canceladoPorForma = {};
   let totalRecebido = 0, recebidoDinheiro = 0, suprimentos = 0, sangrias = 0;
   let cancelamentos = 0, canceladoDinheiro = 0;
+  let recebidoContas = 0, estornadoContas = 0, vendidoPrazo = 0, canceladoPrazo = 0;
   for (const m of movimentos || []) {
     const v = Number(m.valor) || 0;
     const forma = m.forma_pagamento || "Outros";
-    if (m.tipo === "recebimento") {
+    if (m.tipo === "venda_prazo") {
+      vendidoPrazo += v;
+    } else if (m.tipo === "cancelamento_prazo") {
+      canceladoPrazo += v;
+    } else if (m.tipo === "recebimento" || m.tipo === "recebimento_conta") {
       recebidoPorForma[forma] = (recebidoPorForma[forma] || 0) + v;
       totalRecebido += v;
       if (ehDinheiro(forma)) recebidoDinheiro += v;
-    } else if (m.tipo === "cancelamento" || m.tipo === "estorno") {
+      if (m.tipo === "recebimento_conta") recebidoContas += v;
+    } else if (m.tipo === "cancelamento" || m.tipo === "estorno" || m.tipo === "estorno_conta") {
       // Estorno (correção de recebimento errado) deduz igual ao cancelamento —
       // ambos reversam uma entrada, mantendo o rastro no extrato.
       canceladoPorForma[forma] = (canceladoPorForma[forma] || 0) + v;
       cancelamentos += v;
       if (ehDinheiro(forma)) canceladoDinheiro += v;
+      if (m.tipo === "estorno_conta") estornadoContas += v;
     } else if (m.tipo === "suprimento") {
       suprimentos += v;
     } else if (m.tipo === "sangria") {
@@ -36,6 +43,8 @@ function resumoCaixa(caixa, movimentos) {
   return {
     recebidoPorForma, totalRecebido, recebidoDinheiro, suprimentos, sangrias,
     cancelamentos, canceladoPorForma, canceladoDinheiro, esperadoEspecie,
+    ...(recebidoContas || estornadoContas || vendidoPrazo || canceladoPrazo
+      ? { recebidoContas, estornadoContas, vendidoPrazo, canceladoPrazo } : {}),
   };
 }
 

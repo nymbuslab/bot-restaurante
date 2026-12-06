@@ -109,11 +109,12 @@ test("o excluir diz ao admin em que pé ficou quando falha no meio", () => {
 // ---------------------------------------------------------------------------
 
 test("o porteiro do master respeita o interruptor da env", () => {
-  const i = servidor.indexOf("async function exigeSuperAdmin");
+  const i = servidor.indexOf("async function exigeIdentidadeMaster");
   assert.ok(i > -1);
   const corpo = servidor.slice(i, servidor.indexOf("\n}", i));
   assert.match(corpo, /SUPERADMIN_CONFIGURADO/,
     "sem isso, remover SUPERADMIN_EMAIL nao desliga quem ja tem token em maos");
+  assert.match(servidor, /function exigeSuperAdmin\([^)]*\)\s*\{\s*return exigeIdentidadeMaster\(/);
 });
 
 test("a renovação do master respeita o mesmo interruptor", () => {

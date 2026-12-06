@@ -38,5 +38,14 @@ function planoDoPrice(priceId, ids = {}) {
     return PLANO_INFO[chave] || { nome: chave === "completo" ? "Plano Completo" : "Plano Essencial", valorMes: null };
   }
 
-  return { PLANO_INFO: PLANO_INFO, planoDoPrice: planoDoPrice, precoPlano: precoPlano, infoDoPlano: infoDoPlano };
+  const RECURSOS_COMPLETO = "PDV, mesas e comandas, caixa, controle de estoque, impressão térmica e frete por raio ou bairro";
+
+  function impactoContasReceber(destino) {
+    if (destino === "completo") {
+      return "Venda A Prazo e Contas a Receber fazem parte do Plano Completo.";
+    }
+    return "Novas vendas a prazo ficam desativadas. O dono ainda pode consultar e receber as contas existentes e reimprimir comprovantes.";
+  }
+
+  return { PLANO_INFO, planoDoPrice, precoPlano, infoDoPlano, RECURSOS_COMPLETO, impactoContasReceber };
 });

@@ -10,6 +10,7 @@ const caixa = require("./caixa");
 const store = require("./store"); // devolverEstoqueTx/sincronizarCardapio (cancelamento devolve ao estoque)
 const pdv = require("./pdv");     // resumoPagamento: o formato do resumo tem um dono só
 const mesas = require("./mesas"); // calcularTotalMesa: a conta da mesa (puro)
+const receber = require("./contas-receber");
 
 const slugDe = (dir) => path.basename(dir);
 const idCache = {};
@@ -273,7 +274,7 @@ async function receberParcial(dir, mesaId, pagamentos, nomeMesa) {
 
 // Fechamento FINAL: lança os pagamentos do restante, marca todos os pedidos da
 // mesa como recebidos e libera a mesa — tudo numa transação.
-async function finalizarFechamento(dir, mesaId, { pagamentos }) {
+async function finalizarFechamento(dir, mesaId, { pagamentos, prazo }) {
   const empId = await empresaId(dir);
   // Confere cedo para dar erro claro; quem vale é a releitura travada lá dentro.
   if (!(await caixa.caixaAberto(dir))) throw new Error("Abra o caixa antes de fechar a conta.");
@@ -305,7 +306,12 @@ async function finalizarFechamento(dir, mesaId, { pagamentos }) {
     if (pagoCentavos > faltaCentavos) {
       throw new Error("Valor acima do que falta (R$ " + (faltaCentavos / 100).toFixed(2).replace(".", ",") + ").");
     }
-    for (const p of pags) {
+    const titulo = await receber.prepararVenda(client, empId, pags, prazo);
+    await receber.gravarVenda(client, empId, titulo, {
+      origem: "mesa", referencia: "Mesa · " + (mesa.nome || mesaId),
+      pedidos: pedidos.filter((p) => p.status !== "cancelado").map((p) => p.id), caixaId: cx.id,
+    });
+    for (const p of pags.filter((pag) => pag.forma !== receber.A_PRAZO)) {
       await client.query(
         `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, forma_pagamento, valor, mesa_id, descricao, valor_pago, troco)
          VALUES ($1, $2, 'recebimento', $3, $4, $5, $6, $7, $8)`,
@@ -326,10 +332,12 @@ async function finalizarFechamento(dir, mesaId, { pagamentos }) {
           GROUP BY forma_pagamento ORDER BY SUM(valor) DESC`,
         [empId, mesaId, abertaEm]
       );
-      resumo = pdv.resumoPagamento(fq.rows.map((x) => ({ forma: x.forma, valor: Number(x.total) || 0 })));
+      const formas = fq.rows.map((x) => ({ forma: x.forma, valor: Number(x.total) || 0 }));
+      if (titulo) formas.push({ forma: receber.A_PRAZO, valor: titulo.valor / 100 });
+      resumo = pdv.resumoPagamento(formas);
       // A conta paga numa forma só é a forma do pedido; dividida entre formas fica
       // vazia, e quem guarda a verdade é o resumo (ver a migração de 2026-08-24).
-      formaUnica = fq.rows.length === 1 ? ((fq.rows[0].forma || "")) : "";
+      formaUnica = pdv.formaUnica(formas);
     }
     // Quita só o que ESTA sessão consumiu. Marcar sobra antiga como recebida aqui
     // inflaria o faturamento com dinheiro que nunca entrou; ela fica na aba Pedidos

@@ -333,7 +333,15 @@ async function excluir(dir, id) {
   const empId = await empresaId(dir);
   const clienteId = idCliente(id);
   if (!clienteId) throw erroNegocio("nao_encontrado", "Cliente não encontrado.");
-  const r = await db.query("DELETE FROM clientes WHERE empresa_id = $1 AND id = $2::uuid RETURNING id", [empId, clienteId]);
+  let r;
+  try {
+    r = await db.query("DELETE FROM clientes WHERE empresa_id = $1 AND id = $2::uuid RETURNING id", [empId, clienteId]);
+  } catch (e) {
+    if (e.code === "23503" && /^receber_/.test(e.constraint || "")) {
+      throw erroNegocio("tem_contas", "Este cliente tem histórico em Contas a Receber e não pode ser excluído pelo cadastro.");
+    }
+    throw e;
+  }
   if (!r.rows[0]) throw erroNegocio("nao_encontrado", "Cliente não encontrado.");
   return { ok: true };
 }
@@ -387,9 +395,10 @@ async function exportar(dir) {
 // Nao apaga cadastro feito/editado no painel (editado_painel_em IS NOT NULL).
 async function removerInativos(meses = 12) {
   const r = await db.query(
-    `DELETE FROM clientes
+    `DELETE FROM clientes c
       WHERE editado_painel_em IS NULL
-        AND atualizado_em < now() - make_interval(months => $1)`,
+        AND atualizado_em < now() - make_interval(months => $1)
+        AND NOT EXISTS (SELECT 1 FROM receber_titulos t WHERE t.empresa_id = c.empresa_id AND t.cliente_id = c.id)`,
     [meses]
   );
   return r.rowCount;

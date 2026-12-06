@@ -69,7 +69,7 @@
         const r = await fetch("/api/cadastro", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ nome, email, senha, aceite: true }),
+          body: JSON.stringify({ nome, email, senha, aceite: true, versaoTermos: $("aceiteTermos").dataset.termosVersao }),
         });
         const data = await r.json();
         if (!r.ok) {
@@ -120,6 +120,7 @@
         });
         if (!lr.ok) return false; // senha não confere → deixa o chamador avisar
         const ld = await lr.json();
+        if (ld.reaceiteNecessario) { location.replace("admin.html"); return true; }
         token = ld.token; // sessão (refresh) no cookie httpOnly; access token em memória
         if (ld.onboardingConcluido === false) {
           const cr = await fetch("/api/config", { headers: authHeaders() });
@@ -335,7 +336,9 @@
       try {
         const rr = await fetch("/api/refresh", { method: "POST" });
         if (!rr.ok) { irPara(1); return; }
-        token = (await rr.json()).token;
+        const sessao = await rr.json();
+        if (sessao.reaceiteNecessario) { location.replace("admin.html"); return; }
+        token = sessao.token;
       } catch (e) { irPara(1); return; }
       try {
         const cr = await fetch("/api/config", { headers: authHeaders() });

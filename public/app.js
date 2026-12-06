@@ -6,6 +6,7 @@
 // XSS). O access token (JWT, ~1h) fica SÓ aqui na memória, nunca persistido.
 let token = null;
 let painelSlug = "", painelNome = "", painelAtor = null;
+let onboardingPendente = false;
 
 const cabecalhos = {
   "Content-Type": "application/json",
@@ -38,6 +39,7 @@ async function iniciarSessao() {
     cabecalhos.Authorization = "Bearer " + token;
     painelSlug = d.slug || "";
     painelNome = d.nome || "";
+    onboardingPendente = d.onboardingConcluido === false;
     painelAtor = { tipo: "dono", permissoes: ["*"] };
     CHAVE_PEDIDO_VISTO = "pedidoVisto:" + painelSlug;
     pedidoVistoNumero = Number(localStorage.getItem(CHAVE_PEDIDO_VISTO) || 0);
@@ -82,10 +84,57 @@ async function api(metodo, url, corpo) {
       return;
     }
   }
+  if (r.status === 428) {
+    const estado = await r.clone().json().catch(() => ({}));
+    if (estado.codigo === "termos_pendentes") mostrarReaceiteTermos(estado.versaoAtual);
+  }
   return r;
 }
 
 const $ = (id) => document.getElementById(id);
+let versaoReaceiteTermos;
+
+function mostrarReaceiteTermos(versao) {
+  const dialogo = $("termosReaceite");
+  if (!dialogo || !versao || dialogo.open) return;
+  versaoReaceiteTermos = versao;
+  dialogo.showModal();
+}
+
+$("termosReaceite").addEventListener("cancel", (e) => e.preventDefault());
+$("termosReaceiteSair").addEventListener("click", sair);
+$("termosReaceitePortal")?.addEventListener("click", abrirPortal);
+$("termosReaceiteCheck").addEventListener("change", (e) => { $("termosReaceiteEnviar").disabled = !e.target.checked; });
+$("formTermosReaceite").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const botao = $("termosReaceiteEnviar");
+  const confirma = $("termosReaceiteCheck");
+  const erro = $("termosReaceiteErro");
+  if (botao.disabled || !confirma.checked) return;
+  botao.disabled = true;
+  confirma.disabled = true;
+  erro.textContent = "";
+  try {
+    const r = await api("POST", "/api/conta/termos", { versao: versaoReaceiteTermos, aceito: true });
+    if (r?.ok) {
+      if (onboardingPendente) location.replace("cadastro.html");
+      else location.reload();
+      return;
+    }
+    const resposta = await r?.json().catch(() => ({}));
+    if (resposta?.versaoAtual) {
+      versaoReaceiteTermos = resposta.versaoAtual;
+      confirma.checked = false;
+    }
+    erro.textContent = resposta?.erro || "Não foi possível registrar o aceite. Tente novamente.";
+  } catch {
+    erro.textContent = "Não foi possível registrar o aceite. Tente novamente.";
+  } finally {
+    confirma.disabled = false;
+    botao.disabled = !confirma.checked;
+  }
+});
+
 let cardapioAtual = { categorias: [] };
 let configAtual = {};
 
@@ -177,6 +226,9 @@ function confirmar(titulo, mensagem, txtConfirmar = "Confirmar", txtCancelar = "
       const foco = [$("modal-cancelar"), $("modal-confirmar")];
       const opcaoWrap = $("modal-opcao-wrap");
       if (opcaoWrap && !opcaoWrap.hidden) foco.splice(1, 0, $("modal-opcao"));
+      const freteCampo = $("modal-frete-campo");
+      if (freteCampo && !freteCampo.hidden && !$("modal-frete-wrap").hidden) foco.splice(foco.length - 1, 0, $("modal-frete-taxa"));
+      if ($("modal-confirmar").disabled) foco.pop(); // botão desabilitado não recebe foco
       const i = foco.indexOf(document.activeElement);
       if (i === -1) return;
       e.preventDefault();
@@ -1520,6 +1572,7 @@ document.querySelectorAll("nav button[data-aba]").forEach((btn) => {
     if (btn.dataset.aba === "pedidos") { carregarPedidos(); marcarPedidosVistos(); }
     if (btn.dataset.aba === "assinatura") carregarAssinatura();
     if (btn.dataset.aba === "caixa") carregarCaixa();
+    if (btn.dataset.aba === "receber") window.ContasReceber?.carregar();
     if (btn.dataset.aba === "pdv") carregarPdv();
     if (btn.dataset.aba === "mesas") carregarMesas();
     if (btn.dataset.aba === "categorias") carregarCategorias();
@@ -1812,28 +1865,89 @@ const precoPlano = Planos.precoPlano;
 async function trocarPlanoAcao(novoPlano) {
   const info = planoInfo(novoPlano);
   const ehUpgrade = novoPlano === "completo";
-  const recursos = "Mesas e comandas, PDV de balcão, Caixa do dia, controle de estoque, frete por raio e impressão de pedidos";
+  const recursos = Planos.RECURSOS_COMPLETO;
   // Modal do painel, não `window.confirm`: era a única confirmação que ainda saía
   // como caixa crua do navegador, justamente numa ação que gera cobrança na hora.
   const msg = ehUpgrade
-    ? `A diferença é cobrada proporcionalmente pelo Stripe. Você passa a ter: ${recursos}.`
-    : `O ajuste é proporcional. Você deixa de ter: ${recursos}.`;
-  const ok = await confirmar(
+    ? `A diferença é cobrada proporcionalmente pelo Stripe. O plano inclui ${recursos}. ${Planos.impactoContasReceber(novoPlano)}`
+    : `O ajuste é proporcional. ${Planos.impactoContasReceber(novoPlano)} O cadastro de clientes continua disponível. Os demais recursos do Completo ficam desativados.`;
+  // Rebaixar com frete por raio/bairro: avisa o que passa a ser cobrado e, se a
+  // taxa fixa estiver zerada, pede o valor antes de confirmar (feature 001; o
+  // servidor confere de novo e responde 409 sem ela).
+  const frete = ehUpgrade ? null : await freteParaRebaixar();
+  const pedeTaxa = !!(frete && frete.precisaTaxa);
+  if (frete) prepararAvisoFrete(frete);
+  const promessa = confirmar(
     `Mudar para o ${info.nome} (${precoPlano(info.valorMes)}/mês)?`,
     msg,
     ehUpgrade ? "Fazer upgrade" : "Mudar de plano"
   );
+  if (pedeTaxa) $("modal-frete-taxa").focus();
+  const ok = await promessa;
+  const taxaFixa = pedeTaxa ? Dinheiro.valor("modal-frete-taxa") : undefined;
+  limparAvisoFrete();
   if (!ok) return;
-  const r = await api("POST", "/api/assinatura/plano", { plano: novoPlano });
+  const corpo = { plano: novoPlano };
+  if (pedeTaxa) corpo.taxaFixa = taxaFixa;
+  const r = await api("POST", "/api/assinatura/plano", corpo);
   if (r && r.ok) {
     toast("Plano atualizado!");
     await carregarConta();      // atualiza planoAtual (gating da aba Entrega)
     await carregarAssinatura(); // re-renderiza a aba Assinatura com o novo plano
+    await window.ContasReceber?.iniciar();
   } else {
     let d = {};
     try { d = r ? await r.json() : {}; } catch (_) { /* sem corpo */ }
     toast(d.erro || "Não foi possível trocar de plano.", "erro");
   }
+}
+
+// Lê a config para saber se o rebaixamento pausa um frete por raio/bairro.
+// Mesma regra de taxa do servidor (frete.freteDeConfig): frete.taxaFixa, senão
+// atendimento.taxaEntrega. Devolve null quando não há frete avançado salvo.
+async function freteParaRebaixar() {
+  const r = await api("GET", "/api/config");
+  if (!r || !r.ok) return null;
+  const c = await r.json();
+  const f = c.frete || {};
+  if (f.modo !== "raio" && f.modo !== "bairro") return null;
+  const taxa = Number(f.taxaFixa != null ? f.taxaFixa : (c.atendimento && c.atendimento.taxaEntrega)) || 0;
+  return { modo: f.modo, taxa, precisaTaxa: !(taxa > 0) };
+}
+
+// Textos aprovados em _reversa_forward/001-downgrade-frete-avancado/textos.md.
+function prepararAvisoFrete(frete) {
+  const nomeModo = frete.modo === "raio" ? "por raio" : "por bairro";
+  $("modal-frete-texto").textContent = frete.precisaTaxa
+    ? "Seu frete " + nomeModo + " fica pausado. No Essencial, as entregas cobram uma taxa fixa. Quanto você quer cobrar?"
+    : "Seu frete " + nomeModo + " fica pausado, e as entregas passam a cobrar a taxa fixa de " + Dinheiro.comPrefixo(frete.taxa) + ". As faixas continuam salvas para quando você voltar.";
+  $("modal-frete-campo").hidden = !frete.precisaTaxa;
+  $("modal-frete-wrap").hidden = false;
+  if (frete.precisaTaxa) {
+    Dinheiro.mascarar("modal-frete-taxa");
+    $("modal-frete-taxa").value = "";
+    $("modal-frete-taxa").removeAttribute("aria-invalid");
+    $("modal-frete-erro").hidden = true;
+    $("modal-confirmar").disabled = true;
+  }
+}
+
+// O botão só libera com valor; campo apagado depois de digitar mostra o erro.
+if ($("modal-frete-taxa")) {
+  $("modal-frete-taxa").addEventListener("input", () => {
+    const tem = Dinheiro.valor("modal-frete-taxa") > 0;
+    $("modal-confirmar").disabled = !tem;
+    $("modal-frete-erro").hidden = tem;
+    if (tem) $("modal-frete-taxa").removeAttribute("aria-invalid");
+    else $("modal-frete-taxa").setAttribute("aria-invalid", "true");
+  });
+}
+
+// O modal é compartilhado: nenhuma outra confirmação pode herdar o aviso.
+function limparAvisoFrete() {
+  $("modal-frete-wrap").hidden = true;
+  $("modal-frete-campo").hidden = true;
+  $("modal-confirmar").disabled = false;
 }
 
 function diasRestantes(iso) {
@@ -1891,6 +2005,13 @@ function renderAssinatura(a) {
   if (nomeEl && a.planoNome) nomeEl.textContent = a.planoNome;
   const valorEl = $("assinPlanoValor");
   if (valorEl) valorEl.textContent = valorTxt;
+  const recursosEl = $("assinRecursosPlano");
+  if (recursosEl) {
+    recursosEl.textContent = a.plano === "completo"
+      ? "Seu plano inclui cadastro de clientes. " + Planos.impactoContasReceber("completo")
+      : "Seu plano inclui cadastro de clientes. Venda A Prazo e Contas a Receber são recursos do Plano Completo.";
+    recursosEl.hidden = !a.plano;
+  }
 
   // Próximo vencimento no card do plano (trial → fim do teste; ativa → próxima cobrança).
   const venc = $("assinVencimento");
@@ -2046,12 +2167,18 @@ function iniciarCheckout(e) {
 async function abrirPortal(e) {
   const btn = e && e.currentTarget;
   if (btn) btn.disabled = true;
-  const r = await api("POST", "/api/assinatura/portal");
-  if (r && r.ok) {
-    const d = await r.json();
-    if (d.url) { location.href = d.url; return; }
+  const erroReaceite = btn?.id === "termosReaceitePortal" ? $("termosReaceiteErro") : null;
+  if (erroReaceite) erroReaceite.textContent = "";
+  try {
+    const r = await api("POST", "/api/assinatura/portal");
+    const d = await r?.json();
+    if (r?.ok && d?.url) { location.href = d.url; return; }
+  } catch {
+    // O painel e o aviso de reaceite tratam falhas do portal abaixo.
   }
-  toast("Não foi possível abrir o portal de assinatura.", "erro");
+  const mensagem = "Não foi possível abrir o portal de assinatura.";
+  if (erroReaceite) erroReaceite.textContent = mensagem + " Para cancelar, escreva para atendimento@nymbuslab.com.br.";
+  else toast(mensagem, "erro");
   if (btn) btn.disabled = false;
 }
 
@@ -2214,14 +2341,20 @@ const SVG_CONECTAR = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height=
 const SVG_RESET = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`;
 
 let _statusKey = null; // chave do último render (status|qr|numero) — evita reescrever o DOM à toa
+let avisoRecusaWhatsAppVisto = false;
 async function atualizarStatus() {
   try {
     const r = await api("GET", "/api/status");
     if (!r) return; // 401 → api() já redirecionou para o login
     const s = await r.json();
     const box = $("statusBox");
+    if (s.status === "conectado") avisoRecusaWhatsAppVisto = false;
+    if (s.motivo === "whatsapp_recusado" && !avisoRecusaWhatsAppVisto) {
+      avisoRecusaWhatsAppVisto = true;
+      toast("O WhatsApp recusou a conexão. Veja os detalhes em Configurações, na aba Conexão.", "erro");
+    }
     // Só reescreve o DOM quando algo muda — antes recriava o <img> do QR a cada 4s (flicker).
-    const chave = s.status + "|" + (s.qr || "") + "|" + (s.numero || "");
+    const chave = s.status + "|" + (s.qr || "") + "|" + (s.numero || "") + "|" + (s.motivo || "");
     if (chave === _statusKey) return;
     _statusKey = chave;
 
@@ -2265,10 +2398,13 @@ async function atualizarStatus() {
           <div class="conexao-icone-grande">
             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.84 12.25l1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71"/><path d="M5.17 11.75l-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71"/><line x1="8" y1="2" x2="8" y2="5"/><line x1="2" y1="8" x2="5" y2="8"/><line x1="16" y1="19" x2="16" y2="22"/><line x1="19" y1="16" x2="22" y2="16"/></svg>
           </div>
-          <button id="btnConectar">${SVG_CONECTAR} Conectar ao WhatsApp</button>
+          ${s.motivo === "whatsapp_recusado" ? '<p class="conexao-estado-txt" role="status"><strong>O WhatsApp recusou a conexão.</strong> Confira se o número pode ser usado no aplicativo oficial antes de tentar novamente.</p>' : ""}
+          <button id="btnConectar">${SVG_CONECTAR} ${s.motivo === "whatsapp_recusado" ? "Tentar conectar novamente" : "Conectar ao WhatsApp"}</button>
+          ${s.motivo === "whatsapp_recusado" ? '<button class="secundario" id="btnAjudaConexao" type="button">Abrir Central de Ajuda</button>' : ""}
           <button class="link-discreto" id="btnResetarDesligado">Problemas? Limpar sessão e gerar novo QR</button>
         </div>`;
       $("btnConectar").addEventListener("click", conectarBot);
+      $("btnAjudaConexao")?.addEventListener("click", abrirAjuda);
       $("btnResetarDesligado").addEventListener("click", resetarBot);
     }
   } catch (e) {
@@ -3441,6 +3577,8 @@ function preencherConfig() {
   if (!c.mensagens) c.mensagens = {};
   $("cfgNome").value = c.restaurante.nome || "";
   $("cfgTelefone").value = c.restaurante.telefone || "";
+  $("cfgMostrarTelefone").checked = c.restaurante.ocultarTelefonePublico !== true;
+  $("cfgMostrarEndereco").checked = c.restaurante.ocultarEnderecoPublico !== true;
   // Identidade visual (capa + logo do cardápio web)
   identCapaUrl = c.restaurante.capa || "";
   identLogoUrl = c.restaurante.logo || "";
@@ -3638,6 +3776,7 @@ if (window.EnderecoCep) {
 // Máscara monetária (centavos primeiro) nos campos de dinheiro estáticos.
 if (window.Dinheiro) {
   Dinheiro.mascarar("cfgTaxaEntrega");
+  Dinheiro.mascarar("cfgTaxaEntregaPausado");
   Dinheiro.mascarar("editor-preco");
   Dinheiro.mascarar("editor-preco-custo");
 }
@@ -3650,6 +3789,8 @@ $("btnDescartarConfig").addEventListener("click", async () => {
 $("btnSalvarConfig").addEventListener("click", async (e) => {
   configAtual.restaurante.nome = $("cfgNome").value;
   configAtual.restaurante.telefone = $("cfgTelefone").value;
+  configAtual.restaurante.ocultarTelefonePublico = !$("cfgMostrarTelefone").checked;
+  configAtual.restaurante.ocultarEnderecoPublico = !$("cfgMostrarEndereco").checked;
   // Identidade visual (capa + logo do cardápio web)
   configAtual.restaurante.capa = identCapaUrl || "";
   configAtual.restaurante.logo = identLogoUrl || "";
@@ -3673,16 +3814,20 @@ $("btnSalvarConfig").addEventListener("click", async (e) => {
   configAtual.atendimento.aberto = $("cfgAberto").checked;
   configAtual.atendimento.tempoEstimado = $("cfgTempo").value;
   configAtual.atendimento.taxaEntrega = Dinheiro.valor("cfgTaxaEntrega");
-  // Modo de frete. "raio"/"bairro" só são permitidos no Plano Completo (servidor também valida em Parte 3).
+  // Modo de frete. O modo marcado é GUARDADO mesmo fora do Completo (feature 001):
+  // quem decide o que é cobrado é o servidor, pelo plano de agora, e o raio/bairro
+  // volta a valer no Completo. Antes isto trocava para "fixo" em silêncio e a
+  // escolha do dono sumia. Fora do Completo as faixas ficam ocultas na tela, então
+  // não são relidas do DOM: preserva as que já estão na config.
   const modoSel = (document.querySelector('input[name="freteModo"]:checked') || {}).value || "fixo";
   if (!configAtual.frete) configAtual.frete = {};
-  const modoPermitido = (planoAtual === "completo") ? modoSel : "fixo";
-  configAtual.frete.modo = ["raio", "bairro"].includes(modoPermitido) ? modoPermitido : "fixo";
-  if (configAtual.frete.modo === "raio") {
+  configAtual.frete.modo = ["raio", "bairro"].includes(modoSel) ? modoSel : "fixo";
+  const completo = planoAtual === "completo";
+  if (completo && configAtual.frete.modo === "raio") {
     if (!configAtual.frete.raio) configAtual.frete.raio = {};
     configAtual.frete.raio.faixas = lerFaixasDoDOM();           // coordEmpresa/enderecoBase: o servidor preenche
     configAtual.frete.raio.foraDaArea = (($("freteForaArea") || {}).value === "bloqueia") ? "bloqueia" : "retirada";
-  } else if (configAtual.frete.modo === "bairro") {
+  } else if (completo && configAtual.frete.modo === "bairro") {
     if (!configAtual.frete.bairro) configAtual.frete.bairro = {};
     configAtual.frete.bairro.faixas = lerBairrosDoDOM();
     configAtual.frete.bairro.foraDaArea = (($("freteBairroForaArea") || {}).value === "bloqueia") ? "bloqueia" : "retirada";
@@ -3734,12 +3879,19 @@ document.querySelectorAll(".cfg-subnav button").forEach((btn) => {
     btn.setAttribute("aria-selected", "true");
     $("cfg-sub-" + btn.dataset.sub).classList.add("ativa");
     if (btn.dataset.sub === "conexao") atualizarStatus();
+    // Entregas desligadas (taxa fixa zero com frete avançado pausado): foco no
+    // campo que resolve, como no protótipo aprovado.
+    if (btn.dataset.sub === "entrega" && $("fretePausado") && !$("fretePausadoPainel").hidden && $("fretePausado").classList.contains("alerta")) {
+      $("cfgTaxaEntregaPausado").focus();
+    }
   });
 });
 
 // ---- Aba Entrega: modo de frete (fixo | raio) + gating do raio por plano ----
-// "Frete por raio" é feature do Plano Completo: pro Essencial aparece com cadeado
-// e um upsell (não persiste como raio — o save clampa pra fixo).
+// "Frete por raio" é feature do Plano Completo: pro Essencial aparece com cadeado.
+// Raio/bairro salvo fora do Completo fica PAUSADO (feature 001): no lugar do
+// upsell aparece a faixa que diz a taxa fixa que vale hoje e traz o campo dela,
+// para o dono ajustar sem trocar o modo (trocar apagaria a escolha guardada).
 function renderEntregaModo() {
   const completo = planoAtual === "completo";
   // Cadeado nos dois modos avançados (raio e bairro).
@@ -3767,7 +3919,43 @@ function renderEntregaModo() {
   if ($("freteRaioConfig")) $("freteRaioConfig").hidden = !completo;
   if ($("freteBairroUpsell")) $("freteBairroUpsell").hidden = completo;
   if ($("freteBairroConfig")) $("freteBairroConfig").hidden = !completo;
+  renderFretePausado(completo, modoVisual);
 }
+
+// Faixa do frete avançado pausado. Textos aprovados em
+// _reversa_forward/001-downgrade-frete-avancado/textos.md.
+function renderFretePausado(completo, modoVisual) {
+  const painel = $("fretePausadoPainel");
+  if (!painel) return;
+  const pausado = !completo && (modoVisual === "raio" || modoVisual === "bairro");
+  painel.hidden = !pausado;
+  if (!pausado) return;
+  // A faixa substitui o upsell do modo avançado (mesmo lugar, outra mensagem).
+  if ($("fretePainelRaio")) $("fretePainelRaio").hidden = true;
+  if ($("fretePainelBairro")) $("fretePainelBairro").hidden = true;
+  const taxa = Dinheiro.valor("cfgTaxaEntrega") || 0;
+  const nomeModo = modoVisual === "raio" ? "por raio" : "por bairro";
+  const semTaxa = !(taxa > 0);
+  $("fretePausado").classList.toggle("alerta", semTaxa);
+  $("fretePausado").setAttribute("role", semTaxa ? "alert" : "status");
+  $("fretePausadoTitulo").textContent = semTaxa ? "Suas entregas estão desligadas" : "Seu frete " + nomeModo + " está pausado";
+  $("fretePausadoTexto").textContent = semTaxa
+    ? "No Plano Essencial, a entrega cobra uma taxa fixa, e a sua está em branco. Preencha o valor para voltar a receber pedidos de entrega. A retirada continua funcionando."
+    : "No Plano Essencial, toda entrega cobra a taxa fixa de " + Dinheiro.comPrefixo(taxa) + ". Suas faixas continuam salvas e voltam a valer quando você assinar o Completo.";
+  // O campo da faixa espelha o campo da taxa fixa, que é o que o salvar lê.
+  if (document.activeElement !== $("cfgTaxaEntregaPausado")) Dinheiro.setValor("cfgTaxaEntregaPausado", taxa);
+}
+
+// Os dois campos de taxa fixa (painel do frete fixo e faixa do pausado) são um
+// valor só: digitar em um atualiza o outro e o texto da faixa.
+if ($("cfgTaxaEntregaPausado")) {
+  $("cfgTaxaEntregaPausado").addEventListener("input", () => {
+    Dinheiro.setValor("cfgTaxaEntrega", Dinheiro.valor("cfgTaxaEntregaPausado") || 0);
+    renderEntregaModo();
+  });
+}
+if ($("cfgTaxaEntrega")) $("cfgTaxaEntrega").addEventListener("input", renderEntregaModo);
+if ($("btnVerPlanosPausado")) $("btnVerPlanosPausado").addEventListener("click", () => abrirUpsell("freteRaio"));
 
 document.querySelectorAll('input[name="freteModo"]').forEach((r) => {
   r.addEventListener("change", renderEntregaModo);
@@ -4082,7 +4270,9 @@ function renderCaixaAberto(data) {
   const suprimentos = Number(r.suprimentos) || 0;
   const sangrias = Number(r.sangrias) || 0;
   const cancelamentos = Number(r.cancelamentos) || 0;
-  const vendasLiquidas = totalRecebido - cancelamentos;
+  const contasRecebidas = Number(r.recebidoContas || 0) - Number(r.estornadoContas || 0);
+  const aPrazo = Number(r.vendidoPrazo || 0) - Number(r.canceladoPrazo || 0);
+  const vendasLiquidas = totalRecebido - cancelamentos - contasRecebidas + aPrazo;
   const dinheiroLiquido = recebidoDinheiro - canceladoDinheiro;
   const dinheiroEmCaixa = fundo + suprimentos + dinheiroLiquido - sangrias;
   const valorLiquidoForma = (f) => (Number(recebidoPorForma[f]) || 0) - (Number(canceladoPorForma[f]) || 0);
@@ -4116,8 +4306,12 @@ function renderCaixaAberto(data) {
     venda_cancelada: "Venda cancelada",
     venda_estornada: "Venda estornada",
     venda_ajustada: "Venda ajustada",
+    recebimento_conta: "Recebimento de conta",
+    estorno_conta: "Estorno de conta",
+    venda_prazo: "Venda A Prazo",
+    cancelamento_prazo: "Cancelamento A Prazo",
   };
-  const ehNeg = (t) => t === "sangria" || t === "cancelamento" || t === "estorno";
+  const ehNeg = (t) => ["sangria", "cancelamento", "estorno", "estorno_conta", "cancelamento_prazo"].includes(t);
   const linhasMov = movimentosCaixaVisiveis(data.movimentos || []).map((m) => {
     const neg = ehNeg(m.tipo);
     const visual = m.tipoVisual || m.tipo;
@@ -4137,7 +4331,7 @@ function renderCaixaAberto(data) {
     // Pago (entregue) e Troco: só em recebimento COM rastreio (Fase 2+); senão "—".
     const pagoTxt = (m.tipo === "recebimento" && m.valorPago != null) ? "R$ " + fmtBRn(m.valorPago) : "—";
     const trocoTxt = (m.tipo === "recebimento" && m.troco != null && m.troco > 0) ? "R$ " + fmtBRn(m.troco) : "—";
-    const forma = (temPedido && m.forma) ? escapar(m.forma) : "—";
+    const forma = m.forma ? escapar(m.forma) : "—";
     const idReimpressao = idReimpressaoCaixa(m);
     const acao = m.estornavel && !m.tipoVisual
       ? `<button class="secundario mini caixa-estornar" data-id="${m.pedidoId}">Estornar</button>`
@@ -4201,10 +4395,12 @@ function renderCaixaAberto(data) {
 
     <div class="cx-cards">
       <div class="cx-card">
-        <h4 class="cx-card-titulo">Vendas líquidas por forma</h4>
+        <h4 class="cx-card-titulo">${contasRecebidas ? "Entradas líquidas por forma" : "Vendas líquidas por forma"}</h4>
         ${linhasElet}
         <div class="caixa-linha caixa-total"><span>Total eletrônico</span><span>R$ ${fmtBRn(totalCartaoPixLiquido)}</span></div>
         <div class="caixa-linha"><span>Dinheiro</span><span>R$ ${fmtBRn(dinheiroLiquido)}</span></div>
+        ${contasRecebidas ? `<div class="caixa-linha"><span>Recebimento de contas</span><span>R$ ${fmtBRn(contasRecebidas)}</span></div>` : ""}
+        ${aPrazo ? `<div class="caixa-linha"><span>Vendido A Prazo</span><span>R$ ${fmtBRn(aPrazo)}</span></div>` : ""}
         <div class="caixa-linha caixa-total"><span>Total de vendas líquidas</span><span>R$ ${fmtBRn(vendasLiquidas)}</span></div>
       </div>
       <div class="cx-card">
@@ -5178,6 +5374,7 @@ let pedReceberPedido = null;
 let pedReceberCallback = null;
 function pedReceberPagoTotal() { return Math.round(pedReceberPagamentos.reduce((s, p) => s + (Number(p.valor) || 0), 0) * 100) / 100; }
 function abrirPedReceber(p, aoReceber) {
+  window.ContasReceber?.reiniciarPrazo("pedReceber");
   if (!p) return;
   pedReceberPedido = p;
   pedReceberCallback = aoReceber;
@@ -5188,7 +5385,7 @@ function abrirPedReceber(p, aoReceber) {
   // carregava as grafias antigas ("Pix", "Cartão Débito") e um "Outros" que não
   // existe no vocabulário — inalcançável, mas se voltasse a valer o servidor
   // recusaria o recebimento, porque a validação confere contra a lista canônica.
-  const formas = mesaFormasPagamento();
+  const formas = window.ContasReceber?.formasVenda(mesaFormasPagamento()) || mesaFormasPagamento();
   // Pré-seleciona a forma informada, se estiver na lista; senão, a primeira.
   pedReceberFormaSel = formas.indexOf(p.pagamento) >= 0 ? p.pagamento : formas[0];
   const X = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
@@ -5204,8 +5401,10 @@ function abrirPedReceber(p, aoReceber) {
       '<div class="pdv-formas">' + tiles + "</div>" +
       '<div class="pdv-pg-add-row"><div class="campo-prefixo pdv-pg-campo"><span class="campo-prefixo-moeda">R$</span><input id="pedReceberValor" type="text" inputmode="numeric" placeholder="0,00" /></div><button type="button" class="pdv-pg-addbtn" id="pedReceberAdd">Adicionar</button></div>' +
       '<div class="pdv-pg-lista" id="pedReceberLista"></div>' +
+      (window.ContasReceber?.blocoPrazo("pedReceber") || "") +
       '<div class="mesa-pagar-resumo" style="margin-top:10px">' +
-        '<div class="mesa-pagar-linha"><span>Pago</span><span id="pedReceberPago">R$ 0,00</span></div>' +
+        '<div class="mesa-pagar-linha"><span>Pago agora</span><span id="pedReceberPago">R$ 0,00</span></div>' +
+        '<div class="mesa-pagar-linha" id="pedReceberTotalPrazo" hidden><span>A Prazo</span><span></span></div>' +
         '<div class="mesa-pagar-linha falta"><span>Falta</span><span id="pedReceberFalta">' + moedaBR(p.total) + "</span></div>" +
         '<div class="mesa-pagar-linha"><span>Troco</span><span id="pedReceberTroco">R$ 0,00</span></div>' +
       "</div>" +
@@ -5223,11 +5422,13 @@ function abrirPedReceber(p, aoReceber) {
     pedReceberFormaSel = b.dataset.pforma;
     $("pedReceberCaixa").querySelectorAll("[data-pforma]").forEach((x) => x.classList.toggle("ativo", x === b));
     const inp = $("pedReceberValor"); if (inp) inp.focus();
+    pedReceberRecalc();
   }));
   const valInp = $("pedReceberValor");
   if (window.Dinheiro) { Dinheiro.mascarar(valInp); Dinheiro.setValor(valInp, pedReceberAlvo); } // mascarar já seleciona ao focar
   $("pedReceberAdd").addEventListener("click", pedReceberAdd);
   valInp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); pedReceberAdd(); } });
+  valInp.addEventListener("input", pedReceberRecalc);
   $("pedReceberConfirmar").addEventListener("click", pedReceberConfirmar);
   renderPedReceberLista();
 }
@@ -5245,6 +5446,7 @@ function pedReceberAdd() {
   renderPedReceberLista();
   const novoRest = Math.max(0, Math.round((pedReceberAlvo - pedReceberPagoTotal()) * 100) / 100);
   if (window.Dinheiro) Dinheiro.setValor($("pedReceberValor"), novoRest);
+  pedReceberRecalc();
 }
 function renderPedReceberLista() {
   const box = $("pedReceberLista");
@@ -5257,10 +5459,11 @@ function renderPedReceberLista() {
   pedReceberRecalc();
 }
 function pedReceberRecalc() {
+  window.ContasReceber?.atualizarPrazo("pedReceber", pedReceberFormaSel, pedReceberPagamentos, window.Dinheiro?.valor("pedReceberValor"));
   const pago = pedReceberPagoTotal();
   const falta = Math.max(0, Math.round((pedReceberAlvo - pago) * 100) / 100);
   const troco = Math.max(0, Math.round((pago - pedReceberAlvo) * 100) / 100);
-  if ($("pedReceberPago")) $("pedReceberPago").textContent = pdvMoney(pago);
+  atualizarTotalPrazo("pedReceber", pedReceberPagamentos, pago);
   if ($("pedReceberFalta")) $("pedReceberFalta").textContent = pdvMoney(falta);
   if ($("pedReceberTroco")) $("pedReceberTroco").textContent = pdvMoney(troco);
   if ($("pedReceberConfirmar")) $("pedReceberConfirmar").disabled = !(pedReceberPagamentos.length && falta <= 0.001);
@@ -5271,8 +5474,11 @@ async function pedReceberConfirmar() {
   // Registrados (somam o total): o troco (dinheiro) é descontado e valor_pago/troco
   // vão anexados por forma — regra única em montarPagamentosRegistrados.
   const registrados = montarPagamentosRegistrados(pedReceberPagamentos, pedReceberAlvo);
+  let prazo;
+  try { prazo = window.ContasReceber?.dadosPrazo("pedReceber", registrados); }
+  catch (e) { toast(e.message, "erro"); return; }
   const btn = $("pedReceberConfirmar"); btn.disabled = true;
-  const r = await api("POST", "/api/caixa/receber/" + p.id, { pagamentos: registrados });
+  const r = await api("POST", "/api/caixa/receber/" + p.id, { pagamentos: registrados, prazo }).catch(() => null);
   if (r && r.ok) {
     fecharPedReceber();
     toast("Recebido!");
@@ -5663,6 +5869,9 @@ function abrirModalPedido(p) {
             <span class="ped-info-icone">${ICO_PAG}</span>
             <div class="ped-info-texto">${escapar(textoPagamento(p)) || "—"}${trocoHtml}</div>
           </div>
+          ${!p.recebidoEm && p.pagamento === "A Prazo" ? '<p class="campo-nota">Vínculo pendente</p>' : ""}
+          ${globalThis.ContasReceber?.montarEdicaoPagamento && planoAtual === "completo" && p.origem !== "mesa" && p.status !== "cancelado" &&
+            painelPode("pedidos.editar") && painelPode("caixa.movimentar") ? '<div id="pedidoEdicaoPg"></div>' : ""}
         </div>
         <div class="ped-bloco ped-resumo">
           <div class="ped-bloco-titulo">Resumo de valores</div>
@@ -5672,6 +5881,7 @@ function abrirModalPedido(p) {
         </div>
       </div>
     </div>
+    <div id="pedidoEdicaoPgArea"></div>
     ${podeModificar
       ? `<div class="ped-acoes-extra">
           <button type="button" class="primario" id="btn-acrescentar-item">
@@ -5681,6 +5891,14 @@ function abrirModalPedido(p) {
         </div>`
       : ""}`;
 
+  globalThis.ContasReceber?.montarEdicaoPagamento?.($("pedidoEdicaoPg"), p, (atualizado) => {
+    const overlay = $("pedido-overlay");
+    if (pedidoModalAtual?.id === p.id && overlay.style.display !== "none" && !overlay.classList.contains("saindo")) {
+      abrirModalPedido(atualizado);
+    }
+    carregarPedidos();
+    toast("Pagamento atualizado.");
+  });
   montarAcoes(p);
 
   // Reabre uma comanda em aberto no PDV para acrescentar mais itens (modo comanda).
@@ -5775,7 +5993,7 @@ function montarAcoes(p) {
     if (p.recebidoEm) {
       const sel = document.createElement("span");
       sel.className = "pedido-avisado";
-      sel.textContent = "Pagamento recebido";
+      sel.textContent = p.pagamento === "A Prazo" ? "Lançado em Contas a Receber" : "Pagamento recebido";
       cont.appendChild(sel);
     } else if (p.origem === "mesa") {
       // Mesa é paga na aba Mesas (Fechar Conta), não aqui.
@@ -5923,7 +6141,7 @@ const UPSELL_FEATURES = {
     sub: 'O <strong>controle de mesas e comandas</strong> faz parte do <strong>Plano Completo</strong>. Gerencie o salão inteiro pelo painel, do abrir ao fechar.',
     beneficios: [
       'Abra a mesa, lance rodadas e feche com <strong>pagamento dividido</strong>',
-      '<strong>Transferir ou juntar</strong> comandas entre mesas',
+      '<strong>Transferir ou juntar</strong> comandas entre mesas. Venda A Prazo no fechamento quando liberada.',
       'Conta com <strong>valor por pessoa</strong> e taxa de serviço',
     ],
   },
@@ -5943,8 +6161,8 @@ const UPSELL_FEATURES = {
     sub: 'O <strong>PDV (vendas no local)</strong> faz parte do <strong>Plano Completo</strong>. Monte o pedido na hora, cobre e a venda já entra no caixa com baixa de estoque.',
     beneficios: [
       'Monte a venda pelo <strong>cardápio</strong> (opcionais, observação e itens por kg)',
-      'Cobre com <strong>troco, desconto e pagamento dividido</strong>',
-      'A venda entra no <strong>caixa</strong> e dá <strong>baixa no estoque</strong> automático',
+      'Cobre com <strong>troco, desconto e pagamento dividido</strong>. Venda A Prazo quando liberada.',
+      'O valor recebido entra no <strong>caixa</strong> e a venda dá <strong>baixa no estoque</strong>',
     ],
   },
   caixa: {
@@ -5953,7 +6171,7 @@ const UPSELL_FEATURES = {
     sub: 'O <strong>caixa do dia</strong> faz parte do <strong>Plano Completo</strong>. Abra, receba por pedido e feche com conferência do dinheiro.',
     beneficios: [
       'Abertura e fechamento com <strong>conferência de cédulas</strong>',
-      '<strong>Sangria, suprimento</strong> e recebimento por pedido',
+      '<strong>Sangria, suprimento</strong> e recebimento por pedido ou conta a prazo já lançada',
       '<strong>Relatório</strong> do caixa e histórico do dia',
     ],
   },
@@ -6594,9 +6812,19 @@ function montarPagamentosRegistrados(pagamentos, alvo) {
   });
   return registrados;
 }
+function atualizarTotalPrazo(id, pagamentos, pago) {
+  const credito = pagamentos.filter((p) => p.forma === "A Prazo").reduce((total, p) => total + p.valor, 0);
+  const total = $(id + "TotalPrazo");
+  if (total) {
+    total.hidden = !(credito > 0);
+    total.lastElementChild.textContent = pdvMoney(credito);
+  }
+  if ($(id + "Pago")) $(id + "Pago").textContent = pdvMoney(pago - credito);
+}
 function pdvIconeForma(f) {
   const s = (f || "").toLowerCase();
   const w = (inner) => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + "</svg>";
+  if (s === "a prazo") return w('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-10 4h4"/>');
   if (pdvEhDinheiro(s)) return w('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>');
   if (/pix/.test(s)) return w('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>');
   if (/cart|cr[eé]dito|d[eé]bito/.test(s)) return w('<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>');
@@ -6607,6 +6835,7 @@ function pdvIconeForma(f) {
 // A11y: foca o primeiro controle do modal ao abrir (navegação por teclado/leitor).
 function abrirPdvPagar() {
   if (!pdvCart.length) return;
+  window.ContasReceber?.reiniciarPrazo("pdvReceber");
   pdvPagamentos = [];
   pdvFormaSel = pdvFormasPg[0] || "Dinheiro";
   pdvDescTipoSel = (pdvDesconto && pdvDesconto.tipo) || "valor";
@@ -6648,7 +6877,7 @@ function renderPdvPagar() {
   // O tipo de venda já foi definido no seletor da lateral, então o modal não repete
   // os tiles: só mostra o bloco do tipo escolhido.
   const ehBalcao = pdvTipoEntrega === "Balcão";
-  const tiles = pdvFormasPg.map((f) =>
+  const tiles = (window.ContasReceber?.formasVenda(pdvFormasPg) || pdvFormasPg).map((f) =>
     '<button type="button" class="pdv-forma' + (f === pdvFormaSel ? " ativo" : "") + '" data-forma="' + pdvEsc(f) + '">' + pdvIconeForma(f) + "<span>" + pdvEsc(f) + "</span></button>"
   ).join("");
   const itensHtml = pdvCart.map((l) => {
@@ -6668,13 +6897,15 @@ function renderPdvPagar() {
           ? '<span class="pdv-ops-tit">Forma de pagamento</span>' +
             '<div class="pdv-formas">' + tiles + "</div>" +
             '<div class="pdv-pg-add-row"><div class="campo-prefixo pdv-pg-campo"><span class="campo-prefixo-moeda">R$</span><input id="pdvPgValor" type="text" inputmode="numeric" placeholder="0,00" /></div><button type="button" class="pdv-pg-addbtn" id="pdvPgAdd">Adicionar</button><button type="button" class="pdv-desc-acao' + (pdvDesconto ? " ativo" : "") + '" id="pdvDescBtn">Desconto</button></div>' +
-            '<div class="pdv-pg-lista" id="pdvPgLista"></div>'
+            '<div class="pdv-pg-lista" id="pdvPgLista"></div>' + (window.ContasReceber?.blocoPrazo("pdvReceber") || "")
           : '<div class="pdv-areceber-nota"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Sem cobrança agora: o pedido vai para a aba <strong>Pedidos</strong> como <strong>a receber</strong>. O recebimento é feito depois.</span></div>' +
             (pdvTipoEntrega === "Comanda"
               ? '<label class="pdv-campo pdv-comanda-id"><span>Identificação (opcional)</span><input id="pdvComandaId" type="text" placeholder="Nome, mesa ou referência" autocomplete="off" value="' + pdvEsc(pdvComandaId || "") + '" /></label>'
               : "")) +
       "</div>" +
       '<aside class="pdv-pg-resumo-box">' +
+        '<button type="button" class="pdv-pg-resumo-toggle" id="pdvPgResumoToggle" aria-expanded="false" aria-controls="pdvPgResumoCorpo"><span>Resumo do pedido</span><strong id="pdvPgTotalCompacto">' + pdvMoney(total) + '</strong></button>' +
+        '<div id="pdvPgResumoCorpo">' +
         '<span class="pdv-ops-tit">Resumo do pedido</span>' +
         '<div class="pdv-resumo-itens">' + itensHtml + "</div>" +
         '<div class="pdv-resumo-linha" id="pdvResSubLinha" hidden><span>Subtotal</span><span id="pdvResSub"></span></div>' +
@@ -6682,18 +6913,23 @@ function renderPdvPagar() {
         '<div class="pdv-resumo-linha pdv-resumo-frete" id="pdvResFreteLinha" hidden><span>Frete</span><span class="pdv-frete-val"><span id="pdvResFrete"></span><button type="button" class="pdv-frete-zerar" id="pdvFreteZerar" title="Não cobrar frete (cortesia)" aria-label="Não cobrar frete"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></span></div>' +
         '<div class="pdv-resumo-tot"><span>Total</span><strong id="pdvPgTotal">' + pdvMoney(total) + "</strong></div>" +
         (ehBalcao
-          ? '<div class="pdv-resumo-linha"><span>Pago</span><span id="pdvPgPago">R$ 0,00</span></div>' +
+          ? '<div class="pdv-resumo-linha"><span>Pago agora</span><span id="pdvPgPago">R$ 0,00</span></div>' +
+            '<div class="pdv-resumo-linha" id="pdvPgTotalPrazo" hidden><span>A Prazo</span><span></span></div>' +
             '<div class="pdv-resumo-linha"><span>Falta</span><span id="pdvPgFalta" class="falta">' + pdvMoney(total) + "</span></div>" +
             '<div class="pdv-resumo-linha"><span>Troco</span><span id="pdvPgTroco" class="troco">R$ 0,00</span></div>' +
             '<label class="pdv-campo pdv-cpf"><span>CPF na nota (opcional)</span><input id="pdvCpf" type="text" inputmode="numeric" placeholder="000.000.000-00" /></label>'
           : "") +
-      "</aside>" +
+        "</div></aside>" +
     "</div>" +
     '<div class="pdv-pg-acoes">' +
       '<button type="button" class="secundario" id="pdvVoltar">Voltar</button>' +
       '<button type="button" class="pdv-pg-confirmar" id="pdvFinalizar" disabled>' + (ehBalcao ? "Confirmar pagamento" : pdvTipoEntrega === "Comanda" ? "Abrir Comanda" : "Enviar para Pedidos") + "</button>" +
     "</div>";
   $("pdvPagarCaixa").innerHTML = html;
+  const resumoToggle = $("pdvPgResumoToggle");
+  resumoToggle.addEventListener("click", () => {
+    resumoToggle.setAttribute("aria-expanded", String(resumoToggle.getAttribute("aria-expanded") !== "true"));
+  });
 
   // Tipo de venda já definido na lateral (seletor) — o modal só mostra o bloco certo.
   if (pdvTipoEntrega === "Entrega") {
@@ -6715,6 +6951,7 @@ function renderPdvPagar() {
     pdvFormaSel = b.dataset.forma;
     $("pdvPagarCaixa").querySelectorAll("[data-forma]").forEach((x) => x.classList.toggle("ativo", x === b));
     const inp = $("pdvPgValor"); if (inp) inp.focus();
+    pdvPagarRecalc();
   }));
   // Desconto: botão ao lado do recebimento → abre o modal de desconto.
   if ($("pdvDescBtn")) $("pdvDescBtn").addEventListener("click", abrirPdvDescModal);
@@ -6725,6 +6962,7 @@ function renderPdvPagar() {
     Dinheiro.setValor(valInp, Math.max(0, Math.round((total - pdvPagoTotal()) * 100) / 100));
     $("pdvPgAdd").addEventListener("click", pdvAddPagamento);
     valInp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); pdvAddPagamento(); } });
+    valInp.addEventListener("input", pdvPagarRecalc);
     // valInp já é mascarado (Dinheiro.mascarar acima) → seleção ao focar automática.
   }
   $("pdvVoltar").addEventListener("click", fecharPdvPagar);
@@ -6907,6 +7145,7 @@ function pdvAddPagamento() {
   renderPdvPgLista();
   const novoRest = Math.max(0, Math.round((total - pdvPagoTotal()) * 100) / 100);
   Dinheiro.setValor($("pdvPgValor"), novoRest);
+  pdvPagarRecalc();
 }
 
 function renderPdvPgLista() {
@@ -6919,12 +7158,14 @@ function renderPdvPgLista() {
 }
 
 function pdvPagarRecalc() {
+  window.ContasReceber?.atualizarPrazo("pdvReceber", pdvFormaSel, pdvPagamentos, window.Dinheiro?.valor("pdvPgValor"));
   const total = pdvTotalCobrar();
   const pago = pdvPagoTotal();
   const falta = Math.max(0, Math.round((total - pago) * 100) / 100);
   const troco = Math.max(0, Math.round((pago - total) * 100) / 100);
   if ($("pdvPgTotal")) $("pdvPgTotal").textContent = pdvMoney(total);
-  if ($("pdvPgPago")) $("pdvPgPago").textContent = pdvMoney(pago);
+  if ($("pdvPgTotalCompacto")) $("pdvPgTotalCompacto").textContent = pdvMoney(total);
+  atualizarTotalPrazo("pdvPg", pdvPagamentos, pago);
   if ($("pdvPgFalta")) $("pdvPgFalta").textContent = pdvMoney(falta);
   if ($("pdvPgTroco")) $("pdvPgTroco").textContent = pdvMoney(troco);
   // Entrega exige endereço definido antes de fechar a venda.
@@ -6967,12 +7208,14 @@ async function finalizarVendaPdv() {
     telefone,
     taxaEntrega: pdvFreteValor(),
   };
+  try { body.prazo = window.ContasReceber?.dadosPrazo("pdvReceber", registrados); }
+  catch (e) { toast(e.message, "erro"); return; }
   const btn = $("pdvFinalizar");
   const rotulo = ehBalcao ? "Confirmar pagamento" : "Enviar para Pedidos";
   btn.disabled = true; btn.textContent = ehBalcao ? "Registrando…" : "Enviando…";
-  const r = await api("POST", "/api/pdv/vender", body);
+  const r = await api("POST", "/api/pdv/vender", body).catch(() => null);
   btn.textContent = rotulo;
-  if (!r) return;
+  if (!r) { btn.disabled = false; toast("Não foi possível confirmar a venda. Tente de novo.", "erro"); return; }
   if (!r.ok) {
     const d = await r.json().catch(() => ({}));
     toast(d.erro || "Não foi possível registrar a venda. Confira os itens e tente de novo.", "erro"); btn.disabled = false; return;
@@ -7416,6 +7659,7 @@ function podeClientes() {
   return (painelAtor.permissoes || []).includes("configuracoes.editar");
 }
 async function inicial() {
+  await window.ContasReceber?.iniciar();
   const dono = !painelAtor || painelAtor.tipo === "dono";
   const pode = (permissao) => dono || (painelAtor.permissoes || []).includes(permissao);
   if (pode("pedidos.ver")) setTimeout(checarPedidoNovo, 3000);   // base do poll de notificação (logo após o boot)
@@ -8663,7 +8907,10 @@ function abrirMesaPagar(modo, preservar) {
   mesaPagarAlvo = Math.round(falta * 100) / 100;
   var semSaldo = mesaPagarModo === "fechar" && mesaPagarAlvo === 0;
   mesaPagamentos = [];
+  window.ContasReceber?.reiniciarPrazo("mesaReceber");
   var formas = mesaFormasPagamento();
+  if (mesaPagarModo === "fechar") formas = window.ContasReceber?.formasVenda(formas) || formas;
+  if (!formas.includes(mesaPgFormaSel)) mesaPgFormaSel = formas[0];
   if (!preservar) { mesaPgFormaSel = formas[0] || "Dinheiro"; }
   var titulo = mesaPagarModo === "parcial" ? "Receber Parcial" : "Fechar Conta";
   var btnLabel = mesaPagarModo === "parcial" ? "Registrar" : "Fechar conta";
@@ -8687,8 +8934,10 @@ function abrirMesaPagar(modo, preservar) {
       '<div class="pdv-formas">' + tiles + "</div>" +
       '<div class="pdv-pg-add-row"><div class="campo-prefixo pdv-pg-campo"><span class="campo-prefixo-moeda">R$</span><input id="mesaPgValor" type="text" inputmode="numeric" placeholder="0,00" /></div><button type="button" class="pdv-pg-addbtn" id="mesaPgAdd">Adicionar</button></div>' +
       '<div class="pdv-pg-lista" id="mesaPgLista"></div>' +
+      (mesaPagarModo === "fechar" ? window.ContasReceber?.blocoPrazo("mesaReceber") || "" : "") +
       '<div class="mesa-pagar-resumo" style="margin-top:10px">' +
-        '<div class="mesa-pagar-linha"><span>Pago</span><span id="mesaPgPago">R$ 0,00</span></div>' +
+        '<div class="mesa-pagar-linha"><span>Pago agora</span><span id="mesaPgPago">R$ 0,00</span></div>' +
+        '<div class="mesa-pagar-linha" id="mesaPgTotalPrazo" hidden><span>A Prazo</span><span></span></div>' +
         // "Restante" nos dois modos: o "Falta" lá de cima é o que a MESA ainda deve,
         // este é o que sobra depois dos pagamentos lançados aqui. Mesmo rótulo com
         // números diferentes na mesma tela fazia o operador duvidar dos dois.
@@ -8710,12 +8959,14 @@ function abrirMesaPagar(modo, preservar) {
       mesaPgFormaSel = b.dataset.mforma;
       $("mesasPagarCaixa").querySelectorAll("[data-mforma]").forEach(function (x) { x.classList.toggle("ativo", x === b); });
       var inp = $("mesaPgValor"); if (inp) inp.focus();
+      mesaPagRecalc();
     });
   });
   var valInp = $("mesaPgValor");
   if (window.Dinheiro) { Dinheiro.mascarar(valInp); Dinheiro.setValor(valInp, mesaPagarAlvo); } // mascarar já seleciona ao focar
   $("mesaPgAdd").addEventListener("click", mesaPagAdd);
   valInp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); mesaPagAdd(); } });
+  valInp.addEventListener("input", mesaPagRecalc);
   renderMesaPgLista();
 }
 
@@ -8733,6 +8984,7 @@ function mesaPagAdd() {
   renderMesaPgLista();
   var novoRest = Math.max(0, Math.round((mesaPagarAlvo - mesaPagoTotal()) * 100) / 100);
   if (window.Dinheiro) Dinheiro.setValor($("mesaPgValor"), novoRest);
+  mesaPagRecalc();
 }
 
 function renderMesaPgLista() {
@@ -8749,10 +9001,11 @@ function renderMesaPgLista() {
 }
 
 function mesaPagRecalc() {
+  window.ContasReceber?.atualizarPrazo("mesaReceber", mesaPgFormaSel, mesaPagamentos, window.Dinheiro?.valor("mesaPgValor"));
   var pago = mesaPagoTotal();
   var restante = Math.max(0, Math.round((mesaPagarAlvo - pago) * 100) / 100);
   var troco = Math.max(0, Math.round((pago - mesaPagarAlvo) * 100) / 100);
-  if ($("mesaPgPago")) $("mesaPgPago").textContent = pdvMoney(pago);
+  atualizarTotalPrazo("mesaPg", mesaPagamentos, pago);
   if ($("mesaPgRestante")) $("mesaPgRestante").textContent = pdvMoney(restante);
   if ($("mesaPgTroco")) $("mesaPgTroco").textContent = pdvMoney(troco);
   // Parcial: qualquer valor > 0 já registra. Fechar: precisa cobrir a falta.
@@ -8778,7 +9031,10 @@ async function mesaConfirmarPagamento() {
     abrirMesaPainel();
     await mesaAtualizarLista();
   } else {
-    var r2 = await api("POST", "/api/mesas/" + d.id + "/pagar", { pagamentos: registrados });
+    let prazo;
+    try { prazo = window.ContasReceber?.dadosPrazo("mesaReceber", registrados); }
+    catch (e) { btn.disabled = false; toast(e.message, "erro"); return; }
+    var r2 = await api("POST", "/api/mesas/" + d.id + "/pagar", { pagamentos: registrados, prazo }).catch(() => null);
     if (!r2 || !r2.ok) { btn.disabled = false; var e2 = (r2 && await r2.json().catch(function () { return {}; })) || {}; toast(e2.erro || "Não foi possível fechar a mesa. Tente de novo.", "erro"); return; }
     $("mesasPagarOverlay").hidden = true;
     toast("Mesa " + d.nome + " fechada!");
@@ -8865,7 +9121,12 @@ try {
 } catch (_) {}
 
 // Boot: obtém a sessão pelo cookie (refresh) e só então carrega o painel.
-iniciarSessao().then((ok) => { if (ok) inicial(); });
+iniciarSessao().then(async (ok) => {
+  if (!ok) return;
+  const estado = await api("GET", "/api/conta/termos").then((r) => r?.ok ? r.json() : null).catch(() => null);
+  if (estado?.obrigatorio && estado.reaceiteNecessario) mostrarReaceiteTermos(estado.versaoAtual);
+  else inicial();
+});
 
 
 // ============================================================
@@ -9069,6 +9330,7 @@ function abrirModalCliente(id) {
   $("cliId").value = id ? String(id) : "";
   $("cliModalTitulo").textContent = id ? "Editar cliente" : "Novo cliente";
   $("cliBtnExcluir").hidden = !id;
+  if ($("cliVerContas")) $("cliVerContas").hidden = !id || !window.ContasReceber?.visivel();
   $("cliErroGeral").textContent = "";
   form.reset();
   form.hidden = Boolean(id);
@@ -9284,6 +9546,11 @@ async function excluirClienteAtual() {
 
 function initClientesUI() {
   if ($("btnNovoCliente")) $("btnNovoCliente").addEventListener("click", function () { abrirModalCliente(); });
+  $("cliVerContas")?.addEventListener("click", async () => {
+    const id = $("cliId").value;
+    await fecharModalCliente();
+    if (id && $("cliModalOverlay").style.display === "none") window.ContasReceber?.abrirCliente(id);
+  });
   if ($("cliModalFechar")) $("cliModalFechar").addEventListener("click", function () { fecharModalCliente(); });
   if ($("cliBtnCancelar")) $("cliBtnCancelar").addEventListener("click", function () { fecharModalCliente(); });
   if ($("cliModalOverlay")) $("cliModalOverlay").addEventListener("click", function (e) { if (e.target === $("cliModalOverlay")) fecharModalCliente(); });

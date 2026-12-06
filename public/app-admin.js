@@ -60,6 +60,13 @@ async function apiAdmin(metodo, url, corpo) {
       throw new Error("Sessão expirada");
     }
   }
+  if (r.status === 403 && url !== "/api/admin/mfa/verificar" && url !== "/api/admin/mfa/cadastrar") {
+    const resposta = await r.clone().json().catch(() => ({}));
+    if (resposta.codigo === "mfa_necessario") {
+      await abrirSessaoMaster();
+      throw new Error(resposta.erro);
+    }
+  }
   return r;
 }
 
@@ -135,6 +142,14 @@ function confirmar(titulo, mensagem, txtConfirmar = "Confirmar") {
 // TROCA DE VIEWS
 // ============================================================
 function mostrarLogin() {
+  $("formLogin").hidden = false;
+  $("formMfaMaster").hidden = true;
+  $("view-login").classList.remove("auth-verificacao");
+  $("formCadastrarMfa").hidden = true;
+  $("mfaQr").removeAttribute("src");
+  $("mfaCadastroCodigo").value = "";
+  $("btnCadastrarMfa").disabled = false;
+  fatorEmCadastro = null;
   $("view-dash").style.display = "none";
   $("view-login").style.display = "flex";
   const s = $("senha");
@@ -146,6 +161,108 @@ function mostrarDash() {
   $("view-dash").style.display = "block";
   carregarTenants();
 }
+
+function salvarSessaoMaster({ token, refresh }) {
+  sessionStorage.setItem(TKEY, token);
+  sessionStorage.setItem(RKEY, refresh);
+}
+
+async function abrirSessaoMaster() {
+  try {
+    const r = await apiAdmin("GET", "/api/admin/mfa");
+    const estado = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      mostrarLogin();
+      $("erro").textContent = estado.erro || "Não foi possível verificar a sessão.";
+      return;
+    }
+    if (!estado.necessario || estado.verificado) { mostrarDash(); return; }
+    mostrarLogin();
+    $("formLogin").hidden = true;
+    $("formMfaMaster").hidden = false;
+    $("view-login").classList.add("auth-verificacao");
+    $("mfaMasterFator").replaceChildren(...estado.fatores.map((fator) => new Option(fator.nome, fator.id)));
+    const disponivel = estado.fatores.length > 0;
+    $("mfaMasterOpcao").hidden = !disponivel;
+    $("mfaMasterCampo").hidden = !disponivel;
+    $("btnVerificarMfa").hidden = !disponivel;
+    $("mfaMasterCodigo").value = "";
+    $("mfaMasterErro").textContent = disponivel ? "" : "Nenhum autenticador disponível. Fale com o responsável pelo projeto para recuperar o acesso.";
+    if (disponivel) $("mfaMasterCodigo").focus();
+    else $("btnVoltarLoginMaster").focus();
+  } catch (e) {
+    mostrarLogin();
+    if (e.message !== "Sessão expirada") $("erro").textContent = "Não foi possível verificar a sessão.";
+  }
+}
+
+async function verificarMfa(fator, codigo) {
+  const r = await apiAdmin("POST", "/api/admin/mfa/verificar", { fator, codigo, refresh: sessionStorage.getItem(RKEY) });
+  const dados = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(dados.erro || "Não foi possível verificar o código.");
+  salvarSessaoMaster(dados);
+}
+
+let fatorEmCadastro;
+
+$("formMfaMaster").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const botao = $("btnVerificarMfa");
+  if (botao.disabled) return;
+  botao.disabled = true;
+  $("mfaMasterErro").textContent = "";
+  try {
+    await verificarMfa($("mfaMasterFator").value, $("mfaMasterCodigo").value.trim());
+    $("mfaMasterCodigo").value = "";
+    await abrirSessaoMaster();
+  } catch (erro) {
+    $("mfaMasterErro").textContent = erro.message;
+  } finally { botao.disabled = false; }
+});
+
+$("btnVoltarLoginMaster").addEventListener("click", () => {
+  sessionStorage.removeItem(TKEY);
+  sessionStorage.removeItem(RKEY);
+  mostrarLogin();
+  $("email").focus();
+});
+
+$("btnCadastrarMfa").addEventListener("click", async (e) => {
+  const botao = e.currentTarget;
+  botao.disabled = true;
+  $("mfaCadastroAviso").textContent = "";
+  try {
+    const r = await apiAdmin("POST", "/api/admin/mfa/cadastrar", { refresh: sessionStorage.getItem(RKEY) });
+    const dados = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(dados.erro || "Não foi possível cadastrar o autenticador.");
+    fatorEmCadastro = dados.fator;
+    $("mfaQr").src = dados.qr;
+    $("formCadastrarMfa").hidden = false;
+    $("mfaCadastroCodigo").focus();
+  } catch (erro) {
+    $("mfaCadastroAviso").textContent = erro.message;
+    botao.disabled = false;
+  }
+});
+
+$("formCadastrarMfa").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const botao = $("btnConfirmarCadastroMfa");
+  if (botao.disabled || !fatorEmCadastro) return;
+  botao.disabled = true;
+  $("mfaCadastroAviso").textContent = "";
+  try {
+    await verificarMfa(fatorEmCadastro, $("mfaCadastroCodigo").value.trim());
+    fatorEmCadastro = null;
+    $("mfaCadastroCodigo").value = "";
+    $("mfaQr").removeAttribute("src");
+    $("formCadastrarMfa").hidden = true;
+    $("mfaCadastroAviso").textContent = "Autenticador confirmado.";
+    $("btnCadastrarMfa").disabled = false;
+  } catch (erro) {
+    $("mfaCadastroAviso").textContent = erro.message;
+  } finally { botao.disabled = false; }
+});
 
 // Troca de aba na sidebar (Dashboard / Clientes / Configurações Master).
 function trocarAba(aba) {
@@ -270,6 +387,7 @@ function renderMonitor(d) {
 // Rótulo amigável por tipo de incidente (hoje só 'auth_500').
 const ROTULO_INCIDENTE = {
   auth_500: "Falha ao validar a sessão (banco)",
+  whatsapp_recusado: "O WhatsApp recusou a conexão",
 };
 
 // "03/07 14:22" — data/hora compacta pt-BR.
@@ -354,9 +472,8 @@ async function entrar() {
       erro.textContent = d.erro || "E-mail ou senha incorretos.";
       return;
     }
-    const { token } = await r.json();
-    sessionStorage.setItem(TKEY, token);
-    mostrarDash();
+    salvarSessaoMaster(await r.json());
+    await abrirSessaoMaster();
   } catch (e) {
     erro.textContent = "Erro ao conectar ao servidor.";
   } finally {
@@ -831,7 +948,7 @@ async function trocarPlanoTenant(slug) {
   const nome = info.nome + " (" + Planos.precoPlano(info.valorMes) + "/mês)";
   const ok = await confirmar(
     "Trocar de plano",
-    `Mudar "${slug}" para o ${nome}? Com assinatura ativa no Stripe, o valor é ajustado proporcionalmente; em cortesia/sem Stripe, a troca é imediata e sem cobrança.`,
+    `Mudar "${slug}" para o ${nome}? Com assinatura ativa no Stripe, o ajuste é proporcional. Em cortesia ou sem Stripe, a troca é imediata e sem cobrança. ${Planos.impactoContasReceber(destino)}${destino === "essencial" ? " Frete por raio e por bairro ficam pausados." : ""}`,
     "Trocar plano"
   );
   if (!ok) return;
@@ -1151,7 +1268,7 @@ $("formCriar").addEventListener("submit", (e) => { e.preventDefault(); confirmar
 // BOOT: tem token master? → dashboard. Senão → login.
 // ============================================================
 if (sessionStorage.getItem(TKEY)) {
-  mostrarDash();
+  abrirSessaoMaster();
 } else {
   mostrarLogin();
 }
