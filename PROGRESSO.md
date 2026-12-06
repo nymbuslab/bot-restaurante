@@ -26,6 +26,16 @@ _(nada no momento)_
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
 | Segurança e conta           | 1       | P2               | validar os autenticadores do super-admin        |
 | Usabilidade                 | 1       | P2               | falta conferência autenticada em produção       |
+| WhatsApp                    | 2       | P1               | precisa do número de teste e de decisão do dono |
+
+### WhatsApp
+
+- [ ] **P1 Validar a queda real com o número de teste**
+  - [ ] Conectar o número de teste em produção, remover o aparelho em Aparelhos conectados e conferir: sessão apagada, incidente no Monitoramento, e-mail ao dono, header vermelho e Gerar novo QR funcionando.
+  - Parado: a homologação bloqueia o WhatsApp (`PAINEL_HOMOLOGACAO=1`), então o fluxo com o celular de verdade só roda em produção.
+- [ ] **P2 Barra "Descartar / Salvar alterações" cobre o botão Gerar novo QR no celular**
+  - [ ] Decidir com o dono se a barra some na aba Conexão (ela não tem nada para salvar). Visto na validação de 06/12: no primeiro carregamento da tela no celular, a barra fixa fica por cima do botão principal; rolando, o botão aparece.
+  - Depende de: decisão do dono (problema anterior à feature, listado no plano de 06/12).
 
 ### Estoque e custos
 > Contexto: [docs/estoque-e-custos/](docs/estoque-e-custos/README.md) · Split de Produtos: **1/4 Categorias**, **2/4 Complementos** e **3/4 Controle de estoque** estão entregues. A etapa 4/4 segue aberta.
@@ -523,3 +533,5 @@ _(nada no momento)_
 - [x] [Usabilidade] **Menu operacional, cadastro de clientes e finalização de pedidos revisados localmente**. O menu oculta atalhos indisponíveis. Nome e telefone ficam juntos, os dados opcionais ficam recolhidos e o rótulo de venda a prazo tem 44 px de altura. A finalização indica o progresso e preserva os dados ao voltar ao carrinho. Sintaxe e 770 testes passaram. No navegador, foram conferidos cadastro e edição, entrega e retirada, falha e nova tentativa de envio. Com 650 ms de atraso simulado, o primeiro feedback do frete apareceu em 11–12 ms, o do envio em 15–19 ms e a busca local atualizou em 7–8 ms. [Prancheta aprovada](design/canvas/usabilidade/main.html). — 2026-12-05
 
 - [x] [Segurança e conta] **Servidor endurecido antes do lançamento**. O cabeçalho técnico foi removido, mudanças na API vindas de outra origem passaram a ser recusadas (com exceção do webhook do Stripe), respostas 404 deixaram de expor detalhe interno e o cookie de sessão passou a exigir HTTPS em produção. `npm run check` e 770 testes passaram. Publicado no Fly.io na v171. — 2026-12-06
+
+- [x] [WhatsApp] **Aviso de WhatsApp desconectado implementado**. O 401 com sessão pareada apaga a credencial morta e grava `sessao_encerrada`. As quedas 401, 403, 440, 500/411 e a reconexão esgotada registram incidente, guardam o "desconectado desde" (colunas `whatsapp_*` de `empresas`) e mandam um e-mail por queda ao dono com acesso liberado. O boot respeita o bot pausado. No painel, o indicador fica no topo e a aba Conexão ganhou os estados de sessão encerrada e de queda; no celular, o Sair do topo saiu (fica na gaveta do Menu). Pareado é `creds.me.id`, porque no fluxo por QR o `creds.registered` do Baileys 6.7 fica false. Testes: 30 casos unitários novos (handler com socket falso, aviso, estado e indicador), cada grupo quebrado de propósito antes; `test:ci` 804/804, integração 161/161 com 8 casos novos no banco descartável, `npm run check` ok. Relatório de usabilidade: heurísticas de Nielsen e percurso de tarefa em desktop e celular sem problema crítico; um problema médio anterior (barra Salvar cobrindo o botão no celular) e um baixo (o toast manda abrir a aba Conexão mesmo com ela já aberta). [Protótipo e prints](design/canvas/whatsapp-status/). — 2026-12-06
