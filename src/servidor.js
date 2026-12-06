@@ -57,6 +57,7 @@ const JANELA_REIMPRESSAO_CAIXA_MS = 5000;
 const ultimasReimpressoesCaixa = new Map();
 
 const app = express();
+app.disable("x-powered-by");
 
 // Atrás do proxy do Fly.io (1 hop): confia no X-Forwarded-* para obter o IP real
 // do cliente (req.ip). Sem isso, o rate limit por IP agruparia todos no IP do proxy.
@@ -190,6 +191,26 @@ app.use(express.json({ limit: "1mb" }));
 // Compressão gzip: o front é ~630 KB de JS/CSS crus + todo JSON de API — comprime
 // ~75-80% (maior ganho de first paint/rede da plataforma). Antes do static p/ cobrir os assets.
 app.use(compression());
+
+// Defesa CSRF (camada extra ao SameSite=Lax): bloqueia mutações de API vindas de
+// origem cruzada quando o navegador envia Origin/Referer. Clientes não-navegador
+// (agente desktop, integrações server-side) normalmente não enviam esses headers.
+app.use((req, res, next) => {
+  if (![ "POST", "PUT", "PATCH", "DELETE" ].includes(req.method)) return next();
+  if (req.path === "/api/stripe/webhook") return next(); // autenticado por assinatura Stripe
+  const fonte = String(req.headers.origin || req.headers.referer || "");
+  if (!fonte) return next();
+  try {
+    const origem = new URL(fonte);
+    const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim().toLowerCase();
+    if (!host || origem.host.toLowerCase() !== host) {
+      return res.status(403).json({ erro: "Origem não permitida." });
+    }
+  } catch {
+    return res.status(403).json({ erro: "Origem não permitida." });
+  }
+  next();
+});
 
 // Cache-busting (sem build): as páginas HTML são servidas FRESCAS (Cache-Control:
 // no-cache) com `?v=<versão>` injetado nos assets locais. A versão é um hash do
@@ -423,8 +444,11 @@ function lerCookie(req, nome) {
   }
   return "";
 }
+function cookieSeguro(req) {
+  return !!req.secure || process.env.NODE_ENV === "production";
+}
 function opcoesCookie(req, lembrar) {
-  const o = { httpOnly: true, secure: !!req.secure, sameSite: "lax", path: "/api" };
+  const o = { httpOnly: true, secure: cookieSeguro(req), sameSite: "lax", path: "/api" };
   if (lembrar) o.maxAge = LEMBRAR_MS; // persistente; sem isso = cookie de sessão (some ao fechar)
   return o;
 }
@@ -434,15 +458,15 @@ function setSessaoCookies(req, res, refreshToken, lembrar) {
   // Cookie de PRESENÇA (NÃO-httpOnly, path "/"): o front lê pra decidir se tenta
   // retomar a sessão em login.html/landing (evita chamar /api/refresh à toa).
   // Não guarda nada sensível — só "1"; o refresh token segue httpOnly intocado.
-  const oSess = { secure: !!req.secure, sameSite: "lax", path: "/" };
+  const oSess = { secure: cookieSeguro(req), sameSite: "lax", path: "/" };
   if (lembrar) oSess.maxAge = LEMBRAR_MS;
   res.cookie(COOKIE_SESS, "1", oSess);
 }
 function limparSessaoCookies(req, res) {
-  const o = { httpOnly: true, secure: !!req.secure, sameSite: "lax", path: "/api" };
+  const o = { httpOnly: true, secure: cookieSeguro(req), sameSite: "lax", path: "/api" };
   res.clearCookie(COOKIE_RT, o);
   res.clearCookie(COOKIE_RTL, o);
-  res.clearCookie(COOKIE_SESS, { secure: !!req.secure, sameSite: "lax", path: "/" });
+  res.clearCookie(COOKIE_SESS, { secure: cookieSeguro(req), sameSite: "lax", path: "/" });
 }
 
 app.post("/api/login", loginLimiter, async (req, res) => {
@@ -2205,7 +2229,7 @@ app.put("/api/clientes/:id", exigeAuth, exigePermissao("configuracoes.editar"), 
     const item = await clientes.atualizar(req.tenantDir, req.params.id, req.body || {});
     res.json(item);
   } catch (e) {
-    if (e && e.codigo === "nao_encontrado") return res.status(404).json({ erro: e.message });
+    if (e && e.codigo === "nao_encontrado") return res.status(404).json({ erro: "Não encontrado." });
     if (e && (e.codigo === "telefone_duplicado" || e.codigo === "documento_duplicado")) {
       return res.status(409).json({ erro: e.message, codigo: e.codigo });
     }
@@ -2219,7 +2243,7 @@ app.delete("/api/clientes/:id", exigeAuth, exigePermissao("configuracoes.editar"
     await clientes.excluir(req.tenantDir, req.params.id);
     res.json({ ok: true });
   } catch (e) {
-    if (e && e.codigo === "nao_encontrado") return res.status(404).json({ erro: e.message });
+    if (e && e.codigo === "nao_encontrado") return res.status(404).json({ erro: "Não encontrado." });
     if (e && e.codigo === "tem_contas") return res.status(409).json({ erro: e.message });
     console.error("DELETE /api/clientes/:id:", e.message);
     res.status(500).json({ erro: "Falha ao excluir cliente." });
