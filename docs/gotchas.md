@@ -26,8 +26,17 @@
   (`POST /api/bot/conectar`), para não gerar QR fantasma. Depois que um tenant já tem credencial salva
   em `wa_auth`, o job `restaurarBots()` no `index.js` reconecta automaticamente os slugs com acesso
   liberado após restart/deploy. Reconexão controlada via `connection.update`:
-  `restartRequired` (normal pós-QR) reconecta; `loggedOut` (401) para e marca desligado;
-  teto de tentativas para não martelar o WhatsApp. No `connection: open`, o número conectado
+  `restartRequired` (normal pós-QR) reconecta; quedas transitórias reconectam com teto. A decisão
+  fica na função pura `decidirFechamento` (`src/multi-bot.js`, testes em `test/whatsapp-queda.test.js`):
+  `loggedOut` (401) com credencial pareada **apaga a sessão** (senão todo boot toma 401 de novo e o
+  "Conectar" reusa a sessão morta); 403, 440, 500/411 e reconexão esgotada param sem apagar. Toda queda
+  passa por `src/wa-aviso.js`: incidente no Monitoramento (`whatsapp_desconectado`; o 403 segue como
+  `whatsapp_recusado`), estado persistido nas colunas `whatsapp_*` de `empresas` (`src/wa-estado.js`)
+  e e-mail ao dono, **uma vez por queda** (trava `whatsapp_aviso_em`) e só com acesso liberado.
+  **Pareado = `creds.me.id`, não `creds.registered`:** no Baileys 6.7 o `registered` só vira true no
+  pareamento por código; no fluxo por QR fica false. O botão Desconectar do painel grava
+  `whatsapp_status = 'pausado'` e o `restaurarBots()` pula esses slugs; os outros chamadores de
+  `desconectar` (suspensão, cancelamento, reset) não pausam. No `connection: open`, o número conectado
   (`sock.user.id` → `jidDecode`) é guardado e exposto por `getEstado` como `numero`; o painel
   o exibe no estado "conectado" da aba Conexão.
 - **Memória por tenant**: sem Chromium — cada tenant é só uma conexão WebSocket (Baileys),
