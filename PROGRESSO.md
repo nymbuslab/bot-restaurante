@@ -22,12 +22,13 @@ _(nada no momento)_
 | Frente                      | Abertas | Maior prioridade | Bloqueio                                        |
 |-----------------------------|---------|------------------|-------------------------------------------------|
 | Estoque e custos            | 2       | P1               | nenhum                                          |
-| Clientes e Contas a Receber | 2       | P1               | revisão da conta avulsa aguarda publicação      |
+| Clientes e Contas a Receber | 2       | P2               | validação autenticada e primeira operação real  |
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
 | Segurança e conta           | 1       | P2               | validar os autenticadores do super-admin        |
+| Usabilidade                 | 1       | P2               | aguarda publicação da revisão                   |
 
 ### Estoque e custos
-> Contexto: [docs/estoque-e-custos/](docs/estoque-e-custos/README.md) · Split de Produtos: "Produtos" está sendo quebrado nos cadastros que um ERP de restaurante precisa. **1/4 Categorias** ✅, **2/4 Complementos** ✅ e **3/4 Controle de estoque** ✅ estão entregues (ver ✅ Concluído). A 4/4 segue aberta e aparece como "Em breve" no menu Cadastros → Produtos.
+> Contexto: [docs/estoque-e-custos/](docs/estoque-e-custos/README.md) · Split de Produtos: **1/4 Categorias**, **2/4 Complementos** e **3/4 Controle de estoque** estão entregues. A etapa 4/4 segue aberta.
 
 - [ ] **(P1) Sprint 05: Compras e confirmação atômica** → `docs/estoque-e-custos/sprint-05/`
   - Rascunho, rateio, parcelas e confirmação que atualiza estoque, custo e financeiro num único commit.
@@ -41,12 +42,10 @@ _(nada no momento)_
 ### Clientes e Contas a Receber
 > Contexto: [Contas a Receber e A Prazo](docs/sprintx/features/clientes-contas-receber/RECEBER.md). Disponível em produção no Plano Completo.
 
-- [ ] **(P1) Publicar a revisão da conta avulsa**
-  - Aplicar a migração `20261205193000_receber_avulsas_parceladas.sql` antes de publicar a versão.
-  - Incluir a revisão do bloco A Prazo. Conferir o extrato e os formulários de conta avulsa, PDV, Pedidos e Mesas após a publicação. [Roteiro de deploy](DEPLOY.md#liberar-contas-a-receber).
-  - Incluir Alterar pagamento em Pedidos, vínculo posterior do cliente e vincular pelo número no lançamento avulso.
-  - Incluir as correções da auditoria Impeccable no extrato, recebimento em lote e alteração de pagamento em Pedidos.
-  - Parado: aguarda autorização para a migração e publicação em produção.
+- [ ] **(P2) Conferir a revisão de Contas a Receber no painel de produção**
+  - Validar com uma sessão autenticada do Plano Completo o extrato, o recebimento em lote, a conta avulsa e o bloco A Prazo no PDV, em Pedidos e em Mesas.
+  - Conferir Alterar pagamento em Pedidos, o vínculo posterior do cliente e a busca pelo número do pedido na conta avulsa.
+  - Parado: falta a conferência autenticada em produção. Os fluxos já foram homologados em ambiente descartável.
 
 - [ ] **(P2) Conferir a primeira operação real de Contas a Receber**
   - Conferir venda a prazo, baixa, extrato do caixa e impressão em papel durante o uso normal no Sabor D’Casa.
@@ -77,6 +76,13 @@ _(nada no momento)_
   - [ ] Cadastrar e validar os autenticadores da conta master.
   - [ ] Ativar a obrigatoriedade e conferir o login conforme o [DEPLOY.md](DEPLOY.md#ativar-mfa-do-super-admin-e-reaceite-dos-termos).
   - Parado: a conta master ainda precisa de autenticadores validados.
+
+### Usabilidade
+
+- [ ] **(P2) Validar a revisão de usabilidade em produção**
+  - [ ] Conferir o menu nos planos Essencial e Completo e o cadastro de clientes com sessão autenticada.
+  - [ ] Conferir a finalização no celular e medir o tempo até o feedback visível e a conclusão da busca, do frete e do envio.
+  - Parado: aguarda publicação. Os percursos foram validados localmente com APIs simuladas.
 
 ## 📌 Decisões registradas
 
@@ -511,3 +517,7 @@ _(nada no momento)_
 - [x] [Clientes e Contas a Receber] **Quebras da auditoria Impeccable corrigidas em homologação**. O nome longo quebra linha na lista e no extrato, o recebimento em lote resume quantidade e saldo com detalhes expansíveis, a seleção individual tem alvo de 44 × 44 px e o rótulo em Pedidos mede 5,27:1 de contraste. Chrome conferiu a lista em 320, 360, 768 e 1440 px e, em 320 px, o lote de 60 contas, o toque, o teclado, a baixa parcial de R$ 10,00 e a quitação de R$ 1.490,00 com comprovantes. Sintaxe, 770 testes unitários e 10 de integração do módulo aprovados. — 2026-12-05
 
 - [x] [Clientes e Contas a Receber] **Contas a Receber integrado à main**. O histórico da implementação, as migrações e as correções homologadas de layout entraram na branch principal. A publicação da revisão da conta avulsa continua em Próximos Passos. — 2026-12-05
+
+- [x] [Clientes e Contas a Receber] **Revisão da conta avulsa publicada na v169 do Fly.io**. A revisão inclui parcelamento, o bloco A Prazo compacto, alteração de pagamento em Pedidos, vínculo posterior do cliente, busca pelo número do pedido e ajustes no extrato e no recebimento em lote. A migração já constava em produção. Confirmados RLS, bloqueio de acesso direto à tabela, uma máquina ativa em São Paulo, health check e painel HTTP 200. Sintaxe e 770 testes passaram. — 2026-12-05
+
+- [x] [Usabilidade] **Menu operacional, cadastro de clientes e finalização de pedidos revisados localmente**. O menu oculta atalhos indisponíveis. Nome e telefone ficam juntos, os dados opcionais ficam recolhidos e o rótulo de venda a prazo tem 44 px de altura. A finalização indica o progresso e preserva os dados ao voltar ao carrinho. Sintaxe e 770 testes passaram. No navegador, foram conferidos cadastro e edição, entrega e retirada, falha e nova tentativa de envio. Com 650 ms de atraso simulado, o primeiro feedback do frete apareceu em 11–12 ms, o do envio em 15–19 ms e a busca local atualizou em 7–8 ms. [Prancheta aprovada](design/canvas/usabilidade/main.html). — 2026-12-05

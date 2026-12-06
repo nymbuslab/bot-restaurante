@@ -318,13 +318,13 @@ sessão do tenant na tabela `wa_auth` (Postgres) e gera um QR novo — não há 
 
 ### Estado em produção
 
-A release v167 está ativa desde 05/12/2026. A migração `20261205160000_contas_receber.sql`
+Contas a Receber foi liberado na v167 em 05/12/2026. A migração `20261205160000_contas_receber.sql`
 foi registrada no Supabase e o Fly.io está configurado para todos os restaurantes no Plano Completo.
 O Sabor D’Casa está incluído.
 
-A revisão de conta avulsa com parcelamento usa a migração aditiva
-`20261205193000_receber_avulsas_parceladas.sql`. Aplique-a antes de publicar a
-versão que lê os metadados de parcela. O código da v167 é compatível com as colunas novas.
+A revisão da conta avulsa com parcelamento foi publicada na v169. A migração aditiva
+`20261205193000_receber_avulsas_parceladas.sql` já constava no Supabase de produção antes
+da publicação. A v168 é a imagem anterior à publicação da revisão.
 
 ### Procedimento de liberação e suspensão
 

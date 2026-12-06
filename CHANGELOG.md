@@ -1248,3 +1248,10 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 
 - Restaurantes do Plano Completo podem vender a prazo para clientes autorizados e acompanhar os vencimentos em Financeiro → Contas a Receber.
 - O dono pode dar baixa parcial ou em lote, ajustar títulos, estornar pagamentos e reimprimir comprovantes.
+
+## Usabilidade no painel e na finalização de pedidos (2026-12-05)
+
+- O menu do painel mostra os atalhos disponíveis.
+- No cadastro de clientes, nome e telefone ficam juntos e os demais dados ficam em uma seção expansível. A opção de venda a prazo tem uma área maior para toque e clique.
+- O cardápio mostra em que etapa o cliente está e indica os dados pendentes. Ao voltar ao carrinho, o preenchimento é preservado.
+- Publicação pendente.
