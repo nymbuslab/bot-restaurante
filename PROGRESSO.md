@@ -22,22 +22,23 @@ _(nada no momento)_
 | Frente                      | Abertas | Maior prioridade | Bloqueio                                        |
 |-----------------------------|---------|------------------|-------------------------------------------------|
 | Estoque e custos            | 2       | P1               | nenhum                                          |
+| WhatsApp                    | 3       | P1               | o dono do malvadega precisa ler o QR de novo    |
 | Clientes e Contas a Receber | 2       | P2               | validação autenticada e primeira operação real  |
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
 | Segurança e conta           | 1       | P2               | validar os autenticadores do super-admin        |
-| Usabilidade                 | 1       | P2               | falta conferência autenticada em produção       |
-| WhatsApp                    | 2       | P1               | precisa do número de teste e de decisão do dono |
+| Usabilidade                 | 3       | P2               | falta conferência autenticada em produção       |
 
 ### WhatsApp
 
-- [ ] **P1 Validar a reconexão real com o número de teste**
-  - [x] Queda real tratada em produção: no deploy da v175 o 401 do malvadega apagou a sessão morta, gravou `sessao_encerrada`, abriu o incidente e disparou o e-mail uma vez; o boot seguinte não tentou de novo.
-  - [ ] Confirmar com o dono do malvadega que o e-mail chegou (o log não mostra erro do Resend, mas a entrega não foi vista).
-  - [ ] Conectar o número de teste em produção, remover o aparelho em Aparelhos conectados e conferir header vermelho, aba Conexão com Gerar novo QR e a reconexão lendo o QR novo.
-  - Parado: a homologação bloqueia o WhatsApp (`PAINEL_HOMOLOGACAO=1`), então o fluxo com o celular de verdade só roda em produção, e depende do número de teste.
-- [ ] **P2 Barra "Descartar / Salvar alterações" cobre o botão Gerar novo QR no celular**
-  - [ ] Decidir com o dono se a barra some na aba Conexão (ela não tem nada para salvar). Visto na validação de 06/12: no primeiro carregamento da tela no celular, a barra fixa fica por cima do botão principal; rolando, o botão aparece.
-  - Depende de: decisão do dono (problema anterior à feature, listado no plano de 06/12).
+- [ ] **(P1) Religar o WhatsApp do malvadega**
+  - [ ] O dono do malvadega abre a aba Conexão, gera um QR novo e lê com o celular do restaurante.
+  - Parado: a sessão morta foi apagada pelo 401 no deploy da v175 (06/12) e só o dono, com o celular em mãos, consegue reconectar. Até lá o bot dele não responde.
+- [ ] **(P2) Barra "Descartar / Salvar alterações" aparece na aba Conexão sem nada para salvar**
+  - [ ] Decidir com o dono se a barra some na aba Conexão. No celular ela fica fixa por cima do card e cobre o botão principal (Gerar novo QR) no primeiro carregamento; rolando, o botão aparece. Visto de novo no teste real de 06/12 ([prints](design/canvas/whatsapp-status/producao/)).
+  - Depende de: decisão do dono (problema anterior à feature).
+- [ ] **(P2) Conferir o incidente da queda pela tela de Monitoramento do super-admin**
+  - [ ] Abrir o Monitoramento no painel master e ver o incidente `whatsapp_desconectado` do nymbus-teste (401 de 06/12, 21:11 UTC), com a contagem de ocorrências.
+  - Parado: no teste real o incidente foi conferido direto no banco, não pela tela.
 
 ### Estoque e custos
 > Contexto: [docs/estoque-e-custos/](docs/estoque-e-custos/README.md) · Split de Produtos: **1/4 Categorias**, **2/4 Complementos** e **3/4 Controle de estoque** estão entregues. A etapa 4/4 segue aberta.
@@ -91,6 +92,11 @@ _(nada no momento)_
 
 ### Usabilidade
 
+- [ ] **(P2) Contraste das pílulas de alerta abaixo de 4,5:1**
+  - [ ] Ajustar a pílula Fechado: `--error` (#EF4444) sobre `--error-subtle` mede 3,96:1. A mesma dupla aparece em `.assin-badge.alerta` e `.fatura-status.alerta` (`public/style.css`).
+  - Parado: precisa escolher o tom de vermelho para texto sobre fundo de erro sem mudar o `--error` usado em outros lugares.
+- [ ] **(P2) Nome do restaurante cortado no topo do painel no celular**
+  - [ ] Conferir com nome longo em 390 px e decidir entre quebrar a linha ou reticências com o nome inteiro acessível. Com as pílulas de status e do WhatsApp no topo, sobra pouco espaço para o "Olá, <nome>".
 - [ ] **(P2) Conferir a revisão de usabilidade em produção**
   - [ ] Conferir o menu nos planos Essencial e Completo e o cadastro de clientes com sessão autenticada.
   - [ ] Conferir a finalização no celular e medir o tempo até o feedback visível e a conclusão da busca, do frete e do envio.
@@ -538,3 +544,5 @@ _(nada no momento)_
 
 - [x] [WhatsApp] **Aviso de WhatsApp desconectado implementado**. O 401 com sessão pareada apaga a credencial morta e grava `sessao_encerrada`. As quedas 401, 403, 440, 500/411 e a reconexão esgotada registram incidente, guardam o "desconectado desde" (colunas `whatsapp_*` de `empresas`) e mandam um e-mail por queda ao dono com acesso liberado. O boot respeita o bot pausado. No painel, o indicador fica no topo e a aba Conexão ganhou os estados de sessão encerrada e de queda; no celular, o Sair do topo saiu (fica na gaveta do Menu). Pareado é `creds.me.id`, porque no fluxo por QR o `creds.registered` do Baileys 6.7 fica false. Testes: 30 casos unitários novos (handler com socket falso, aviso, estado e indicador), cada grupo quebrado de propósito antes; `test:ci` 804/804, integração 161/161 com 8 casos novos no banco descartável, `npm run check` ok. Relatório de usabilidade: heurísticas de Nielsen e percurso de tarefa em desktop e celular sem problema crítico; um problema médio anterior (barra Salvar cobrindo o botão no celular) e um baixo (o toast manda abrir a aba Conexão mesmo com ela já aberta). [Protótipo e prints](design/canvas/whatsapp-status/). — 2026-12-06
 - [x] [WhatsApp] **Aviso de WhatsApp desconectado publicado em produção (v175)**. PR #24 mergeado com rebase na main (`3a62f7f`); a integração do Supabase aplicou a migração `20261206180000_whatsapp_estado` (registro conferido, 5 colunas e 2 CHECKs; `empresas` tinha 3 linhas). Antes: backup diário de 06/12 ok e digest da v174 anotado para rollback. Deploy por digest (`sha256:a948bb1f…`), uma máquina em gru, `/health` 200, boot sem erro novo. malvadega: o 401 apagou as 510 chaves da sessão morta, gravou `sessao_encerrada`, um incidente e o e-mail (trava `whatsapp_aviso_em` gravada, sem erro do Resend); após reiniciar a máquina, nenhuma tentativa de restaurar e nada repetido. sabor-d-casa e nymbus-teste aparecem como nunca configurados. Painel de produção com a conta de teste, sem alterar dados: topo "Conectar WhatsApp" e aba Conexão neutra em desktop e celular ([prints](design/canvas/whatsapp-status/producao/)). — 2026-12-06
+- [x] [Segurança e conta] **Chaves legadas do Supabase rotacionadas e secret `JWT_SECRET` removido do Fly**. As chaves legadas do projeto Supabase de produção foram trocadas e o secret `JWT_SECRET`, que o código não lê mais, saiu do Fly (release v174). Valores fora do repositório. — 2026-12-06
+- [x] [WhatsApp] **Queda e reconexão reais do WhatsApp validadas em produção com o número de teste**. Na conta nymbus-teste: conexão às 21:04 UTC com topo verde e aba Conectado. A remoção do aparelho pelo celular às 21:11 deu 401; a sessão foi apagada só desse slug, o estado `sessao_encerrada` foi gravado, o incidente `whatsapp_desconectado` foi aberto, o e-mail chegou ao dono (confirmado por ele) e o painel ficou vermelho com Gerar novo QR. A reconexão funcionou com um QR só e zerou o estado. Os outros restaurantes não foram tocados (impressão digital do estado igual antes e depois). Na limpeza a conta ficou pausada e sem sessão. Nenhum bug. Desktop e celular das etapas conectado, queda e reconexão em [prints](design/canvas/whatsapp-status/producao/), com o telefone mascarado. — 2026-12-06
