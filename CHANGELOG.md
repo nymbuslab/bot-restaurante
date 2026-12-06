@@ -1267,3 +1267,4 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - Quando o celular encerra a conexão, a aba Conexão explica o que aconteceu e o botão principal passa a ser Gerar novo QR.
 - O dono recebe um e-mail na primeira queda e um aviso ao abrir o painel. O suporte vê a queda no Monitoramento.
 - Se o dono pausar o atendimento automático, ele continua pausado mesmo depois de uma reinicialização.
+- Disponível em produção desde 06/12/2026.
