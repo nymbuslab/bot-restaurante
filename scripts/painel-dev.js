@@ -63,6 +63,7 @@ function ambientePainel(teste, producao, sistema = {}) {
     ...Object.fromEntries(CHAVES_SUPABASE.map((chave) => [chave, teste[chave]])),
     NODE_ENV: "development",
     PAINEL_HOMOLOGACAO: "1",
+    CONTAS_RECEBER_TENANTS: "*",
   };
 }
 

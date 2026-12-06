@@ -31,10 +31,13 @@ Na mesma sub-aba **Empresa**, seção "Privacidade e dados" (sob `exigeAuth`):
   (boot + 24h, junto da higiene de sessões). Anonimiza PII de pedidos com +12 meses (`cliente='anonimizado'`,
   `telefone/endereco/chat_id=''`) **mantendo** número, itens, total e datas. Idempotente (WHERE ignora
   já anonimizados).
-- **Retenção de clientes:** `clientes.removerInativos(meses=12)` — job **global** no `index.js` (boot + 24h).
-  **Apaga** (não anonimiza) clientes sem pedido há +12 meses (por `atualizado_em`); a cascata limpa os
-  `enderecos`. Diferente de pedidos: `clientes`/`enderecos` são PII pura **sem valor estatístico**, então
-  removem-se de vez. A tabela `ceps` (cache de CEP) **não** é PII e fica fora de export/excluir/retenção.
+- **Retenção de clientes:** o job `clientes.removerInativos(meses=12)` roda na inicialização e
+  a cada 24 horas. Exclui cadastros automáticos sem edição pelo painel após 12 meses sem
+  atualização (`atualizado_em`) e remove seus endereços em cascata. O cache público de CEP
+  (`ceps`) fica fora de exportação, exclusão e retenção de dados pessoais.
+- **Contas a Receber:** a exportação inclui títulos, baixas
+  e eventos. A limpeza automática preserva clientes com qualquer título vinculado, inclusive
+  quitado ou cancelado. A exclusão da empresa remove o histórico do módulo em cascata.
 - **Páginas públicas:** `/termos.html` e `/privacidade.html` (Política de Privacidade LGPD), com a
   identidade da empresa injetada de `GET /api/plataforma/publico` (mesma fonte do footer, via `footer.js`
   com o gancho `window.onPlataformaData`). No cadastro, o **aceite** dos dois é obrigatório (checkbox que

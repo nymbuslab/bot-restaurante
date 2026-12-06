@@ -104,6 +104,10 @@ compara esse projeto com o de produção definido no `.env` antes de subir.
 Esse modo roda apenas o painel. A conexão com WhatsApp, os jobs, o Stripe e o envio de e-mail
 ficam desativados. Para testar telas que gravam dados, use sempre `npm run dev`.
 
+Para homologar Contas a Receber, aplique a migração `20261205160000_contas_receber.sql`
+e depois `20261205193000_receber_avulsas_parceladas.sql` no Supabase descartável antes
+de iniciar o painel. [Roteiro da homologação](docs/sprintx/features/clientes-contas-receber/RECEBER.md).
+
 **Primeiro acesso:** acesse `/cadastro.html` e crie a primeira empresa (nome, e-mail e
 senha). O tenant nasce limpo e o login é feito automaticamente. A conta é criada no
 **Supabase Auth** (senha em bcrypt).

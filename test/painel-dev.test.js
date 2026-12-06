@@ -34,6 +34,7 @@ test("painel de homologação usa só o Supabase fictício e variáveis básicas
     SUPABASE_SERVICE_ROLE_KEY: teste.SUPABASE_SERVICE_ROLE_KEY,
     NODE_ENV: "development",
     PAINEL_HOMOLOGACAO: "1",
+    CONTAS_RECEBER_TENANTS: "*",
   });
 });
 

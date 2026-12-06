@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedidos e conta avulsa · Nymbus Pedidos</title>
+<link rel="icon" href="../../../public/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../public/style.css">
+<style>
+  .canvas-controles { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; justify-content: center; padding: var(--space-3) var(--space-4); }
+  .canvas-controles strong { margin-right: var(--space-2); }
+  .canvas-detalhe { display: flex; justify-content: center; padding: var(--space-3) var(--space-4) var(--space-6); }
+  .canvas-detalhe .pedido-detalhe { width: 100%; max-height: calc(100dvh - 100px); }
+  .canvas-detalhe .modal-caixa { animation: none; }
+  .canvas-detalhe .receber-dialogo-avulsa { max-height: none; width: 100%; }
+  .canvas-detalhe .filtro-chips { flex-wrap: wrap; margin: var(--space-2) 0 var(--space-3); }
+  .canvas-detalhe .campo input, .canvas-detalhe .campo select { color-scheme: dark; font-size: 16px; }
+  .canvas-pagamento .secundario { margin-top: var(--space-2); }
+  .canvas-edicao { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border); }
+  .canvas-edicao p, .canvas-pagamento .receber-avulsa-nota { margin: var(--space-2) 0; color: var(--text-secondary-fg); }
+  .canvas-acoes { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .canvas-edicao .canvas-acoes .secundario { margin: 0; }
+  #parcela-demo .receber-avulsa-linha { padding-block: var(--space-2); }
+</style>
+</head>
+<body>
+  <div class="canvas-controles" role="group" aria-label="Estados do protótipo">
+    <strong>Simular</strong>
+    <button type="button" class="filtro-chip ativo" id="mostrar-recebido" aria-pressed="true">Pedido recebido</button>
+    <button type="button" class="filtro-chip" id="mostrar-pendente" aria-pressed="false">Pedido em aberto</button>
+    <button type="button" class="filtro-chip" id="mostrar-avulsa" aria-pressed="false">Conta avulsa</button>
+  </div>
+
+  <main class="canvas-detalhe">
+    <section class="modal-caixa pedido-detalhe" id="pedido" aria-labelledby="pedido-numero">
+      <div class="pedido-detalhe-header">
+        <div><h3 id="pedido-numero">Pedido #1791</h3><span class="sub">05/12/2026, 14:27:59</span></div>
+      </div>
+      <div id="pedido-detalhe-corpo">
+        <div class="ped-det-grid">
+          <div class="ped-det-col">
+            <div class="ped-bloco">
+              <div class="ped-bloco-titulo">Cliente</div>
+              <div class="ped-cliente">
+                <div class="ped-cliente-avatar"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                <div class="ped-cliente-dados"><div class="ped-cliente-nome" id="cliente-pedido">Balcão</div><div class="ped-cliente-tel" id="telefone-pedido">—</div></div>
+              </div>
+            </div>
+            <div class="ped-bloco">
+              <div class="ped-bloco-titulo">Itens do pedido</div>
+              <div class="ped-item"><span class="ped-item-qtd">2x</span><div class="ped-item-info"><div class="ped-item-nome">Marmitex M</div></div><span class="ped-item-preco">R$ 52,00</span></div>
+            </div>
+          </div>
+          <div class="ped-det-col">
+            <div class="ped-bloco">
+              <div class="ped-bloco-titulo">Entrega</div>
+              <div class="ped-linha-info"><span class="ped-info-icone"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+                <div class="ped-info-texto">Consumo no local<div class="ped-info-tag"><span class="tag tag-local">Local</span></div></div></div>
+            </div>
+            <div class="ped-bloco canvas-pagamento">
+              <div class="ped-bloco-titulo">Pagamento</div>
+              <div class="ped-linha-info"><span class="ped-info-icone"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span><div class="ped-info-texto" id="pagamento">Dinheiro R$ 52,00</div></div>
+              <button type="button" class="secundario mini" id="alterar" aria-expanded="false" aria-controls="editar">Alterar pagamento</button>
+              <p id="pagamento-estado" class="receber-avulsa-nota" role="status"></p>
+              <div id="editar" class="canvas-edicao" hidden>
+                <p id="aviso-recebido" hidden>Este pagamento já entrou no caixa. Estorne o recebimento no Caixa para poder alterar a forma de pagamento.</p>
+                <form id="editar-form">
+                  <div class="campo"><label for="forma">Nova forma de pagamento</label><select id="forma"><option>Dinheiro</option><option>Pix</option><option>Cartão de crédito</option><option>A Prazo</option></select></div>
+                  <div id="prazo" hidden>
+                    <div class="filtro-chips" role="group" aria-label="Vínculo do cliente">
+                      <button class="filtro-chip ativo" type="button" id="vincular-agora" aria-pressed="true">Vincular agora</button>
+                      <button class="filtro-chip" type="button" id="vincular-depois" aria-pressed="false">Vincular depois</button>
+                    </div>
+                    <div id="dados-cliente">
+                      <div class="campo"><label for="busca">Buscar cliente</label><input type="search" id="busca" placeholder="Nome, CPF, CNPJ ou telefone"></div>
+                      <ul class="receber-avulsa-lista" id="lista" hidden>
+                        <li><button type="button" class="secundario" id="selecionar"><strong>Ana Ribeiro</strong><span>(11) 90000-0101</span></button></li>
+                      </ul>
+                      <div class="ped-linha-info" id="selecionado" hidden><strong>Ana Ribeiro</strong><span class="sub">(11) 90000-0101</span></div>
+                      <div class="campo"><label for="vencimento">Vencimento</label><input id="vencimento" type="date" value="2026-12-15"></div>
+                    </div>
+                    <p id="nota-depois" hidden>O pedido fica com vínculo pendente. A conta entra no extrato quando você vincular um cliente.</p>
+                  </div>
+                  <div class="canvas-acoes"><button class="primario mini" type="submit">Salvar pagamento</button><button class="secundario mini" type="button" id="voltar">Voltar</button></div>
+                </form>
+              </div>
+            </div>
+            <div class="ped-bloco ped-resumo">
+              <div class="ped-bloco-titulo">Resumo de valores</div>
+              <div class="ped-resumo-linha"><span>Subtotal</span><span>R$ 52,00</span></div>
+              <div class="ped-resumo-total"><span>Total</span><span>R$ 52,00</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ped-rodape">
+        <div class="pedido-acoes"><span class="pedido-avisado" id="status-caixa">Pagamento recebido</span>
+          <button class="btn-cancelar-pedido mini" type="button" id="cancelar-venda">Cancelar pedido</button></div>
+        <button class="secundario" type="button" id="btnImprimirPedido"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Reimprimir comanda</button>
+        <button class="secundario" type="button" id="pedido-fechar-rodape">Fechar</button>
+      </div>
+    </section>
+
+    <section class="modal-caixa receber-dialogo receber-dialogo-avulsa" aria-labelledby="receberDialogoTitulo" id="avulsa" hidden>
+      <header class="cli-modal-topo"><h2 id="receberDialogoTitulo">Lançar conta avulsa</h2><button class="secundario mini" type="button" id="avulsa-fechar">Fechar</button></header>
+      <form id="avulsa-form">
+        <div class="receber-avulsa-corpo">
+          <section class="receber-avulsa-secao">
+            <h4>Cliente</h4>
+            <dl class="receber-avulsa-cadastro"><div><dt>Nome</dt><dd>Ana Ribeiro</dd></div><div><dt>CPF ou CNPJ</dt><dd>000.000.000-01</dd></div><div><dt>Telefone</dt><dd>(11) 90000-0101</dd></div></dl>
+          </section>
+          <section class="receber-avulsa-secao">
+            <h4>Lançamento</h4>
+            <div class="campo"><label for="numero">Número do pedido (opcional)</label><input id="numero" type="search" inputmode="numeric" value="1792"></div>
+            <div class="ped-item" id="encontrado"><span class="ped-item-info"><strong class="ped-item-nome" id="pedido-achado">Pedido #1792</strong><span class="sub" id="pedido-forma">Pix · Aguardando pagamento</span></span><strong class="ped-item-preco">R$ 52,00</strong></div>
+            <p class="receber-avulsa-nota" id="avulsa-aviso" role="status">Ao lançar, o pedido passa para A Prazo.</p>
+            <fieldset class="receber-avulsa-modos">
+              <legend>Tipo de lançamento</legend>
+              <div class="receber-avulsa-grid">
+                <label class="receber-avulsa-modo"><input type="radio" name="lancamento" value="unico" checked> Único</label>
+                <label class="receber-avulsa-modo"><input type="radio" name="lancamento" value="parcelado"> Parcelado</label>
+              </div>
+            </fieldset>
+            <div class="receber-avulsa-grid receber-avulsa-campos">
+              <div class="campo"><label for="valor">Valor total (R$)</label><input id="valor" value="52,00" readonly></div>
+              <div class="campo"><label for="data-avulsa">Vencimento</label><input id="data-avulsa" type="date" value="2026-12-15" required></div>
+            </div>
+            <div id="parcela-demo" class="receber-avulsa-parcelas" hidden>
+              <h4>Parcelas</h4>
+              <div class="receber-avulsa-linha"><strong>Parcela 1</strong><div class="campo"><label for="d1">Vencimento</label><input id="d1" type="date" value="2026-12-15"></div><div class="campo"><label for="v1">Valor (R$)</label><input id="v1" value="26,00" inputmode="numeric"></div></div>
+              <div class="receber-avulsa-linha"><strong>Parcela 2</strong><div class="campo"><label for="d2">Vencimento</label><input id="d2" type="date" value="2027-01-15"></div><div class="campo"><label for="v2">Valor (R$)</label><input id="v2" value="26,00" inputmode="numeric"></div></div>
+            </div>
+          </section>
+        </div>
+        <footer class="cli-modal-acoes"><button class="secundario" type="button" id="avulsa-voltar">Voltar</button><strong id="receberAvulsaResumo">R$ 52,00</strong><button class="primario" id="lancar">Lançar conta</button></footer>
+      </form>
+    </section>
+  </main>
+  <script>
+    const el = id => document.getElementById(id);
+    const estados = ["recebido", "pendente", "avulsa"];
+    let recebido = true;
+    let aguardaCliente = false;
+    let depois = false;
+    let cliente = false;
+    function fecharEdicao() {
+      el("editar").hidden = true;
+      el("alterar").setAttribute("aria-expanded", "false");
+    }
+    function mostrar(estado) {
+      for (const nome of estados) {
+        const botao = el("mostrar-" + nome);
+        botao.classList.toggle("ativo", nome === estado);
+        botao.setAttribute("aria-pressed", String(nome === estado));
+      }
+      el("pedido").hidden = estado === "avulsa";
+      el("avulsa").hidden = estado !== "avulsa";
+      if (estado === "avulsa") return;
+      recebido = estado === "recebido";
+      aguardaCliente = cliente = depois = false;
+      el("editar-form").reset();
+      fecharEdicao();
+      el("pedido-numero").textContent = recebido ? "Pedido #1791" : "Pedido #1792";
+      el("pagamento").textContent = recebido ? "Dinheiro R$ 52,00" : "Pix R$ 52,00";
+      el("forma").value = recebido ? "Dinheiro" : "Pix";
+      el("pagamento-estado").textContent = "";
+      el("status-caixa").textContent = recebido ? "Pagamento recebido" : "Aguardando pagamento";
+      el("status-caixa").className = recebido ? "pedido-avisado" : "pedido-nota-mesa";
+      el("cliente-pedido").textContent = "Balcão";
+      el("telefone-pedido").textContent = "—";
+      el("alterar").textContent = "Alterar pagamento";
+      atualizarPrazo();
+    }
+    function atualizarPrazo() {
+      const prazo = el("forma").value === "A Prazo";
+      el("prazo").hidden = !prazo;
+      el("dados-cliente").hidden = depois;
+      el("nota-depois").hidden = !depois;
+      for (const [id, ativo] of [["vincular-agora", !depois], ["vincular-depois", depois]]) {
+        el(id).classList.toggle("ativo", ativo);
+        el(id).setAttribute("aria-pressed", String(ativo));
+      }
+      el("selecionado").hidden = !cliente;
+      el("busca").hidden = cliente;
+      el("busca").closest(".campo").hidden = cliente;
+      el("lista").hidden = cliente || !el("busca").value.trim();
+    }
+    for (const nome of estados) el("mostrar-" + nome).onclick = () => mostrar(nome);
+    el("alterar").onclick = () => {
+      if (!el("editar").hidden) return fecharEdicao();
+      el("editar").hidden = false;
+      el("alterar").setAttribute("aria-expanded", "true");
+      el("aviso-recebido").hidden = !recebido;
+      el("editar-form").hidden = recebido;
+      if (aguardaCliente) {
+        depois = false;
+        el("forma").value = "A Prazo";
+        atualizarPrazo();
+      }
+    };
+    el("voltar").onclick = fecharEdicao;
+    el("forma").onchange = atualizarPrazo;
+    el("busca").oninput = atualizarPrazo;
+    el("vincular-agora").onclick = () => { depois = false; atualizarPrazo(); };
+    el("vincular-depois").onclick = () => { depois = true; atualizarPrazo(); };
+    el("selecionar").onclick = () => { cliente = true; atualizarPrazo(); };
+    el("editar-form").onsubmit = (e) => {
+      e.preventDefault();
+      const forma = el("forma").value;
+      const prazo = forma === "A Prazo";
+      if (prazo && !depois && (!cliente || !el("vencimento").value)) {
+        el("pagamento-estado").textContent = "Selecione o cliente e informe o vencimento.";
+        return;
+      }
+      aguardaCliente = prazo && depois;
+      el("pagamento").textContent = forma + " R$ 52,00";
+      el("pagamento-estado").textContent = aguardaCliente ? "Vínculo pendente" : prazo ? "Conta vinculada a Ana Ribeiro" : "";
+      if (prazo && !aguardaCliente) {
+        el("cliente-pedido").textContent = "Ana Ribeiro";
+        el("telefone-pedido").textContent = "(11) 90000-0101";
+        el("status-caixa").textContent = "Lançado em Contas a Receber";
+      } else {
+        el("status-caixa").textContent = "Aguardando pagamento";
+      }
+      el("alterar").textContent = aguardaCliente ? "Vincular cliente" : "Alterar pagamento";
+      fecharEdicao();
+    };
+    el("numero").oninput = () => {
+      const numero = el("numero").value.trim();
+      const existe = numero === "1791" || numero === "1792";
+      el("encontrado").hidden = !existe;
+      el("pedido-achado").textContent = "Pedido #" + numero;
+      el("pedido-forma").textContent = numero === "1791" ? "Dinheiro · Pagamento recebido" : "Pix · Aguardando pagamento";
+      el("valor").readOnly = existe;
+      if (existe) el("valor").value = "52,00";
+      el("lancar").disabled = !!numero && numero !== "1792";
+      el("avulsa-aviso").textContent = numero === "1791" ? "Estorne o recebimento no Caixa antes de vincular este pedido."
+        : numero === "1792" ? "Ao lançar, o pedido passa para A Prazo." : numero ? "Pedido não encontrado." : "";
+    };
+    el("avulsa-form").onchange = () => {
+      const parcelado = el("avulsa-form").elements.lancamento.value === "parcelado";
+      el("parcela-demo").hidden = !parcelado;
+      el("lancar").textContent = parcelado ? "Lançar parcelas" : "Lançar conta";
+    };
+    el("avulsa-form").onsubmit = (e) => {
+      e.preventDefault();
+      el("avulsa-aviso").textContent = el("numero").value.trim()
+        ? "Pedido #1792 vinculado. Veja os títulos no extrato de Ana Ribeiro."
+        : "Conta avulsa lançada para Ana Ribeiro.";
+    };
+    for (const id of ["pedido-fechar-rodape", "avulsa-fechar", "avulsa-voltar"]) el(id).onclick = () => {
+      el("pedido").hidden = el("avulsa").hidden = true;
+      for (const nome of estados) {
+        const botao = el("mostrar-" + nome);
+        botao.classList.remove("ativo");
+        botao.setAttribute("aria-pressed", "false");
+      }
+    };
+    mostrar("recebido");
+  </script>
+</body>
+</html>

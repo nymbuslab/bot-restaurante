@@ -72,7 +72,7 @@
     L.push(sep("="));
 
     // VENDAS — dinheiro + cada forma eletrônica configurada + "Outros" (legado), LÍQUIDAS
-    L.push("VENDAS");
+    L.push(d.contasRecebidas ? "ENTRADAS POR FORMA" : "VENDAS");
     L.push(linhaValor(formaDin, "R$ " + fmtBR(liquido(formaDin))));
     const contadas = new Set([formaDin]);
     formas.forEach((f) => {
@@ -96,7 +96,9 @@
       + liquido(formaDin) - (Number(d.sangrias) || 0);
     const totalConferencia = (Number(d.fundoTroco) || 0) + (Number(d.suprimentos) || 0)
       + totalVendas - (Number(d.sangrias) || 0);
-    L.push(linhaValor("Total de Vendas", "R$ " + fmtBR(totalVendas)));
+    if (d.contasRecebidas) L.push(linhaValor("Recebimento de contas", "R$ " + fmtBR(d.contasRecebidas)));
+    if (d.vendidoPrazo) L.push(linhaValor("Vendido A Prazo", "R$ " + fmtBR(d.vendidoPrazo)));
+    L.push(linhaValor("Total de Vendas", "R$ " + fmtBR(totalVendas - (Number(d.contasRecebidas) || 0) + (Number(d.vendidoPrazo) || 0))));
     L.push(linhaValor("Dinheiro em Caixa", "R$ " + fmtBR(dinheiroEmCaixa)));
     L.push(linhaValor("Total Conferencia", "R$ " + fmtBR(totalConferencia)));
     L.push(sep("="));

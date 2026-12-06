@@ -19,6 +19,7 @@ const plataforma = require("./plataforma");
 const store = require("./store");
 const pedidos = require("./pedidos");
 const caixa = require("./caixa");
+const receber = require("./contas-receber");
 const clientes = require("./clientes");
 const auditoria = require("./auditoria");
 const cep = require("./cep");
@@ -523,9 +524,12 @@ app.post("/api/agente/pedidos/:numero/impresso", exigeAuth, exigePermissao("pedi
 
 // Fila GENÉRICA (PDV/Mesas/Caixa/reimpressão): cada item já traz o TEXTO das vias.
 app.get("/api/agente/fila", exigeAuth, async (req, res) => {
-  if (!(await exigeImpressao(req, res))) return;
   try {
-    res.json(await impressaoFila.pendentes(req.tenantDir, req.query.agente)); // `agente` = id da sessão (claim)
+    const completo = (await empresas.buscarPorSlug(req.slug))?.plano === "completo";
+    if (!completo && !await receber.temHistorico(req.empresaId)) {
+      if (!(await exigeImpressao(req, res))) return;
+    }
+    res.json(await impressaoFila.pendentes(req.tenantDir, req.query.agente, completo ? null : "recebimento-conta"));
   } catch (e) {
     res.status(500).json({ erro: "Falha ao consultar a fila." });
   }
@@ -2082,6 +2086,7 @@ app.get("/api/conta/exportar", exigeAuth, exigePermissao("conta.credenciais"), a
       cardapio: store.getCardapio(req.tenantDir),
       pedidos: await pedidos.lerTodos(req.tenantDir),
       clientes: await clientes.exportar(req.tenantDir),
+      contasReceber: await receber.exportar(req.empresaId),
     };
     await auditoria.registrar("dados_exportados", req.slug, {}); // trilha LGPD
     res.json(dados);
@@ -2215,6 +2220,7 @@ app.delete("/api/clientes/:id", exigeAuth, exigePermissao("configuracoes.editar"
     res.json({ ok: true });
   } catch (e) {
     if (e && e.codigo === "nao_encontrado") return res.status(404).json({ erro: e.message });
+    if (e && e.codigo === "tem_contas") return res.status(409).json({ erro: e.message });
     console.error("DELETE /api/clientes/:id:", e.message);
     res.status(500).json({ erro: "Falha ao excluir cliente." });
   }
@@ -2872,7 +2878,7 @@ app.post("/api/pedidos/:id/cancelar", exigeAuth, exigePermissao("pedidos.cancela
       // Pedido PAGO: cancela mantendo o rastro e deduz no caixa (exige caixa aberto).
       // Caixa é recurso do Plano Completo → gate de servidor.
       if (!(await exigeCaixa(req, res))) return;
-      const cancelado = await caixa.cancelarRecebido(req.tenantDir, id, { devolver });
+      const cancelado = await caixa.cancelarRecebido(req.tenantDir, id, { devolver, atorId: req.ator.id });
       const imp = await enfileirarComprovanteCaixa(req, "cancelamento", cancelado.cancelamentos || [], { pedido });
       avisoImpressao = imp.erro || null;
     } else {
@@ -3028,8 +3034,139 @@ app.post("/api/pedidos/:id/reimprimir", exigeAuth, exigePermissao("pedidos.ver")
 // estourasse deixaria a requisição sem resposta (ver src/porteiro-plano.js).
 const exigeCaixa = porteiroDePlano("temCaixa", "exigeCaixa");
 
+async function caixaComContasAnteriores(req, res) {
+  try { if (await receber.temHistorico(req.empresaId)) return true; }
+  catch (e) {
+    if (e.code !== "42P01") { res.status(500).json({ erro: "Falha ao verificar o caixa." }); return false; }
+  }
+  return exigeCaixa(req, res);
+}
+
+function prazoDaVenda(req) {
+  const prazo = req.body?.prazo;
+  if (!prazo) return null;
+  return { clienteId: prazo.clienteId, vencimento: prazo.vencimento, chave: prazo.chave, slug: req.slug,
+    confirmouLimite: req.ator.tipo === "dono" && prazo.confirmouLimite === true, atorId: req.ator.id };
+}
+
+function rotaReceber(handler) {
+  return async (req, res) => {
+    try { res.json(await handler(req)); }
+    catch (e) {
+      const status = e.status || 500;
+      if (status === 500) console.error("contas a receber:", e.code || e.name);
+      res.status(status).json({ erro: status === 500 ? "Não foi possível completar a operação." : e.message });
+    }
+  };
+}
+
+function caixaParaBaixa(executor, empresaId) {
+  return caixa.travarCaixaAberto(executor, empresaId).catch((e) => {
+    if (e.code) throw e;
+    throw receber.erro("Abra o caixa antes de movimentar Contas a Receber.", 409);
+  });
+}
+
+app.get("/api/receber/status", exigeAuth, exigePermissao("caixa.movimentar"), rotaReceber(async (req) => {
+  const novasVendas = await receber.podeVender(db, req.empresaId, req.slug);
+  return { novasVendas, visivel: novasVendas || await receber.temHistorico(req.empresaId) };
+}));
+
+app.get("/api/receber/clientes", exigeAuth, exigePermissao("caixa.movimentar"), rotaReceber(async (req) => {
+  if (!await receber.podeVender(db, req.empresaId, req.slug)) throw receber.erro("Vendas A Prazo indisponíveis.", 403);
+  return receber.buscarClientes(req.empresaId, req.query.q, req.query.todos !== "1");
+}));
+
+app.get("/api/receber/clientes/:id/credito", exigeAuth, exigePermissao("caixa.movimentar"), rotaReceber(async (req) => {
+  if (!await receber.podeVender(db, req.empresaId, req.slug)) throw receber.erro("Vendas A Prazo indisponíveis.", 403);
+  return receber.credito(db, req.empresaId, req.params.id);
+}));
+
+app.get("/api/receber", exigeAuth, exigePermissao("caixa.movimentar"), rotaReceber(
+  (req) => receber.listar(req.empresaId, req.query),
+));
+
+app.get("/api/receber/clientes/:id", exigeAuth, exigePermissao("caixa.movimentar"), rotaReceber(async (req) => ({
+  ...await receber.extrato(req.empresaId, req.params.id),
+  caixaAberto: Boolean(await caixa.caixaAberto(req.tenantDir)),
+})));
+
+app.get("/api/receber/avulsas/clientes", exigeAuth, exigePermissao("configuracoes.editar"), rotaReceber(async (req) => {
+  if (!await receber.podeVender(db, req.empresaId, req.slug)) throw receber.erro("Lançamento avulso indisponível.", 403);
+  return receber.clientesAvulsa(req.empresaId, req.query.q, req.query.id);
+}));
+
+app.get("/api/receber/avulsas/pedido/:numero", exigeAuth, exigePermissao("configuracoes.editar"),
+  exigePermissao("pedidos.editar"), exigePermissao("caixa.movimentar"), rotaReceber(async (req) => {
+    if (!await receber.podeVender(db, req.empresaId, req.slug)) throw receber.erro("Vendas A Prazo indisponíveis.", 403);
+    const p = await receber.pedidoParaPrazo(db, req.empresaId, { numero: req.params.numero });
+    return { id: p.id, numero: p.numero, cliente: p.cliente, valor: p.valor, pagamento: p.pagamento,
+      recebido: !!p.recebido_em, cancelado: p.status === "cancelado", mesa: p.origem === "mesa" };
+  }));
+
+app.post("/api/receber/avulsas/pedidos/:id", exigeAuth, exigePermissao("configuracoes.editar"),
+  exigePermissao("pedidos.editar"), exigePermissao("caixa.movimentar"), rotaReceber(async (req) => {
+    if (!await receber.podeVender(db, req.empresaId, req.slug)) throw receber.erro("Vendas A Prazo indisponíveis.", 403);
+    return receber.avulsa(req.empresaId, req.body || {}, {
+      pedidoId: req.params.id, slug: req.slug, ator: req.ator, travarCaixa: caixaParaBaixa,
+    });
+  }));
+
+app.patch("/api/pedidos/:id/pagamento", exigeAuth, exigePermissao("pedidos.editar"),
+  exigePermissao("caixa.movimentar"), rotaReceber(async (req) => {
+    const { forma, prazo, valor } = req.body || {};
+    if (forma === receber.A_PRAZO) {
+      if (!await receber.podeVender(db, req.empresaId, req.slug)) throw receber.erro("Vendas A Prazo indisponíveis.", 403);
+      if (prazo) await receber.avulsa(req.empresaId, { ...prazo, valor }, {
+        pedidoId: req.params.id, slug: req.slug, ator: req.ator, travarCaixa: caixaParaBaixa,
+      });
+      else await receber.alterarPagamento(req.empresaId, req.params.id, forma, req.ator);
+    } else {
+      if (!formasPag.formaPermitida((store.getConfig(req.tenantDir) || {}).pagamentos, forma)) {
+        throw receber.erro("Forma de pagamento inválida.");
+      }
+      await receber.alterarPagamento(req.empresaId, req.params.id, forma, req.ator);
+    }
+    return pedidos.lerPorId(req.tenantDir, req.params.id);
+  }));
+
+app.post("/api/receber/avulsas", exigeAuth, exigePermissao("configuracoes.editar"), rotaReceber(async (req) => {
+  if (!await receber.podeVender(db, req.empresaId, req.slug)) throw receber.erro("Lançamento avulso indisponível.", 403);
+  return receber.avulsa(req.empresaId, req.body || {});
+}));
+
+app.patch("/api/receber/titulos/:id", exigeAuth, exigePermissao("configuracoes.editar"), rotaReceber(async (req) => {
+  await receber.ajustar(req.empresaId, req.params.id, req.body || {}, req.ator.id);
+  return { ok: true };
+}));
+
+app.post("/api/receber/titulos/:id/cancelar", exigeAuth, exigePermissao("configuracoes.editar"), rotaReceber(async (req) => {
+  await receber.cancelarAvulsa(req.empresaId, req.params.id, req.body || {}, req.ator.id);
+  return { ok: true };
+}));
+
+app.post("/api/receber/baixas", exigeAuth, exigePermissao("caixa.movimentar"), rotaReceber(
+  (req) => receber.baixar(req.empresaId, req.body || {}, caixaParaBaixa, req.ator.id),
+));
+
+app.get("/api/receber/baixas/:id", exigeAuth, exigePermissao("caixa.movimentar"), rotaReceber(
+  (req) => receber.comprovante(req.empresaId, req.params.id),
+));
+
+app.post("/api/receber/baixas/:id/estornar", exigeAuth, exigePermissao("configuracoes.editar"), rotaReceber(async (req) => {
+  await receber.estornar(req.empresaId, req.params.id, req.body?.motivo, caixaParaBaixa, req.ator.id);
+  return { ok: true };
+}));
+
+app.post("/api/receber/baixas/:id/imprimir", exigeAuth, exigePermissao("caixa.movimentar"), rotaReceber(async (req) => {
+  const comprovante = await receber.comprovante(req.empresaId, req.params.id);
+  const nome = store.getConfig(req.tenantDir)?.restaurante?.nome || "";
+  await impressaoFila.enfileirar(req.tenantDir, "recebimento-conta", [ComprovanteCaixa.montarRecebimentoConta(comprovante, nome)]);
+  return { ok: true };
+}));
+
 app.get("/api/caixa", exigeAuth, exigePermissao("caixa.movimentar"), async (req, res) => {
-  if (!(await exigeCaixa(req, res))) return;
+  if (!(await caixaComContasAnteriores(req, res))) return;
   try {
     const data = await caixa.resumo(req.tenantDir);
     await store.ensure(req.tenantDir);
@@ -3043,7 +3180,7 @@ app.get("/api/caixa", exigeAuth, exigePermissao("caixa.movimentar"), async (req,
 });
 
 app.post("/api/caixa/abrir", exigeAuth, exigePermissao("caixa.abrir"), async (req, res) => {
-  if (!(await exigeCaixa(req, res))) return;
+  if (!(await caixaComContasAnteriores(req, res))) return;
   try { res.json(await caixa.abrirCaixa(req.tenantDir, { fundoTroco: req.body.fundoTroco, operador: req.body.operador, obsAbertura: req.body.obsAbertura })); }
   catch (e) { res.status(400).json({ erro: e.message }); }
 });
@@ -3058,16 +3195,18 @@ app.post("/api/caixa/receber/:pedidoId", exigeAuth, exigePermissao("caixa.movime
     // lista NORMALIZADA, a mesma que a tela recebeu (ver o porquê em 8a366eb).
     const cfgReceber = store.getConfig(req.tenantDir) || {};
     const informadas = Array.isArray(req.body.pagamentos) ? req.body.pagamentos : [{ forma: req.body.forma }];
-    if (informadas.some((pg) => !formasPag.formaPermitida(cfgReceber.pagamentos, pg && pg.forma))) {
+    if (informadas.some((pg) => pg?.forma !== receber.A_PRAZO && !formasPag.formaPermitida(cfgReceber.pagamentos, pg?.forma))) {
       return res.status(400).json({ erro: "Forma de pagamento inválida." });
     }
-    res.json(await caixa.receberPedido(req.tenantDir, Number(req.params.pedidoId), { pagamentos: req.body.pagamentos, forma: req.body.forma, valor: req.body.valor }));
-  } catch (e) { res.status(400).json({ erro: e.message }); }
+    res.json(await caixa.receberPedido(req.tenantDir, Number(req.params.pedidoId), {
+      pagamentos: req.body.pagamentos, forma: req.body.forma, valor: req.body.valor, prazo: prazoDaVenda(req),
+    }));
+  } catch (e) { res.status(e.status || 400).json({ erro: e.message }); }
 });
 
 app.post("/api/caixa/estornar/:pedidoId", exigeAuth, exigePermissao("caixa.movimentar"), async (req, res) => {
   if (!(await exigeCaixa(req, res))) return;
-  try { res.json(await caixa.estornarRecebimento(req.tenantDir, Number(req.params.pedidoId))); }
+  try { res.json(await caixa.estornarRecebimento(req.tenantDir, Number(req.params.pedidoId), req.ator.id)); }
   catch (e) { res.status(400).json({ erro: e.message }); }
 });
 
@@ -3169,7 +3308,7 @@ app.post("/api/caixa/movimento/:id/reimprimir", exigeAuth, exigePermissao("caixa
 });
 
 app.post("/api/caixa/fechar", exigeAuth, exigePermissao("caixa.fechar"), async (req, res) => {
-  if (!(await exigeCaixa(req, res))) return;
+  if (!(await caixaComContasAnteriores(req, res))) return;
   try {
     const resultado = await caixa.fecharCaixa(req.tenantDir, { contado: req.body.contado, contagem: req.body.contagem, eletronico: req.body.eletronico });
     // Enfileira o relatório de fechamento (texto montado no servidor) p/ o agente imprimir.
@@ -3267,6 +3406,10 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
       return res.status(400).json({ erro: "Retirada está disponível pelo cardápio web. No PDV, use Balcão, Entrega ou Comanda." });
     }
     if (!Array.isArray(b.itens) || !b.itens.length) return res.status(400).json({ erro: "A venda está vazia." });
+    if (Array.isArray(b.pagamentos) && b.prazo?.chave && b.pagamentos.some((p) => String(p?.forma || "").trim() === receber.A_PRAZO)) {
+      const id = await receber.vendaAnterior(db, req.empresaId, b.prazo.chave);
+      if (id) return res.json({ ok: true, pedido: await pedidos.lerPorId(req.tenantDir, id) });
+    }
 
     await store.ensure(req.tenantDir);
     const cardapio = store.getCardapio(req.tenantDir);
@@ -3322,13 +3465,18 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
       // vender, sem pista do motivo.
       const pagamentosNorm = pdv.normalizarPagamentos(b.pagamentos);
       const cfg = store.getConfig(req.tenantDir) || {};
-      if (pagamentosNorm.some((p) => !formasPag.formaPermitida(cfg.pagamentos, p.forma))) {
+      if (pagamentosNorm.some((p) => p.forma !== receber.A_PRAZO && !formasPag.formaPermitida(cfg.pagamentos, p.forma))) {
         return res.status(400).json({ erro: "Forma de pagamento inválida." });
       }
       pdv.validarPagamentos(total, pagamentosNorm);
+      if (pagamentosNorm.some((p) => p.forma === receber.A_PRAZO) &&
+          pagamentosNorm.reduce((s, p) => s + Math.round(p.valor * 100), 0) !== Math.round(total * 100)) {
+        throw receber.erro("A soma das formas precisa corresponder ao total da venda.");
+      }
       pedido = await caixa.venderLocal(req.tenantDir, {
         cliente, itens, total, desconto,
         pagamentos: pagamentosNorm,
+        prazo: prazoDaVenda(req),
         observacao: obs, tipoEntrega, endereco, telefone, taxaEntrega,
       });
     } else {
@@ -3351,6 +3499,7 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
       }
     }
 
+    if (pedido.repetido) return res.json({ ok: true, pedido });
     // Impressão automática pelo agente (best-effort: nunca derruba a venda já gravada).
     // A via da COZINHA só quando há itens marcados "Imprime na cozinha". O CUPOM da
     // venda sai para Balcão e Entrega. Comanda imprime só a cozinha.
@@ -3366,7 +3515,7 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
     res.json({ ok: true, pedido });
   } catch (e) {
     // Erros de validação (recalcular/desconto/split/caixa) → 400 com a mensagem.
-    res.status(400).json({ erro: e.message || "Falha ao registrar a venda." });
+    res.status(e.status || 400).json({ erro: e.message || "Falha ao registrar a venda." });
   }
 });
 
@@ -3669,10 +3818,10 @@ app.post("/api/mesas/:id/pagar", exigeAuth, exigePermissao("mesas.operar"), exig
     // lista NORMALIZADA, a mesma que a tela recebeu (ver o porquê em 8a366eb).
     const pagamentos = pdv.normalizarPagamentos(Array.isArray(b.pagamentos) ? b.pagamentos : []);
     const cfgMesa = store.getConfig(req.tenantDir) || {};
-    if (pagamentos.some((pg) => !formasPag.formaPermitida(cfgMesa.pagamentos, pg.forma))) {
+    if (pagamentos.some((pg) => pg.forma !== receber.A_PRAZO && !formasPag.formaPermitida(cfgMesa.pagamentos, pg.forma))) {
       return res.status(400).json({ erro: "Forma de pagamento inválida." });
     }
-    const { mesa: fechada, total, recebidoAntes, pagoAgora } = await mesasDb.finalizarFechamento(req.tenantDir, mesaId, { pagamentos });
+    const { mesa: fechada, total, recebidoAntes, pagoAgora } = await mesasDb.finalizarFechamento(req.tenantDir, mesaId, { pagamentos, prazo: prazoDaVenda(req) });
     // Comprovante final de pagamento da mesa (impressão automática pelo agente; best-effort).
     try {
       const cfg = store.getConfig(req.tenantDir) || {};

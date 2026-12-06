@@ -162,7 +162,9 @@ descartável.
     > **Fiscal (NFC-e/SAT) e fiado seguem fora**, e o fiado foi inclusive removido do produto.
     > **Atualização (2026-12-04):** o **A Prazo (fiado)** voltou ao escopo com **Contas a Receber**, em
     > plano aprovado pelo dono em 2026-11-27 ([docs/sprintx/features/clientes-contas-receber/PLANO.md](docs/sprintx/features/clientes-contas-receber/PLANO.md)).
-    > A etapa 1 (cadastro de clientes no painel) foi entregue; as etapas seguintes vêm uma de cada vez.
+    > O cadastro de clientes está em produção. Contas a Receber e A Prazo estão disponíveis
+    > para todos os restaurantes do Plano Completo desde 05/12/2026.
+    > [Escopo e homologação](docs/sprintx/features/clientes-contas-receber/RECEBER.md).
     > Fiscal (NFC-e/SAT) segue fora.
   - Fontes (boas práticas BR): Conta Azul, Infovarejo, Comercial Mariano (POP fechamento), Soften,
     Planilha de Fluxo, CR Sistemas, RP Info, Eccosys.

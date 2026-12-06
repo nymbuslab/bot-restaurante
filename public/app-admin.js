@@ -948,7 +948,7 @@ async function trocarPlanoTenant(slug) {
   const nome = info.nome + " (" + Planos.precoPlano(info.valorMes) + "/mês)";
   const ok = await confirmar(
     "Trocar de plano",
-    `Mudar "${slug}" para o ${nome}? Com assinatura ativa no Stripe, o valor é ajustado proporcionalmente; em cortesia/sem Stripe, a troca é imediata e sem cobrança.`,
+    `Mudar "${slug}" para o ${nome}? Com assinatura ativa no Stripe, o ajuste é proporcional. Em cortesia ou sem Stripe, a troca é imediata e sem cobrança. ${Planos.impactoContasReceber(destino)}${destino === "essencial" ? " Frete por raio e por bairro ficam pausados." : ""}`,
     "Trocar plano"
   );
   if (!ok) return;

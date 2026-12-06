@@ -11,10 +11,13 @@ Introduzir **dois planos pagos** com features diferentes e um **frete por raio**
 CEP/geocodificação) como diferencial do plano superior:
 
 - **Plano Essencial — R$ 79/mês** (`price_1Tjpqo2OKIQsz5AIqYw0XpcZ`, `prod_UjIR38QCFMhn9E`):
-  tudo que existe hoje + **frete fixo** (taxa única de entrega).
+  inclui **frete fixo** (taxa única de entrega) e **cadastro de clientes**, também disponível no Completo.
 - **Plano Completo — R$ 99/mês** (`price_1TjpvO2OKIQsz5AIRKGUWHmQ`, `prod_UjIWmF1mLorw5s`):
   tudo do Essencial + pacote operacional: **frete por raio/bairro**, PDV, Mesas, Caixa,
-  impressão térmica e controle de estoque.
+  impressão térmica e controle de estoque. Venda A Prazo e Contas a Receber estão disponíveis para todos os restaurantes do Completo.
+
+No downgrade, novas vendas A Prazo ficam desativadas. O dono pode consultar e receber as contas
+existentes e reimprimir comprovantes. O cadastro de clientes segue disponível.
 
 Decisões de produto (já tomadas):
 

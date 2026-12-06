@@ -10,6 +10,7 @@ const store = require("./store");
 const pdv = require("./pdv"); // normalizarPagamentos (troco só no dinheiro; não confia no cliente)
 const formasPag = require("../public/pagamentos"); // normalizarFormasPagamento (descarta legado "A Prazo")
 const relatorioCaixa = require("../public/relatorio-caixa"); // dual-mode Node/browser
+const receber = require("./contas-receber");
 
 const slugDe = (dir) => path.basename(dir);
 const idCache = {};
@@ -187,7 +188,7 @@ async function receberPedido(dir, pedidoId, opts) {
   return db.comTransacao(async (client) => {
     const caixa = await _travarCaixaAberto(client, empId);
     const ped = await client.query(
-      "SELECT id, recebido_em, total, origem, tipo_entrega FROM pedidos WHERE empresa_id = $1 AND id = $2 FOR UPDATE",
+      "SELECT id, numero, recebido_em, total, origem, tipo_entrega, status FROM pedidos WHERE empresa_id = $1 AND id = $2 FOR UPDATE",
       [empId, pedidoId]
     );
     if (!ped.rows[0]) throw new Error("Pedido não encontrado.");
@@ -195,16 +196,23 @@ async function receberPedido(dir, pedidoId, opts) {
     // não só no front — evita desencontrar a conta da mesa por requisição forjada.
     if (ped.rows[0].origem === "mesa") throw new Error("Pedido de mesa é recebido na aba Mesas.");
     if (ped.rows[0].recebido_em) throw new Error("Pedido já recebido.");
+    if (ped.rows[0].status === "cancelado") throw new Error("Pedido cancelado.");
     // Comanda (D-09): caixa vencido bloqueia recebimento, não só acréscimo — a UI já
     // desabilita o botão, mas a trava precisa valer também fora dela (requisição direta).
     if (ped.rows[0].origem === "pdv" && ped.rows[0].tipo_entrega === "Comanda" && caixa.vencido) {
       throw new Error("Feche o caixa do dia anterior para receber esta comanda.");
     }
     const total = Math.round((Number(ped.rows[0].total) || 0) * 100) / 100;
-    if (Math.abs(soma - total) > 0.01) {
+    const aPrazo = pagamentos.some((p) => p.forma === receber.A_PRAZO);
+    if (aPrazo ? soma !== total : Math.abs(soma - total) > 0.01) {
       throw new Error("A soma dos pagamentos (R$ " + soma.toFixed(2) + ") difere do total (R$ " + total.toFixed(2) + ").");
     }
-    for (const p of pagamentos) {
+    const titulo = await receber.prepararVenda(client, empId, pagamentos, opts.prazo);
+    await receber.gravarVenda(client, empId, titulo, {
+      origem: "pedido", referencia: ped.rows[0].tipo_entrega + " · Pedido #" + ped.rows[0].numero,
+      pedidos: [pedidoId], caixaId: caixa.id,
+    });
+    for (const p of pagamentos.filter((pag) => pag.forma !== receber.A_PRAZO)) {
       await client.query(
         `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, forma_pagamento, valor, pedido_id, valor_pago, troco)
          VALUES ($1, $2, 'recebimento', $3, $4, $5, $6, $7)`,
@@ -215,8 +223,8 @@ async function receberPedido(dir, pedidoId, opts) {
     // vivia a quinta cópia da mesma formatação, escrita à mão.
     const resumo = pdv.resumoPagamento(pagamentos);
     await client.query(
-      "UPDATE pedidos SET recebido_em = now(), pagamento = $3, pagamento_resumo = $4 WHERE empresa_id = $1 AND id = $2",
-      [empId, pedidoId, pdv.formaUnica(pagamentos), resumo]
+      "UPDATE pedidos SET recebido_em = now(), pagamento = $3, pagamento_resumo = $4, cliente = coalesce($5, cliente) WHERE empresa_id = $1 AND id = $2",
+      [empId, pedidoId, pdv.formaUnica(pagamentos), resumo, titulo?.clienteNome || null]
     );
     return { ok: true };
   });
@@ -235,7 +243,7 @@ async function venderLocal(dir, venda) {
   await conferirCaixaParaVender(dir);
   const itens = Array.isArray(venda.itens) ? venda.itens : [];
   if (!itens.length) throw new Error("A venda está vazia.");
-  const cliente = (venda.cliente || "").trim() || "Balcão";
+  let cliente = (venda.cliente || "").trim() || "Balcão";
   const total = Number(venda.total) || 0;
   const desconto = Number(venda.desconto) || 0;
   const pagamentos = Array.isArray(venda.pagamentos) ? venda.pagamentos : [];
@@ -247,11 +255,18 @@ async function venderLocal(dir, venda) {
   const telefone = tipoEntrega === "Balcão" ? "" : String(venda.telefone || "").slice(0, 30);
   const taxaEntrega = ehEntrega ? (Number(venda.taxaEntrega) || 0) : 0;
 
-  const { novoCardapio, row } = await db.comTransacao(async (client) => {
+  const { novoCardapio, row, pedidoAnterior } = await db.comTransacao(async (client) => {
     // Revalida o caixa DENTRO da transação, travando a linha (FOR UPDATE) — fecha o
     // gap entre o check inicial e o commit: se o caixa foi fechado nesse meio-tempo
     // (corrida com fecharCaixa), a venda inteira é desfeita. Usa o id travado abaixo.
     const caixaId = (await travarCaixaParaVender(client, dir)).id;
+    const aPrazo = pagamentos.some((pag) => pag.forma === receber.A_PRAZO);
+    if (aPrazo) {
+      const anterior = await receber.vendaAnterior(client, empId, venda.prazo?.chave);
+      if (anterior) return { pedidoAnterior: anterior };
+    }
+    const titulo = await receber.prepararVenda(client, empId, pagamentos, venda.prazo);
+    if (titulo) cliente = titulo.clienteNome;
     // Baixa de estoque ATÔMICA: trava o tenant (FOR UPDATE), revalida e
     // decrementa. Se faltar estoque (corrida), lança e a venda inteira é desfeita —
     // nada é cobrado. O lock também serializa o MAX(numero)+1 abaixo.
@@ -266,9 +281,13 @@ async function venderLocal(dir, venda) {
       [empId, cliente, telefone, tipoEntrega, endereco, pdv.formaUnica(pagamentos), pdv.resumoPagamento(pagamentos), taxaEntrega, JSON.stringify(itens), total, (venda.observacao || ""), desconto]
     );
     const row = ped.rows[0];
+    await receber.gravarVenda(client, empId, titulo, {
+      origem: "pedido", referencia: "PDV · Pedido #" + row.numero, pedidos: [row.id],
+      caixaId, chave: venda.prazo?.chave,
+    });
     await store.amarrarPedidoTx(client, movimentoIds, row.id, row.numero);
     const cent2 = (n) => (n == null ? null : Math.round((Number(n) || 0) * 100) / 100);
-    for (const p of pagamentos) {
+    for (const p of pagamentos.filter((pag) => pag.forma !== receber.A_PRAZO)) {
       await client.query(
         `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, forma_pagamento, valor, pedido_id, valor_pago, troco)
          VALUES ($1, $2, 'recebimento', $3, $4, $5, $6, $7)`,
@@ -277,6 +296,7 @@ async function venderLocal(dir, venda) {
     }
     return { novoCardapio, row };
   });
+  if (pedidoAnterior) return { ...await require("./pedidos").lerPorId(dir, pedidoAnterior), repetido: true };
   store.sincronizarCardapio(dir, novoCardapio); // cache reflete o estoque baixado
   return {
     id: row.id, numero: row.numero, status: "novo",
@@ -293,7 +313,7 @@ async function venderLocal(dir, venda) {
 // recebimento: insere um movimento de 'estorno' por forma (deduz, mesmo valor
 // líquido ainda no caixa), mantendo o rastro anti-fraude. Exige caixa aberto e
 // que o pedido esteja recebido NESTE caixa.
-async function estornarRecebimento(dir, pedidoId) {
+async function estornarRecebimento(dir, pedidoId, atorId) {
   const empId = await empresaId(dir);
   // Confere cedo para dar erro claro; quem vale é a releitura travada lá dentro.
   if (!(await caixaAberto(dir))) throw new Error("Sem caixa aberto para estornar.");
@@ -301,12 +321,14 @@ async function estornarRecebimento(dir, pedidoId) {
     // Caixa antes do pedido: mesma ordem de travas do receberPedido.
     const caixa = await _travarCaixaAberto(client, empId);
     const ped = await client.query(
-      "SELECT numero, recebido_em, status FROM pedidos WHERE empresa_id = $1 AND id = $2 FOR UPDATE",
+      "SELECT numero, recebido_em, status, pagamento, pagamento_resumo FROM pedidos WHERE empresa_id = $1 AND id = $2 FOR UPDATE",
       [empId, pedidoId]
     );
     if (!ped.rows[0]) throw new Error("Pedido não encontrado.");
     if (ped.rows[0].status === "cancelado") throw new Error("Pedido cancelado — o cancelamento já deduziu do caixa.");
     if (!ped.rows[0].recebido_em) throw new Error("Este pedido não está recebido.");
+    const titulo = String(ped.rows[0].pagamento_resumo || "").includes(receber.A_PRAZO)
+      ? await receber.cancelarPedido(client, empId, pedidoId, { estornar: true, atorId }) : null;
     const numero = ped.rows[0].numero;
     // Líquido por forma NESTE caixa (recebimento − estornos − CANCELAMENTOS já feitos) =
     // o que ainda está no caixa para este pedido. Estorna exatamente esse líquido.
@@ -320,9 +342,10 @@ async function estornarRecebimento(dir, pedidoId) {
         HAVING SUM(CASE WHEN tipo='recebimento' THEN valor ELSE -valor END) > 0`,
       [caixa.id, pedidoId, empId]
     );
-    if (!net.rows.length) {
+    if (!net.rows.length && (!titulo || (titulo.caixaVendaId !== caixa.id && ped.rows[0].pagamento !== receber.A_PRAZO))) {
       throw new Error("O recebimento deste pedido não está no caixa aberto (talvez de um caixa já fechado).");
     }
+    await receber.registrarCancelamentoVenda(client, empId, caixa.id, titulo, pedidoId);
     const estornos = [];
     for (const r of net.rows) {
       const valorEstorno = Number(r.net) || 0;
@@ -349,7 +372,7 @@ async function estornarRecebimento(dir, pedidoId) {
 // primeiro (caixa_movimentos), depois estoque (devolverEstoqueTx), status por
 // último — assim nenhuma falha deixa o pedido cancelado com dinheiro ou estoque
 // intocados. `devolver: false` pula a devolução (padrão true, igual pedidos.js).
-async function cancelarRecebido(dir, pedidoId, { devolver = true } = {}) {
+async function cancelarRecebido(dir, pedidoId, { devolver = true, atorId } = {}) {
   const empId = await empresaId(dir);
   // Confere cedo para dar erro claro; quem vale é a releitura travada lá dentro.
   if (!(await caixaAberto(dir))) throw new Error("Abra o caixa para cancelar um pedido pago.");
@@ -357,11 +380,13 @@ async function cancelarRecebido(dir, pedidoId, { devolver = true } = {}) {
     // Caixa antes do pedido: mesma ordem de travas do receberPedido.
     const caixa = await _travarCaixaAberto(client, empId);
     const ped = await client.query(
-      "SELECT id, numero, itens, status FROM pedidos WHERE empresa_id = $1 AND id = $2 FOR UPDATE",
+      "SELECT id, numero, itens, status, pagamento, pagamento_resumo FROM pedidos WHERE empresa_id = $1 AND id = $2 FOR UPDATE",
       [empId, pedidoId]
     );
     if (!ped.rows[0]) throw new Error("Pedido não encontrado.");
     if (ped.rows[0].status === "cancelado") throw new Error("Pedido já cancelado.");
+    const titulo = String(ped.rows[0].pagamento_resumo || "").includes(receber.A_PRAZO)
+      ? await receber.cancelarPedido(client, empId, pedidoId, { atorId }) : null;
     const numero = ped.rows[0].numero;
     // Líquido por forma NESTE caixa (recebimento − estornos − cancelamentos) = o que
     // ainda está no caixa. Deduz exatamente esse líquido (defensivo: se já houvesse um
@@ -375,9 +400,10 @@ async function cancelarRecebido(dir, pedidoId, { devolver = true } = {}) {
         HAVING SUM(CASE WHEN tipo='recebimento' THEN valor ELSE -valor END) > 0`,
       [caixa.id, pedidoId, empId]
     );
-    if (!net.rows.length) {
+    if (!net.rows.length && (!titulo || (titulo.caixaVendaId !== caixa.id && ped.rows[0].pagamento !== receber.A_PRAZO))) {
       throw new Error("O recebimento deste pedido não está no caixa aberto (talvez de um caixa já fechado). Não é possível cancelar com reflexo no caixa.");
     }
+    await receber.registrarCancelamentoVenda(client, empId, caixa.id, titulo, pedidoId);
     const cancelamentos = [];
     for (const r of net.rows) {
       const valorCancelado = Number(r.net != null ? r.net : r.valor) || 0;
@@ -655,7 +681,7 @@ async function fecharCaixa(dir, { contado, contagem, eletronico }) {
     // Deduções do turno (rastro no relatório): cancelamento de pedido e estorno de
     // recebimento reduzem o esperado do caixa, então os dois precisam aparecer.
     const cancelamentos = movimentos
-      .filter((m) => m.tipo === "cancelamento" || m.tipo === "estorno")
+      .filter((m) => ["cancelamento", "estorno", "estorno_conta"].includes(m.tipo))
       .map((m) => ({ descricao: m.descricao || (m.tipo === "estorno" ? "Estorno" : "Cancelamento"), forma: m.forma_pagamento || "Outros", valor: Number(m.valor) || 0 }));
     const relatorio = relatorioCaixa.montarRelatorioFechamento({
       restaurante: (cfg.restaurante && cfg.restaurante.nome) || "",
@@ -671,6 +697,8 @@ async function fecharCaixa(dir, { contado, contagem, eletronico }) {
       sangrias: resumo.sangrias || 0,
       cancelamentos,
       totalCancelado: resumo.cancelamentos || 0,
+      contasRecebidas: (resumo.recebidoContas || 0) - (resumo.estornadoContas || 0),
+      vendidoPrazo: (resumo.vendidoPrazo || 0) - (resumo.canceladoPrazo || 0),
       contadoDinheiro,
       eletronicoPorForma,
     });

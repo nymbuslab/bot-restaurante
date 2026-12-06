@@ -300,6 +300,33 @@ sessão do tenant na tabela `wa_auth` (Postgres) e gera um QR novo — não há 
 
 ---
 
+## Liberar Contas a Receber
+
+### Estado em produção
+
+A release v167 está ativa desde 05/12/2026. A migração `20261205160000_contas_receber.sql`
+foi registrada no Supabase e o Fly.io está configurado para todos os restaurantes no Plano Completo.
+O Sabor D’Casa está incluído.
+
+A revisão de conta avulsa com parcelamento usa a migração aditiva
+`20261205193000_receber_avulsas_parceladas.sql`. Aplique-a antes de publicar a
+versão que lê os metadados de parcela. O código da v167 é compatível com as colunas novas.
+
+### Procedimento de liberação e suspensão
+
+1. Em um ambiente novo, aplique a migração aditiva antes de publicar uma imagem que usa as tabelas.
+2. Confira o registro da migração, RLS, acessos das tabelas e a Política de Privacidade da versão.
+3. O valor `*` em `CONTAS_RECEBER_TENANTS` habilita novas vendas A Prazo e lançamentos avulsos
+   para todo o Plano Completo. Uma lista de slugs restringe a liberação a restaurantes específicos.
+4. Confira a saúde do Fly e o acesso no painel. Valide venda, baixa, caixa e impressão com dados
+   descartáveis. Para a revisão de Contas a Receber, confira em homologação se o nome longo
+   cabe no extrato, se a confirmação do lote fica visível no celular e se **Alterar pagamento**
+   abre a busca do cliente ao escolher **A Prazo**. Em produção, acompanhe a primeira venda
+   legítima e a impressão em papel.
+5. Para suspender novas vendas, retire a liberação sem apagar as tabelas. O histórico, as baixas
+   existentes e a reimpressão continuam disponíveis. Mantenha uma versão compatível com os
+   movimentos já emitidos.
+
 ## Ativar MFA do super-admin e reaceite dos Termos
 
 - **MFA.** Em Configurações do painel master, cadastre e confira os autenticadores TOTP.

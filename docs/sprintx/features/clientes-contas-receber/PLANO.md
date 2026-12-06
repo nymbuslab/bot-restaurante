@@ -10,6 +10,8 @@ aprovado_por: dono (Pabllo Martins)
 
 # Clientes, Contas a Receber e A Prazo
 
+> Para a implementação homologada e a situação do piloto, consulte [Contas a Receber e A Prazo](RECEBER.md).
+
 Plano aprovado pelo dono em 2026-11-27, com todas as recomendações abaixo aceitas.
 Entrega por etapas: **a primeira é só o Cadastro de Clientes** (etapas 0 e 1). As
 demais ficam para depois, uma de cada vez.

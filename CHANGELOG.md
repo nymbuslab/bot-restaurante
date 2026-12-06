@@ -1238,3 +1238,8 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - O painel avisa quando o WhatsApp recusa a conexão.
 - O painel master oferece verificação em duas etapas e registra as alterações administrativas.
 - O painel pode solicitar o aceite da versão atualizada dos Termos de Uso.
+
+## Contas a Receber e Venda A Prazo (2026-12-05)
+
+- Restaurantes do Plano Completo podem vender a prazo para clientes autorizados e acompanhar os vencimentos em Financeiro → Contas a Receber.
+- O dono pode dar baixa parcial ou em lote, ajustar títulos, estornar pagamentos e reimprimir comprovantes.

@@ -110,6 +110,27 @@ desabilitados até existirem de verdade.
   pagamento em **texto**. Sem acompanhamento de status interno. Envio **MANUAL** (1 clique,
   1 cliente por vez) — nunca automatico nem em massa (risco de bloqueio do numero).
 
+#### Venda A Prazo no pagamento
+
+- PDV, Receber pagamento em Pedidos e Fechar conta em Mesas usam o mesmo bloco de cliente.
+  A busca mostra a lista no próprio formulário e recolhe após a seleção.
+- O cliente selecionado e o vencimento dividem a linha quando o modal comporta os dois.
+  Em largura menor, a data fica abaixo. O crédito aparece após esse grupo.
+- No PDV estreito, o resumo do pedido fica recolhível durante a venda A Prazo. Os três
+  modais mantêm as ações acessíveis no rodapé enquanto o bloco está aberto.
+- Em Pedidos, **Alterar pagamento** fica logo abaixo da forma atual. A edição usa a
+  largura do modal e reaproveita a busca. O pedido A Prazo sem cliente mostra
+  **Vínculo pendente** e oferece **Vincular cliente** na mesma seção.
+
+#### Recebimento em Contas a Receber
+
+- Nomes longos quebram linha na lista e no extrato. Na lista, **Ver extrato**
+  permanece dentro da tabela.
+- No extrato, a seleção de cada conta em aberto tem área de toque de 44 × 44 px.
+- O modal de recebimento em lote mostra quantidade e saldo total e abre a lista pelo
+  controle **Ver contas selecionadas**. O rodapé com **Confirmar recebimento** fica
+  visível enquanto o conteúdo rola.
+
 ### 5. Cardapio — CONCLUIDO (fase cardapio)
 - **Feito:** lista em cards de leitura (foto, nome, preco, toggle, editar/excluir), agrupada
   por categoria com contagem; "editar" abre o modal; estado vazio.
