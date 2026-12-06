@@ -22,20 +22,14 @@ _(nada no momento)_
 | Frente                      | Abertas | Maior prioridade | Bloqueio                                        |
 |-----------------------------|---------|------------------|-------------------------------------------------|
 | Estoque e custos            | 2       | P1               | nenhum                                          |
-| WhatsApp                    | 3       | P1               | o dono do malvadega precisa ler o QR de novo    |
+| WhatsApp                    | 1       | P2               | nenhum                                          |
 | Clientes e Contas a Receber | 2       | P2               | validação autenticada e primeira operação real  |
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
 | Segurança e conta           | 1       | P2               | validar os autenticadores do super-admin        |
-| Usabilidade                 | 3       | P2               | falta conferência autenticada em produção       |
+| Usabilidade                 | 2       | P2               | falta conferência autenticada em produção       |
 
 ### WhatsApp
 
-- [ ] **(P1) Religar o WhatsApp do malvadega**
-  - [ ] O dono do malvadega abre a aba Conexão, gera um QR novo e lê com o celular do restaurante.
-  - Parado: a sessão morta foi apagada pelo 401 no deploy da v175 (06/12) e só o dono, com o celular em mãos, consegue reconectar. Até lá o bot dele não responde.
-- [ ] **(P2) Barra "Descartar / Salvar alterações" aparece na aba Conexão sem nada para salvar**
-  - [ ] Decidir com o dono se a barra some na aba Conexão. No celular ela fica fixa por cima do card e cobre o botão principal (Gerar novo QR) no primeiro carregamento; rolando, o botão aparece. Visto de novo no teste real de 06/12 ([prints](design/canvas/whatsapp-status/producao/)).
-  - Depende de: decisão do dono (problema anterior à feature).
 - [ ] **(P2) Conferir o incidente da queda pela tela de Monitoramento do super-admin**
   - [ ] Abrir o Monitoramento no painel master e ver o incidente `whatsapp_desconectado` do nymbus-teste (401 de 06/12, 21:11 UTC), com a contagem de ocorrências.
   - Parado: no teste real o incidente foi conferido direto no banco, não pela tela.
@@ -92,9 +86,6 @@ _(nada no momento)_
 
 ### Usabilidade
 
-- [ ] **(P2) Contraste das pílulas de alerta abaixo de 4,5:1**
-  - [ ] Ajustar a pílula Fechado: `--error` (#EF4444) sobre `--error-subtle` mede 3,96:1. A mesma dupla aparece em `.assin-badge.alerta` e `.fatura-status.alerta` (`public/style.css`).
-  - Parado: precisa escolher o tom de vermelho para texto sobre fundo de erro sem mudar o `--error` usado em outros lugares.
 - [ ] **(P2) Nome do restaurante cortado no topo do painel no celular**
   - [ ] Conferir com nome longo em 390 px e decidir entre quebrar a linha ou reticências com o nome inteiro acessível. Com as pílulas de status e do WhatsApp no topo, sobra pouco espaço para o "Olá, <nome>".
 - [ ] **(P2) Conferir a revisão de usabilidade em produção**
@@ -113,6 +104,7 @@ _(nada no momento)_
 - **Texto que o cliente digita não vira tarefa** — nome de grupo, de produto, de categoria e descrição são conteúdo do restaurante, não do sistema. Ex.: os grupos cadastrados como "Guarnicao" e "Proteina", sem acento. O Title Case do projeto arruma maiúscula e conectivo de propósito, e **não** mexe em acentuação, porque corrigir a escrita de quem digitou seria adivinhar. Levantado e descartado pelo dono em 31/08/2026.
 - **Os 3 gaps de "Caixa do dia" (conferência cega, justificativa obrigatória na diferença, limite de gaveta) seguem como ideia futura sem compromisso** — ficam no `ROADMAP.md`, seção "P3 — Ideias futuras". O rótulo "P0" que confundia a leitura (sugeria prioridade real) foi retirado em 2026-11-22; não virou tarefa.
 - **Item fora do cardápio segue respondendo 409, não 400** — a rota `POST /api/c/:slug/pedido` trata o que `recalcularItens` lança (item inexistente, opcional inválido, variação inválida) como um único conflito de disponibilidade. Dá para argumentar que item inexistente é corpo malformado (400), mas o dono decidiu manter o comportamento atual: zero risco de quebrar quem já integrou com o cardápio web. O teste de integração continua travando o 409 nos três casos, de propósito. Decidido em 02/09/2026.
+- **O WhatsApp do malvadega não será religado por iniciativa nossa** — a queda de 06/12 (401 no deploy da v175) apagou a sessão dele, e religar exige o dono ler o QR de novo com o celular do restaurante. O dono decidiu não incomodar o cliente: o fluxo de queda e reconexão já foi validado de ponta a ponta na conta de teste nymbus-teste. Se o restaurante quiser o bot de volta, é abrir a aba Conexão e ler o QR. Não é pendência. Decidido em 06/12/2026.
 
 ### Revisões de tela encerradas
 
@@ -547,3 +539,5 @@ _(nada no momento)_
 - [x] [Segurança e conta] **Chaves do Supabase rotacionadas e as legadas revogadas**. O Fly e o GitHub Actions passaram a usar as chaves novas (publishable e secret). O .env local que aponta para produção também foi atualizado. As chaves JWT legadas (anon e service_role) estão desativadas e recebem 401 no banco, no Auth e no Storage. O segredo HS256 antigo, sem uso havia seis meses, foi revogado sem derrubar nenhuma sessão. Depois disso: health 200 e backup manual do Actions com sucesso. — 2026-12-06
 - [x] [Segurança e conta] **Secret JWT_SECRET removido do Fly**. Nenhum arquivo do repositório lia esse secret. A remoção gerou a v174, com health 200 e boot sem erro novo. O WhatsApp ficou como antes: só o malvadega restaura, com o 401 já conhecido. O login com a conta de teste entrou no painel de produção. Dashboard e Pedidos carregaram com 25 chamadas à API, todas 200, e a saída da conta funcionou. — 2026-12-06
 - [x] [WhatsApp] **Queda e reconexão reais do WhatsApp validadas em produção com o número de teste**. Na conta nymbus-teste: conexão às 21:04 UTC com topo verde e aba Conectado. A remoção do aparelho pelo celular às 21:11 deu 401; a sessão foi apagada só desse slug, o estado `sessao_encerrada` foi gravado, o incidente `whatsapp_desconectado` foi aberto, o e-mail chegou ao dono (confirmado por ele) e o painel ficou vermelho com Gerar novo QR. A reconexão funcionou com um QR só e zerou o estado. Os outros restaurantes não foram tocados (impressão digital do estado igual antes e depois). Na limpeza a conta ficou pausada e sem sessão. Nenhum bug. Desktop e celular das etapas conectado, queda e reconexão em [prints](design/canvas/whatsapp-status/producao/), com o telefone mascarado. — 2026-12-06
+- [x] [Usabilidade] **Barra "Descartar / Salvar alterações" das Configurações só aparece com alteração de verdade**. Antes ela ficava sempre visível, inclusive na sub-aba Conexão (que não tem o que salvar) e sem edição nenhuma; no celular ainda grudava atrás da navegação inferior fixa, escondendo os botões. Agora nasce escondida, aparece quando o formulário difere do que foi carregado ou salvo (desfazer a mão some com ela), nunca aparece na Conexão e, no celular, gruda acima da navegação. Os formulários da conta (e-mail, senha, exclusão) não contam. Após salvar, o botão voltava como "Salvar configurações"; agora volta "Salvar alterações". Validado no painel local: editar, desfazer, descartar e salvar em Empresa, Bot, Pagamentos e Entrega, com recarga confirmando o salvo. Teste novo `test/barra-salvar-config.test.js` (quebrado de propósito antes). [Prints antes e depois](design/canvas/barra-salvar-contraste/). — 2026-12-06
+- [x] [Usabilidade] **Contraste das pílulas de alerta acima de 4,5:1**. O texto `--error` (#EF4444) sobre `--error-subtle` media 3,96:1 sobre o card (4,51:1 no fundo da página, 3,59:1 em fundo elevado). Passou a usar o token existente `--error-fg` (#F87171): 5,39:1 no card, 6,13:1 no fundo, 4,88:1 no elevado. Corrigidos todos os usos da dupla: pílula Fechado (topo e Configurações), `.assin-badge.alerta`, `.fatura-status.alerta`, chip de estoque zerado, tendência em queda, status suspenso e ícone de alerta do super-admin, badges do Monitoramento e os hovers de remover; no cardápio web, a pílula Fechado e o aviso de loja fechada (token `--error-fg` criado em `cardapio.css`). O projeto tem um tema só (escuro). — 2026-12-06
