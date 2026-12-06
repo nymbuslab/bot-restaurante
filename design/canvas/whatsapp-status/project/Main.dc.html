@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Header desktop com indicador do WhatsApp</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Plus Jakarta Sans',-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#A589EA}a:hover{color:#F0F2FA}
+.hd{width:1200px;height:56px;box-sizing:border-box;padding:0 24px;display:flex;align-items:center;justify-content:space-between;background:#1A1D27;border:1px solid #2E3247;border-radius:10px}
+.hl{display:flex;align-items:center;gap:14px}.hr{display:flex;align-items:center;gap:10px;color:#8B92B3}
+.nm{margin:0;font-size:15px;font-weight:700;letter-spacing:-0.3px;color:#F0F2FA}
+.ab{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:4px 10px;border-radius:20px;border:1px solid rgba(34,197,94,.3);background:rgba(34,197,94,.12);color:#22C55E}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.dt{font-size:12px;color:#8B92B3}
+.wa{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:12px;font-weight:600;padding:4px 10px 4px 8px;border-radius:999px;border:1px solid;cursor:pointer;white-space:nowrap}
+.ok{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3);color:#22C55E}
+.ko{background:rgba(239,68,68,.12);border-color:rgba(248,113,113,.45);color:#F87171}
+.wt{background:rgba(234,179,8,.12);border-color:rgba(234,179,8,.3);color:#EAB308}
+.nt{background:transparent;border-color:#2E3247;color:#9AA1BF}
+.foco{outline:2px solid #A589EA;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:1440px;box-sizing:border-box;padding:40px;background:#0F1117;color:#F0F2FA;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-0.4px">Indicador do WhatsApp no topo do painel</h1>
+    <p style="margin:0;font-size:14px;color:#8B92B3;max-width:900px">Fica ao lado da pílula Aberto. Ícone de celular com marca própria em cada estado e texto sempre visível no desktop, para não depender só da cor. Clicar leva a Configurações, aba Conexão.</p>
+  </div>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <h2 style="margin:0;font-size:13px;font-weight:700;color:#8B92B3;text-transform:uppercase;letter-spacing:.5px">Hoje (print da tela real, homologação)</h2>
+    <img src="/_blob/5b8596982bc9b0b72686e860dd0f8c64" alt="Header atual do painel: saudação, pílula Aberto e data" style="width:1200px;height:auto;display:block;border-radius:10px;border:1px solid #2E3247">
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <h2 style="margin:0;font-size:13px;font-weight:700;color:#8B92B3;text-transform:uppercase;letter-spacing:.5px">1. Conectado</h2>
+    <div class="hd"><div class="hl"><span class="nm">Olá, Cantina Prototipo</span><span class="ab"><span class="dot"></span>Aberto</span>
+      <button class="wa ok" type="button" title="Número (11) 98765-4321. Ver conexão"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"></rect><polyline points="9 11 11 13 15 9"></polyline></svg>WhatsApp conectado</button>
+      <span class="dt">06/12 • 12:20</span></div>
+      <div class="hr"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <h2 style="margin:0;font-size:13px;font-weight:700;color:#8B92B3;text-transform:uppercase;letter-spacing:.5px">2. Conectando (gerando QR ou reconectando sozinho)</h2>
+    <div class="hd"><div class="hl"><span class="nm">Olá, Cantina Prototipo</span><span class="ab"><span class="dot"></span>Aberto</span>
+      <button class="wa wt" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"></rect><path d="M9 11h.01M12 11h.01M15 11h.01" stroke-width="3"></path></svg>Conectando WhatsApp</button>
+      <span class="dt">06/12 • 12:20</span></div><div class="hr"></div></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <h2 style="margin:0;font-size:13px;font-weight:700;color:#8B92B3;text-transform:uppercase;letter-spacing:.5px">3. Desconectado (com foco de teclado e dica ao passar o mouse)</h2>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="hd"><div class="hl"><span class="nm">Olá, Cantina Prototipo</span><span class="ab"><span class="dot"></span>Aberto</span>
+        <button class="wa ko foco" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="2" y1="2" x2="22" y2="22"></line></svg>WhatsApp desconectado</button>
+        <span class="dt">06/12 • 12:20</span></div><div class="hr"></div></div>
+      <div style="margin-left:250px;width:300px;box-sizing:border-box;padding:10px 12px;background:#2A2E3F;border:1px solid #2E3247;border-radius:6px;font-size:12px;line-height:1.5;color:#F0F2FA;box-shadow:0 4px 16px rgba(0,0,0,.5)">Desconectado desde 04/12 às 23:57. O bot não responde os clientes. Clique para conectar de novo.</div>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <h2 style="margin:0;font-size:13px;font-weight:700;color:#8B92B3;text-transform:uppercase;letter-spacing:.5px">4. Nunca configurado (neutro, convite, não alarme)</h2>
+    <div class="hd"><div class="hl"><span class="nm">Olá, Cantina Prototipo</span><span class="ab"><span class="dot"></span>Aberto</span>
+      <button class="wa nt" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="12" y1="8" x2="12" y2="14"></line><line x1="9" y1="11" x2="15" y2="11"></line></svg>Conectar WhatsApp</button>
+      <span class="dt">06/12 • 12:20</span></div><div class="hr"></div></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <h2 style="margin:0;font-size:13px;font-weight:700;color:#8B92B3;text-transform:uppercase;letter-spacing:.5px">5. Pausado pelo dono (botão Desconectar)</h2>
+    <div class="hd"><div class="hl"><span class="nm">Olá, Cantina Prototipo</span><span class="ab"><span class="dot"></span>Aberto</span>
+      <button class="wa nt" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="10" y1="8" x2="10" y2="14"></line><line x1="14" y1="8" x2="14" y2="14"></line></svg>WhatsApp pausado</button>
+      <span class="dt">06/12 • 12:20</span></div><div class="hr"></div></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid #242738">
+    <h2 style="margin:0;font-size:13px;font-weight:700;color:#8B92B3;text-transform:uppercase;letter-spacing:.5px">Variante para comparar: texto "Bot"</h2>
+    <p style="margin:0;font-size:13px;color:#8B92B3;max-width:900px">Mesmo desenho com a palavra Bot. Recomendação: ficar com WhatsApp, que é o nome que o dono reconhece e o que ele precisa abrir no celular para resolver.</p>
+    <div class="hd"><div class="hl"><span class="nm">Olá, Cantina Prototipo</span><span class="ab"><span class="dot"></span>Aberto</span>
+      <button class="wa ok" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"></rect><polyline points="9 11 11 13 15 9"></polyline></svg>Bot conectado</button>
+      <span class="dt">06/12 • 12:20</span></div><div class="hr"></div></div>
+    <div class="hd"><div class="hl"><span class="nm">Olá, Cantina Prototipo</span><span class="ab"><span class="dot"></span>Aberto</span>
+      <button class="wa ko" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="2" y1="2" x2="22" y2="22"></line></svg>Bot desconectado</button>
+      <span class="dt">06/12 • 12:20</span></div><div class="hr"></div></div>
+  </section>
+
+  <p style="margin:0;font-size:12px;color:#8B92B3">Contraste no fundo da pílula: verde 6,0:1, âmbar 7,0:1, vermelho claro (#F87171) 5,1:1, neutro 6,6:1. O vermelho atual (#EF4444) daria 3,96:1 e reprova, por isso o texto usa o tom claro.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
