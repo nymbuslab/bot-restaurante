@@ -110,13 +110,16 @@ Sistema de PDV tradicional é caro e engessado para restaurante pequeno.
 
 - **PDV**: venda no balcão. Grade de produtos, carrinho com opcionais, observação e item por kg,
   desconto em R$ ou %, split de pagamento e troco. Tipo de venda Balcão (paga na hora e cai no
-  caixa), Entrega ou Retirada (nascem a receber). Exige caixa aberto do dia.
+  caixa), Entrega ou Comanda (nascem a receber). A Retirada nasce no cardápio web. Exige caixa aberto do dia.
 - **Mesas**: abre mesa, lança pedido, transfere e junta, registra número de pessoas, pede a conta e
   fecha com split e recebimento parcial.
 - **Caixa do dia**: abertura com fundo de troco, recebimento por pedido, sangria e suprimento,
   estorno de recebimento errado e cancelamento com rastro. O fechamento é uma conferência direta
   por forma de pagamento (esperado, contado e diferença) e gera o relatório 80mm. Não fecha com
   venda a receber (nem de turnos anteriores) nem com mesa aberta.
+- **Contas a Receber** (disponível no Plano Completo): venda A Prazo ligada a um cliente cadastrado e
+  habilitado. O valor a prazo vira título e o caixa registra o recebimento desse valor só na baixa. O painel acompanha
+  vencimentos, baixas integrais e parciais, ajustes, estornos e reimpressão do comprovante.
 
 ### 5.7 Impressão térmica (Plano Completo)
 
@@ -171,8 +174,8 @@ Sistema de PDV tradicional é caro e engessado para restaurante pequeno.
   restaurante.
 - Não tem app próprio para o cliente. Tudo acontece no WhatsApp e no cardápio web.
 - Não usa a API Oficial do WhatsApp. Usa biblioteca não-oficial.
-- Não faz conta a prazo (fiado) nem cadastro de cliente no painel. Foi construído e removido em
-  2026-07-13 para amadurecer a ideia.
+- A compra a prazo é autorizada no painel do restaurante. A opção não é oferecida na compra pública
+  pelo cardápio ou WhatsApp.
 
 ## 7. Requisitos não-funcionais
 

@@ -9,11 +9,9 @@
 
 ## 🔴 Prioridade alta
 
-1. **Cadastro de clientes: migração e código precisam subir juntos** (módulo pedidos-e-clientes)
-   - `supabase/migrations/20261128120000_clientes_cadastro_painel.sql` (não versionada) cria `clientes.editado_painel_em` e define duas regras: o checkout não sobrescreve o nome de cliente editado no painel, e a retenção de 12 meses só apaga cliente automático.
-   - `src/clientes.js` (`upsertCliente`, `removerInativos`) ainda não lê a coluna.
-   - Risco: se a migração for para produção antes do código, a retenção apaga clientes cadastrados à mão.
-   - Onde resolver: dentro da tarefa em andamento "Clientes + Contas a Receber, entrega 1" do PROGRESSO.md. Registrar o aviso no plano técnico da etapa 1.
+1. ✅ **G-07 encerrado. Cadastro de clientes entregue e homologado** (módulo pedidos-e-clientes)
+   - O código do cadastro e a migração `20261128120000_clientes_cadastro_painel.sql` estão versionados. A migração foi aplicada no ambiente descartável para a homologação de 2026-12-04.
+   - O dono confirmou o cadastro no Sabor D’Casa. A rodada descartável conferiu UUID, duplicidade, persistência e isolamento entre empresas. Ver [PROGRESSO.md](../../PROGRESSO.md).
 
 ## 🟡 Prioridade média
 
@@ -24,10 +22,9 @@
 3. **Aviso de "pedido pronto" para pedido cancelado** (módulo pedidos-e-clientes)
    - `POST /api/pedido/avisar` (`src/servidor.js:3515`) não confere `status`.
 
-4. ✅ **Feito em 2026-12-02** (feature `_reversa_forward/001-downgrade-frete-avancado/`). **Downgrade para Essencial não desliga o frete por raio/bairro** (módulo frete-e-endereco)
-   - O plano só é conferido ao salvar a config (`src/servidor.js:1797`). `freteDeConfig` e as rotas de frete não olham o plano, então o restaurante que cai para Essencial continua cobrando por raio/bairro.
-   - Decidir: conferir o plano na hora de calcular, ou voltar o modo para fixo na troca de plano.
-   - Decidido e aplicado: conferir o plano a cada cobrança (`frete.freteEfetivo`), config guardada, taxa zero deixa a Entrega indisponível, troca pelo painel pede a taxa. Também fecha a lacuna G-03.
+4. ✅ **G-03 corrigido e homologado. Downgrade do frete avançado** (módulo frete-e-endereco)
+   - O servidor confere o plano na vitrine, na cotação e na cobrança. O Essencial usa a taxa fixa ou oferece somente retirada se ela for zero. A configuração avançada volta a valer no Completo.
+   - Publicada na release v164 do Fly.io em 2026-12-05. Checkout conferido com dados fictícios no navegador e a regra validada na imagem publicada. A consulta de produção encontrou zero restaurantes ativos no Essencial. Ver [PROGRESSO.md](../../PROGRESSO.md).
 
 5. ✅ **Feito em 2026-11-29.** **Estorno e cancelamento de pedido pago não travam o caixa** (módulo caixa)
    - `estornarRecebimento` e `cancelarRecebido` (`src/caixa.js:302-308`, `364-370`) leem o caixa antes do `BEGIN`. Um fechamento concorrente pode fechar o turno no meio, e o movimento entra num caixa já conferido e impresso.
@@ -56,9 +53,10 @@
     - O [ensaio no GitHub Actions](https://github.com/nymbuslab/bot-restaurante/actions/runs/47518176278) confirmou login com as senhas originais, UUIDs e identidades preservados, sem sessões antigas, isolamento e Storage.
     - O backup diário inclui as contas no pacote criptografado. O [primeiro envio com Auth ao R2](https://github.com/nymbuslab/bot-restaurante/actions/runs/47518431861) foi confirmado. Ver [DEPLOY.md](../../DEPLOY.md).
 
-11. **Super-admin sem auditoria e sem MFA** (módulo super-admin-e-plataforma)
-    - Suspender, reativar, excluir, trocar plano, cortesia e cancelamento não gravam em `auditoria`. A conta master entra só com e-mail e senha.
-    - As regras globais pedem as duas coisas para painel de admin.
+11. ✅ **G-05 corrigido e homologado. Super-admin com MFA e auditoria** (módulo super-admin-e-plataforma)
+    - O super-admin pode cadastrar autenticadores TOTP. O servidor exige nível `aal2` de contas com fator verificado e permite exigir MFA para o acesso administrativo com `SUPERADMIN_MFA_OBRIGATORIO=1`.
+    - As alterações administrativas registram ator, ação, restaurante e horário na trilha existente. O ensaio confirmou TOTP, bloqueio da senha sozinha e registros de auditoria no banco descartável.
+    - Publicados na release v164 em 2026-12-05. Ative a obrigatoriedade após cadastrar e validar os autenticadores da conta master. O procedimento de ativação e recuperação está no [DEPLOY.md](../../DEPLOY.md#ativar-mfa-do-super-admin-e-reaceite-dos-termos).
 
 12. **Exportação LGPD incompleta** (módulo lgpd-auditoria-e-email)
     - `GET /api/conta/exportar` não inclui caixa, mesas, estoque, fornecedores, financeiro nem equipe.

@@ -104,6 +104,10 @@ compara esse projeto com o de produção definido no `.env` antes de subir.
 Esse modo roda apenas o painel. A conexão com WhatsApp, os jobs, o Stripe e o envio de e-mail
 ficam desativados. Para testar telas que gravam dados, use sempre `npm run dev`.
 
+Para homologar Contas a Receber, aplique a migração `20261205160000_contas_receber.sql`
+e depois `20261205193000_receber_avulsas_parceladas.sql` no Supabase descartável antes
+de iniciar o painel. [Roteiro da homologação](docs/sprintx/features/clientes-contas-receber/RECEBER.md).
+
 **Primeiro acesso:** acesse `/cadastro.html` e crie a primeira empresa (nome, e-mail e
 senha). O tenant nasce limpo e o login é feito automaticamente. A conta é criada no
 **Supabase Auth** (senha em bcrypt).
@@ -160,16 +164,15 @@ fly secrets set DATABASE_URL="..." SUPABASE_URL="..." SUPABASE_ANON_KEY="..." \
   STRIPE_PRICE_ID_COMPLETO="..." STRIPE_WEBHOOK_SECRET="..." GEOAPIFY_API_KEY="..."
 
 # 5. Deploy (app stateless — NÃO precisa de volume persistente)
-fly deploy
+fly deploy --ha=false
 # Build rápido (sem Chromium e sem módulo nativo)
 
 # 6. Abrir o painel
 fly open
 ```
 
-> **App stateless:** nada é gravado em disco (sessões no Postgres, imagens no Storage),
-> então **não é preciso criar volume**. Pode rodar em múltiplas instâncias / hosts efêmeros.
-> Se o `fly.toml` ainda tiver um `[[mounts]]`, é resíduo e pode ser removido.
+> **App stateless:** as sessões ficam no Postgres e as imagens no Storage. O app
+> dispensa volume persistente e a produção opera com uma única máquina em `gru`.
 
 Com o painel no ar, crie a primeira empresa em `/cadastro.html` (ou pelo super-admin em
 `/admin-master`). Acompanhe os logs com:
@@ -182,14 +185,8 @@ fly logs
 
 ### Atualizar o projeto
 
-Sempre que fizer mudanças no código:
-
-```bash
-fly deploy
-```
-
-Tudo (dados, sessões do WhatsApp e imagens) fica no Supabase — o deploy é stateless, então
-o bot reconecta sem re-escanear o QR mesmo trocando de máquina.
+Publique a imagem da versão aprovada e confira a máquina ativa e o endpoint de saúde.
+[Procedimento de atualização no Fly.io](DEPLOY.md#atualizar-depois-de-mudanças-no-código).
 
 ---
 
@@ -200,7 +197,6 @@ fly logs              # logs em tempo real
 fly status            # status da máquina
 fly open              # abrir o painel no navegador
 fly ssh console       # terminal dentro do container
-fly deploy            # publicar nova versão
 ```
 
 ---

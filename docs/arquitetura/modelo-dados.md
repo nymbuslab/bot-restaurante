@@ -432,3 +432,20 @@ criado_em
 - Cálculos puros em `src/caixa-calc.js`, `public/relatorio-caixa.js` e `public/comprovante-caixa.js`; orquestração em `src/caixa.js`.
   Migrations `20260620120000_caixa.sql`, `20260620130000` (operador/obs_abertura),
   `20260620140000` (contado_eletronico/detalhe_fechamento). RLS no padrão (revoke anon/authenticated).
+
+## Contas a Receber (Plano Completo)
+
+- `receber_titulos` guarda valor, vencimento, cliente e origem do débito. O título pode
+  estar ligado a uma venda ou a uma sessão de mesa, ou ser lançado manualmente.
+- Um lançamento avulso parcelado grava um título por parcela. `avulsa_grupo`,
+  `avulsa_parcela` e `avulsa_total_parcelas` identificam o grupo no extrato. A chave
+  de reenvio é registrada no primeiro título e a numeração é única por empresa e grupo.
+  Contas avulsas antigas mantêm os metadados de parcelamento vazios.
+- `receber_baixas` guarda os recebimentos, com forma de pagamento e vínculo com o caixa
+  do turno. `receber_eventos` registra lançamentos, baixas, ajustes, estornos
+  e cancelamentos.
+- O módulo calcula valores em centavos e trava os registros na transação. A parcela
+  A Prazo gera um título. A entrada no caixa ocorre na baixa.
+- As tabelas têm RLS e bloqueiam acesso direto de `anon` e `authenticated`. O servidor
+  valida o restaurante da sessão e a liberação por `CONTAS_RECEBER_TENANTS` para novas vendas.
+  [Regras e homologação](../sprintx/features/clientes-contas-receber/RECEBER.md).

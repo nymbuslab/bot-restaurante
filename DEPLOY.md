@@ -151,13 +151,13 @@ fly secrets set DATABASE_URL="..." SUPABASE_URL="..." \
   SUPABASE_ANON_KEY="..." SUPABASE_SERVICE_ROLE_KEY="..."
 ```
 
-> Stateless = pode rodar em **múltiplas instâncias / hosts efêmeros** sem perder sessão.
+> A sessão sobrevive à substituição da máquina. Mantenha uma única máquina ativa em produção.
 > Isso não significa backup. O estado real da proteção está na seção **Backup dos dados**.
 
 ### 4. Primeiro deploy
 
 ```bash
-fly deploy
+fly deploy --ha=false
 ```
 
 O build é rápido (sem Chromium e sem módulo nativo — Baileys é WebSocket, `pg` é JS puro).
@@ -179,16 +179,31 @@ Faça login → aba **Conexão** → **Conectar ao WhatsApp**. A sessão fica sa
 
 ### Atualizar depois de mudanças no código
 
-```bash
-fly deploy
-```
+Prepare uma cópia isolada do commit aprovado. Inclua somente os arquivos da versão
+e mantenha `.env` e `.env.test` fora da cópia. Os dados e as sessões ficam no Supabase.
 
-Os dados e sessões são preservados no Supabase — não precisa re-escanear o QR.
+1. Rode `flyctl status --app bot-restaurante` e confirme uma única máquina ativa em `gru`.
+2. Na cópia isolada, gere a imagem e envie ao registro do Fly.
+
+   ```bash
+   flyctl deploy --app bot-restaurante --config fly.toml --remote-only --build-only --push --image-label TAG_DA_VERSAO --ha=false
+   ```
+
+3. Anote o digest retornado pelo build e publique essa imagem.
+
+   ```bash
+   flyctl deploy --app bot-restaurante --config fly.toml --image registry.fly.io/bot-restaurante@sha256:DIGEST_DA_IMAGEM --ha=false --update-only
+   ```
+
+4. Confira novamente uma máquina ativa em `gru` e resposta HTTP 200 no [endpoint de saúde](https://pedidos.nymbuslab.com.br/health).
+
+O Fly.io mantém a contagem de máquinas fora do `fly.toml`. Repita a conferência após
+qualquer alteração na frota.
 
 ### Deploy automático pelo GitHub (CI) — opcional
 
-Por padrão o deploy é **manual** (`fly deploy` acima). Se quiser que **todo push para a
-branch `main` publique sozinho** (sem rodar `fly deploy` na mão), faça os 3 passos abaixo.
+O deploy de produção é manual. O exemplo abaixo publica a cada push para `main`.
+Para releases com migração e ativação por restaurante, siga o procedimento manual.
 
 > ⚠️ **Trade-off:** *qualquer* push para `main` vira um deploy — inclusive commits só de
 > documentação. Se preferir controlar quando publica, fique no deploy manual.
@@ -223,7 +238,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: superfly/flyctl-actions/setup-flyctl@master
-      - run: flyctl deploy --remote-only
+      - run: flyctl deploy --app bot-restaurante --config fly.toml --remote-only --ha=false --update-only
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
 ```
@@ -264,7 +279,6 @@ integração: os testes criam assinatura e customer reais no Stripe test-mode e 
 fly logs                   # logs em tempo real
 fly status                 # status da máquina
 fly ssh console            # terminal dentro do container
-fly deploy                 # novo deploy após alterações
 fly secrets list           # conferir quais secrets existem (sem mostrar valores)
 ```
 
@@ -299,6 +313,51 @@ sessão do tenant na tabela `wa_auth` (Postgres) e gera um QR novo — não há 
 - Login é via Supabase Auth (não há senha padrão a trocar).
 
 ---
+
+## Liberar Contas a Receber
+
+### Estado em produção
+
+A release v167 está ativa desde 05/12/2026. A migração `20261205160000_contas_receber.sql`
+foi registrada no Supabase e o Fly.io está configurado para todos os restaurantes no Plano Completo.
+O Sabor D’Casa está incluído.
+
+A revisão de conta avulsa com parcelamento usa a migração aditiva
+`20261205193000_receber_avulsas_parceladas.sql`. Aplique-a antes de publicar a
+versão que lê os metadados de parcela. O código da v167 é compatível com as colunas novas.
+
+### Procedimento de liberação e suspensão
+
+1. Em um ambiente novo, aplique a migração aditiva antes de publicar uma imagem que usa as tabelas.
+2. Confira o registro da migração, RLS, acessos das tabelas e a Política de Privacidade da versão.
+3. O valor `*` em `CONTAS_RECEBER_TENANTS` habilita novas vendas A Prazo e lançamentos avulsos
+   para todo o Plano Completo. Uma lista de slugs restringe a liberação a restaurantes específicos.
+4. Confira a saúde do Fly e o acesso no painel. Valide venda, baixa, caixa e impressão com dados
+   descartáveis. Para a revisão de Contas a Receber, confira em homologação se o nome longo
+   cabe no extrato, se a confirmação do lote fica visível no celular e se **Alterar pagamento**
+   abre a busca do cliente ao escolher **A Prazo**. Em produção, acompanhe a primeira venda
+   legítima e a impressão em papel.
+5. Para suspender novas vendas, retire a liberação sem apagar as tabelas. O histórico, as baixas
+   existentes e a reimpressão continuam disponíveis. Mantenha uma versão compatível com os
+   movimentos já emitidos.
+
+## Ativar MFA do super-admin e reaceite dos Termos
+
+- **MFA.** Em Configurações do painel master, cadastre e confira os autenticadores TOTP.
+  Verifique o login com um segundo autenticador antes de ativar `SUPERADMIN_MFA_OBRIGATORIO=1`.
+  Uma conta com fator verificado já exige uma sessão `aal2`, inclusive durante a preparação.
+  Se todos os autenticadores forem perdidos, use o procedimento administrativo do Supabase
+  para recuperar a conta. O backup do sistema restaura usuários e identidades. Depois de
+  restaurar, cadastre e confira novamente os fatores do master antes de exigir MFA.
+- **Termos.** Após aprovar a nova versão, publique o conteúdo em `public/termos.html`,
+  atualize `TERMOS_VERSAO` em `src/empresas.js`. Depois de verificar que o portal de
+  assinatura permite cancelar a renovação com o aceite pendente, ative `TERMO_REACEITE_OBRIGATORIO=1`.
+  O painel pede aceite explícito, e as APIs de operação respondem 428 até a confirmação.
+  O aceite, a exportação, a exclusão da conta e a saída continuam disponíveis.
+  O link **Gerenciar assinatura** no aviso abre o portal para o titular, sem registrar o aceite.
+  A consulta e a confirmação da fila pelo agente de impressão também seguem disponíveis.
+  Cadastros com aceite explícito já registram a versão vigente. Contas provisionadas
+  pelo super-admin recebem o pedido de aceite no primeiro acesso com o reaceite ativo.
 
 ## 🌐 Domínio próprio (custom domain)
 

@@ -96,11 +96,11 @@
   mesmo com host inacessível, é operação administrativa na API) e recriar do zero:
   ```
   flyctl machine destroy <id> -a bot-restaurante --force
-  flyctl deploy -a bot-restaurante
+  flyctl deploy -a bot-restaurante --ha=false
   ```
-  Como o app é stateless no banco, recriar não perde dado nenhum. **Produção roda UMA máquina só**
-  (confirmado pelo dono em 2026-11-29). O redeploy pós-incidente de 2026-10-16 chegou a subir com 2,
-  mas **não escale para 2+**: o processo guarda estado em memória (cache do cardápio, sessões do bot,
+  Os dados e as sessões persistidas ficam no Supabase. **Produção deve rodar com uma máquina ativa**.
+  Use `npm run deploy:fly` nas atualizações de rotina. O processo guarda estado em memória
+  (cache do cardápio, sessões do bot,
   dedup do webhook Stripe, rate limit) e a restauração de bots no boot conectaria o mesmo número de
   WhatsApp nas duas, derrubando uma por `connectionReplaced`. Redundância real exige tirar esse estado
   da memória antes.

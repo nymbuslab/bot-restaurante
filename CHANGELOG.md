@@ -1230,3 +1230,13 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
   salvar os dados de outro cliente por engano.
 - A aba Pedidos passa a mostrar os cartões antes que a tabela aperte, e os filtros de
   Relatórios quebram em mais de uma linha no celular.
+
+## Termos de Uso atualizados (2026-12-05)
+
+- O painel pede a confirmação da versão de 5 de dezembro de 2026 e registra a data do aceite.
+- No aviso, quem pode gerenciar a assinatura pode abrir o portal e cancelar a renovação antes de aceitar.
+
+## Contas a Receber e Venda A Prazo (2026-12-05)
+
+- Restaurantes do Plano Completo podem vender a prazo para clientes autorizados e acompanhar os vencimentos em Financeiro → Contas a Receber.
+- O dono pode dar baixa parcial ou em lote, ajustar títulos, estornar pagamentos e reimprimir comprovantes.

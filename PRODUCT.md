@@ -44,13 +44,14 @@ A operação completa do salão (PDV + Mesas + Caixa + impressão térmica autom
 
 ## Capabilities and Constraints
 
-- **App stateless**: nada grava em disco. Tudo vive no Supabase — Postgres (empresas, pedidos, config/cardápio jsonb), Auth (contas), Storage (imagens) e a sessão do WhatsApp (tabela `wa_auth`). Habilita múltiplas instâncias / host efêmero.
+- **App stateless**: nada grava em disco. Tudo vive no Supabase — Postgres (empresas, pedidos, config/cardápio jsonb), Auth (contas), Storage (imagens) e a sessão do WhatsApp (tabela `wa_auth`). A produção usa uma máquina em São Paulo.
 - WhatsApp via **Baileys** (biblioteca não-oficial, WebSocket, sem Chromium) — não é a API Oficial do WhatsApp; o bot só responde quem fala com ele primeiro, nunca dispara em massa.
 - **Servidor é fonte única de verdade do pedido**: preço e total são sempre recalculados a partir do cardápio real no backend, nunca aceitos do cliente.
 - **Isolamento multi-tenant garantido no backend** (por `empresa_id`); RLS no Postgres é defesa em profundidade, não o mecanismo primário.
 - Sem comissão por pedido em nenhum plano; cobrança por assinatura fixa via Stripe (checkout próprio, trial de 7 dias sem cartão).
 - Front-end **sem framework** (HTML/CSS/JS puros) — decisão deliberada de manter leve e simples.
-- **Fora de escopo deliberado**: não é KDS, não gerencia o ciclo de preparo/entrega do pedido, não processa pagamento online do cliente final, não tem app próprio para o cliente, não faz fiado/conta a prazo nem cadastro de cliente no painel (removido em 2026-07-13 por decisão de produto).
+- **Contas a Receber:** o cadastro de clientes é compartilhado pelos dois planos. A venda A Prazo é uma operação interna do Plano Completo. O módulo está disponível em produção para todos os restaurantes desse plano.
+- **Fora de escopo deliberado**: não é KDS, não gerencia o ciclo de preparo/entrega do pedido, não processa pagamento online do cliente final e não tem app próprio para o cliente.
 - CSP estrita (helmet): nenhum script/handler inline em HTML. Rate limit por `Fly-Client-IP` (nunca `req.ip`, pois a conta é compartilhada entre dispositivos do restaurante).
 
 ## Brand Commitments
