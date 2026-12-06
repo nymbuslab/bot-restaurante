@@ -23,7 +23,9 @@ src/
   empresas.js         -> CRUD de tenants na tabela `empresas` + Supabase Auth (cadastro/login)
   clientes.js         -> clientes por empresa: cadastro em background (bot/checkout, chave empresa_id+telefone) para o bot reconhecer/saudar o cliente que volta + `exportar`/`removerInativos` (LGPD). Isolado por empresa_id. Também o cadastro manual no painel (tela Clientes: PF/PJ, CPF/CNPJ, endereço, `obter`/`criar`/`atualizar`/`excluir`, `id` uuid); quem foi editado no painel não entra no `removerInativos`. A Prazo/fiado volta pelo plano `docs/sprintx/features/clientes-contas-receber/`.
   wa-auth.js          -> sessão Baileys persistida no Postgres (tabela wa_auth) — stateless
-  multi-bot.js        -> gerencia um socket WhatsApp (Baileys) por tenant (Map slug→socket)
+  multi-bot.js        -> gerencia um socket WhatsApp (Baileys) por tenant (Map slug→socket); decidirFechamento (pura) decide o que fazer em cada código de queda; getEstadoPainel junta o ao vivo com o persistido
+  wa-estado.js        -> estado persistido do WhatsApp (colunas whatsapp_* de empresas, com cache em memória): conectado/desconectado/pausado, "desde", motivo, trava do e-mail por queda, slugs pausados
+  wa-aviso.js         -> o que acontece numa queda: incidente no Monitoramento, estado persistido e e-mail ao dono (uma vez por queda, só com acesso liberado)
   fluxo.js            -> bot: saudação envia o LINK limpo do cardápio web (/c/:slug); estados MENU/ATENDENTE
   cardapio-web.js     -> helpers PUROS do cardápio web (projeção whitelist, recálculo do pedido, compat token HMAC legado)
   frete.js            -> frete avançado (Plano Completo): por RAIO (Haversine + faixas + geocodificar() Geoapify c/ cache geo_cache) e por BAIRRO (normalizarNome/encontrarBairro/resolverFreteBairro/resolverFreteBairroEntre — match exato normalizado, sem geocode; **o bairro da base do CEP decide, o digitado é fallback**). Puros
