@@ -63,8 +63,8 @@ descartável contra o `.env` e roda só o servidor web. Ver [README.md](README.m
 ```
 DATABASE_URL=...                 # Postgres (Settings → Database; prefira Session pooler 5432)
 SUPABASE_URL=...                 # Settings → API
-SUPABASE_ANON_KEY=...            # anon public
-SUPABASE_SERVICE_ROLE_KEY=...    # service_role (secreto, só backend)
+SUPABASE_ANON_KEY=...            # chave publishable (sb_publishable_...)
+SUPABASE_SERVICE_ROLE_KEY=...    # chave secret (sb_secret_..., só backend)
 ```
 
 Para o **cardápio web** (canal de pedido): `PUBLIC_URL` (URL pública base p/ o bot montar o
