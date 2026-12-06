@@ -28,6 +28,7 @@ const assets = require("./assets");
 const mail = require("./email");
 const db = require("./db");
 const multiBot = require("./multi-bot");
+const waEstado = require("./wa-estado");
 const { supabaseAdmin, supabaseAnon, criarClienteAuthIsolado } = require("./supabase");
 const stripeBilling = require("./stripe");
 const { validarConfig, validarCardapio, tipoImagemPorAssinatura, validarDocumento, validarTelefone, normalizarTelefone, normalizarDocumento } = require("./validacao");
@@ -1849,22 +1850,24 @@ app.patch("/api/admin/tenants/:slug/assinatura/cancelar", exigeSuperAdmin, async
   }
 });
 
-app.get("/api/status", exigeAuth, (req, res) => {
-  res.json(multiBot.getEstado(req.slug));
+app.get("/api/status", exigeAuth, async (req, res) => {
+  res.json(await multiBot.getEstadoPainel(req.slug));
 });
 
 // ---- Bot ----
 
-app.post("/api/bot/conectar", botLimiter, exigeAuth, exigePermissao("configuracoes.editar"), exigeAssinatura, (req, res) => {
+app.post("/api/bot/conectar", botLimiter, exigeAuth, exigePermissao("configuracoes.editar"), exigeAssinatura, async (req, res) => {
   if (process.env.PAINEL_HOMOLOGACAO === "1") {
     return res.status(403).json({ erro: "A conexão com o WhatsApp está desativada no painel de homologação." });
   }
+  // Conectar tira do "pausado": depois disso o boot volta a religar este bot.
+  await waEstado.retomar(req.slug).catch((e) => console.error("wa-estado.retomar:", e.message));
   multiBot.iniciar(req.slug, req.tenantDir);
   res.json({ ok: true });
 });
 
 app.post("/api/bot/desconectar", exigeAuth, exigePermissao("configuracoes.editar"), async (req, res) => {
-  await multiBot.desconectar(req.slug);
+  await multiBot.desconectar(req.slug, { pausar: true });
   res.json({ ok: true });
 });
 

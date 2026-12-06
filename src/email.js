@@ -108,7 +108,36 @@ function contaExcluida(to, nome) {
      <p>Obrigado por ter usado o Nymbus Pedidos.</p>`) });
 }
 
+// "04/12 às 23:57" no horário de Brasília (o servidor roda em UTC).
+function quandoBR(isoData) {
+  const d = isoData ? new Date(isoData) : null;
+  if (!d || isNaN(d)) return "";
+  const tz = { timeZone: "America/Sao_Paulo" };
+  const dia = d.toLocaleDateString("pt-BR", { ...tz, day: "2-digit", month: "2-digit" });
+  const hora = d.toLocaleTimeString("pt-BR", { ...tz, hour: "2-digit", minute: "2-digit" });
+  return `${dia} às ${hora}`;
+}
+
+// O que dizer em cada motivo de queda (ver src/wa-aviso.js).
+const TEXTO_QUEDA = {
+  sessao_encerrada: "A conexão foi encerrada pelo celular do restaurante. Isso acontece quando o aparelho é removido em <strong>Aparelhos conectados</strong> ou quando o celular fica muitos dias sem internet. Para voltar, gere um novo QR no painel e leia com o celular.",
+  whatsapp_recusado: "O WhatsApp recusou a conexão deste número. Confira se ele funciona no aplicativo oficial antes de tentar de novo pelo painel.",
+};
+const TEXTO_QUEDA_PADRAO = "Pode ter sido internet instável ou o mesmo número aberto em outro computador. Entre no painel para conectar de novo.";
+
+function whatsappDesconectado(to, nome, desdeIso, motivo) {
+  const desde = quandoBR(desdeIso);
+  return enviar({ to, subject: "Seu WhatsApp foi desconectado", html: layout(
+    "Seu WhatsApp foi desconectado",
+    `<p>Olá, ${esc(nome || "")}. ${desde ? `Desde ${esc(desde)}, o` : "O"} atendimento automático não está respondendo seus clientes no WhatsApp.</p>
+     <p>${TEXTO_QUEDA[motivo] || TEXTO_QUEDA_PADRAO}</p>
+     <p>No painel, abra <strong>Configurações</strong> e depois a aba <strong>Conexão</strong>.</p>
+     ${PUBLIC_URL ? botao(PUBLIC_URL + "/admin.html", "Abrir o painel") : ""}
+     <p style="color:#8B92B3;font-size:12px;">Pedidos pelo cardápio web continuam chegando normalmente. Só a confirmação pelo WhatsApp fica parada até reconectar.</p>`) });
+}
+
 module.exports = {
   enviar, CONFIGURADO,
   boasVindas, resetSenha, assinaturaConfirmada, avisoSeguranca, cancelamento, contaExcluida,
+  whatsappDesconectado, quandoBR,
 };
