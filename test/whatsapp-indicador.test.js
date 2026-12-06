@@ -11,7 +11,7 @@ const path = require("path");
 // ---------------------------------------------------------------------------
 
 const raiz = path.join(__dirname, "..", "public");
-const app = fs.readFileSync(path.join(raiz, "app.js"), "utf8");
+const app = fs.readFileSync(path.join(raiz, "app.js"), "utf8").replace(/\r\n/g, "\n");
 const html = fs.readFileSync(path.join(raiz, "admin.html"), "utf8");
 const css = fs.readFileSync(path.join(raiz, "style.css"), "utf8");
 
