@@ -515,8 +515,16 @@ button.cd-hero { cursor: pointer; }
 }
 
 /* ---- Checkout ---- */
-.cd-voltar { background: none; border: none; color: var(--text-secondary); font-size: 13px; padding: 0; margin-bottom: 12px; }
+.cd-voltar { background: none; border: none; color: var(--text-secondary); font-size: 13px; min-height: 44px; padding: 0 8px; margin-bottom: 12px; }
 .cd-voltar:hover { color: var(--text-primary); }
+.cd-etapas { display: flex; flex-wrap: wrap; gap: 8px 16px; list-style: none; margin: 0 0 12px; padding: 0; color: var(--text-secondary); font-size: 13px; }
+.cd-etapas [aria-current="step"] { color: var(--accent-fg); font-weight: 700; }
+.cd-sheet .cd-etapas { padding-inline: 18px; }
+.cd-form .cd-pendencias { margin: 0; color: var(--text-secondary); font-size: 13px; }
+.cd-form .cd-opcionais > summary { min-height: 44px; align-content: center; cursor: pointer; }
+.cd-view .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cd-sheet-head .cd-x { width: 44px; height: 44px; }
+.cd-sheet .cd-lixo { min-width: 44px; min-height: 44px; }
 .cd-resumo { border: 1px solid var(--border); background: var(--bg-surface); border-radius: var(--radius-lg); padding: 16px; margin: 14px 0; }
 .cd-resumo h2 { font-size: 14px; font-weight: 700; margin: 0 0 10px; }
 .cd-resumo-linha { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 4px 0; }

@@ -810,14 +810,27 @@
   var pagamentoSel = "";
   var freteRaio = null; // resultado do POST .../frete no modo raio: {entrega_disponivel, distancia_km, valor_frete, foraDaArea}
   var freteBairro = null; // resultado do POST .../frete no modo bairro: {entrega_disponivel, valor_frete, bairro, foraDaArea}
+  var consultaFrete = 0;
 
   function irCheckout() {
     if (!carrinho.length) { abrirSheet(); return; }
+    var anterior = $("cdForm");
+    var dados = anterior ? Array.from(anterior.querySelectorAll("input[id], textarea[id]"), function (campo) {
+      return [campo.id, campo.value];
+    }) : [];
     fechar("sheet");
-    tipoEntrega = "Entrega";
-    pagamentoSel = (DADOS.pagamentos || [])[0] || "";
+    if (!anterior) {
+      tipoEntrega = "Entrega";
+      pagamentoSel = (DADOS.pagamentos || [])[0] || "";
+    }
     renderCheckout();
+    dados.forEach(function (campo) { if ($(campo[0])) $(campo[0]).value = campo[1]; });
+    $("cdObsPedido").closest("details").open = Boolean($("cdObsPedido").value);
     mostrarView("checkout");
+    if (temEntrega() && modoRaio()) calcularFreteRaioFront();
+    if (temEntrega() && modoBairro()) calcularFreteBairroFront();
+    atualizarPendencias();
+    $("cdTituloCheckout").focus();
   }
 
   function temEntrega() { return tipoEntrega === "Entrega"; }
@@ -860,8 +873,9 @@
     if (entregaOff) tipoEntrega = "Retirada"; // força Retirada
 
     v.innerHTML =
-      '<button id="cdVoltar" class="cd-voltar" type="button">← Voltar ao cardápio</button>' +
-      '<h1 class="cd-title">Finalizar pedido</h1>' +
+      '<button id="cdVoltar" class="cd-voltar" type="button">Voltar ao carrinho</button>' +
+      '<ol class="cd-etapas" aria-label="Progresso do pedido"><li>1. Carrinho</li><li aria-current="step">2. Finalizar pedido</li></ol>' +
+      '<h1 id="cdTituloCheckout" class="cd-title" tabindex="-1">Finalizar pedido</h1>' +
       '<p class="cd-sub">Confirme seus dados. O pedido vai pro WhatsApp do restaurante.</p>' +
       (DADOS.aberto ? "" : '<div class="cd-aviso-fechado" style="margin-bottom:14px">' + IC.alerta + ' <span>O restaurante está <strong>fechado</strong> agora. Não é possível enviar o pedido.</span></div>') +
       '<div class="cd-resumo"><h2>Resumo</h2>' + resumo +
@@ -875,21 +889,26 @@
         "</div>" +
         (soLocal ? '<p class="cd-tipo-nota" id="cdTipoNota">Seu carrinho tem itens vendidos só no local. Disponível apenas para <strong>Retirada</strong>.</p>'
           : semEntrega ? '<p class="cd-tipo-nota" id="cdTipoNota">No momento, este restaurante não está fazendo entregas. Disponível apenas para <strong>Retirada</strong>.</p>' : "") +
-        '<label class="cd-campo"><span>Nome</span><input id="cdNomeCli" type="text" placeholder="Seu nome" autocomplete="name" /><p class="cd-erro-campo" id="cdErrNome" hidden></p></label>' +
-        '<label class="cd-campo"><span>Telefone (WhatsApp)</span><input id="cdTel" type="tel" inputmode="tel" placeholder="(11) 99999-9999" autocomplete="tel" /><p class="cd-erro-campo" id="cdErrTel" hidden></p></label>' +
+        '<label class="cd-campo"><span>Nome</span><input id="cdNomeCli" type="text" placeholder="Seu nome" autocomplete="name" aria-describedby="cdErrNome" /><p class="cd-erro-campo" id="cdErrNome" hidden></p></label>' +
+        '<label class="cd-campo"><span>Telefone (WhatsApp)</span><input id="cdTel" type="tel" inputmode="tel" placeholder="(11) 99999-9999" autocomplete="tel" aria-describedby="cdErrTel" /><p class="cd-erro-campo" id="cdErrTel" hidden></p></label>' +
         '<div id="cdBlocoEndereco"></div>' +
         '<div class="cd-campo"><span>Forma de pagamento</span><div class="cd-pags" id="cdPags">' +
           pags.map(function (p) { return '<label class="cd-pag' + (p === pagamentoSel ? " ativo" : "") + '"><input type="radio" name="pag" value="' + esc(p) + '"' + (p === pagamentoSel ? " checked" : "") + " />" + esc(p) + "</label>"; }).join("") +
         "</div></div>" +
         '<div id="cdBlocoTroco"></div>' +
-        '<label class="cd-campo"><span>Observação do pedido (opcional)</span><textarea id="cdObsPedido" rows="2" maxlength="300" placeholder="Algo sobre o pedido todo?"></textarea></label>' +
-        '<p class="cd-erro-campo" id="cdErrGeral" hidden></p>' +
+        '<details class="cd-opcionais"><summary>Observação do pedido (opcional)</summary><label class="cd-campo"><span>Observação</span><textarea id="cdObsPedido" rows="2" maxlength="300" placeholder="Algo sobre o pedido todo?"></textarea></label></details>' +
+        '<p class="cd-erro-campo" id="cdErrGeral" role="alert" hidden></p>' +
         '<p class="cd-aviso-privacidade">Ao enviar, seu nome, telefone e endereço são usados pelo restaurante para preparar e entregar seu pedido. Para acessar ou excluir seus dados, fale com o restaurante. Veja a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>' +
-        '<button id="cdEnviar" class="cd-btn cd-btn-primary" type="submit"' + (DADOS.aberto ? "" : " disabled") + ">Enviar pedido</button>" +
-      "</form>";
+        '<p id="cdPendencias" class="cd-pendencias" hidden></p>' +
+        '<button id="cdEnviar" class="cd-btn cd-btn-primary" type="submit" aria-describedby="cdPendencias"' + (DADOS.aberto ? "" : " disabled") + ">Enviar pedido</button>" +
+      '</form><p id="cdStatusEnvio" class="sr-only" role="status"></p>';
 
     // listeners
-    $("cdVoltar").addEventListener("click", function () { mostrarView("cardapio"); });
+    $("cdVoltar").addEventListener("click", function () {
+      mostrarView("cardapio");
+      abrirSheet();
+      $("cdSheet").querySelector("button[data-close]").focus();
+    });
     v.querySelectorAll("[data-tipo]").forEach(function (b) {
       b.addEventListener("click", function () {
         if (b.disabled) return; // Entrega bloqueada por item só-local
@@ -897,6 +916,7 @@
         v.querySelectorAll("[data-tipo]").forEach(function (x) { x.classList.toggle("ativo", x === b); });
         renderEndereco();
         atualizarTotais();
+        atualizarPendencias();
       });
     });
     $("cdTel").addEventListener("input", function (e) { e.target.value = maskTel(e.target.value); });
@@ -905,13 +925,29 @@
         pagamentoSel = e.target.value;
         v.querySelectorAll(".cd-pag").forEach(function (l) { l.classList.toggle("ativo", l.contains(e.target) && e.target.checked); });
         renderTroco();
+        atualizarPendencias();
       }
     });
     $("cdForm").addEventListener("submit", function (e) { e.preventDefault(); enviarPedido(); });
+    $("cdForm").addEventListener("input", atualizarPendencias);
+    $("cdForm").addEventListener("focusin", atualizarPendencias);
 
     renderEndereco();
     renderTroco();
     atualizarTotais();
+  }
+
+  function atualizarPendencias() {
+    var faltam = [];
+    if ($("cdNomeCli").value.trim().length < 2) faltam.push("nome");
+    if ($("cdTel").value.replace(/\D/g, "").length < 10) faltam.push("telefone");
+    if (temEntrega() && ["cdLogradouro", "cdNumero", "cdCidade"].some(function (id) { return !$(id).value.trim(); })) {
+      faltam.push("endereço de entrega");
+    }
+    if (!pagamentoSel) faltam.push("forma de pagamento");
+    var aviso = $("cdPendencias");
+    aviso.hidden = !faltam.length;
+    aviso.textContent = faltam.length ? "Ainda falta informar: " + faltam.join(", ") + "." : "";
   }
 
   function renderEndereco() {
@@ -933,7 +969,7 @@
         '<input id="cdCompl" class="full" placeholder="Complemento (opcional)" aria-label="Complemento (opcional)" />' +
       "</div>" +
       '<p class="cd-hint" id="cdCepHint">Digite o CEP para preencher automaticamente.</p>' +
-      ((modoRaio() || modoBairro()) ? '<div class="cd-frete-status" id="cdFreteStatus"></div>' : "") +
+      ((modoRaio() || modoBairro()) ? '<div class="cd-frete-status" id="cdFreteStatus" role="status"></div>' : "") +
       '<p class="cd-erro-campo" id="cdErrEnd" hidden></p></div>';
     if (window.EnderecoCep) {
       window.EnderecoCep.ligarBuscaCep({ cep: "cdCep", hint: "cdCepHint", hintClass: "cd-hint", logradouro: "cdLogradouro", numero: "cdNumero", bairro: "cdBairro", cidade: "cdCidade", uf: "cdUf" });
@@ -963,6 +999,7 @@
   function calcularFreteRaioFront() {
     var st = $("cdFreteStatus");
     if (!st) return;
+    var consulta = ++consultaFrete;
     var cep = ($("cdCep").value || "").replace(/\D/g, "");
     var num = ($("cdNumero").value || "").trim();
     if (cep.length !== 8 || !num) { freteRaio = null; st.innerHTML = ""; atualizarTotais(); return; }
@@ -972,8 +1009,14 @@
       body: JSON.stringify({ cep: cep, numero: num, complemento: ($("cdCompl").value || "").trim() }),
     })
       .then(function (r) { return r.json(); })
-      .then(function (j) { freteRaio = j; renderFreteStatus(j); atualizarTotais(); })
-      .catch(function () { freteRaio = null; st.innerHTML = '<span class="cd-frete-erro">Não foi possível calcular o frete. Tente de novo.</span>'; atualizarTotais(); });
+      .then(function (j) {
+        if (consulta !== consultaFrete || !st.isConnected) return;
+        freteRaio = j; renderFreteStatus(j); atualizarTotais();
+      })
+      .catch(function () {
+        if (consulta !== consultaFrete || !st.isConnected) return;
+        freteRaio = null; st.innerHTML = '<span class="cd-frete-erro">Não foi possível calcular o frete. Tente de novo.</span>'; atualizarTotais();
+      });
   }
 
   function renderFreteStatus(j) {
@@ -1002,6 +1045,7 @@
   function calcularFreteBairroFront() {
     var st = $("cdFreteStatus");
     if (!st) return;
+    var consulta = ++consultaFrete;
     var bairro = ($("cdBairro").value || "").trim();
     var cepB = ($("cdCep").value || "").replace(/\D/g, "");
     // Manda o CEP junto: quem decide o bairro é a base do CEP, e o digitado fica
@@ -1013,8 +1057,14 @@
       body: JSON.stringify({ bairro: bairro, cep: cepB }),
     })
       .then(function (r) { return r.json(); })
-      .then(function (j) { freteBairro = j; renderFreteBairroStatus(j); atualizarTotais(); })
-      .catch(function () { freteBairro = null; st.innerHTML = '<span class="cd-frete-erro">Não foi possível calcular o frete. Tente de novo.</span>'; atualizarTotais(); });
+      .then(function (j) {
+        if (consulta !== consultaFrete || !st.isConnected) return;
+        freteBairro = j; renderFreteBairroStatus(j); atualizarTotais();
+      })
+      .catch(function () {
+        if (consulta !== consultaFrete || !st.isConnected) return;
+        freteBairro = null; st.innerHTML = '<span class="cd-frete-erro">Não foi possível calcular o frete. Tente de novo.</span>'; atualizarTotais();
+      });
   }
 
   function renderFreteBairroStatus(j) {
@@ -1065,7 +1115,8 @@
   }
 
   function enviarPedido() {
-    if (!DADOS.aberto) return;
+    var btn = $("cdEnviar");
+    if (!DADOS.aberto || btn.disabled || !carrinho.length) return;
     erro("cdErrNome", ""); erro("cdErrTel", ""); erro("cdErrEnd", ""); erro("cdErrGeral", "");
     var nome = ($("cdNomeCli").value || "").trim();
     var tel = ($("cdTel").value || "").replace(/\D/g, "");
@@ -1097,7 +1148,12 @@
       }
     }
     if (!pagamentoSel) { erro("cdErrGeral", "Escolha a forma de pagamento."); ok = false; }
-    if (!ok) return;
+    if (!ok) {
+      var primeiro = [["cdErrNome", "cdNomeCli"], ["cdErrTel", "cdTel"], ["cdErrEnd", "cdLogradouro"]]
+        .find(function (par) { return $(par[0]) && !$(par[0]).hidden; });
+      if (primeiro) $(primeiro[1]).focus();
+      return;
+    }
 
     var troco = null;
     if (pagDinheiro() && $("cdTroco") && window.Dinheiro) {
@@ -1120,8 +1176,11 @@
       }),
     };
 
-    var btn = $("cdEnviar");
     btn.disabled = true; btn.textContent = "Enviando…";
+    $("cdForm").setAttribute("aria-busy", "true");
+    $("cdStatusEnvio").textContent = "Enviando pedido…";
+    $("cdVoltar").disabled = true;
+    $("cdCartBtn").disabled = true;
     fetch("/api/c/" + encodeURIComponent(SLUG) + "/pedido", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -1136,10 +1195,17 @@
           ? "Pedido #" + num + " recebido! O restaurante já foi avisado e vai confirmar pelo WhatsApp."
           : "Recebemos seu pedido! O restaurante vai confirmar pelo WhatsApp.";
         mostrarView("sucesso");
+        $("cdViewCheckout").replaceChildren();
       })
       .catch(function (e) {
         erro("cdErrGeral", e.message || "Não foi possível enviar. Tente novamente.");
         btn.disabled = false; btn.textContent = "Enviar pedido";
+        $("cdForm").removeAttribute("aria-busy");
+        $("cdStatusEnvio").textContent = "";
+        $("cdVoltar").disabled = false;
+      })
+      .finally(function () {
+        $("cdCartBtn").disabled = false;
       });
   }
 

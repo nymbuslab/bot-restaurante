@@ -83,10 +83,13 @@
           <h2>Seu pedido</h2>
           <button class="cd-x" type="button" data-close="sheet" aria-label="Fechar"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </header>
+        <ol class="cd-etapas" aria-label="Progresso do pedido">
+          <li aria-current="step">1. Carrinho</li><li>2. Finalizar pedido</li>
+        </ol>
         <div id="cdSheetItens" class="cd-sheet-itens"></div>
         <footer id="cdSheetRodape" class="cd-sheet-rodape" hidden>
           <div class="cd-sheet-total"><span>Total</span><strong id="cdSheetTotal">R$ 0,00</strong></div>
-          <button id="cdIrCheckout" class="cd-btn cd-btn-primary" type="button">Ir para o checkout</button>
+          <button id="cdIrCheckout" class="cd-btn cd-btn-primary" type="button">Finalizar pedido</button>
         </footer>
       </aside>
     </div>

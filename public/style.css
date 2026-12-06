@@ -869,8 +869,6 @@ nav button.ativo svg { opacity: 1; }
 .nav-sub button svg { width: 16px; height: 16px; }
 
 /* Itens "Em breve" (ainda sem tela) */
-.nav-breve { cursor: default; opacity: 0.5; }
-.nav-breve:hover { background: none; color: var(--text-secondary); }
 .nav-tag {
   margin-left: auto;
   font-size: 10px;
@@ -7017,6 +7015,9 @@ button.est-acao:hover { border-color: var(--accent-fg); }
 .cli-modal-topo h3 { margin: 0; font-size: 20px; }
 .cli-secao { padding: 18px 0; border-top: 1px solid var(--border-subtle); }
 .cli-secao:first-of-type { border-top: 0; padding-top: 0; }
+.cli-opcionais > summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; }
+.cli-opcionais[open] > summary { margin-bottom: var(--space-3); }
+.cli-secao-prazo .modal-opcao { min-height: 44px; color: var(--text-secondary-fg); }
 .cli-secao-tit { font-size: 12px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 12px; }
 .cli-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
 .cli-col-2 { grid-column: span 2; }

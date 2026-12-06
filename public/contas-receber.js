@@ -30,7 +30,7 @@
     try { Object.assign(estado, await requisitar("GET", "/status")); }
     catch { Object.assign(estado, { visivel: false, novasVendas: false }); }
     $("navReceber").hidden = !estado.visivel;
-    $("navReceberBreve").hidden = estado.visivel;
+    $("navFinanceiro").hidden = !estado.visivel;
     $("cliSecaoPrazo").hidden = !estado.novasVendas;
     if (!estado.visivel && $("aba-receber").classList.contains("ativa")) {
       document.querySelector('nav button[data-aba="dashboard"]')?.click();

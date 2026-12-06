@@ -9333,6 +9333,7 @@ function abrirModalCliente(id) {
   if ($("cliVerContas")) $("cliVerContas").hidden = !id || !window.ContasReceber?.visivel();
   $("cliErroGeral").textContent = "";
   form.reset();
+  $("cliOpcionais").open = false;
   form.hidden = Boolean(id);
   $("cliModalSub").hidden = Boolean(id);
   status.textContent = id ? "Carregando cadastro…" : "";
@@ -9440,6 +9441,8 @@ function cliLimparErros() {
   document.querySelectorAll("#cliForm [aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); });
 }
 function cliErroCampo(idCampo, idErro, msg) {
+  var opcionais = $(idCampo).closest("#cliOpcionais");
+  if (opcionais && msg) opcionais.open = true;
   var e = $(idErro); if (e) e.textContent = msg || "";
   var c = $(idCampo); if (c) { var campo = c.closest(".campo"); if (campo) campo.classList.toggle("invalido", !!msg); if (msg) c.setAttribute("aria-invalid", "true"); else c.removeAttribute("aria-invalid"); }
 }
