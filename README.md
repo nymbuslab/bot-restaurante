@@ -59,8 +59,8 @@ o bloco do Supabase; o super-admin e a assinatura exigem os demais:
 # Supabase (obrigatório)
 DATABASE_URL=...                 # Settings → Database (prefira Session pooler, porta 5432)
 SUPABASE_URL=...                 # Settings → API
-SUPABASE_ANON_KEY=...
-SUPABASE_SERVICE_ROLE_KEY=...    # secreto, só backend
+SUPABASE_ANON_KEY=...            # chave publishable (sb_publishable_...)
+SUPABASE_SERVICE_ROLE_KEY=...    # chave secret (sb_secret_..., só backend)
 
 # Super-admin (/admin-master): e-mail do master (allowlist). O master é um usuário do
 # Supabase Auth — a senha vive lá. Sem esta env, /api/admin/* fica off (503).
