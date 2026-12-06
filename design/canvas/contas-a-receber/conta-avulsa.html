@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conta avulsa | Protótipo Nymbus Pedidos</title>
+  <link rel="icon" href="../../../public/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../public/style.css">
+  <style>
+    body { background: var(--bg-primary); color-scheme: dark; }
+    .avulsa-fundo { padding: var(--space-8); }
+    .avulsa { width: min(760px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px);
+      margin: auto; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-xl);
+      color: var(--text-primary); background: var(--bg-overlay); box-shadow: var(--shadow-lg); }
+    .avulsa::backdrop { background: rgba(15, 17, 23, .82); }
+    .avulsa form { display: flex; flex-direction: column; max-height: calc(100dvh - 34px); }
+    .avulsa-topo, .avulsa-rodape { flex: none; display: flex; align-items: center; justify-content: space-between;
+      gap: var(--space-3); padding: var(--space-4) var(--space-6); }
+    .avulsa-topo { border-bottom: 1px solid var(--border); }
+    .avulsa-topo h2 { margin: 0; font-size: 20px; }
+    .avulsa-corpo { overflow: auto; overscroll-behavior: contain; padding: var(--space-5) var(--space-6); }
+    .avulsa-rodape { border-top: 1px solid var(--border); }
+    .avulsa-secao + .avulsa-secao { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--border); }
+    .avulsa h3 { font-size: 16px; margin: 0 0 var(--space-3); padding: 0; border: 0; color: var(--text-primary); text-transform: none; }
+    .avulsa input { min-width: 0; width: 100%; font-size: 16px; color-scheme: dark; }
+    .avulsa input::placeholder { color: var(--text-secondary-fg); opacity: 1; }
+    .avulsa label:not(.avulsa-modo) { display: grid; gap: var(--space-1); min-width: 0; font-size: 13px; }
+    .avulsa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+    .avulsa-cadastro { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--space-3); margin: 0; }
+    .avulsa-cadastro > div { min-width: 0; }
+    .avulsa-cadastro dt, .avulsa-nota { color: var(--text-secondary-fg); }
+    .avulsa-cadastro dt { font-size: 12px; }
+    .avulsa-cadastro dd { margin: var(--space-1) 0 0; overflow-wrap: anywhere; }
+    .avulsa-lista { list-style: none; max-height: 240px; overflow: auto; margin: var(--space-2) 0 0; padding: 0; }
+    .avulsa-lista li + li { margin-top: var(--space-1); }
+    .avulsa-lista button { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--space-2); width: 100%;
+      text-align: left; color: var(--text-primary); overflow-wrap: anywhere; }
+    .avulsa-lista span { color: var(--text-secondary-fg); }
+    .avulsa-nota { font-size: 13px; margin: var(--space-2) 0 0; }
+    .avulsa-nota:empty { display: none; }
+    .avulsa-trocar { margin-top: var(--space-3); }
+    .avulsa fieldset { padding: 0; border: 0; margin: 0 0 var(--space-4); }
+    .avulsa legend { padding: 0; margin-bottom: var(--space-2); font-size: 13px; }
+    .avulsa-modo { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3);
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; }
+    .avulsa-modo:has(:checked) { border-color: var(--accent-fg); background: var(--accent-subtle); }
+    .avulsa-modo input { width: auto; accent-color: var(--accent); }
+    .avulsa-parcelas { margin-top: var(--space-4); display: grid; gap: var(--space-3); }
+    .avulsa-linha { display: grid; grid-template-columns: minmax(0, .55fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-3); align-items: end; padding-bottom: var(--space-2); border-bottom: 1px solid var(--border); }
+    .avulsa-linha strong { padding-bottom: var(--space-2); font-size: 13px; }
+    .avulsa-total { font-variant-numeric: tabular-nums; text-align: right; }
+    .avulsa-erro { color: var(--error-fg); }
+    .avulsa-alerta { padding: 0 var(--space-6) var(--space-2); }
+    @media (max-width: 580px) {
+      .avulsa-topo, .avulsa-corpo, .avulsa-rodape { padding-inline: var(--space-4); }
+      .avulsa-alerta { padding-inline: var(--space-4); }
+      .avulsa-cadastro, .avulsa-lista button { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .avulsa-cadastro > :first-child, .avulsa-lista strong, .avulsa-linha strong { grid-column: 1 / -1; }
+      .avulsa-linha { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .avulsa-linha strong { padding-bottom: 0; }
+    }
+    @media (max-width: 360px) {
+      .avulsa-rodape { flex-wrap: wrap; }
+      .avulsa-total { order: -1; flex-basis: 100%; text-align: left; }
+      .avulsa-dados { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script src="../../../public/dinheiro.js"></script>
+</head>
+<body>
+  <main class="avulsa-fundo">
+    <h1>Contas a Receber</h1>
+    <p class="sub">Protótipo com dados fictícios</p>
+    <button class="secundario" type="button" id="abrir">Lançar conta avulsa</button>
+    <p class="avulsa-nota" id="confirmacao" role="status"></p>
+  </main>
+
+  <dialog class="avulsa" id="modal" aria-labelledby="titulo">
+    <form id="lancamento">
+      <header class="avulsa-topo">
+        <h2 id="titulo">Lançar conta avulsa</h2>
+        <button class="secundario mini" type="button" id="fechar">Fechar</button>
+      </header>
+      <div class="avulsa-corpo">
+        <section class="avulsa-secao" aria-labelledby="cliente-titulo">
+          <h3 id="cliente-titulo">Cliente</h3>
+          <div id="seletor">
+            <label>Buscar cliente
+              <input id="busca" type="search" autocomplete="off" placeholder="Nome, CPF, CNPJ ou telefone" autofocus>
+            </label>
+            <ul class="avulsa-lista" id="resultados" aria-label="Resultados da busca" hidden></ul>
+            <p class="avulsa-nota" id="busca-status" role="status"></p>
+          </div>
+          <div id="cadastro" hidden>
+            <dl class="avulsa-cadastro">
+              <div><dt>Nome</dt><dd id="nome"></dd></div>
+              <div><dt>CPF ou CNPJ</dt><dd id="documento"></dd></div>
+              <div><dt>Telefone</dt><dd id="telefone"></dd></div>
+            </dl>
+            <button class="secundario mini avulsa-trocar" type="button" id="trocar">Trocar cliente</button>
+          </div>
+        </section>
+
+        <section class="avulsa-secao" id="dados" aria-labelledby="lancamento-titulo" hidden>
+          <h3 id="lancamento-titulo">Lançamento</h3>
+          <fieldset>
+            <legend>Tipo de lançamento</legend>
+            <div class="avulsa-grid">
+              <label class="avulsa-modo"><input type="radio" name="modo" value="unico" checked> Único</label>
+              <label class="avulsa-modo"><input type="radio" name="modo" value="parcelado"> Parcelado</label>
+            </div>
+          </fieldset>
+          <div class="avulsa-grid avulsa-dados">
+            <label>Valor total (R$)<input id="total" value="150,00" inputmode="numeric" required></label>
+            <label><span id="rotulo-data">Vencimento</span><input id="data" type="date" value="2026-12-15" required></label>
+            <label id="campo-quantidade" hidden>Quantidade de parcelas
+              <input id="quantidade" type="number" value="3" min="2" step="1" inputmode="numeric" disabled>
+            </label>
+            <label>Referência<input id="referencia" maxlength="180" placeholder="Ex.: saldo do caderno" required></label>
+          </div>
+          <div id="parcelado" class="avulsa-parcelas" hidden>
+            <div>
+              <h3>Parcelas</h3>
+              <p class="avulsa-nota">Os vencimentos são mensais. Você pode ajustar datas e valores antes de lançar.</p>
+            </div>
+            <div id="parcelas"></div>
+            <button type="button" class="secundario mini" id="recalcular">Redistribuir parcelas</button>
+          </div>
+        </section>
+      </div>
+      <p class="avulsa-nota avulsa-erro avulsa-alerta" id="erro" role="alert"></p>
+      <footer class="avulsa-rodape">
+        <button class="secundario" type="button" id="voltar">Voltar</button>
+        <strong id="resumo" class="avulsa-total"></strong>
+        <button class="primario" type="submit" id="salvar" disabled>Lançar conta</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <template id="modelo-parcela">
+    <div class="avulsa-linha">
+      <strong></strong>
+      <label>Vencimento<input type="date" class="vencimento" required></label>
+      <label>Valor (R$)<input inputmode="numeric" class="valor" required></label>
+    </div>
+  </template>
+  <script>
+    const el = id => document.getElementById(id);
+    const modal = el("modal");
+    const form = el("lancamento");
+    const clientes = [
+      { nome: "Ana Ribeiro", documento: "000.000.000-01", telefone: "(11) 90000-0101" },
+      { nome: "Ana Costa", documento: "000.000.000-02", telefone: "(11) 90000-0102" },
+      { nome: "Padaria Horizonte Comércio de Alimentos", documento: "00.000.000/0001-03", telefone: "(11) 90000-0103" },
+      { nome: "Lia Rocha", documento: "", telefone: "" }
+    ];
+    const digitos = valor => valor.replace(/\D/g, "");
+    const normalizar = valor => valor.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+    const emCentavos = campo => Math.round(Dinheiro.valor(campo) * 100);
+    let cliente = null;
+
+    function buscar() {
+      const termo = el("busca").value.trim();
+      const numero = digitos(termo);
+      const lista = el("resultados");
+      lista.replaceChildren();
+      const achados = termo ? clientes.filter(item =>
+        normalizar(item.nome).includes(normalizar(termo)) ||
+        (numero && !/\p{L}/u.test(termo) &&
+          [item.documento, item.telefone].some(valor => digitos(valor).includes(numero)))) : [];
+      for (const item of achados) {
+        const linha = document.createElement("li");
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.className = "secundario";
+        for (const [tag, texto] of [["strong", item.nome], ["span", item.documento || "Sem documento"], ["span", item.telefone || "Sem telefone"]]) {
+          const celula = document.createElement(tag);
+          celula.textContent = texto;
+          botao.append(celula);
+        }
+        botao.addEventListener("click", () => selecionar(item));
+        linha.append(botao);
+        lista.append(linha);
+      }
+      lista.hidden = achados.length === 0;
+      el("busca-status").textContent = !termo ? "Digite para buscar no cadastro." :
+        achados.length === 0 ? "Nenhum cliente encontrado." : "";
+    }
+
+    function selecionar(item) {
+      cliente = item;
+      el("nome").textContent = item.nome;
+      el("documento").textContent = item.documento || "Não informado";
+      el("telefone").textContent = item.telefone || "Não informado";
+      el("cadastro").hidden = false;
+      el("seletor").hidden = true;
+      el("dados").hidden = false;
+      el("salvar").disabled = false;
+      el("total").focus();
+      atualizarResumo();
+    }
+
+    const parcelado = () => form.elements.modo.value === "parcelado";
+    function vencimentoMensal(data, meses) {
+      const [ano, mes, dia] = data.split("-").map(Number);
+      const ultimo = new Date(Date.UTC(ano, mes + meses, 0)).getUTCDate();
+      return new Date(Date.UTC(ano, mes + meses - 1, Math.min(dia, ultimo))).toISOString().slice(0, 10);
+    }
+
+    function gerarParcelas() {
+      el("parcelas").replaceChildren();
+      const qtd = el("quantidade").valueAsNumber;
+      const data = el("data").value;
+      const total = emCentavos("total");
+      if (!parcelado() || !Number.isInteger(qtd) || qtd < 2 || qtd > 120 || !data) return;
+      const base = Math.floor(total / qtd);
+      for (let indice = 0; indice < qtd; indice++) {
+        const linha = el("modelo-parcela").content.cloneNode(true);
+        linha.querySelector("strong").textContent = "Parcela " + (indice + 1);
+        linha.querySelector(".vencimento").value = vencimentoMensal(data, indice);
+        const valor = linha.querySelector(".valor");
+        Dinheiro.setValor(valor, (base + (indice === qtd - 1 ? total % qtd : 0)) / 100);
+        Dinheiro.mascarar(valor);
+        el("parcelas").append(linha);
+      }
+    }
+
+    function atualizarResumo() {
+      el("erro").textContent = "";
+      const valores = [...el("parcelas").querySelectorAll(".valor")];
+      const total = emCentavos("total");
+      const soma = valores.reduce((subtotal, campo) => subtotal + emCentavos(campo), 0);
+      el("resumo").textContent = !cliente ? "" : parcelado() && valores.length ?
+        valores.length + " parcelas · " + Dinheiro.comPrefixo(soma / 100) : Dinheiro.comPrefixo(total / 100);
+      el("salvar").textContent = parcelado() ? "Lançar parcelas" : "Lançar conta";
+      if (parcelado() && valores.length && soma !== total) {
+        el("erro").textContent = "A soma das parcelas deve ser igual ao valor total.";
+      }
+    }
+
+    function atualizarParcelas() {
+      gerarParcelas();
+      atualizarResumo();
+    }
+
+    function mudarModo() {
+      const ativo = parcelado();
+      el("parcelado").hidden = !ativo;
+      el("campo-quantidade").hidden = !ativo;
+      el("quantidade").disabled = !ativo;
+      el("rotulo-data").textContent = ativo ? "Primeiro vencimento" : "Vencimento";
+      atualizarParcelas();
+    }
+
+    el("trocar").addEventListener("click", () => {
+      cliente = null;
+      el("cadastro").hidden = true;
+      el("seletor").hidden = false;
+      el("salvar").disabled = true;
+      atualizarResumo();
+      el("busca").focus();
+      el("busca").select();
+    });
+    el("busca").addEventListener("input", buscar);
+    el("busca").addEventListener("keydown", event => {
+      if (event.key === "ArrowDown" && !el("resultados").hidden) {
+        event.preventDefault();
+        el("resultados").querySelector("button").focus();
+      }
+      if (event.key === "Enter") event.preventDefault();
+    });
+    form.querySelectorAll("[name=modo]").forEach(campo => campo.addEventListener("change", mudarModo));
+    Dinheiro.mascarar("total");
+    for (const id of ["total", "data", "quantidade"]) el(id).addEventListener("change", atualizarParcelas);
+    el("recalcular").addEventListener("click", atualizarParcelas);
+    el("parcelas").addEventListener("input", atualizarResumo);
+    for (const id of ["fechar", "voltar"]) el(id).addEventListener("click", () => modal.close());
+    el("abrir").addEventListener("click", () => modal.showModal());
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (!cliente) return;
+      const valores = [...el("parcelas").querySelectorAll(".valor")].map(emCentavos);
+      const total = emCentavos("total");
+      if (total <= 0) {
+        el("erro").textContent = "Informe um valor maior que zero.";
+        el("total").focus();
+        return;
+      }
+      if (parcelado() && (!valores.length || valores.some(valor => valor <= 0) ||
+          valores.reduce((soma, valor) => soma + valor, 0) !== total)) {
+        el("erro").textContent = "Revise a quantidade e os valores das parcelas. A soma deve ser igual ao valor total.";
+        return;
+      }
+      el("confirmacao").textContent = parcelado()
+        ? "Simulação concluída. " + valores.length + " parcelas para " + cliente.nome + "."
+        : "Simulação concluída. Conta lançada para " + cliente.nome + ".";
+      modal.close();
+    });
+
+    el("busca").value = "Ana";
+    buscar();
+    modal.showModal();
+  </script>
+</body>
+</html>

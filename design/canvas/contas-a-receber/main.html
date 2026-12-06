@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contas a Receber | Protótipo Nymbus Pedidos</title>
+  <link rel="stylesheet" href="../../../public/style.css">
+  <link rel="stylesheet" href="prototipo.css">
+  <script src="prototipo.js" defer></script>
+</head>
+<body class="prototipo">
+  <header class="barra">
+    <strong>Nymbus <span>Pedidos</span></strong>
+    <div class="contexto"><span>Restaurante demonstração</span><small>Protótipo · dados fictícios</small></div>
+  </header>
+  <div class="painel">
+    <nav class="menu" aria-label="Telas do protótipo">
+      <span class="grupo">Financeiro</span>
+      <button type="button" data-tela="receber" aria-current="page">Contas a Receber</button>
+      <span class="grupo">Cadastros</span>
+      <button type="button" data-tela="cliente">Clientes</button>
+      <span class="grupo">Vendas</span>
+      <button type="button" data-canal="PDV · Balcão">PDV</button>
+      <button type="button" data-canal="Mesa 07">Mesas</button>
+      <button type="button" data-canal="Comanda 18">Comandas</button>
+      <button type="button" data-canal="Pedido · Entrega">Pedidos a receber</button>
+    </nav>
+    <main id="principal">
+      <section id="receber">
+        <div class="titulo">
+          <div><h1>Contas a Receber</h1><p>Acompanhe os vencimentos e registre o que seus clientes pagaram.</p></div>
+          <button class="sec" type="button" data-acao="avulsa">Lançar conta avulsa</button>
+        </div>
+        <div class="resumo" id="resumo" aria-label="Totais a receber"></div>
+        <div class="superficie">
+          <div class="filtros">
+            <label>Buscar cliente<input id="busca" type="search" placeholder="Nome ou telefone"></label>
+            <label>Situação<select id="filtro"><option value="aberto">Em aberto</option><option value="vencido">Vencidas</option><option value="hoje">Vencem hoje</option><option value="futuro">A vencer</option><option value="quitado">Quitadas</option><option value="todos">Todas</option></select></label>
+          </div>
+          <div class="lista" id="listaClientes"></div>
+        </div>
+      </section>
+      <section id="extrato" hidden></section>
+      <section id="cliente" hidden></section>
+      <section id="venda" hidden></section>
+      <details class="cenario">
+        <summary>Simular outros estados</summary>
+        <div class="linha-acoes">
+          <button type="button" class="sec" data-acao="simular-erro">Falha ao carregar</button>
+          <button type="button" class="sec" data-acao="simular-carregando">Carregando</button>
+          <button type="button" class="sec" data-acao="simular-caixa" aria-pressed="false">Simular caixa fechado</button>
+        </div>
+      </details>
+    </main>
+  </div>
+  <dialog id="janela" aria-labelledby="janelaTitulo"></dialog>
+  <div class="aviso" id="aviso" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

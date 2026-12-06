@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Venda A Prazo · Nymbus Pedidos</title>
+<link rel="icon" href="../../../public/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../public/style.css">
+<style>
+  .prancheta { display: flex; justify-content: center; padding: var(--space-4); }
+  .prancheta .pdv-modal-caixa { width: 100%; max-height: calc(100dvh - 32px); overflow: auto; animation: none; }
+  .prazo-grid { container-type: inline-size; }
+  .prazo-grid .campo, .prazo-grid .sub { margin: 0; }
+  .prazo-grid .campo input { color-scheme: dark; }
+  .prazo-grade { display: grid; grid-template-columns: minmax(0,1fr) minmax(9.5rem,36%); gap: var(--space-3); align-items: start; }
+  .prazo-identidade { min-width: 0; overflow-wrap: anywhere; }
+  .prazo-identidade strong, .prazo-identidade .sub { display: block; margin-bottom: var(--space-1); }
+  .prazo-identidade .sub { color: var(--text-secondary-fg); }
+  .prazo-credito { color: var(--text-secondary-fg); margin: var(--space-2) 0 0; font-size: 12px; }
+  .prazo-credito strong { color: var(--text-primary); }
+  .prazo-grid .campo-erro:empty, .prazo-grid .campo-nota:empty { min-height: 0; margin: 0; }
+  .prazo-grid .receber-avulsa-lista { max-height: 9rem; }
+  .prazo-grid .receber-avulsa-lista button { min-height: 44px; }
+  .prancheta .pdv-pg-acoes { position: sticky; bottom: -1px; background: var(--bg-surface); z-index: 1; padding-block: var(--space-3) var(--space-1); }
+  #resultado:empty { display: none; }
+  .resumo-mobile { display: none; }
+  @container (max-width: 390px) {
+    .prazo-grade { grid-template-columns: minmax(0,1fr); }
+    .prazo-grade .campo { max-width: 12rem; }
+  }
+  @media (max-width: 768px) {
+    .prancheta .pdv-pg-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+    .prancheta .pdv-pg-resumo-box { order: -1; }
+    .resumo-mobile { display: list-item; cursor: pointer; }
+    .resumo-mobile strong { float: right; color: var(--accent-fg); }
+    .resumo-corpo { margin-top: var(--space-3); }
+    .resumo-corpo > .pdv-ops-tit { display: none; }
+    .prancheta details:not([open]) .resumo-corpo { display: none; }
+  }
+  @media (min-width: 769px) { .prancheta details:not([open]) .resumo-corpo { display: block; } }
+  @media (max-width: 640px) {
+    .prancheta .pdv-modal-caixa { padding: var(--space-4); }
+    .prancheta .pdv-formas { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .prancheta .pdv-forma { min-height: 44px; padding: var(--space-2); }
+    .prancheta .pdv-forma svg { flex-shrink: 0; width: 16px; }
+    .prancheta .pdv-pg-addbtn, .prancheta .pdv-desc-acao { padding-inline: var(--space-2); }
+    .prancheta .campo-prefixo-moeda { padding-left: var(--space-2); }
+    .prancheta .pdv-pg-campo input { padding-inline: var(--space-2); }
+    .prancheta .pdv-pg-acoes { flex-wrap: wrap; }
+    .prancheta .pdv-pg-acoes .secundario, .prancheta .pdv-pg-confirmar { padding-inline: var(--space-3); }
+  }
+</style>
+</head>
+<body>
+<main class="prancheta">
+<section class="pdv-modal-caixa pdv-pagar-caixa" aria-labelledby="titulo-pdv">
+  <div class="pdv-pg-grid">
+    <div class="pdv-pg-main">
+      <h1 class="pdv-modal-titulo" id="titulo-pdv">Finalizar venda</h1>
+      <span class="pdv-ops-tit">Forma de pagamento</span>
+      <div class="pdv-formas" role="group" aria-label="Forma de pagamento"><button type="button" class="pdv-forma" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span>Dinheiro</span></button>
+        <button type="button" class="pdv-forma" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>PIX</span></button>
+        <button type="button" class="pdv-forma" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span>Cartão de Crédito</span></button>
+        <button type="button" class="pdv-forma" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span>Cartão de Débito</span></button>
+        <button type="button" class="pdv-forma ativo" aria-pressed="true"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-10 4h4"/></svg><span>A Prazo</span></button></div>
+      <div class="pdv-pg-add-row">
+        <div class="campo-prefixo pdv-pg-campo"><span class="campo-prefixo-moeda">R$</span><input aria-label="Valor a adicionar" id="valor" inputmode="numeric" value="3,00"></div>
+        <button type="button" class="pdv-pg-addbtn" id="adicionar">Adicionar</button>
+        <button type="button" class="pdv-desc-acao">Desconto</button>
+      </div>
+      <div class="pdv-pg-lista" id="lancamentos" aria-live="polite"></div>
+      <section class="cli-secao receber-prazo prazo-grid" id="prazo" aria-labelledby="prazo-titulo">
+        <div class="cli-secao-tit" id="prazo-titulo">Venda A Prazo</div>
+        <div id="pesquisa">
+          <div class="campo"><label for="busca">Buscar cliente</label><input type="search" id="busca" placeholder="Nome, CPF, CNPJ ou telefone" autocomplete="off"></div>
+          <ul class="receber-avulsa-lista" id="resultados" aria-label="Clientes encontrados" hidden></ul>
+          <p class="campo-nota" id="busca-status" role="status"></p>
+        </div>
+        <div id="cliente" hidden>
+          <div class="prazo-grade">
+            <div class="prazo-identidade">
+              <div class="ped-bloco-titulo">Cliente</div>
+              <strong id="nome"></strong><span class="sub" id="dados"></span>
+              <button type="button" class="secundario mini" id="trocar">Trocar cliente</button>
+            </div>
+            <div class="campo"><label for="vencimento">Vencimento</label><input type="date" id="vencimento"></div>
+          </div>
+          <p class="prazo-credito" role="status">Crédito disponível <strong id="credito"></strong></p>
+          <p class="campo-erro" role="alert" id="limite"></p>
+        </div>
+      </section>
+    </div>
+    <details class="pdv-pg-resumo-box" id="resumo">
+      <summary class="resumo-mobile">Resumo do pedido <strong>R$ 3,00</strong></summary>
+      <div class="resumo-corpo">
+        <span class="pdv-ops-tit">Resumo do pedido</span>
+        <div class="pdv-resumo-itens"><div class="pdv-resumo-item"><span>1x Coca</span><span>R$ 3,00</span></div></div>
+        <div class="pdv-resumo-tot"><span>Total</span><strong>R$ 3,00</strong></div>
+        <div class="pdv-resumo-linha"><span>Pago agora</span><span>R$ 0,00</span></div>
+        <div class="pdv-resumo-linha" id="resumo-prazo" hidden><span>A Prazo</span><span>R$ 3,00</span></div>
+        <div class="pdv-resumo-linha"><span>Falta</span><span class="falta" id="falta">R$ 3,00</span></div>
+        <div class="pdv-resumo-linha"><span>Troco</span><span class="troco">R$ 0,00</span></div>
+        <label class="pdv-campo pdv-cpf"><span>CPF na nota (opcional)</span><input inputmode="numeric" placeholder="000.000.000-00"></label>
+      </div>
+    </details>
+  </div>
+  <footer class="pdv-pg-acoes">
+    <button type="button" class="secundario" id="voltar">Voltar</button>
+    <button type="button" class="pdv-pg-confirmar" id="confirmar" disabled>Confirmar pagamento</button>
+  </footer>
+  <p class="sub" id="resultado" role="status"></p>
+</section>
+</main>
+<script>
+  const el = id => document.getElementById(id);
+  const clientes = [
+    { nome: "Ana Ribeiro", doc: "000.000.000-01", telefone: "(11) 90000-0101", credito: 150, vencimento: "2026-12-15" },
+    { nome: "Ana Costa", doc: "000.000.000-02", telefone: "(11) 90000-0102", credito: 2, vencimento: "2026-12-20" },
+    { nome: "Padaria Horizonte Comércio de Alimentos", doc: "00.000.000/0001-03", telefone: "(11) 90000-0103", credito: 200, vencimento: "2027-01-05" }
+  ];
+  const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+  const resumoLateral = matchMedia("(min-width: 769px)");
+  function ajustarResumo() { el("resumo").open = resumoLateral.matches; }
+  resumoLateral.addEventListener("change", ajustarResumo);
+  ajustarResumo();
+  let escolhido = null;
+  let adicionou = false;
+  function atualizar() {
+    el("limite").textContent = escolhido && escolhido.credito < 3 ? "O valor A Prazo supera o crédito disponível." : "";
+    el("adicionar").disabled = !escolhido || escolhido.credito < 3 || !el("vencimento").value || adicionou;
+    el("confirmar").disabled = !adicionou;
+    el("resumo-prazo").hidden = !adicionou;
+    el("falta").textContent = adicionou ? "R$ 0,00" : "R$ 3,00";
+    el("lancamentos").innerHTML = adicionou ? '<div class="pdv-pg-item"><span>A Prazo</span><strong>R$ 3,00</strong></div>' : "";
+  }
+  function selecionar(item) {
+    escolhido = item;
+    adicionou = false;
+    el("pesquisa").hidden = !!item;
+    el("cliente").hidden = !item;
+    if (item) {
+      el("nome").textContent = item.nome;
+      el("dados").textContent = item.doc + " · " + item.telefone;
+      el("credito").textContent = moeda.format(item.credito);
+      el("vencimento").value = item.vencimento;
+    }
+    atualizar();
+  }
+  function buscar() {
+    const termo = el("busca").value.trim().toLowerCase();
+    const digitos = termo.replace(/\D/g, "");
+    const achados = termo ? clientes.filter(item => item.nome.toLowerCase().includes(termo) ||
+      (digitos && !/\p{L}/u.test(termo) && [item.doc, item.telefone].some(v => v.replace(/\D/g, "").includes(digitos)))) : [];
+    el("resultados").replaceChildren();
+    for (const item of achados) {
+      const li = document.createElement("li");
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.className = "secundario";
+      for (const [tag, texto] of [["strong", item.nome], ["span", item.doc], ["span", item.telefone]]) {
+        const dado = document.createElement(tag);
+        dado.textContent = texto;
+        botao.append(dado);
+      }
+      botao.onclick = () => { selecionar(item); el("vencimento").focus(); };
+      li.append(botao);
+      el("resultados").append(li);
+    }
+    el("resultados").hidden = !achados.length;
+    el("busca-status").textContent = termo && !achados.length ? "Nenhum cliente habilitado encontrado." : "";
+  }
+  el("busca").oninput = buscar;
+  el("busca").onkeydown = e => {
+    if (e.key === "ArrowDown" && !el("resultados").hidden) {
+      e.preventDefault();
+      el("resultados").querySelector("button").focus();
+    }
+  };
+  el("vencimento").onchange = atualizar;
+  el("trocar").onclick = () => { selecionar(null); el("busca").focus(); el("busca").select(); };
+  el("adicionar").onclick = () => { adicionou = true; atualizar(); };
+  el("voltar").onclick = () => { selecionar(null); el("busca").value = ""; buscar(); };
+  el("confirmar").onclick = () => { el("resultado").textContent = "Simulação concluída. R$ 3,00 a prazo para " + escolhido.nome + "."; };
+  selecionar(null);
+</script>
+</body>
+</html>

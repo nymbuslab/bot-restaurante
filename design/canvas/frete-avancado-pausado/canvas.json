@@ -1,0 +1,33 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-02T03:10:00Z" },
+  "title": "Frete avançado pausado no Essencial",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1120, "h": 640, "title": "Aba Entrega: frete pausado (taxa preenchida)" },
+    "EntregaDestaque.dc.html": { "x": 1200, "y": 0, "w": 1120, "h": 440, "title": "Aba Entrega: entregas desligadas (taxa zero)" },
+    "EntregaCelular.dc.html": { "x": 2400, "y": 0, "w": 390, "h": 760, "title": "Aba Entrega no celular (taxa zero)" },
+    "RebaixarComTaxa.dc.html": { "x": 0, "y": 1100, "w": 460, "h": 460, "title": "Mudar para o Essencial: taxa preenchida" },
+    "RebaixarSemTaxa.dc.html": { "x": 540, "y": 1100, "w": 460, "h": 600, "title": "Mudar para o Essencial: pede a taxa" },
+    "RebaixarErro.dc.html": { "x": 1080, "y": 1100, "w": 460, "h": 620, "title": "Mudar para o Essencial: erro no campo" },
+    "CardapioCelular.dc.html": { "x": 0, "y": 2100, "w": 390, "h": 640, "title": "Cardápio web: entrega indisponível" }
+  },
+  "order": [
+    "Main.dc.html",
+    "EntregaDestaque.dc.html",
+    "EntregaCelular.dc.html",
+    "RebaixarComTaxa.dc.html",
+    "RebaixarSemTaxa.dc.html",
+    "RebaixarErro.dc.html",
+    "CardapioCelular.dc.html"
+  ],
+  "notes": {
+    "t1": { "x": 0, "y": -300, "text": "Painel: aba Entrega com o frete avançado pausado", "kind": "title1", "maxW": 2790 },
+    "t2": { "x": 0, "y": 800, "text": "Assinatura: mudar para o Essencial", "kind": "title1", "maxW": 1540 },
+    "t3": { "x": 0, "y": 1820, "text": "Cardápio web do cliente", "kind": "title1", "maxW": 1540 },
+    "n1": { "x": 1620, "y": 1100, "w": 360, "text": "Ao clicar em Mudar de plano, o botão vira Mudando de plano… e fica desabilitado até a resposta. Upgrade para o Completo não muda nada.", "fill": "orange" },
+    "n2": { "x": 470, "y": 2100, "w": 380, "text": "Não é tela nova: reaproveita o bloqueio que o cardápio já usa para item vendido só no local. O cliente não vê o motivo interno nem o texto de fora da área.", "fill": "orange" }
+  },
+  "designSystems": []
+}
