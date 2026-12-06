@@ -4,7 +4,7 @@ titulo: Progresso do Projeto
 proposito: Onde o trabalho parou e onde continuar (etapas operacionais).
 secoes: ["🔄 Em Andamento", "📋 Próximos Passos", "📌 Decisões registradas", "✅ Concluído"]
 manutencao: Skills iniciar-sessao / salvar-contexto / concluir-tarefa. Arquitetura fica no CLAUDE.md.
-atualizado: 2026-12-05
+atualizado: 2026-12-06
 relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 ---
 
@@ -25,7 +25,7 @@ _(nada no momento)_
 | Clientes e Contas a Receber | 2       | P2               | validação autenticada e primeira operação real  |
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
 | Segurança e conta           | 1       | P2               | validar os autenticadores do super-admin        |
-| Usabilidade                 | 1       | P2               | aguarda publicação da revisão                   |
+| Usabilidade                 | 1       | P2               | falta conferência autenticada em produção       |
 
 ### Estoque e custos
 > Contexto: [docs/estoque-e-custos/](docs/estoque-e-custos/README.md) · Split de Produtos: **1/4 Categorias**, **2/4 Complementos** e **3/4 Controle de estoque** estão entregues. A etapa 4/4 segue aberta.
@@ -79,10 +79,10 @@ _(nada no momento)_
 
 ### Usabilidade
 
-- [ ] **(P2) Validar a revisão de usabilidade em produção**
+- [ ] **(P2) Conferir a revisão de usabilidade em produção**
   - [ ] Conferir o menu nos planos Essencial e Completo e o cadastro de clientes com sessão autenticada.
   - [ ] Conferir a finalização no celular e medir o tempo até o feedback visível e a conclusão da busca, do frete e do envio.
-  - Parado: aguarda publicação. Os percursos foram validados localmente com APIs simuladas.
+  - Parado: publicada na v171 (2026-12-06); falta conferir com sessão autenticada e no celular. Os percursos foram validados localmente com APIs simuladas.
 
 ## 📌 Decisões registradas
 
@@ -521,3 +521,5 @@ _(nada no momento)_
 - [x] [Clientes e Contas a Receber] **Revisão da conta avulsa publicada na v169 do Fly.io**. A revisão inclui parcelamento, o bloco A Prazo compacto, alteração de pagamento em Pedidos, vínculo posterior do cliente, busca pelo número do pedido e ajustes no extrato e no recebimento em lote. A migração já constava em produção. Confirmados RLS, bloqueio de acesso direto à tabela, uma máquina ativa em São Paulo, health check e painel HTTP 200. Sintaxe e 770 testes passaram. — 2026-12-05
 
 - [x] [Usabilidade] **Menu operacional, cadastro de clientes e finalização de pedidos revisados localmente**. O menu oculta atalhos indisponíveis. Nome e telefone ficam juntos, os dados opcionais ficam recolhidos e o rótulo de venda a prazo tem 44 px de altura. A finalização indica o progresso e preserva os dados ao voltar ao carrinho. Sintaxe e 770 testes passaram. No navegador, foram conferidos cadastro e edição, entrega e retirada, falha e nova tentativa de envio. Com 650 ms de atraso simulado, o primeiro feedback do frete apareceu em 11–12 ms, o do envio em 15–19 ms e a busca local atualizou em 7–8 ms. [Prancheta aprovada](design/canvas/usabilidade/main.html). — 2026-12-05
+
+- [x] [Segurança e conta] **Servidor endurecido antes do lançamento**. O cabeçalho técnico foi removido, mudanças na API vindas de outra origem passaram a ser recusadas (com exceção do webhook do Stripe), respostas 404 deixaram de expor detalhe interno e o cookie de sessão passou a exigir HTTPS em produção. `npm run check` e 770 testes passaram. Publicado no Fly.io na v171. — 2026-12-06

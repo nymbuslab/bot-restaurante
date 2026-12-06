@@ -1239,19 +1239,24 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - O painel master oferece verificação em duas etapas e registra as alterações administrativas.
 - O painel pode solicitar o aceite da versão atualizada dos Termos de Uso.
 
-## Termos de Uso atualizados (2026-12-05)
+## [1.2.24] - Termos de Uso atualizados - 2026-12-05
 
 - O painel pede a confirmação da versão de 5 de dezembro de 2026 e registra a data do aceite.
 - No aviso, quem pode gerenciar a assinatura pode abrir o portal e cancelar a renovação antes de aceitar.
 
-## Contas a Receber e Venda A Prazo (2026-12-05)
+## [1.2.25] - Contas a Receber e Venda A Prazo - 2026-12-05
 
 - Restaurantes do Plano Completo podem vender a prazo para clientes autorizados e acompanhar os vencimentos em Financeiro → Contas a Receber.
 - O dono pode dar baixa parcial ou em lote, ajustar títulos, estornar pagamentos e reimprimir comprovantes.
 
-## Usabilidade no painel e na finalização de pedidos (2026-12-05)
+## [1.2.26] - Usabilidade no painel e na finalização de pedidos - 2026-12-05
 
 - O menu do painel mostra os atalhos disponíveis.
 - No cadastro de clientes, nome e telefone ficam juntos e os demais dados ficam em uma seção expansível. A opção de venda a prazo tem uma área maior para toque e clique.
 - O cardápio mostra em que etapa o cliente está e indica os dados pendentes. Ao voltar ao carrinho, o preenchimento é preservado.
-- Publicação pendente.
+- Disponível em produção desde 06/12/2026.
+
+## [1.2.27] - Painel mais protegido contra acesso indevido - 2026-12-06
+
+- O painel recusa alterações enviadas por outros sites e só mantém a sessão em conexão segura.
+- Páginas inexistentes não mostram mais detalhes internos do sistema.

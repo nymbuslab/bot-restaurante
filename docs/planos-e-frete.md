@@ -391,7 +391,7 @@ depende do **tipo de venda** (todos com `origem='pdv'` e **baixa de estoque ATÔ
 
 As vias vão para `impressao_fila` (tipo `pdv`, ordem cozinha→cupom) e saem pelo **agente**. O PDV
 **nunca** abre o modal de "novo pedido" — esse alerta é escopado **no servidor** aos pedidos de
-**`origem='web'`** (cardápio web). Cliente é opcional (padrão "Balcão"). Layout otimizado para toque (carrinho vira folha no
+**`origem='web'`** (cardápio web; filtro em `pedidos.ultimo`/`pendentes`). Cliente é opcional (padrão "Balcão"). Layout otimizado para toque (carrinho vira folha no
 mobile). Coluna `pedidos.desconto` (migration `20260624140000`); puros em `src/pdv.js`
 (`test/pdv.test.js`); tela em `public/app.js` (`carregarPdv`/`renderPdv*`).
 

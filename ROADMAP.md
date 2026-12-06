@@ -4,7 +4,7 @@ titulo: Roadmap
 proposito: Direção futura do produto, por prioridade.
 distincao: Futuro aqui; presente no PROGRESSO.md; entregue no CHANGELOG.md.
 manutencao: Revisar ao fim de uma fase ou antes de etapa grande. Não lista o que já foi entregue.
-atualizado: 2026-08-28
+atualizado: 2026-12-06
 relacionados: [PROGRESSO.md, CHANGELOG.md]
 ---
 
@@ -28,6 +28,15 @@ restaurante.
 > **Implementado (2026-06-17):** o pedido **conversacional** foi **substituído** por um **cardápio web
 > linkado** — o bot manda o link e o cliente monta/finaliza na web. Ver *"Cardápio web como canal de
 > pedido"* no fim deste arquivo.
+
+## Agora (dezembro de 2026)
+
+- **Compras e custos:** Sprint 05, compras com confirmação que atualiza estoque, custo e financeiro de uma vez. Depois, Insumos e ficha técnica (Split de Produtos 4/4). Ver [docs/estoque-e-custos/](docs/estoque-e-custos/README.md).
+- **Contas a Receber:** em produção no Plano Completo, acompanhar a primeira operação real.
+- **Segurança do master:** MFA obrigatório do super-admin.
+- **Impressão por rede:** TCP 9100 no agente, quando houver impressora para testar.
+
+As seções P1 e P2 abaixo são registro do que já foi entregue.
 
 ## Fora de escopo
 
