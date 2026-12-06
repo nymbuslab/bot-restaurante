@@ -406,14 +406,17 @@ Passo a passo (feito em 2026-06-16 para `pedidos.nymbuslab.com.br`):
 
 ## 💾 Backup dos dados
 
-**App stateless — tudo está no Supabase, mas isso não é backup.** Auditoria pela API oficial em
-2026-09-13 encontrou, tanto em teste quanto em produção, **zero backups disponíveis** e
-**PITR desligado**. Até existir uma cópia restaurável, nenhuma migration de Compras/Insumos pode
-ser aplicada em produção.
+**App stateless — estar no Supabase não basta como backup.** A auditoria pela API oficial de
+2026-09-13 encontrou **zero backups nativos** e **PITR desligado** nos projetos de teste e produção.
+Essa limitação continua: a proteção é feita pelo workflow próprio descrito abaixo, com cópia diária
+criptografada do banco, das contas e identidades do Auth e dos objetos do Storage para o Cloudflare
+R2. A restauração foi ensaiada fora de produção, e o primeiro backup de produção incluindo Auth foi
+enviado em 2026-12-05. Migrations não estão mais bloqueadas por falta de backup; antes de cada uma,
+verifique a cópia recente e siga o checklist de rollout e rollback.
 
-Planos Pro, Team e Enterprise oferecem backups automáticos diários; PITR é um adicional. No estado
-atual, a alternativa é gerar backup lógico com `supabase db dump`/`pg_dump`, criptografá-lo e
-guardá-lo fora do repositório e fora da máquina do app. Nunca gravar dump em repositório público.
+O plano atual não oferece backup automático nativo nem PITR. O workflow próprio gera o backup
+lógico, criptografa o pacote com `age` e guarda-o fora do repositório e da máquina do app. Nunca
+grave dumps em repositório público.
 
 **Storage é separado:** o backup do Postgres inclui metadados, mas não restaura o conteúdo das
 imagens apagadas. A política precisa incluir cópia própria dos objetos do bucket `cardapio`.

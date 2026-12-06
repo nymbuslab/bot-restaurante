@@ -724,6 +724,7 @@ Todas as decisões deste bloco foram fechadas em D-P1-01, D-P1-02 e D-P1-03.
 ## Recuperação
 
 - **Decidido em 2026-09-13:** não contratar Supabase Pro por enquanto.
-- **Em aberto:** escolher onde guardar backup lógico criptografado e cópia do Storage.
-- **Trava:** descoberta, decisões e arquitetura podem avançar; migration ou ativação em produção
-  não podem avançar sem backup manual recente e restauração ensaiada.
+- **Resolvido em 2026-09-16:** backup lógico criptografado e cópia do Storage são enviados diariamente
+  ao Cloudflare R2 pelo workflow próprio; a restauração foi ensaiada fora de produção. RPO ~24h e
+  RTO ~1h. O primeiro backup de produção incluindo Auth foi enviado em 2026-12-05. Antes de cada
+  implantação com migration, confirmar a cópia recente e seguir o checklist de rollout e rollback.

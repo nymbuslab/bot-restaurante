@@ -3,7 +3,7 @@ doc: prd
 titulo: PRD — Nymbus Pedidos
 proposito: Requisitos do produto: visão, público, escopo atual e o que fica de fora.
 manutencao: Revisar quando um módulo entrar ou sair do produto. Escopo detalhado por área fica em docs/; o que está em curso fica no PROGRESSO.md.
-atualizado: 2026-11-11
+atualizado: 2026-12-06
 relacionados: [CLAUDE.md, ROADMAP.md, PROGRESSO.md, CHANGELOG.md]
 ---
 
@@ -160,9 +160,10 @@ Sistema de PDV tradicional é caro e engessado para restaurante pequeno.
 - **App stateless**: nada é gravado em disco. O Postgres (Supabase) guarda empresas, pedidos, config
   e cardápio; o Auth guarda as contas; o Storage guarda as imagens; a sessão do WhatsApp vive no
   banco.
-- Os dados vivem no Supabase, mas backup é uma responsabilidade operacional separada. A auditoria
-  de 2026-09-13 encontrou backup automático e PITR indisponíveis; migrations novas ficam bloqueadas
-  até haver cópia restaurável e ensaio fora de produção.
+- Os backups nativos e o PITR do Supabase não estão disponíveis no plano atual. A proteção própria
+  faz cópia diária criptografada do Postgres, das contas e identidades do Auth e dos objetos do
+  Storage para o Cloudflare R2. A restauração foi ensaiada fora de produção; conferir o backup
+  recente e seguir o checklist de rollout antes de cada migration. Detalhes em `DEPLOY.md`.
 - Deploy no Fly.io, com HTTPS gerenciado e domínio próprio.
 
 ## 6. Fora de escopo (o que o produto não faz)
@@ -194,8 +195,9 @@ Sistema de PDV tradicional é caro e engessado para restaurante pequeno.
 ## 8. Decisões e premissas
 
 - Multi-tenant por linha (`empresa_id`) no Postgres. O isolamento é garantido no backend.
-- Postgres gerenciado (Supabase): banco, Auth e Storage gerenciados. Backup automático depende do
-  plano contratado e Storage exige cópia própria; não presumir proteção sem consultar a API.
+- Postgres gerenciado (Supabase): banco, Auth e Storage gerenciados. O plano atual não oferece
+  backup nativo nem PITR; o projeto mantém cópia diária própria, criptografada e com ensaio de
+  restauração. Storage exige cópia separada dos objetos. Ver `DEPLOY.md`.
 - WhatsApp por biblioteca não-oficial (Baileys, WebSocket, sem Chromium): leve e barato. O caminho
   de produção séria é a Cloud API oficial (ver `ROADMAP.md`).
 - O pedido é montado no **cardápio web**, não na conversa. Dá menos fricção e menos erro que digitar
@@ -219,9 +221,10 @@ aditivas, código inicialmente desligado, validação e ativação gradual. O pr
 Marcos do roadmap antigo já entregues:
 
 - [x] Super-admin com métricas e suspensão de restaurante.
-- [ ] Backup restaurável de produção: o Supabase atual não possui backup automático nem PITR
-  disponível. Migrations novas e ativação do Programa Compras e Custos permanecem bloqueadas até
-  existir cópia criptografada e restauração ensaiada fora de produção.
+- [x] Backup restaurável de produção — resolvido em 2026-09-16 com backup diário criptografado,
+  cópia do Storage e restauração ensaiada fora de produção. O primeiro pacote de produção incluindo
+  Auth foi enviado ao R2 em 2026-12-05. Antes de cada migration, verificar a cópia recente e seguir
+  o [checklist de rollout e rollback](docs/estoque-e-custos/03-CHECKLIST-ROLLOUT-E-ROLLBACK.md).
 - [x] HTTPS em produção (Fly).
 - [x] Opcionais com regra, que viraram composição com obrigatório, mínimo e máximo.
 - [x] Notificação de pedido novo: alerta no painel e impressão automática no Completo.
