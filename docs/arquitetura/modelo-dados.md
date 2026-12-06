@@ -168,6 +168,10 @@ A **senha não fica aqui** — vive no Supabase Auth (`auth.users`, bcrypt). `co
 (ver [planos-e-frete.md](../planos-e-frete.md)). **`termos_aceitos_em`/`termos_versao`** registram o
 aceite de Termos/Privacidade no cadastro (prova de consentimento — ver [lgpd/](../lgpd/README.md)).
 
+**Tabela `stripe_eventos_processados`**: `evento_id` (text, chave primária) e
+`processado_em` (timestamptz). O webhook grava o evento na mesma transação da
+reconciliação. A tabela tem RLS ativa e os papéis `anon` e `authenticated` ficam sem acesso.
+
 **Tabela `auditoria`** (trilha LGPD Art. 37): `id (bigserial), evento (text), slug (text),
 detalhe (jsonb), criado_em (timestamptz)`. Registra eventos sensíveis (`conta_criada`,
 `dados_exportados`, `conta_excluida`); o `slug` é **texto sem FK** → o registro **sobrevive à

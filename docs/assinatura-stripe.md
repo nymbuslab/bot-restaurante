@@ -116,6 +116,30 @@ nem webhooks:
 `https://pedidos.nymbuslab.com.br/api/stripe/webhook` com os 6 eventos do checklist abaixo. O
 `STRIPE_WEBHOOK_SECRET` no Fly é o signing secret desse endpoint. Eventos de ciclo de assinatura
 (renovação, falha, cancelamento) **sincronizam**.
+### Reconciliação e reentregas
+
+O webhook valida a assinatura do corpo bruto. Para cada evento aplicável, o servidor
+identifica a empresa pelo Customer já salvo, confere as referências do evento e consulta a
+assinatura no Stripe. A consulta determina o estado e o preço. A ordem de chegada e o
+timestamp do evento podem coincidir ou divergir da ordem das mudanças.
+[Comportamento de entrega do Stripe](https://docs.stripe.com/webhooks#event-ordering).
+
+Uma transação do Postgres grava o ID do evento em `stripe_eventos_processados` junto com a
+atualização da empresa. A chave primária deduplica reentregas entre processos e reinícios.
+A trava na empresa serializa a consulta e a gravação para eventos concorrentes. Se a consulta
+ou o commit falhar, o webhook devolve 500 para que o Stripe tente novamente. Duplicatas
+de transações concluídas recebem 200. Eventos sem vínculo, com vínculo divergente ou
+referentes a outro contrato são confirmados sem mudar a assinatura. A cortesia é preservada.
+
+O checkout pode substituir a assinatura vinculada quando a nova está ativa ou em trial
+e a anterior já não libera acesso no Stripe. Eventos de fatura ou de ciclo de um contrato
+anterior ficam sem efeito após a troca.
+
+Desligamento do bot e e-mail de cancelamento são tentados após a confirmação no banco e
+apenas em transições de status. Uma queda entre o commit e o disparo pode perder o efeito
+externo. O endpoint não tem fila de reenvio para esses efeitos. A trava cobre a reconciliação
+dos webhooks, e ações diretas do painel continuam em seus fluxos atuais. O registro guarda
+somente ID e data de processamento, com acesso pelo backend e sem expiração automática.
 
 > **Dev local:** o caminho normal segue sendo `stripe listen --forward-to
 > localhost:3000/api/stripe/webhook`, que gera um `whsec` de sessão (sandbox) — separado do webhook

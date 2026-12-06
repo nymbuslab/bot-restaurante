@@ -14,6 +14,7 @@
 
 const Stripe = require("stripe");
 const empresas = require("./empresas");
+const db = require("./db");
 const multiBot = require("./multi-bot");
 const mail = require("./email");
 const { PLANO_INFO, planoDoPrice } = require("../public/planos");
@@ -317,21 +318,10 @@ function verificarEvento(rawBody, assinaturaHeader) {
   return stripe.webhooks.constructEvent(rawBody, assinaturaHeader, WEBHOOK_SECRET);
 }
 
-// Resolve o slug a partir do Customer do Stripe (fallback quando não há metadata).
-async function slugDoCustomer(customerId) {
-  const emp = await empresas.buscarPorStripeCustomer(customerId);
-  return emp ? emp.slug : null;
-}
-
 // Aplica o estado de uma subscription do Stripe ao tenant (grava + liga/desliga bot).
-async function aplicarSubscription(slug, sub, customerId) {
-  // Cortesia é um override manual do super-admin (acesso comp, cobrança pausada no
-  // Stripe). NENHUM evento do Stripe deve sobrescrevê-la nem derrubar o bot — só o
-  // master, ao revogar a cortesia, sai desse estado. Sem isto, o fim do trial (ou o
-  // past_due de uma fatura) apagava a cortesia e bloqueava o tenant.
-  const atual = await empresas.buscarPorSlug(slug).catch(() => null);
-  if (atual && atual.assinaturaStatus === "cortesia") return;
-
+async function aplicarSubscription(slug, sub, customerId, tx, atual) {
+  atual ??= await empresas.buscarPorSlug(slug);
+  if (!atual || atual.assinaturaStatus === "cortesia") return;
   const status = mapStatus(sub.status);
   const periodEnd = sub.current_period_end
     || (sub.items && sub.items.data && sub.items.data[0] && sub.items.data[0].current_period_end);
@@ -345,71 +335,116 @@ async function aplicarSubscription(slug, sub, customerId) {
   // Plano vem do preço da assinatura; só grava se reconhecido (não rebaixa por engano).
   const plano = planoDeSubscription(sub);
   if (plano) dados.plano = plano;
-  await empresas.atualizarAssinatura(slug, dados);
+  const gravou = await empresas.atualizarAssinatura(slug, dados, tx);
+  if (tx && !gravou) throw new Error("Assinatura Stripe não atualizada.");
+  if (tx) return status;
   // Sem acesso → derruba o bot (a religação é manual pelo painel quando reativar).
-  if (status === "past_due" || status === "canceled" || status === "nenhuma") {
+  if (atual.assinaturaStatus !== status && ["past_due", "canceled", "nenhuma"].includes(status)) {
     await multiBot.desconectar(slug).catch(() => {});
   }
+}
+
+function idStripe(obj) {
+  return typeof obj === "string" ? obj : obj?.id;
+}
+
+function consultarSubscription(id) {
+  return stripe.subscriptions.retrieve(id, {}, { timeout: 5000, maxNetworkRetries: 0 });
 }
 
 // Reage a um evento JÁ verificado do webhook.
 async function tratarEvento(event) {
   const obj = event.data.object;
-
+  const customerId = idStripe(obj.customer);
+  let referencia;
+  let slug;
   switch (event.type) {
-    case "checkout.session.completed": {
-      const slug = obj.metadata && obj.metadata.slug;
-      if (slug && obj.subscription) {
-        const sub = await stripe.subscriptions.retrieve(obj.subscription);
-        await aplicarSubscription(slug, sub, obj.customer);
-      }
+    case "checkout.session.completed":
+      referencia = obj.subscription;
+      slug = obj.metadata?.slug;
       break;
-    }
-
     case "customer.subscription.created":
     case "customer.subscription.updated":
-    case "customer.subscription.deleted": {
-      const slug = (obj.metadata && obj.metadata.slug) || (await slugDoCustomer(obj.customer));
-      if (slug) {
-        await aplicarSubscription(slug, obj, obj.customer);
-        if (event.type === "customer.subscription.deleted") {
-          const emp = await empresas.buscarPorSlug(slug).catch(() => null);
-          if (emp && emp.email) mail.cancelamento(emp.email, emp.nome).catch((e) => console.error("email cancelamento:", e.message));
-        }
-      }
+    case "customer.subscription.deleted":
+      referencia = obj.id;
+      slug = obj.metadata?.slug;
       break;
-    }
-
-    case "invoice.paid": {
-      const slug = await slugDoCustomer(obj.customer);
-      if (slug && obj.subscription) {
-        const sub = await stripe.subscriptions.retrieve(obj.subscription);
-        await aplicarSubscription(slug, sub, obj.customer);
-      }
+    case "invoice.paid":
+    case "invoice.payment_failed":
+      referencia = obj.parent?.subscription_details?.subscription || obj.subscription;
       break;
-    }
-
-    case "invoice.payment_failed": {
-      const slug = await slugDoCustomer(obj.customer);
-      if (slug) {
-        // Cortesia não é derrubada por fatura em atraso (a cobrança devia estar pausada).
-        const emp = await empresas.buscarPorSlug(slug).catch(() => null);
-        if (emp && emp.assinaturaStatus === "cortesia") break;
-        await empresas.atualizarAssinatura(slug, { status: "past_due" });
-        await multiBot.desconectar(slug).catch(() => {});
-      }
-      break;
-    }
-
     default:
-      // Evento não tratado: ignora (Stripe envia muitos tipos).
-      break;
+      return;
+  }
+  const subscriptionId = idStripe(referencia);
+  if (!customerId || !subscriptionId) return;
+  if (typeof event.id !== "string" || !event.id) throw new Error("Evento Stripe sem ID.");
+
+  const resultado = await db.comTransacao(async (tx) => {
+    await tx.query("SET LOCAL lock_timeout = '5s'");
+    const registro = await tx.query(
+      "INSERT INTO public.stripe_eventos_processados (evento_id) VALUES ($1) ON CONFLICT DO NOTHING",
+      [event.id]
+    );
+    if (!registro.rowCount) return { duplicado: true };
+
+    // Trava o tenant antes de ler o Stripe, inclusive entre instâncias do servidor.
+    const atual = await empresas.buscarPorStripeCustomer(customerId, tx);
+    if (!atual || atual.assinaturaStatus === "cortesia" || (slug && slug !== atual.slug)) return;
+
+    const anterior = atual.stripeSubscriptionId;
+    const substituicao = anterior && anterior !== subscriptionId;
+    if (substituicao && event.type !== "checkout.session.completed") return;
+
+    const sub = await consultarSubscription(subscriptionId);
+    if (sub.id !== subscriptionId || idStripe(sub.customer) !== customerId ||
+        (sub.metadata?.slug && sub.metadata.slug !== atual.slug) || sub.livemode !== event.livemode) return;
+
+    if (substituicao) {
+      if (!["active", "trialing"].includes(sub.status)) return;
+      const antiga = await consultarSubscription(anterior);
+      if (antiga.id !== anterior || idStripe(antiga.customer) !== customerId || antiga.livemode !== event.livemode ||
+          !["canceled", "incomplete_expired", "incomplete", "paused"].includes(antiga.status)) return;
+    }
+
+    const status = await aplicarSubscription(atual.slug, sub, customerId, tx, atual);
+    if (status === atual.assinaturaStatus) return;
+    return {
+      bloquearBot: ["past_due", "canceled", "nenhuma"].includes(status),
+      cancelarEmail: sub.status === "canceled" && Boolean(atual.email),
+      atual,
+    };
+  });
+
+  if (resultado?.duplicado) return resultado;
+  if (resultado?.bloquearBot) {
+    await multiBot.desconectar(resultado.atual.slug).catch(() => console.error("Falha ao desligar bot após cobrança."));
+  }
+  if (resultado?.cancelarEmail) {
+    mail.cancelamento(resultado.atual.email, resultado.atual.nome).catch(() => console.error("Falha no e-mail de cancelamento."));
+  }
+}
+
+async function receberWebhook(req, res) {
+  if (!CONFIGURADO || !WEBHOOK_SECRET) return res.status(503).end();
+  let event;
+  try {
+    event = verificarEvento(req.body, req.headers["stripe-signature"]);
+  } catch {
+    return res.status(400).send("Assinatura do webhook inválida.");
+  }
+  try {
+    const resultado = await tratarEvento(event);
+    return res.json({ received: true, ...resultado });
+  } catch {
+    console.error("Erro ao tratar evento Stripe.");
+    return res.status(500).json({ erro: "Falha ao processar evento." });
   }
 }
 
 module.exports = {
   stripe, CONFIGURADO, PRICE_ID, PRICE_ID_COMPLETO, PUBLISHABLE_KEY, PLANO_INFO, planoDoPrice,
-  criarCheckout, criarPortal, verificarEvento, tratarEvento,
+  criarCheckout, criarPortal, verificarEvento, tratarEvento, receberWebhook,
   listarFaturas, cancelarAssinatura, pausarAssinatura, retomarAssinatura, anularFaturasAbertas,
   garantirCustomer, criarSetupIntent, ativarAssinaturaComSetup, trocarPlano,
   listarCartoes, criarSetupIntentCartao, definirCartaoPadrao, removerCartao,

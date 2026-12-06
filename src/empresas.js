@@ -306,14 +306,16 @@ async function buscarPorSlug(slug) {
 }
 
 // Resolve o tenant a partir do Stripe Customer ID (usado pelos webhooks).
-async function buscarPorStripeCustomer(stripeCustomerId) {
+async function buscarPorStripeCustomer(stripeCustomerId, tx) {
   if (!stripeCustomerId) return null;
-  const r = await db.query(
-    `SELECT slug, nome, ativo, assinatura_status AS "assinaturaStatus",
+  const r = await (tx || db).query(
+    `SELECT slug, nome, email, ativo, assinatura_status AS "assinaturaStatus",
             stripe_subscription_id AS "stripeSubscriptionId"
-       FROM empresas WHERE stripe_customer_id = $1`,
+       FROM empresas WHERE stripe_customer_id = $1
+       LIMIT 2 ${tx ? "FOR UPDATE" : ""}`,
     [stripeCustomerId]
   );
+  if (r.rows.length > 1) throw new Error("Vínculo Stripe ambíguo.");
   return r.rows[0] || null;
 }
 
@@ -335,7 +337,7 @@ async function setAtivo(slug, ativo) {
 
 // Atualiza os campos de billing de um tenant (chamado pelos webhooks do Stripe).
 // `dados` aceita um subconjunto de chaves camelCase; só as presentes são gravadas.
-async function atualizarAssinatura(slug, dados = {}) {
+async function atualizarAssinatura(slug, dados = {}, executor = db) {
   const COLS = {
     status:               "assinatura_status",
     trialAte:             "trial_ate",
@@ -353,7 +355,7 @@ async function atualizarAssinatura(slug, dados = {}) {
   if (!sets.length) return false;
   sets.push("assinatura_atualizada_em = now()");
   vals.push(slug);
-  const r = await db.query(`UPDATE empresas SET ${sets.join(", ")} WHERE slug = $${i}`, vals);
+  const r = await executor.query(`UPDATE empresas SET ${sets.join(", ")} WHERE slug = $${i}`, vals);
   return r.rowCount > 0;
 }
 

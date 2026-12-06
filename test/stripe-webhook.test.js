@@ -1,57 +1,68 @@
-const { test } = require("node:test");
+const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
+const express = require("express");
 
-// ---------------------------------------------------------------------------
-// Dedup do webhook do Stripe: marcar como visto só DEPOIS de processar.
-//
-// O id do evento era adicionado ao Set ANTES de `tratarEvento`. Se o
-// processamento falhasse, a rota respondia 500 e o Stripe re-entregava — mas a
-// re-entrega batia no dedup, voltava 200 com `duplicado: true`, e o Stripe dava
-// o evento por concluído. A cobrança, o cancelamento ou a troca de plano se
-// perdiam PARA SEMPRE, em silêncio, e o tenant ficava com a assinatura errada.
-//
-// A retentativa do Stripe é a única rede de proteção que existe aqui, e o dedup
-// estava desarmando ela justamente no caso em que ela importa.
-//
-// Teste de fonte porque a rota vive dentro do `servidor.js`, que não é
-// importável sem subir o app inteiro. Guarda a ORDEM, que é o defeito.
-// ---------------------------------------------------------------------------
+process.env.STRIPE_SECRET_KEY = "sk_test_sintetica";
+process.env.STRIPE_PRICE_ID = "price_sintetico";
+process.env.STRIPE_WEBHOOK_SECRET = "whsec_sintetico";
 
-const servidor = fs.readFileSync(path.join(__dirname, "..", "src", "servidor.js"), "utf8");
+let processados = 0;
+require.cache[require.resolve("../src/db")] = {
+  exports: { comTransacao: async () => { processados++; throw new Error("Banco indisponível"); } },
+};
+for (const modulo of ["empresas", "multi-bot", "email"]) {
+  require.cache[require.resolve("../src/" + modulo)] = { exports: {} };
+}
+const { stripe, receberWebhook } = require("../src/stripe");
+const rota = "/api/stripe/webhook";
+let servidor;
 
-function corpoWebhook() {
-  const i = servidor.indexOf('app.post("/api/stripe/webhook"');
-  assert.ok(i > -1, "a rota do webhook precisa existir");
-  const fim = servidor.indexOf("\napp.", i + 10);
-  return servidor.slice(i, fim);
+before(async () => {
+  const app = express();
+  app.post(rota, express.raw({ type: "application/json" }), receberWebhook);
+  await new Promise((resolve) => { servidor = app.listen(0, "127.0.0.1", resolve); });
+});
+after(() => servidor.close());
+
+const evento = {
+  id: "evt_teste",
+  type: "customer.subscription.created",
+  livemode: false,
+  data: { object: { id: "sub_teste", customer: "cus_teste" } },
+};
+const payload = JSON.stringify(evento);
+
+function entregar(body, headers = {}) {
+  return fetch("http://127.0.0.1:" + servidor.address().port + rota, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body,
+  });
 }
 
-test("o evento só é marcado como visto depois de processado", () => {
-  const c = corpoWebhook();
-  const iTrata = c.indexOf("tratarEvento(");
-  const iMarca = c.indexOf("stripeEventsVistos.add(");
-  assert.ok(iTrata > -1 && iMarca > -1);
-  assert.ok(iMarca > iTrata,
-    "marcar antes de processar faz a retentativa do Stripe ser descartada como duplicada");
+test("registra a rota com corpo bruto antes do parser JSON global", () => {
+  const fonte = fs.readFileSync(path.join(__dirname, "../src/servidor.js"), "utf8");
+  const pos = fonte.indexOf('app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), stripeBilling.receberWebhook)');
+  assert.ok(pos >= 0 && pos < fonte.indexOf("app.use(express.json("));
 });
 
-test("a checagem de duplicado continua antes do processamento", () => {
-  const c = corpoWebhook();
-  const iCheca = c.indexOf("stripeEventsVistos.has(");
-  const iTrata = c.indexOf("tratarEvento(");
-  assert.ok(iCheca > -1 && iCheca < iTrata, "sem isso o dedup não serve para nada");
+test("rejeita entrega sem assinatura e corpo alterado sem chamar o banco", async () => {
+  const assinatura = stripe.webhooks.generateTestHeaderString({ payload, secret: process.env.STRIPE_WEBHOOK_SECRET });
+  for (const resposta of [
+    await entregar(payload),
+    await entregar(payload + "\n", { "Stripe-Signature": assinatura }),
+  ]) {
+    assert.equal(resposta.status, 400);
+    assert.equal(await resposta.text(), "Assinatura do webhook inválida.");
+  }
+  assert.equal(processados, 0);
 });
 
-test("falha ao processar continua respondendo 500 para o Stripe re-tentar", () => {
-  const c = corpoWebhook();
-  assert.match(c, /status\(500\)/);
-  assert.match(c, /re-?tenta/i); // o comentário que explica o porquê do 500
-});
-
-test("a poda do Set continua existindo (memória não cresce sem limite)", () => {
-  const c = corpoWebhook();
-  assert.match(c, /size > \d+/);
-  assert.match(c, /clear\(\)/);
+test("entrega assinada que falha no banco retorna erro para reentrega", async () => {
+  const assinatura = stripe.webhooks.generateTestHeaderString({ payload, secret: process.env.STRIPE_WEBHOOK_SECRET });
+  const resposta = await entregar(payload, { "Stripe-Signature": assinatura });
+  assert.equal(resposta.status, 500);
+  assert.equal(processados, 1);
 });
