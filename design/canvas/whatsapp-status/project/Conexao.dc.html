@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Conexão do WhatsApp: sessão encerrada e queda</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Plus Jakarta Sans',-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#A589EA}a:hover{color:#F0F2FA}
+.lb{margin:0;font-size:13px;font-weight:700;color:#8B92B3;text-transform:uppercase;letter-spacing:.5px}
+.pn{flex:1;min-height:340px;box-sizing:border-box;padding:28px 24px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.ic{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(239,68,68,.12);color:#F87171}
+.tt{margin:0;font-size:18px;font-weight:700;letter-spacing:-0.2px;color:#F0F2FA}
+.tx{margin:0;font-size:14px;line-height:1.55;color:#8B92B3;max-width:440px}
+.pri{display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-size:13px;font-weight:600;padding:9px 16px;border-radius:6px;border:1px solid transparent;background:#6344BC;color:#fff;cursor:pointer}
+.lk{background:none;border:none;font-family:inherit;color:#8B92B3;font-size:12px;text-decoration:underline;padding:4px;cursor:pointer}
+</style>
+</helmet>
+<div style="width:1440px;box-sizing:border-box;padding:40px;background:#0F1117;color:#F0F2FA;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-0.4px">Configurações, aba Conexão</h1>
+    <p style="margin:0;font-size:14px;color:#8B92B3;max-width:960px">Só o painel da direita muda. O card Como conectar fica igual. Hoje, depois de uma sessão encerrada, o botão principal Conectar ao WhatsApp reaproveita a sessão morta e falha sem explicar; a saída fica escondida no link pequeno.</p>
+  </div>
+
+  <div style="display:flex;gap:32px;align-items:flex-start">
+    <section style="display:flex;flex-direction:column;gap:10px;width:640px">
+      <h2 class="lb">Hoje (print real)</h2>
+      <img src="/_blob/862c6c2c129cd0648291ef8cd6b0f0b5" alt="Aba Conexão atual: botão Conectar ao WhatsApp e link Problemas? Limpar sessão e gerar novo QR" style="width:640px;height:auto;display:block;border-radius:10px;border:1px solid #2E3247">
+    </section>
+    <section style="display:flex;flex-direction:column;gap:10px;flex:1">
+      <h2 class="lb">A. Sessão encerrada no celular (401)</h2>
+      <div class="pn">
+        <div class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="2" y1="2" x2="22" y2="22"></line></svg></div>
+        <h3 class="tt" role="status">Seu WhatsApp foi desconectado</h3>
+        <p class="tx">Desde 04/12 às 23:57 o bot não responde seus clientes. A conexão foi encerrada pelo celular do restaurante, o que acontece quando o aparelho é removido em Aparelhos conectados ou o celular fica muitos dias sem internet.</p>
+        <div style="display:flex;gap:10px;align-items:flex-start;text-align:left;max-width:440px;padding:12px 14px;border-radius:10px;background:#222533;border:1px solid #2E3247;font-size:13px;line-height:1.5;color:#F0F2FA">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A589EA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+          <span>Para voltar: gere um novo QR aqui. No celular, abra o WhatsApp, toque em <strong>Aparelhos conectados</strong> e depois em <strong>Conectar um aparelho</strong>.</span>
+        </div>
+        <button class="pri" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>Gerar novo QR</button>
+        <button class="lk" type="button">Abrir Central de Ajuda</button>
+      </div>
+    </section>
+  </div>
+
+  <div style="display:flex;gap:32px;align-items:flex-start">
+    <section style="display:flex;flex-direction:column;gap:10px;width:640px">
+      <h2 class="lb">B. Queda por outro motivo (440, 500 ou reconexão esgotada)</h2>
+      <div class="pn">
+        <div class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="2" y1="2" x2="22" y2="22"></line></svg></div>
+        <h3 class="tt" role="status">O WhatsApp saiu do ar</h3>
+        <p class="tx">Desde 06/12 às 09:12 o bot não responde seus clientes. Pode ter sido internet instável ou o mesmo número aberto em outro computador.</p>
+        <button class="pri" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>Conectar de novo</button>
+        <button class="lk" type="button">Não voltou? Gerar novo QR</button>
+      </div>
+    </section>
+    <section style="display:flex;flex-direction:column;gap:12px;flex:1;padding-top:30px">
+      <h2 class="lb">Como cada estado leva a esta tela</h2>
+      <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.55;color:#F0F2FA">
+        <li>Indicador vermelho no topo, em qualquer aba. Clique abre esta aba.</li>
+        <li>Toast uma vez por queda ao abrir o painel, com o mesmo destino.</li>
+        <li>E-mail ao dono com o botão Conectar de novo, que abre esta aba após o login.</li>
+        <li>Pausado pelo próprio dono (botão Desconectar): indicador neutro "WhatsApp pausado", sem e-mail nem toast.</li>
+        <li>Conectado, aguardando QR e gerando QR continuam como hoje.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

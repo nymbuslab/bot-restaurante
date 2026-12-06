@@ -388,6 +388,8 @@ function renderMonitor(d) {
 const ROTULO_INCIDENTE = {
   auth_500: "Falha ao validar a sessão (banco)",
   whatsapp_recusado: "O WhatsApp recusou a conexão",
+  // Mensagem: "<slug>: <motivo> (<código>)". Motivos em src/wa-estado.js.
+  whatsapp_desconectado: "O WhatsApp de um restaurante desconectou",
 };
 
 // "03/07 14:22" — data/hora compacta pt-BR.

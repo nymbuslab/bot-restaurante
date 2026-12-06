@@ -33,7 +33,9 @@
 - O job atual apagaria trilha necessária a compras e custos se os novos movimentos forem incluídos
   sem uma exceção ou política nova.
 - Cinco anos de retenção exigem índices e paginação que não dependam de carregar todo o histórico.
-- Não há backup restaurável comprovado; migrations continuam bloqueadas.
+- O plano Supabase não oferece backup nativo nem PITR. Há backup diário próprio com cópia do Storage
+  e restauração ensaiada; antes de cada migration, conferir a cópia recente e seguir o checklist de
+  rollout. Detalhes em `../00-BLOQUEIOS.md` e `../03-CHECKLIST-ROLLOUT-E-ROLLBACK.md`.
 
 ## Fonte
 

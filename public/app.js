@@ -2341,22 +2341,97 @@ const SVG_CONECTAR = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height=
 const SVG_RESET = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`;
 
 let _statusKey = null; // chave do último render (status|qr|numero) — evita reescrever o DOM à toa
-let avisoRecusaWhatsAppVisto = false;
+
+// ---- Indicador do WhatsApp no header (protótipo: design/canvas/whatsapp-status) ----
+const SVG_WA_BASE = '<rect x="5" y="2" width="14" height="20" rx="2"/>';
+const SVG_WA_MARCA = {
+  ok: '<polyline points="9 11 11 13 15 9"/>',
+  wt: '<path d="M9 11h.01M12 11h.01M15 11h.01" stroke-width="3"/>',
+  ko: '<line x1="2" y1="2" x2="22" y2="22"/>',
+  novo: '<line x1="12" y1="8" x2="12" y2="14"/><line x1="9" y1="11" x2="15" y2="11"/>',
+  pausa: '<line x1="10" y1="8" x2="10" y2="14"/><line x1="14" y1="8" x2="14" y2="14"/>',
+};
+function svgWa(marca, tam = 16) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${tam}" height="${tam}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVG_WA_BASE}${SVG_WA_MARCA[marca]}</svg>`;
+}
+
+// "04/12 às 23:57" no horário de Brasília, igual ao e-mail (src/email.js).
+function quandoWa(iso) {
+  const d = iso ? new Date(iso) : null;
+  if (!d || isNaN(d)) return "";
+  const tz = { timeZone: "America/Sao_Paulo" };
+  return d.toLocaleDateString("pt-BR", { ...tz, day: "2-digit", month: "2-digit" }) + " às "
+    + d.toLocaleTimeString("pt-BR", { ...tz, hour: "2-digit", minute: "2-digit" });
+}
+
+// Estado do indicador a partir do /api/status. Função pura (testada em
+// test/whatsapp-indicador.test.js). Quem nunca conectou vê convite neutro, nunca o vermelho.
+function estadoIndicadorWa(s, quando) {
+  if (!s) return null;
+  if (s.status === "conectado") return { classe: "ok", marca: "ok", texto: "WhatsApp conectado", dica: "Ver a conexão do WhatsApp" };
+  if (s.status === "iniciando" || s.status === "aguardando_qr") return { classe: "wt", marca: "wt", texto: "Conectando WhatsApp", dica: "Ver a conexão do WhatsApp" };
+  if (s.motivo === "pausado") return { classe: "nt", marca: "pausa", texto: "WhatsApp pausado", dica: "Você pausou o atendimento automático. Clique para conectar de novo." };
+  if (!s.configurado) return { classe: "nt", marca: "novo", texto: "Conectar WhatsApp", dica: "Conecte o WhatsApp para o bot atender seus clientes" };
+  const desde = quando ? quando(s.desconectadoEm) : "";
+  return {
+    classe: "ko", marca: "ko", texto: "WhatsApp desconectado",
+    dica: (desde ? `Desconectado desde ${desde}. ` : "") + "O bot não responde os clientes. Clique para conectar de novo.",
+  };
+}
+
+function renderIndicadorWa(s) {
+  const btn = $("waIndicador");
+  if (!btn) return;
+  const e = estadoIndicadorWa(s, quandoWa);
+  if (!e) { btn.hidden = true; return; }
+  // Quem não abre Configurações (permissão) vê o estado, mas o botão não leva a lugar nenhum.
+  const navConfig = document.querySelector('nav button[data-aba="config"]');
+  const podeAbrir = !!navConfig && !navConfig.hidden;
+  btn.hidden = false;
+  btn.className = "wa-indicador " + e.classe;
+  btn.disabled = !podeAbrir;
+  btn.title = podeAbrir ? e.dica : e.dica.replace(/ Clique para conectar de novo\.$/, " Peça ao responsável para conectar.");
+  btn.querySelector(".wa-indicador-ico").innerHTML = svgWa(e.marca);
+  btn.querySelector(".wa-indicador-txt").textContent = e.texto;
+}
+
+function abrirConexaoWa() {
+  const nav = document.querySelector('nav button[data-aba="config"]');
+  if (!nav || nav.hidden) return;
+  nav.click();
+  document.querySelector('.cfg-subnav button[data-sub="conexao"]')?.click();
+}
+$("waIndicador")?.addEventListener("click", abrirConexaoWa);
+
+// Toast uma vez por queda (a chave é o "desde"; uma queda nova avisa de novo).
+function avisarQuedaWaUmaVez(s) {
+  if (s.status !== "desligado" || !s.motivo || s.motivo === "pausado") return;
+  const chave = s.desconectadoEm || s.motivo;
+  let visto = null;
+  try { visto = localStorage.getItem("wa-queda-vista"); } catch (_) { /* sem storage: avisa */ }
+  if (visto === chave) return;
+  try { localStorage.setItem("wa-queda-vista", chave); } catch (_) { /* ignora */ }
+  toast(s.motivo === "whatsapp_recusado"
+    ? "O WhatsApp recusou a conexão. Veja os detalhes em Configurações, na aba Conexão."
+    : "Seu WhatsApp foi desconectado. Abra Configurações, na aba Conexão, para conectar de novo.", "erro");
+}
+
+const QUEDAS_OUTRAS = ["conexao_substituida", "sessao_invalida", "reconexao_esgotada"];
+
 async function atualizarStatus() {
   try {
     const r = await api("GET", "/api/status");
     if (!r) return; // 401 → api() já redirecionou para o login
     const s = await r.json();
     const box = $("statusBox");
-    if (s.status === "conectado") avisoRecusaWhatsAppVisto = false;
-    if (s.motivo === "whatsapp_recusado" && !avisoRecusaWhatsAppVisto) {
-      avisoRecusaWhatsAppVisto = true;
-      toast("O WhatsApp recusou a conexão. Veja os detalhes em Configurações, na aba Conexão.", "erro");
-    }
+    renderIndicadorWa(s);
+    avisarQuedaWaUmaVez(s);
     // Só reescreve o DOM quando algo muda — antes recriava o <img> do QR a cada 4s (flicker).
-    const chave = s.status + "|" + (s.qr || "") + "|" + (s.numero || "") + "|" + (s.motivo || "");
+    const chave = s.status + "|" + (s.qr || "") + "|" + (s.numero || "") + "|" + (s.motivo || "") + "|" + (s.desconectadoEm || "");
     if (chave === _statusKey) return;
     _statusKey = chave;
+    const desde = quandoWa(s.desconectadoEm);
+    const desdeTxt = desde ? `Desde ${desde} o bot` : "O bot";
 
     if (s.status === "conectado") {
       box.innerHTML = `
@@ -2391,6 +2466,39 @@ async function atualizarStatus() {
           <button class="secundario mini" id="btnResetarQR">${SVG_RESET} Gerar nova sessão</button>
         </div>`;
       $("btnResetarQR").addEventListener("click", resetarBot);
+
+    } else if (s.motivo === "sessao_encerrada") {
+      // A. Sessão encerrada no celular (401): a credencial foi apagada no servidor,
+      // então o caminho é um QR novo: o botão de conectar comum reusaria a sessão morta.
+      box.innerHTML = `
+        <div class="conexao-estado conexao-queda">
+          <div class="conexao-icone-grande alerta">${svgWa("ko", 32)}</div>
+          <p class="conexao-titulo-alerta" role="status">Seu WhatsApp foi desconectado</p>
+          <p class="conexao-estado-txt conexao-texto">${desdeTxt} não responde seus clientes. <span class="so-desktop">A conexão foi encerrada pelo celular do restaurante, o que acontece quando o aparelho é removido em Aparelhos conectados ou o celular fica muitos dias sem internet.</span><span class="so-celular">A conexão foi encerrada pelo celular do restaurante.</span></p>
+          <div class="conexao-passo-celular">
+            ${SVG_CONECTAR}
+            <span class="so-desktop">Para voltar: gere um novo QR aqui. No celular, abra o WhatsApp, toque em <strong>Aparelhos conectados</strong> e depois em <strong>Conectar um aparelho</strong>.</span>
+            <span class="so-celular">Gere um novo QR. Se o painel estiver aberto neste mesmo celular, use outro aparelho para mostrar o QR, ou abra o painel no computador.</span>
+          </div>
+          <button id="btnGerarNovoQr" type="button">${SVG_RESET} Gerar novo QR</button>
+          <button class="link-discreto" id="btnAjudaConexao" type="button">Abrir Central de Ajuda</button>
+        </div>`;
+      $("btnGerarNovoQr").addEventListener("click", () => resetarBot({ conectarDepois: true }));
+      $("btnAjudaConexao").addEventListener("click", abrirAjuda);
+
+    } else if (QUEDAS_OUTRAS.includes(s.motivo)) {
+      // B. Caiu por outro motivo (440, 500/411 ou reconexão esgotada): a sessão
+      // continua salva, então tentar de novo costuma bastar; o QR novo fica de reserva.
+      box.innerHTML = `
+        <div class="conexao-estado conexao-queda">
+          <div class="conexao-icone-grande alerta">${svgWa("ko", 32)}</div>
+          <p class="conexao-titulo-alerta" role="status">O WhatsApp saiu do ar</p>
+          <p class="conexao-estado-txt conexao-texto">${desdeTxt} não responde seus clientes. Pode ter sido internet instável ou o mesmo número aberto em outro computador.</p>
+          <button id="btnConectar" type="button">${SVG_CONECTAR} Conectar de novo</button>
+          <button class="link-discreto" id="btnResetarDesligado" type="button">Não voltou? Gerar novo QR</button>
+        </div>`;
+      $("btnConectar").addEventListener("click", conectarBot);
+      $("btnResetarDesligado").addEventListener("click", () => resetarBot({ conectarDepois: true }));
 
     } else {
       box.innerHTML = `
@@ -2446,11 +2554,13 @@ async function desconectarBot() {
   setTimeout(atualizarStatus, 800);
 }
 
-async function resetarBot() {
+// `conectarDepois`: o "Gerar novo QR" da sessão encerrada já pede o QR em seguida,
+// sem o dono precisar achar outro botão depois de limpar.
+async function resetarBot({ conectarDepois = false } = {}) {
   const ok = await confirmar(
     "Limpar sessão e gerar novo QR?",
     "Você precisará escanear o QR novamente com o celular.",
-    "Limpar sessão"
+    conectarDepois ? "Gerar novo QR" : "Limpar sessão"
   );
   if (!ok) return;
   _statusKey = null;
@@ -2459,6 +2569,9 @@ async function resetarBot() {
   if (r && !r.ok) {
     const d = await r.json().catch(() => ({}));
     toast(d.erro || "Não foi possível limpar a sessão. Pare o bot e tente novamente.", "erro");
+  } else if (r && conectarDepois) {
+    await conectarBot();
+    return;
   }
   setTimeout(atualizarStatus, 1200);
 }
@@ -2466,6 +2579,12 @@ async function resetarBot() {
 setInterval(() => {
   if (!document.hidden && $("cfg-sub-conexao").classList.contains("ativa")) atualizarStatus();
 }, 4000);
+
+// Fora da aba Conexão, o indicador do header também precisa saber quando o
+// WhatsApp cai. Intervalo maior: o /api/status lê do cache em memória.
+setInterval(() => {
+  if (!document.hidden && !$("cfg-sub-conexao").classList.contains("ativa")) atualizarStatus();
+}, 15000);
 
 // ============================================================
 // CARDÁPIO

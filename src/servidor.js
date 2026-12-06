@@ -28,6 +28,7 @@ const assets = require("./assets");
 const mail = require("./email");
 const db = require("./db");
 const multiBot = require("./multi-bot");
+const waEstado = require("./wa-estado");
 const { supabaseAdmin, supabaseAnon, criarClienteAuthIsolado } = require("./supabase");
 const stripeBilling = require("./stripe");
 const { validarConfig, validarCardapio, tipoImagemPorAssinatura, validarDocumento, validarTelefone, normalizarTelefone, normalizarDocumento } = require("./validacao");
@@ -149,43 +150,7 @@ const downloadLimiter   = limitador(15, 15, TENTE_DEPOIS); // download público 
 // ---- Webhook do Stripe — raw body, ANTES do express.json ----
 // A verificação da assinatura (constructEvent) exige o corpo BRUTO; por isso
 // esta rota usa express.raw e é registrada antes do parser JSON global.
-// Dedup do webhook: o Stripe re-entrega o MESMO event.id em retries; `tratarEvento` já
-// é idempotente, mas isto evita reprocessar (e reordenações raras) — Set com poda simples.
-const stripeEventsVistos = new Set();
-app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), async (req, res) => {
-  if (!stripeBilling.CONFIGURADO) return res.status(503).end();
-  let event;
-  try {
-    event = stripeBilling.verificarEvento(req.body, req.headers["stripe-signature"]);
-  } catch (e) {
-    return res.status(400).send(`Assinatura do webhook inválida: ${e.message}`);
-  }
-  if (event.id && stripeEventsVistos.has(event.id)) {
-    return res.json({ received: true, duplicado: true });
-  }
-  try {
-    await stripeBilling.tratarEvento(event);
-    // Marca DEPOIS de processar. Marcar antes desarmava a única rede de proteção
-    // que existe aqui: se `tratarEvento` falhasse, a rota respondia 500, o Stripe
-    // re-entregava, e a re-entrega batia no dedup e voltava 200 "duplicado" — o
-    // Stripe dava o evento por concluído e a cobrança, o cancelamento ou a troca
-    // de plano se perdiam para sempre, em silêncio, com o tenant na assinatura
-    // errada. Entrega concorrente do mesmo evento pode processar duas vezes, e
-    // tudo bem: `tratarEvento` é idempotente (o dedup é economia, não correção).
-    if (event.id) {
-      stripeEventsVistos.add(event.id);
-      if (stripeEventsVistos.size > 2000) { // poda: mantém os ~1000 mais recentes
-        const recentes = [...stripeEventsVistos].slice(-1000);
-        stripeEventsVistos.clear();
-        recentes.forEach((id) => stripeEventsVistos.add(id));
-      }
-    }
-    res.json({ received: true });
-  } catch (e) {
-    console.error("Erro ao tratar evento Stripe:", e.message);
-    res.status(500).json({ erro: "Falha ao processar evento." }); // 500 → Stripe re-tenta
-  }
-});
+app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), stripeBilling.receberWebhook);
 
 app.use(express.json({ limit: "1mb" }));
 // Compressão gzip: o front é ~630 KB de JS/CSS crus + todo JSON de API — comprime
@@ -1885,22 +1850,24 @@ app.patch("/api/admin/tenants/:slug/assinatura/cancelar", exigeSuperAdmin, async
   }
 });
 
-app.get("/api/status", exigeAuth, (req, res) => {
-  res.json(multiBot.getEstado(req.slug));
+app.get("/api/status", exigeAuth, async (req, res) => {
+  res.json(await multiBot.getEstadoPainel(req.slug));
 });
 
 // ---- Bot ----
 
-app.post("/api/bot/conectar", botLimiter, exigeAuth, exigePermissao("configuracoes.editar"), exigeAssinatura, (req, res) => {
+app.post("/api/bot/conectar", botLimiter, exigeAuth, exigePermissao("configuracoes.editar"), exigeAssinatura, async (req, res) => {
   if (process.env.PAINEL_HOMOLOGACAO === "1") {
     return res.status(403).json({ erro: "A conexão com o WhatsApp está desativada no painel de homologação." });
   }
+  // Conectar tira do "pausado": depois disso o boot volta a religar este bot.
+  await waEstado.retomar(req.slug).catch((e) => console.error("wa-estado.retomar:", e.message));
   multiBot.iniciar(req.slug, req.tenantDir);
   res.json({ ok: true });
 });
 
 app.post("/api/bot/desconectar", exigeAuth, exigePermissao("configuracoes.editar"), async (req, res) => {
-  await multiBot.desconectar(req.slug);
+  await multiBot.desconectar(req.slug, { pausar: true });
   res.json({ ok: true });
 });
 

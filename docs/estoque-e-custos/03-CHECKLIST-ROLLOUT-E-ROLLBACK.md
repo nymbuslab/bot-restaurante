@@ -5,8 +5,10 @@ custos. Produção atende clientes reais; teste aprovado não substitui recupera
 
 ## Portão zero: recuperação
 
-> Supabase Pro foi adiado em 2026-09-13. Enquanto não houver backup recorrente, cada implantação
-> com migration exige dump lógico manual criptografado e cópia separada do Storage.
+> Supabase Pro foi adiado em 2026-09-13 e o plano atual continua sem backup nativo nem PITR. Desde
+> 2026-09-16, o workflow próprio faz backup diário criptografado do Postgres e cópia separada do
+> Storage para o Cloudflare R2, com restauração ensaiada fora de produção. Antes de cada implantação
+> com migration, confirme que há uma cópia recente e cumpra os itens deste portão.
 
 - [ ] Existe backup recente do Postgres, com data, retenção e local registrados.
 - [ ] Existe cópia separada dos objetos do Supabase Storage quando a mudança puder afetá-los.

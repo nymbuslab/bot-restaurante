@@ -4,7 +4,7 @@ titulo: Changelog
 proposito: Marcos entregues com efeito observável (mais recente por último).
 formato: '"## [versão] — título" + bullets em linguagem do usuário. Sem hashes/migrations/arquivos.'
 manutencao: Uma entrada por marco. Registro via skill concluir-tarefa.
-atualizado: 2026-12-05
+atualizado: 2026-12-06
 relacionados: [PROGRESSO.md, ROADMAP.md]
 ---
 
@@ -1260,3 +1260,11 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 
 - O painel recusa alterações enviadas por outros sites e só mantém a sessão em conexão segura.
 - Páginas inexistentes não mostram mais detalhes internos do sistema.
+
+## [1.2.28] - Aviso quando o WhatsApp do restaurante desconecta - 2026-12-06
+
+- O topo do painel mostra se o WhatsApp está conectado, conectando, desconectado, pausado ou ainda não configurado. No celular aparece só o ícone, e o botão Sair fica no Menu.
+- Quando o celular encerra a conexão, a aba Conexão explica o que aconteceu e o botão principal passa a ser Gerar novo QR.
+- O dono recebe um e-mail na primeira queda e um aviso ao abrir o painel. O suporte vê a queda no Monitoramento.
+- Se o dono pausar o atendimento automático, ele continua pausado mesmo depois de uma reinicialização.
+- Disponível em produção desde 06/12/2026.

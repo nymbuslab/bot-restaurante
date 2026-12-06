@@ -168,6 +168,10 @@ A **senha não fica aqui** — vive no Supabase Auth (`auth.users`, bcrypt). `co
 (ver [planos-e-frete.md](../planos-e-frete.md)). **`termos_aceitos_em`/`termos_versao`** registram o
 aceite de Termos/Privacidade no cadastro (prova de consentimento — ver [lgpd/](../lgpd/README.md)).
 
+**Tabela `stripe_eventos_processados`**: `evento_id` (text, chave primária) e
+`processado_em` (timestamptz). O webhook grava o evento na mesma transação da
+reconciliação. A tabela tem RLS ativa e os papéis `anon` e `authenticated` ficam sem acesso.
+
 **Tabela `auditoria`** (trilha LGPD Art. 37): `id (bigserial), evento (text), slug (text),
 detalhe (jsonb), criado_em (timestamptz)`. Registra eventos sensíveis (`conta_criada`,
 `dados_exportados`, `conta_excluida`); o `slug` é **texto sem FK** → o registro **sobrevive à
@@ -285,6 +289,24 @@ estoque) e `estoque_movimentos` conta **prateleira**.
   linhas: apagar histórico velho não altera número nenhum.
 - **Essencial também gera movimento** pelo editor do produto, mesmo sem ver a tela. Ao subir de
   plano, o histórico já está lá.
+
+## Estado do WhatsApp por empresa (`empresas.whatsapp_*`)
+
+Migração `20261206180000_whatsapp_estado.sql`. O ao vivo (socket, QR) segue em memória no
+`multi-bot`; estas colunas guardam o que precisa sobreviver ao restart. Acesso só por
+`src/wa-estado.js` (cache em memória, processo único).
+
+| Coluna | Significado |
+|---|---|
+| `whatsapp_status` | `conectado` | `desconectado` (queda) | `pausado` (o dono clicou Desconectar) | null |
+| `whatsapp_motivo` | `sessao_encerrada` (401) | `conexao_substituida` (440) | `sessao_invalida` (500/411) | `reconexao_esgotada` | `whatsapp_recusado` (403) |
+| `whatsapp_desconectado_em` | início da queda atual; uma queda já aberta não reinicia a data |
+| `whatsapp_conectado_em` | última conexão; null = nunca conectou (o painel mostra o convite neutro "Conectar WhatsApp") |
+| `whatsapp_aviso_em` | trava do e-mail: um por queda; zerada ao reconectar ou pausar |
+
+`GET /api/status` devolve `{ status, qr, numero, motivo, desconectadoEm, configurado }`: `motivo`
+vem do banco quando o socket está desligado (`pausado` também chega como motivo). Quem consome:
+o indicador do header e a aba Conexão (`public/app.js`). Protótipo: `design/canvas/whatsapp-status/`.
 
 ## Bot (fluxo.js) — enxuto, baseado em link
 

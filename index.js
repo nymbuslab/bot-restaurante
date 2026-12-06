@@ -14,6 +14,7 @@ require("dotenv").config();
 
 const servidor = require("./src/servidor");
 const { limparSessoesAntigas, slugsComSessao } = require("./src/wa-auth");
+const waEstado = require("./src/wa-estado");
 const sessoes = require("./src/sessoes");
 const pedidos = require("./src/pedidos");
 const impressaoFila = require("./src/impressao-fila");
@@ -156,8 +157,10 @@ async function restaurarBots() {
   try {
     const comSessao = new Set(await slugsComSessao());
     if (comSessao.size === 0) return;
+    // Bot pausado pelo próprio dono (botão Desconectar) continua pausado depois do restart.
+    const pausados = new Set(await waEstado.slugsPausados());
     const aptos = (await empresas.listar())
-      .filter((emp) => empresas.acessoLiberado(emp) && comSessao.has(emp.slug));
+      .filter((emp) => empresas.acessoLiberado(emp) && comSessao.has(emp.slug) && !pausados.has(emp.slug));
     if (aptos.length === 0) return;
     console.log(`🔌 Restaurando ${aptos.length} bot(s) com sessão salva...`);
     for (let i = 0; i < aptos.length; i++) {

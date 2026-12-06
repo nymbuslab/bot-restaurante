@@ -710,7 +710,7 @@ header:has(#headerNome) > .header-direita { flex-shrink: 0; }
   gap: 10px;
 }
 
-.header-sair { display: none; } /* Sair no header só no mobile */
+.header-sair { display: none; } /* Sair do topo desligado: no celular fica no rodapé da gaveta do Menu */
 
 /* Chip de teste grátis no header (atalho pra aba Assinatura) */
 .header-trial {
@@ -768,6 +768,37 @@ header:has(#headerNome) > .header-direita { flex-shrink: 0; }
   border-radius: 50%;
   background: currentColor;
 }
+
+/* ---------- Indicador do WhatsApp (header) ----------
+   Protótipo: design/canvas/whatsapp-status. Cada estado tem ícone próprio (check,
+   reticências, barra, +, pausa), então a cor nunca é a única pista. O vermelho do
+   texto é o --error-fg: o --error sobre o fundo sutil dá 3,96:1 e reprova. */
+.wa-indicador {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary-fg);
+  white-space: nowrap;
+}
+.wa-indicador[hidden] { display: none; }
+.wa-indicador:hover { background: var(--bg-elevated); }
+.wa-indicador:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+.wa-indicador:disabled { cursor: default; opacity: 1; }
+.wa-indicador:active { transform: none; }
+.wa-indicador-ico { display: inline-flex; }
+.wa-indicador.ok { background: var(--success-subtle); border-color: rgba(34,197,94,0.3); color: var(--success); }
+.wa-indicador.ko { background: var(--error-subtle); border-color: rgba(248,113,113,0.45); color: var(--error-fg); }
+.wa-indicador.wt { background: var(--warning-subtle); border-color: rgba(234,179,8,0.3); color: var(--warning); }
+.wa-indicador.ok:hover { background: rgba(34,197,94,0.2); }
+.wa-indicador.ko:hover { background: rgba(239,68,68,0.2); }
+.wa-indicador.wt:hover { background: rgba(234,179,8,0.2); }
 
 /* ---------- Nav (lista vertical na sidebar) ---------- */
 nav {
@@ -1614,6 +1645,27 @@ button:disabled {
   text-decoration: underline;
 }
 .link-discreto:hover { color: var(--text-primary); background: none; transform: none; }
+
+/* Queda do WhatsApp (sessão encerrada / saiu do ar). Protótipo: design/canvas/whatsapp-status */
+.conexao-icone-grande.alerta { background: var(--error-subtle); color: var(--error-fg); }
+.conexao-titulo-alerta { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.2px; color: var(--text-primary); }
+.conexao-texto { max-width: 440px; line-height: 1.55; }
+.conexao-passo-celular {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: left;
+  max-width: 440px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+.conexao-passo-celular svg { flex-shrink: 0; margin-top: 1px; color: var(--accent-fg); }
+.conexao-queda .so-celular { display: none; }
 
 .bolinha {
   display: inline-block;
@@ -3772,7 +3824,18 @@ tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--accent-fg); }
   .card { padding: 16px; }
 
   header { padding: 0 16px; }
-  .header-sair { display: inline-flex; } /* Sair acessível no header (mobile) */
+  /* Sair fica só no rodapé da gaveta do Menu (decisão do dono, 2026-12-06): o
+     topo precisa do espaço para o indicador do WhatsApp. */
+  /* Indicador do WhatsApp no celular: só o ícone (o nome do restaurante já corta);
+     o estado vai no aria-label. 36px visíveis, 44px de área de toque. */
+  .wa-indicador { width: 36px; height: 36px; padding: 0; justify-content: center; flex-shrink: 0; }
+  .wa-indicador::after { content: ""; position: absolute; inset: -4px; }
+  .wa-indicador-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .wa-indicador-ico svg { width: 18px; height: 18px; }
+  .conexao-queda .so-desktop { display: none; }
+  .conexao-queda .so-celular { display: inline; }
+  .conexao-queda #btnGerarNovoQr, .conexao-queda #btnConectar { width: 100%; min-height: 44px; justify-content: center; font-size: 14px; }
+  .conexao-queda .link-discreto { min-height: 44px; font-size: 13px; }
   .header-data { display: none; } /* data/hora some no mobile (header aperta) */
 
   /* Pedidos: métricas compactas com destaque em largura total. */
