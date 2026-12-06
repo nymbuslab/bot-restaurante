@@ -234,7 +234,7 @@ Padrões consolidados no redesign do painel. Reaproveitar nas próximas telas �
 ### Espaçamentos
 
 - Entre seções: **22–26px** de `margin-bottom`. Gap de grid: **16px**. Padding de card: **16–24px**. Gap interno de form: o do `.campo`.
-- Barra de salvar sticky: `.barra-salvar` (pode levar "Descartar" + "Salvar" e um aviso, ver `.cfg-barra`).
+- Barra de salvar sticky: `.barra-salvar` (pode levar "Descartar" + "Salvar" e um aviso, ver `.cfg-barra`). A `.cfg-barra` das Configurações nasce `hidden` e só aparece quando o formulário difere do carregado/salvo (`estadoFormConfig` em `app.js`); nunca na sub-aba Conexão. No celular (≤640px) toda `.barra-salvar` gruda em `bottom: calc(60px + safe-area)`, acima da navegação inferior fixa.
 - **Nada de valor avulso em UI nova:** usar os tokens `--space-1..8` (4/8/12/16/20/24/32). Se você digitou `margin-top: 10px`, faltou token.
 - **Botão "+ Adicionar ..." nunca cola no que vem antes.** A folga vem por **adjacência**, não por id: `table + .secundario.mini`, `.opc-builder + …`, `.var-builder + …`, `.eg-lista + …`, `.lista-dicas + …` recebem `margin-top: var(--space-3)`. Ao criar uma lista nova com botão de adicionar, **acrescente o seletor do container a essa regra** em vez de escrever margem no botão. Assim o padrão vale para o que vier depois, sem depender de auditoria visual.
 
