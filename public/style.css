@@ -2067,6 +2067,8 @@ button:disabled {
 
 /* Barra inferior com Descartar + Salvar */
 .cfg-barra { justify-content: space-between; }
+/* Some quando não há alteração (o JS liga o hidden); o display:flex da barra venceria o atributo. */
+.cfg-barra[hidden] { display: none; }
 .cfg-barra-aviso { font-size: 13px; color: var(--text-secondary); }
 .cfg-barra-acoes { display: flex; align-items: center; gap: 12px; }
 
@@ -3897,6 +3899,9 @@ tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--accent-fg); }
   .cfg-msgs-grid { grid-template-columns: 1fr; }
   .cfg-status-card { flex-direction: column; align-items: stretch; gap: 14px; }
   .cfg-status-toggle { width: 100%; justify-content: space-between; }
+  /* A barra gruda ACIMA da navegação inferior fixa (60px + área segura); com
+     bottom: 0 ela ficava atrás da navegação e escondia os botões. */
+  .barra-salvar { bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
   .cfg-barra { flex-direction: column; align-items: stretch; gap: 10px; }
   .cfg-barra-acoes { justify-content: flex-end; }
 

@@ -3253,7 +3253,7 @@ $("identCapaInput").addEventListener("change", async () => {
   const file = $("identCapaInput").files[0];
   $("identCapaInput").value = "";
   const url = await enviarImagemIdentidade(file, $("identCapaBtn"), "capa");
-  if (url) { identCapaUrl = url; atualizarPreviewIdentidade(); }
+  if (url) { identCapaUrl = url; atualizarPreviewIdentidade(); atualizarBarraConfig(); }
 });
 $("identCapaRemover").addEventListener("click", () => { identCapaUrl = ""; atualizarPreviewIdentidade(); });
 
@@ -3262,7 +3262,7 @@ $("identLogoInput").addEventListener("change", async () => {
   const file = $("identLogoInput").files[0];
   $("identLogoInput").value = "";
   const url = await enviarImagemIdentidade(file, $("identLogoBtn"), "logo");
-  if (url) { identLogoUrl = url; atualizarPreviewIdentidade(); }
+  if (url) { identLogoUrl = url; atualizarPreviewIdentidade(); atualizarBarraConfig(); }
 });
 $("identLogoRemover").addEventListener("click", () => { identLogoUrl = ""; atualizarPreviewIdentidade(); });
 
@@ -3880,8 +3880,43 @@ $("horariosBody").addEventListener("change", sincronizarHorario);
 
 async function carregarConfig() {
   const r = await api("GET", "/api/config");
-  if (r) { configAtual = await r.json(); preencherConfig(); }
+  if (r) { configAtual = await r.json(); preencherConfig(); marcarConfigLimpa(); }
 }
+
+// ---- Barra Descartar/Salvar: só aparece quando há alteração de verdade ----
+// Compara o estado atual dos campos com o retrato tirado ao carregar/salvar. Ficam
+// de fora a sub-aba Conexão (não tem o que salvar), os formulários da conta
+// (e-mail, senha, exclusão: cada um tem o próprio botão) e os inputs de arquivo
+// (a capa e a logo entram pelas URLs, que são o que o salvar grava).
+let configEstadoSalvo = null;
+function estadoFormConfig() {
+  const partes = [identCapaUrl, identLogoUrl];
+  document.querySelectorAll("#aba-config .cfg-sub:not(#cfg-sub-conexao)").forEach((sub) => {
+    sub.querySelectorAll("input, select, textarea").forEach((el) => {
+      if (el.type === "file" || el.closest(".cfg-conta-form")) return;
+      partes.push(el.type === "checkbox" || el.type === "radio" ? (el.checked ? "1" : "0") : el.value);
+    });
+  });
+  return JSON.stringify(partes);
+}
+function atualizarBarraConfig() {
+  const barra = document.querySelector("#aba-config .cfg-barra");
+  if (!barra) return;
+  const sub = (document.querySelector(".cfg-subnav button.ativo") || {}).dataset?.sub;
+  const sujo = configEstadoSalvo !== null && estadoFormConfig() !== configEstadoSalvo;
+  barra.hidden = !sujo || sub === "conexao";
+}
+function marcarConfigLimpa() {
+  configEstadoSalvo = estadoFormConfig();
+  atualizarBarraConfig();
+}
+// Re-renderizações tardias (ex.: gating por plano) não contam como edição.
+function rebaseConfigSeLimpa() {
+  if (configEstadoSalvo !== null && $("aba-config").querySelector(".cfg-barra").hidden) marcarConfigLimpa();
+}
+["input", "change"].forEach((ev) => $("aba-config").addEventListener(ev, atualizarBarraConfig));
+// Botões que mudam a lista sem digitar (adicionar/remover faixa, bairro, imagem).
+$("aba-config").addEventListener("click", () => setTimeout(atualizarBarraConfig, 0));
 
 // Máscara/busca de CEP (ViaCEP) no campo de endereço das Configurações.
 if (window.EnderecoCep) {
@@ -3975,6 +4010,7 @@ $("btnSalvarConfig").addEventListener("click", async (e) => {
       let aviso = null;
       try { aviso = (await r.json()).avisoFrete; } catch (_) { /* sem corpo */ }
       toast(aviso ? "Configurações salvas. " + aviso : "Configurações salvas!");
+      marcarConfigLimpa();
       return;
     }
     // Mesma regra do salvar cardápio: a mensagem do servidor diz o que corrigir.
@@ -3985,7 +4021,7 @@ $("btnSalvarConfig").addEventListener("click", async (e) => {
   } finally {
     // `api()` lança quando o fetch falha; sem o finally o botão ficava preso.
     btn.disabled = false;
-    btn.textContent = "Salvar configurações";
+    btn.textContent = "Salvar alterações";
   }
 });
 
@@ -3998,6 +4034,7 @@ document.querySelectorAll(".cfg-subnav button").forEach((btn) => {
     btn.setAttribute("aria-selected", "true");
     $("cfg-sub-" + btn.dataset.sub).classList.add("ativa");
     if (btn.dataset.sub === "conexao") atualizarStatus();
+    atualizarBarraConfig();
     // Entregas desligadas (taxa fixa zero com frete avançado pausado): foco no
     // campo que resolve, como no protótipo aprovado.
     if (btn.dataset.sub === "entrega" && $("fretePausado") && !$("fretePausadoPainel").hidden && $("fretePausado").classList.contains("alerta")) {
@@ -5048,6 +5085,7 @@ async function carregarConta() {
     planoAtual = c.plano || "essencial";
     renderEntregaModo(); // re-renderiza o gating do frete por raio com o plano já conhecido
     renderImpressoraGate(); // gating da sub-aba Impressora
+    rebaseConfigSeLimpa();
     // Filtro de pagamento na lista de Pedidos só faz sentido no Completo (tem Caixa).
     const fpag = $("filtroPagamento");
     if (fpag) fpag.hidden = planoAtual !== "completo";

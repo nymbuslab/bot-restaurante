@@ -63,7 +63,7 @@ test("salvar configurações não deixa o botão preso em 'Salvando...'", () => 
   const c = trecho('const r = await api("PUT", "/api/config"', "\n});");
   assert.match(c, /finally/, "só o finally garante o botão de volta quando o fetch lança");
   const iFinally = c.indexOf("finally");
-  const iRestaura = c.indexOf('textContent = "Salvar configurações"');
+  const iRestaura = c.indexOf('textContent = "Salvar alterações"');
   assert.ok(iRestaura > iFinally, "restaurar o botão tem que estar DENTRO do finally");
 });
 
