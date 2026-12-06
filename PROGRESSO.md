@@ -22,7 +22,7 @@ _(nada no momento)_
 | Frente                      | Abertas | Maior prioridade | Bloqueio                                        |
 |-----------------------------|---------|------------------|-------------------------------------------------|
 | Estoque e custos            | 2       | P1               | nenhum                                          |
-| Clientes e Contas a Receber | 3       | P1               | revisão da conta avulsa aguarda publicação      |
+| Clientes e Contas a Receber | 2       | P1               | revisão da conta avulsa aguarda publicação      |
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
 | Segurança e conta           | 1       | P2               | validar os autenticadores do super-admin        |
 
@@ -47,10 +47,6 @@ _(nada no momento)_
   - Incluir Alterar pagamento em Pedidos, vínculo posterior do cliente e vincular pelo número no lançamento avulso.
   - Incluir as correções da auditoria Impeccable no extrato, recebimento em lote e alteração de pagamento em Pedidos.
   - Parado: aguarda autorização para a migração e publicação em produção.
-
-- [ ] **(P1) Integrar Contas a Receber à main**
-  - Versionar a implementação, a migração e os textos publicados na v167 para que o próximo deploy pela main inclua o módulo.
-  - Parado: a main remota ainda está na revisão anterior à feature. O deploy atual foi feito por imagem.
 
 - [ ] **(P2) Conferir a primeira operação real de Contas a Receber**
   - Conferir venda a prazo, baixa, extrato do caixa e impressão em papel durante o uso normal no Sabor D’Casa.
@@ -513,3 +509,5 @@ _(nada no momento)_
 - [x] [Clientes e Contas a Receber] **Fluxo completo revisado visualmente e testado**. No Chrome com janela visível e banco descartável, foram conferidos filtros e totais de vencimentos, extrato, lançamento avulso em parcelas, caixa fechado, baixa parcial, baixa em lote, quitação, ajuste, cancelamento, estorno e reimpressão do mesmo comprovante. O teste conferiu os saldos, os movimentos no caixa e os dois envios à fila. A revisão em 360, 390, 768 e 1440 px corrigiu o nome longo no cabeçalho, o empilhamento das ações onde há espaço e o enquadramento da prévia. Sintaxe, 770 testes unitários e 10 de integração do módulo passaram. A conferência em papel segue na primeira baixa real. — 2026-12-05
 
 - [x] [Clientes e Contas a Receber] **Quebras da auditoria Impeccable corrigidas em homologação**. O nome longo quebra linha na lista e no extrato, o recebimento em lote resume quantidade e saldo com detalhes expansíveis, a seleção individual tem alvo de 44 × 44 px e o rótulo em Pedidos mede 5,27:1 de contraste. Chrome conferiu a lista em 320, 360, 768 e 1440 px e, em 320 px, o lote de 60 contas, o toque, o teclado, a baixa parcial de R$ 10,00 e a quitação de R$ 1.490,00 com comprovantes. Sintaxe, 770 testes unitários e 10 de integração do módulo aprovados. — 2026-12-05
+
+- [x] [Clientes e Contas a Receber] **Contas a Receber integrado à main**. O histórico da implementação, as migrações e as correções homologadas de layout entraram na branch principal. A publicação da revisão da conta avulsa continua em Próximos Passos. — 2026-12-05

@@ -18,7 +18,9 @@ RUN npm ci --only=production
 COPY . .
 
 COPY docker-entrypoint.sh /docker-entrypoint.sh
-RUN chmod +x /docker-entrypoint.sh
+RUN test "$(head -n 1 /docker-entrypoint.sh)" = '#!/bin/sh' \
+    && sh -n /docker-entrypoint.sh \
+    && chmod +x /docker-entrypoint.sh
 
 EXPOSE 3000
 ENTRYPOINT ["/docker-entrypoint.sh"]
