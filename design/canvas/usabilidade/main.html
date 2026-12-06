@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prévia de usabilidade · Nymbus Pedidos</title>
+  <link rel="stylesheet" href="../../../public/style.css">
+  <link rel="stylesheet" href="../../../public/cardapio.css">
+  <style>
+    .prancheta { max-width: 1320px; margin: auto; padding: var(--space-5); }
+    .prancheta > h1 { margin: 0 0 var(--space-5); font-size: 24px; }
+    .quadros { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 390px); gap: var(--space-5); align-items: start; }
+    .painel { display: grid; grid-template-columns: minmax(160px, 220px) minmax(0, 1fr); gap: var(--space-4); }
+    .quadro { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-4); }
+    .quadro h2 { font-size: 20px; margin: 0 0 var(--space-2); }
+    .quadro p { color: var(--text-secondary-fg); margin: 0 0 var(--space-4); }
+    .menu ul { list-style: none; padding: 0; margin: 0; }
+    .menu li { padding: var(--space-2) var(--space-3); }
+    .menu li[aria-current] { color: var(--accent-fg); background: var(--accent-subtle); border-radius: var(--radius-sm); }
+    .cliente { background: var(--bg-overlay); }
+    .cliente form > * + *, .pedido form > * + * { margin-top: var(--space-3); }
+    .campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+    .campos label, .campo-simples { display: grid; gap: var(--space-1); }
+    .prancheta input:not([type=checkbox]), .prancheta select { width: 100%; min-width: 0; min-height: 44px; }
+    .prancheta summary { cursor: pointer; min-height: 44px; padding-block: var(--space-3); font-weight: 700; }
+    .prancheta details, .prazo { border-top: 1px solid var(--border); }
+    .prazo { padding-top: var(--space-3); }
+    .prazo legend { font-weight: 700; }
+    .prazo .modal-opcao { min-height: 44px; }
+    .acoes { display: flex; justify-content: flex-end; gap: var(--space-2); flex-wrap: wrap; }
+    .pedido .cd-voltar { min-height: 44px; display: inline-flex; align-items: center; color: var(--text-primary); }
+    .etapas { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding: 0; list-style: none; margin: 0 0 var(--space-3); color: var(--text-secondary); }
+    .etapas [aria-current] { color: var(--accent-fg); font-weight: 700; }
+    .pedido .cd-resumo { margin-bottom: var(--space-4); }
+    .pedido .cd-btn { width: 100%; }
+    .quadro .erro { color: var(--error-fg); }
+    @media (max-width: 1024px) { .quadros { grid-template-columns: 1fr; } .pedido { max-width: 390px; } }
+    @media (max-width: 640px) { .painel, .campos { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="prancheta">
+    <h1>Prévia de usabilidade</h1>
+    <div class="quadros">
+      <div class="painel">
+        <nav class="quadro menu" aria-label="Menu do painel">
+          <h2>Painel</h2>
+          <ul>
+            <li>Dashboard</li><li>Pedidos</li><li>PDV</li><li>Mesas / Comandas</li><li>Caixa</li>
+            <li>Produtos</li><li aria-current="page">Clientes</li>
+            <li><details><summary>Financeiro</summary>Contas a Receber</details></li>
+            <li><details><summary>Relatórios</summary>Estoque</details></li>
+            <li>Configurações</li><li>Prévia</li><li>Assinatura</li>
+          </ul>
+        </nav>
+        <section class="quadro cliente" aria-labelledby="novo-cliente">
+          <h2 id="novo-cliente">Novo cliente</h2>
+          <p>Preencha o nome e o telefone para cadastrar.</p>
+          <form>
+            <label class="campo-simples">Tipo de pessoa
+              <select><option>Pessoa física</option><option>Pessoa jurídica</option></select>
+            </label>
+            <div class="campos">
+              <label>Nome completo <input autocomplete="name" required></label>
+              <label>Telefone (WhatsApp) <input type="tel" autocomplete="tel" required></label>
+            </div>
+            <details>
+              <summary>Dados opcionais</summary>
+              <div class="campos">
+                <label>Apelido <input></label>
+                <label>CPF <input inputmode="numeric"></label>
+                <label>E-mail <input type="email"></label>
+                <label>CEP <input autocomplete="postal-code"></label>
+              </div>
+            </details>
+            <fieldset class="prazo">
+              <legend>Venda A Prazo</legend>
+              <label class="modal-opcao"><input type="checkbox"> <span>Permitir venda A Prazo</span></label>
+              <div class="campos">
+                <label>Limite de crédito <input inputmode="decimal" value="0,00"></label>
+                <label>Quando passar do limite <select><option>Avisar e deixar confirmar</option><option>Bloquear a venda</option></select></label>
+              </div>
+            </fieldset>
+            <div class="acoes">
+              <button type="button" class="secundario">Cancelar</button>
+              <button type="button" class="primario">Salvar cliente</button>
+            </div>
+          </form>
+        </section>
+      </div>
+      <section class="quadro pedido" aria-labelledby="finalizar">
+        <a class="cd-voltar" href="#carrinho">Voltar ao carrinho</a>
+        <ol class="etapas" aria-label="Progresso do pedido">
+          <li>1. Carrinho</li><li aria-current="step">2. Finalizar pedido</li>
+        </ol>
+        <h2 id="finalizar">Finalizar pedido</h2>
+        <div class="cd-resumo">
+          <div class="cd-resumo-linha"><span>1 × Hambúrguer artesanal</span><strong>R$ 25,00</strong></div>
+        </div>
+        <form>
+          <div class="cd-tipo"><button type="button" class="ativo">Entrega</button><button type="button">Retirada</button></div>
+          <label class="campo-simples">Nome <input autocomplete="name" value="Mariana"></label>
+          <label class="campo-simples">Telefone (WhatsApp) <input type="tel" autocomplete="tel"></label>
+          <label class="campo-simples">CEP <input autocomplete="postal-code"></label>
+          <label class="campo-simples">Rua / Avenida <input autocomplete="address-line1"></label>
+          <div class="campos">
+            <label>Número <input inputmode="numeric"></label><label>Bairro <input></label>
+          </div>
+          <div class="campos">
+            <label>Cidade <input></label><label>UF <input maxlength="2"></label>
+          </div>
+          <label class="campo-simples">Forma de pagamento <select><option>Pix</option><option>Dinheiro</option><option>Cartão</option></select></label>
+          <details><summary>Observação e complemento</summary><label class="campo-simples">Observação do pedido <textarea rows="2"></textarea></label></details>
+          <p id="faltam">Falta preencher o telefone e o endereço de entrega.</p>
+          <button type="button" class="cd-btn cd-btn-primary" aria-describedby="faltam">Enviar pedido</button>
+        </form>
+      </section>
+    </div>
+    <section id="carrinho" class="quadro pedido" style="margin-top: var(--space-5)">
+      <ol class="etapas" aria-label="Progresso do pedido">
+        <li aria-current="step">1. Carrinho</li><li>2. Finalizar pedido</li>
+      </ol>
+      <h2>Seu pedido</h2>
+      <div class="cd-resumo">
+        <div class="cd-resumo-linha"><span>1 × Hambúrguer artesanal</span><strong>R$ 25,00</strong></div>
+      </div>
+      <a class="cd-btn cd-btn-primary" href="#finalizar">Finalizar pedido</a>
+    </section>
+  </main>
+</body>
+</html>
