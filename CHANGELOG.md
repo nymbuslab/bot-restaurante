@@ -4,7 +4,7 @@ titulo: Changelog
 proposito: Marcos entregues com efeito observável (mais recente por último).
 formato: '"## [versão] — título" + bullets em linguagem do usuário. Sem hashes/migrations/arquivos.'
 manutencao: Uma entrada por marco. Registro via skill concluir-tarefa.
-atualizado: 2026-12-06
+atualizado: 2026-12-09
 relacionados: [PROGRESSO.md, ROADMAP.md]
 ---
 
@@ -1268,3 +1268,9 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - O dono recebe um e-mail na primeira queda e um aviso ao abrir o painel. O suporte vê a queda no Monitoramento.
 - Se o dono pausar o atendimento automático, ele continua pausado mesmo depois de uma reinicialização.
 - Disponível em produção desde 06/12/2026.
+
+## [1.2.29] - Extrato do cliente mais fácil de consultar - 2026-12-09
+
+- O extrato do cliente separa as contas do histórico em duas abas. As contas abrem filtradas no que está em aberto, com opções para quitadas, canceladas e todas.
+- O número do pedido na conta abre a venda com os itens, sem sair do extrato.
+- Ao lançar uma conta avulsa, o vencimento já vem pela regra do cadastro do cliente.

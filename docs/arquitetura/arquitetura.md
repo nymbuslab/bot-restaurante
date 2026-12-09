@@ -40,6 +40,7 @@ src/
   mesas-db.js         -> mesas/comandas no Postgres: sessão por `mesas.aberta_em`; recebimento parcial/final entra em `caixa_movimentos` por `mesa_id`; cancelar mesa paga ou item que deixaria total menor que recebido é bloqueado para não sobrar dinheiro sem pedido válido no caixa
   pdv.js              -> PURO: PDV (vendas no local, Completo) — recalcular venda (kg+opcionais), aplicar desconto (R$/%), validar split, troco, resumo de pagamento — testado em test/pdv.test.js
   estoque-db.js       -> ÚNICO ponto que fala com a tabela `estoque_movimentos` (trilha do estoque, Completo): grava DENTRO da transação de quem chamou (venda, devolução, ajuste), lista o extrato paginado por cursor de data, soma o resumo do período e aplica a retenção de 60 meses (5 anos). O SALDO continua no jsonb do cardápio; esta tabela é histórico, não fonte de verdade
+  contas-receber.js   -> Contas a Receber e A Prazo (Completo): títulos, baixas e eventos (`receber_titulos`/`receber_baixas`/`receber_eventos`), crédito e vencimento pela regra do cadastro, conta avulsa (única, parcelada ou ligada a pedido), baixa/estorno com caixa travado, extrato (contas, `vendas` com o número do pedido, recebimentos e eventos); isolado por empresa_id
 public/
   index.html          -> landing (apresentação + preço + CTAs) · footer institucional (footer.js)
   login.html          -> login (e-mail + senha; roteia restaurante x master)
@@ -51,6 +52,7 @@ public/
   app.js, app-admin.js, footer.js, style.css -> lógica dos painéis, footer e estilos
   endereco-cep.js     -> util: máscara/busca de CEP (pelo `/api/cep`; ViaCEP no servidor) + composição de endereço
   dinheiro.js         -> util: máscara monetária (centavos primeiro) + formatação BR
+  contas-receber.js   -> tela Financeiro → Contas a Receber: lista, extrato em abas (Contas com filtro por situação, Histórico), baixa, ajuste, conta avulsa, bloco A Prazo do PDV/Pedidos/Mesas; "Pedido #N" abre a venda via `GET /api/pedidos/:id` em `abrirModalPedido(p, { consulta: true })`
   texto.js            -> PURO (dual-mode Node/browser): padroniza nomes (Title Case PT-BR: tituloPt + padronizarNomesCardapio, que alcança categoria, item, variação e a biblioteca via padronizarGrupos) — no editor (blur) E no servidor ao salvar (PUT /api/cardapio, que na mesma passada APAGA do item os campos antigos `composicao`/`opcionais`) — testado em test/texto.test.js
   relatorio-caixa.js  -> PURO (dual-mode Node/browser): monta o relatório de fechamento de caixa 80mm — usado NO SERVIDOR por src/caixa.js — testado em test/relatorio-caixa.test.js
   comprovante-caixa.js -> PURO (dual-mode Node/browser): monta comprovantes 80mm de suprimento, sangria e cancelamento pago; `podeReimprimirComprovante` é a fonte de verdade dos tipos reimprimíveis no backend e no front — testado em test/comprovante-caixa.test.js

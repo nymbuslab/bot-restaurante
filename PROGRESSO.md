@@ -4,7 +4,7 @@ titulo: Progresso do Projeto
 proposito: Onde o trabalho parou e onde continuar (etapas operacionais).
 secoes: ["🔄 Em Andamento", "📋 Próximos Passos", "📌 Decisões registradas", "✅ Concluído"]
 manutencao: Skills iniciar-sessao / salvar-contexto / concluir-tarefa. Arquitetura fica no CLAUDE.md.
-atualizado: 2026-12-06
+atualizado: 2026-12-09
 relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 ---
 
@@ -15,38 +15,19 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 ## 🔄 Em Andamento
 
-- [ ] [Contas a Receber] Ajustes pedidos por clientes: vencimento do cadastro aplicado na conta avulsa; botão "Ver venda" no extrato (modal do pedido só consulta); extrato em abas Contas (filtro Em aberto/Quitadas/Canceladas/Todas) e Histórico (recebimentos, estornos, ajustes). Protótipo aprovado e implementado; testes e percurso no navegador feitos. Falta revisão do dono, commit e deploy.
-
-**Checkpoint salvo em 2026-12-09 01:14**
-
-### Feito nesta sessão
-- Vencimento da conta avulsa vem da regra do cadastro: `clientesAvulsa` em `src/contas-receber.js` devolve `vencimento`, e a tela preenche a data (no parcelado, o primeiro vencimento). Conferido no navegador: dia fixo 15 deu 15/12/2026 e 15/01/2027.
-- Ver venda: rota `GET /api/pedidos/:id` (`pedidos.ver`, presa ao tenant) em `src/servidor.js`; o extrato devolve `vendas` (id e número); `abrirModalPedido(p, { consulta: true })` em `public/app.js` esconde acrescentar, cancelar, receber e trocar pagamento.
-- Extrato em abas em `public/contas-receber.js` (`renderExtrato`, `linhasHistorico`, `notasConta`, `origemConta`, `trocarAba`), com CSS novo em `public/style.css`. O extrato do servidor passou a trazer `titulos` por recebimento e eventos de `estorno`.
-- Correções: linhas alinhadas (espaço reservado para a caixa de seleção), telefone formatado, ajuste só de data como "Sem mudança de valor", botão de opção da conta avulsa com `color-scheme: dark`.
-- Validação: 805 testes unitários e CI, 161 de integração (uma rodada caiu por timeout de rede do Supabase e passou ao repetir), percurso no navegador visível em 1440 px e 390 px. Protótipo aprovado no Claude Design (https://claude.ai/artifact/C5jXEG6vzJXdySz1YumzV5), com cópia em `design/canvas/contas-a-receber/extrato-abas/`. Seção nova em `docs/sprintx/features/clientes-contas-receber/RECEBER.md`.
-
-### Próximo passo
-- Dono revisa no painel de homologação (Financeiro > Contas a Receber > Ver extrato do Marcos Andrade). Depois: commit atômico dos 10 arquivos modificados mais `design/canvas/contas-a-receber/extrato-abas/`, rodar `concluir-tarefa` e fazer o deploy (só código, sem migração).
-
-### Decisões pendentes
-- Autorização do dono para o commit e o deploy.
-
-### Documentação possivelmente afetada
-- `CHANGELOG.md`: marco observável (abas no extrato, Ver venda, vencimento automático).
-- `docs/arquitetura/arquitetura.md`: rota nova `GET /api/pedidos/:id`, se ele lista as rotas.
-- `design/UI.md` / `docs/arquitetura/design-system.md`: componente de abas `.receber-abas` e link `.receber-venda`, se forem tratados como padrão.
+_(nada no momento)_
 
 ## 📋 Próximos Passos
 
 | Frente                      | Abertas | Maior prioridade | Bloqueio                                        |
 |-----------------------------|---------|------------------|-------------------------------------------------|
 | Estoque e custos            | 2       | P1               | nenhum                                          |
-| WhatsApp                    | 1       | P2               | nenhum                                          |
-| Clientes e Contas a Receber | 2       | P2               | validação autenticada e primeira operação real  |
+| Clientes e Contas a Receber | 4       | P1               | deploy pendente de autorização                  |
+| WhatsApp                    | 1       | P2               | conferência pela tela do Monitoramento          |
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
 | Segurança e conta           | 1       | P2               | validar os autenticadores do super-admin        |
 | Usabilidade                 | 2       | P2               | falta conferência autenticada em produção       |
+| Documentação                | 1       | P2               | decisão do dono                                 |
 
 ### WhatsApp
 
@@ -69,14 +50,23 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 ### Clientes e Contas a Receber
 > Contexto: [Contas a Receber e A Prazo](docs/sprintx/features/clientes-contas-receber/RECEBER.md). Disponível em produção no Plano Completo.
 
+- [ ] **(P1) Publicar em produção o extrato em abas, o Ver venda e o vencimento da conta avulsa**
+  - [ ] Deploy do commit `89ebd50` no Fly (só código, sem migração), anotando o digest atual para rollback.
+  - [ ] Conferir no painel de produção, com a conta de teste, as abas, o filtro, o modal da venda e o vencimento sugerido.
+  - Parado: aguarda autorização do dono para o deploy.
+
 - [ ] **(P2) Conferir a revisão de Contas a Receber no painel de produção**
   - Validar com uma sessão autenticada do Plano Completo o extrato, o recebimento em lote, a conta avulsa e o bloco A Prazo no PDV, em Pedidos e em Mesas.
   - Conferir Alterar pagamento em Pedidos, o vínculo posterior do cliente e a busca pelo número do pedido na conta avulsa.
+  - [ ] Conta de mesa com vários pedidos mostra um link para cada pedido no extrato. Não foi vista rodando: a base descartável não tinha conta de mesa.
   - Parado: falta a conferência autenticada em produção. Os fluxos já foram homologados em ambiente descartável.
 
 - [ ] **(P2) Conferir a primeira operação real de Contas a Receber**
   - Conferir venda a prazo, baixa, extrato do caixa e impressão em papel durante o uso normal no Sabor D’Casa.
   - Parado: aguarda a primeira operação legítima. A homologação descartável já cobriu a baixa e a fila do agente.
+
+- [ ] **(P2) Mostrar o vencimento anterior no ajuste do Histórico ("de 15/12 para 20/01")**
+  - Parado: o evento de ajuste guarda só a data nova. Precisa de decisão do dono sobre gravar a anterior.
 
 ### Agente de impressão
 > Contexto: [docs/planos-e-frete.md](docs/planos-e-frete.md) · versão atual 0.3.0, fluxo USB validado em restaurante real.
@@ -113,6 +103,13 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
   - [ ] Conferir a finalização no celular e medir o tempo até o feedback visível e a conclusão da busca, do frete e do envio.
   - Parado: publicada na v171 (2026-12-06); falta conferir com sessão autenticada e no celular. Os percursos foram validados localmente com APIs simuladas.
 
+### Documentação
+
+- [ ] **(P2) Decidir onde moram os docs vivos de feature que estão em `docs/sprintx/`**
+  - O `RECEBER.md` (Contas a Receber) e o `ORQUESTRADOR.md` (comandas abertas) ficam em `docs/sprintx/`, que as regras do ciclo tratam como pasta histórica. Mesmo assim, o `CLAUDE.md` aponta para eles como referência e as entregas seguem atualizando os dois. A varredura de fechamento pode pular esses arquivos.
+  - [ ] Escolher: mover os dois para `docs/` (ex.: `docs/contas-receber.md`) e corrigir os links, ou registrar em 📌 Decisões que são exceção viva dentro da pasta histórica.
+  - Parado: decisão do dono. Levantado na revisão de contexto de 2026-12-09.
+
 ## 📌 Decisões registradas
 
 > O que está aqui já foi avaliado e **decidido que não vira tarefa**. Fica registrado para
@@ -120,7 +117,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 ### Estados conhecidos
 
-- **Tenant sem linha em `wa_auth` não é queda quando ele não usa o bot** — há restaurante que opera só pelo PDV, sem aparelho dedicado ao WhatsApp (confirmado pelo dono em 31/08/2026). Nesse caso a tabela vazia não é regressão de deploy e não precisa de investigação: se um dia quiser usar, é conectar pela aba Conexão e ler o QR. **Revisado em 09/12/2026:** a regra deixou de valer para "todos os tenants", porque o malvadega usa o bot (ver P1 em WhatsApp). Para tenant que usa o bot, sessão ausente é queda e aparece no aviso de WhatsApp desconectado.
+- **Tenant sem linha em `wa_auth` não é queda quando ele não usa o bot** — há restaurante que opera só pelo PDV, sem aparelho dedicado ao WhatsApp (confirmado pelo dono em 31/08/2026). Nesse caso a tabela vazia não é regressão de deploy e não precisa de investigação: se um dia quiser usar, é conectar pela aba Conexão e ler o QR. **Revisado em 09/12/2026:** a regra deixou de valer para "todos os tenants", porque o malvadega usa o bot. Para tenant que usa o bot, sessão ausente é queda e aparece no aviso de WhatsApp desconectado. O caso específico do malvadega já está decidido e não é pendência (ver a decisão do malvadega abaixo).
 - **Texto que o cliente digita não vira tarefa** — nome de grupo, de produto, de categoria e descrição são conteúdo do restaurante, não do sistema. Ex.: os grupos cadastrados como "Guarnicao" e "Proteina", sem acento. O Title Case do projeto arruma maiúscula e conectivo de propósito, e **não** mexe em acentuação, porque corrigir a escrita de quem digitou seria adivinhar. Levantado e descartado pelo dono em 31/08/2026.
 - **Os 3 gaps de "Caixa do dia" (conferência cega, justificativa obrigatória na diferença, limite de gaveta) seguem como ideia futura sem compromisso** — ficam no `ROADMAP.md`, seção "P3 — Ideias futuras". O rótulo "P0" que confundia a leitura (sugeria prioridade real) foi retirado em 2026-11-22; não virou tarefa.
 - **Item fora do cardápio segue respondendo 409, não 400** — a rota `POST /api/c/:slug/pedido` trata o que `recalcularItens` lança (item inexistente, opcional inválido, variação inválida) como um único conflito de disponibilidade. Dá para argumentar que item inexistente é corpo malformado (400), mas o dono decidiu manter o comportamento atual: zero risco de quebrar quem já integrou com o cardápio web. O teste de integração continua travando o 409 nos três casos, de propósito. Decidido em 02/09/2026.
@@ -562,3 +559,4 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [x] [Usabilidade] **Barra "Descartar / Salvar alterações" das Configurações só aparece com alteração de verdade**. Antes ela ficava sempre visível, inclusive na sub-aba Conexão (que não tem o que salvar) e sem edição nenhuma; no celular ainda grudava atrás da navegação inferior fixa, escondendo os botões. Agora nasce escondida, aparece quando o formulário difere do que foi carregado ou salvo (desfazer a mão some com ela), nunca aparece na Conexão e, no celular, gruda acima da navegação. Os formulários da conta (e-mail, senha, exclusão) não contam. Após salvar, o botão voltava como "Salvar configurações"; agora volta "Salvar alterações". Validado no painel local: editar, desfazer, descartar e salvar em Empresa, Bot, Pagamentos e Entrega, com recarga confirmando o salvo. Teste novo `test/barra-salvar-config.test.js` (quebrado de propósito antes). [Prints antes e depois](design/canvas/barra-salvar-contraste/). — 2026-12-06
 - [x] [Usabilidade] **Contraste das pílulas de alerta acima de 4,5:1**. O texto `--error` (#EF4444) sobre `--error-subtle` media 3,96:1 sobre o card (4,51:1 no fundo da página, 3,59:1 em fundo elevado). Passou a usar o token existente `--error-fg` (#F87171): 5,39:1 no card, 6,13:1 no fundo, 4,88:1 no elevado. Corrigidos todos os usos da dupla: pílula Fechado (topo e Configurações), `.assin-badge.alerta`, `.fatura-status.alerta`, chip de estoque zerado, tendência em queda, status suspenso e ícone de alerta do super-admin, badges do Monitoramento e os hovers de remover; no cardápio web, a pílula Fechado e o aviso de loja fechada (token `--error-fg` criado em `cardapio.css`). O projeto tem um tema só (escuro). — 2026-12-06
 - [x] [Usabilidade] **Barra Salvar e contraste das pílulas publicados em produção (v176)**. PR #28 mergeado com rebase na main (`8a3c16a`), sem migração. Digest da v175 anotado para rollback (`sha256:a948bb1f…e62a7`). Deploy por digest (`sha256:34dcbd3f…e938`), uma máquina em gru, `/health` 200, boot sem erro novo. Painel de produção com a conta de teste, sem salvar nada: as 8 sub-abas das Configurações sem edição mantêm a barra escondida, uma edição faz a barra aparecer (no celular acima da navegação), Descartar some com ela, e a pílula Fechado sai em #F87171 ([prints](design/canvas/barra-salvar-contraste/producao/)). — 2026-12-06
+- [x] [Clientes e Contas a Receber] **Ajustes pedidos por clientes no Contas a Receber**. A conta avulsa sugere o vencimento pela regra do cadastro (no parcelado, o primeiro vencimento). "Pedido #N" na conta abre a venda num modal só para consulta, pela nova `GET /api/pedidos/:id` (presa à empresa e a `pedidos.ver`). O extrato do cliente ganhou as abas Contas (filtro Em aberto/Quitadas/Canceladas/Todas, com motivo da cancelada) e Histórico (recebimentos, estornos com motivo, ajustes). Correções: alinhamento das linhas, telefone formatado, ajuste só de data como "Sem mudança de valor" e botão de opção da conta avulsa no tema escuro. Protótipo aprovado no Claude Design ([pranchetas](design/canvas/contas-a-receber/extrato-abas/)). Commit `89ebd50` na main. — 2026-12-09 (`npm run check` OK; `npm run test:ci` 810 pass; `npm run test:integracao` 161 pass; navegador visível em 1440 e 390 px; deploy pendente)

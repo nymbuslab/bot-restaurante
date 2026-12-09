@@ -130,6 +130,11 @@ desabilitados até existirem de verdade.
 - O modal de recebimento em lote mostra quantidade e saldo total e abre a lista pelo
   controle **Ver contas selecionadas**. O rodapé com **Confirmar recebimento** fica
   visível enquanto o conteúdo rola.
+- O extrato do cliente tem as abas **Contas** e **Histórico**. Contas abre filtrada em
+  **Em aberto** (ou **Todas**, sem saldo), com contagem em cada filtro; a cancelada mostra
+  motivo e data. Histórico junta recebimentos, estornos com motivo e ajustes.
+- **Pedido #N** na conta abre o modal do pedido só para consulta, sem editar, cancelar
+  ou receber. [Protótipo](canvas/contas-a-receber/extrato-abas/).
 
 ### 5. Cardapio — CONCLUIDO (fase cardapio)
 - **Feito:** lista em cards de leitura (foto, nome, preco, toggle, editar/excluir), agrupada
