@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Custo na variação</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1117}
+button,input{font-family:inherit}
+.tab{min-height:40px;padding:0 16px;border:0;border-radius:6px;background:transparent;color:#8B92B3;font-size:14px;font-weight:600}
+.tab.on{background:#6344BC;color:#fff}
+.in{box-sizing:border-box;min-height:40px;padding:0 10px;border-radius:6px;border:1px solid #2E3247;background:#0F1117;color:#F0F2FA;font-size:14px;width:100%;font-variant-numeric:tabular-nums}
+.ic{width:36px;min-height:40px;border-radius:6px;border:1px solid #2E3247;background:transparent;color:#8B92B3;display:inline-flex;align-items:center;justify-content:center}
+.th{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#8B92B3}
+</style>
+</helmet>
+<div style="width:1040px;height:640px;box-sizing:border-box;padding:32px;font-family:'Plus Jakarta Sans',-apple-system,sans-serif;color:#F0F2FA;background:#0F1117">
+  <div style="background:#1A1D27;border:1px solid #2E3247;border-radius:14px">
+    <div style="padding:20px 24px;border-bottom:1px solid #242738;display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0;font-size:18px;font-weight:700">Editar item · Refrigerante lata</h2>
+      <div style="display:flex;gap:4px;padding:4px;background:#0F1117;border:1px solid #2E3247;border-radius:10px">
+        <button class="tab">Principal</button><button class="tab">Complementos</button><button class="tab on">Variações</button>
+      </div>
+    </div>
+    <div style="padding:20px 24px;display:flex;flex-direction:column;gap:10px">
+      <p style="margin:0 0 6px;font-size:13px;color:#8B92B3">Cada variação tem preço de venda, custo e estoque próprios. O custo é atualizado sozinho quando você registra uma entrada com preço.</p>
+      <div style="display:grid;grid-template-columns:minmax(0,2.2fr) 120px 120px 80px 100px 80px 116px;gap:8px;align-items:center">
+        <span class="th">Nome</span><span class="th">Preço de venda</span><span class="th">Custo</span><span class="th">Margem</span><span class="th">Estoque</span><span class="th">Mín.</span><span></span>
+      </div>
+      <sc-for list="{{vars}}" as="v" hint-placeholder-count="3">
+        <div style="display:grid;grid-template-columns:minmax(0,2.2fr) 120px 120px 80px 100px 80px 116px;gap:8px;align-items:center">
+          <input class="in" aria-label="Nome da variação" value="{{v.nome}}">
+          <input class="in" aria-label="Preço de venda" value="{{v.preco}}">
+          <input class="in" aria-label="Custo" value="{{v.custo}}" style="border-color:#6344BC">
+          <span style="font-size:14px;font-weight:600;color:{{v.corM}};font-variant-numeric:tabular-nums">{{v.margem}}</span>
+          <input class="in" aria-label="Estoque" value="{{v.est}}" placeholder="Ilimitado">
+          <input class="in" aria-label="Estoque mínimo" value="{{v.min}}" placeholder="Mín.">
+          <div style="display:flex;gap:4px">
+            <button class="ic" aria-label="Subir"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button>
+            <button class="ic" aria-label="Descer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <button class="ic" aria-label="Remover" style="color:#F87171"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
+          </div>
+        </div>
+      </sc-for>
+      <button style="margin-top:6px;align-self:flex-start;min-height:40px;padding:0 14px;border-radius:6px;border:1px dashed #2E3247;background:transparent;color:#A589EA;font-size:14px;font-weight:600">Adicionar variação</button>
+      <p style="margin:8px 0 0;font-size:12px;color:#8B92B3">Margem = (venda − custo) ÷ venda. Sem custo, a margem fica em branco.</p>
+    </div>
+    <div style="padding:16px 24px;border-top:1px solid #242738;display:flex;justify-content:flex-end;gap:8px">
+      <button style="min-height:44px;padding:0 16px;border-radius:6px;border:1px solid #2E3247;background:transparent;color:#F0F2FA;font-size:14px;font-weight:600">Cancelar</button>
+      <button style="min-height:44px;padding:0 16px;border-radius:6px;border:0;background:#6344BC;color:#fff;font-size:14px;font-weight:600">Salvar item</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1040,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { vars: [
+      { nome: 'Coca-Cola', preco: 'R$ 7,00', custo: 'R$ 3,17', margem: '55%', corM: '#F0F2FA', est: '17', min: '5' },
+      { nome: 'Guaraná Antarctica', preco: 'R$ 6,00', custo: 'R$ 2,80', margem: '53%', corM: '#F0F2FA', est: '10', min: '' },
+      { nome: 'Coca-Cola Zero', preco: 'R$ 7,00', custo: '', margem: '–', corM: '#8B92B3', est: '2', min: '' }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

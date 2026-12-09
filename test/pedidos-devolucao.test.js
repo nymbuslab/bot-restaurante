@@ -62,7 +62,7 @@ test("cancelarItemPedido devolve só o item cancelado", async () => {
   await comPoolFalso(ped, async (c) => {
     await pedidos.cancelarItemPedido("/x/tenant-c", 9, 0, { devolver: true });
     const ins = c.calls.find((q) => /INSERT INTO estoque_movimentos/i.test(q.sql));
-    assert.equal(ins.params.length, 12); // um movimento só
+    assert.equal(ins.params.length, 17); // um movimento só (17 colunas por linha)
     assert.equal(ins.params[1], "a1");
     assert.equal(ins.params[4], 2);
   });

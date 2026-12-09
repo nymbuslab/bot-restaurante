@@ -423,21 +423,35 @@ devolução no cancelamento (a venda dava baixa, nenhum dos cinco caminhos de ca
   Controlados) que também **filtram**, mais busca e os chips Só controlados / Todos / Esgotados /
   Baixo. Produto sem controle aparece apagado, com um botão **Controlar** que liga o controle ali
   mesmo, sem abrir o editor do Cardápio.
-- **Gaveta do produto:** saldo em destaque, mínimo editável, os três lançamentos, resumo dos últimos
-  30 dias (entrou, vendeu, perdeu, devolveu) e o extrato paginado por cursor de data. Movimento de
-  venda leva o número do pedido, que abre a aba Pedidos filtrada nele.
+- **Página do produto** (desde 2026-12-09, no lugar da gaveta): troca de lugar com a lista, como o
+  extrato do cliente em Contas a Receber. Mostra saldo, **custo médio**, **valor em estoque** (saldo ×
+  custo) e mínimo; a linha dos últimos 30 dias (entrou, saiu em vendas e perdas, voltou de
+  cancelamentos); e duas abas. **Movimentos** tem o extrato paginado por cursor, com filtro por tipo.
+  **Entradas e custo** mostra só as entradas com preço: estoque e custo antes e depois de cada uma.
+  Movimento de venda leva o número do pedido, que abre a aba Pedidos filtrada nele.
+- **Lançamento em modal:** Entrada, Perda, Contagem, "Começar a controlar" e "Alterar mínimo" abrem
+  o mesmo modal, com a conferência (antes e depois) na tela antes de gravar. No celular ele ocupa a
+  tela inteira.
+- **Entrada com preço e custo médio:** o dono informa **quantidade** (embalagens), **unidades (ou kg)
+  na embalagem** e, se quiser, o **preço da embalagem**. Entra no estoque quantidade × embalagem, sempre
+  em unidade-base (a apresentação "1 fardo × 12" não é gravada). Total pago = quantidade × preço.
+  Com estoque positivo e custo conhecido, o custo vira a **média ponderada**; com estoque zerado (ou
+  sem custo anterior), vira o custo da entrada; sem preço, o saldo soma e o custo não muda (D-P1-01
+  de [estoque-e-custos](estoque-e-custos/02-DECISOES-PENDENTES.md)). O custo é guardado com 6 casas
+  e exibido com 2. A Entrada não tem observação; Perda e Contagem guardam o motivo.
 - **O motivo é declarado no gesto:** botões Entrada, Perda e Contagem, em vez de editar o número e
   explicar depois. O extrato nasce legível. A regra de cada um (soma, subtrai, substitui) e a frase
   de conferência antes de gravar estão em [modelo-dados.md](arquitetura/modelo-dados.md).
 - **Cancelamento devolve ao estoque** nos cinco caminhos (pedido inteiro, item do pedido, mesa, item
   da comanda e pedido já pago), com a caixinha "devolver ao estoque" **marcada por padrão**.
   Desmarcar não devolve e não gera movimento: prato feito e descartado é perda, não devolução.
-- **No celular** as três ações saem da linha e ficam dentro da gaveta, que ocupa a tela inteira.
+- **No celular** as três ações saem da linha e ficam na página do produto; o extrato vira cartões.
 
 **Onde mora o código:** `src/estoque-db.js` (único ponto que fala com a tabela), `public/estoque.js`
 (cálculo puro, dual-mode), `src/store.js` (`baixarEstoqueTx`/`devolverEstoqueTx`/`ajustarEstoqueTx`),
-rotas em `src/servidor.js`, tela em `public/app.js` (`carregarEstoque`/`renderEstoque`/`estAbrirGaveta`).
-Tabela `estoque_movimentos` (migration `20260813120000`), retenção de 60 meses (5 anos) no `index.js`.
+rotas em `src/servidor.js`, tela em `public/app.js` (`carregarEstoque`/`renderEstoque`/`estAbrirProduto`/`estAbrirModal`).
+Tabela `estoque_movimentos` (migration `20260813120000`, colunas de custo em `20261209120000`), retenção
+de 60 meses (5 anos) no `index.js`. O custo médio mora no `precoCusto` do item ou da variação.
 
 ### Fora do escopo desta etapa (futuro)
 
@@ -445,7 +459,7 @@ Tabela `estoque_movimentos` (migration `20260813120000`), retenção de 60 meses
 - **Insumos e ficha técnica** (etapa 4/4 do split de Produtos).
 - **Extrato geral do restaurante** (todos os movimentos numa lista): hoje o extrato é por produto.
 - **Modo contagem em lote** para inventário de fim de mês.
-- **Compra e fornecedor:** entrada aqui ainda é um número com observação, não um documento de
-  compra. A evolução aprovada está em [`estoque-e-custos/`](estoque-e-custos/README.md): Compras
+- **Compra e fornecedor:** a entrada daqui já tem preço e custo médio, mas não é um documento de
+  compra (sem fornecedor, nota, rateio ou parcelas). A evolução aprovada está em [`estoque-e-custos/`](estoque-e-custos/README.md): Compras
   será construída antes de Insumos operacionais e alimentará saldo e custo de produtos/insumos.
 - **Alerta ativo** (e-mail/WhatsApp avisando que acabou): a tela mostra, ninguém é notificado.

@@ -35,9 +35,14 @@ async function registrarTx(client, empId, movimentos, ctx = {}) {
   if (!linhas.length) return [];
   const valores = [];
   const params = [];
+  // Custo só existe na entrada com preço; nos demais fica NULL. As cinco colunas
+  // vão no FIM de cada bloco para as posições antigas não mudarem.
+  const numOuNull = (v) => (v === undefined || v === null || !Number.isFinite(Number(v)) ? null : Number(v));
   linhas.forEach((m, i) => {
-    const b = i * 12;
-    valores.push(`($${b+1},$${b+2},$${b+3},$${b+4},$${b+5},$${b+6},$${b+7},$${b+8},$${b+9},$${b+10},$${b+11},$${b+12})`);
+    const b = i * 17;
+    const marcas = [];
+    for (let k = 1; k <= 17; k++) marcas.push("$" + (b + k));
+    valores.push("(" + marcas.join(",") + ")");
     params.push(
       empId, String(m.itemId),
       m.variacaoId == null ? null : String(m.variacaoId),
@@ -46,13 +51,16 @@ async function registrarTx(client, empId, movimentos, ctx = {}) {
       ctx.pedidoId == null ? null : Number(ctx.pedidoId),
       ctx.numero == null ? null : Number(ctx.numero),
       ctx.obs == null ? null : String(ctx.obs).slice(0, 200),
-      new Date()
+      new Date(),
+      numOuNull(m.embalagemUnidades), numOuNull(m.totalPago), numOuNull(m.custoUnitario),
+      numOuNull(m.custoAnterior), numOuNull(m.custoDepois)
     );
   });
   const r = await client.query(
     `INSERT INTO estoque_movimentos
        (empresa_id, item_id, variacao_id, tipo, quantidade, saldo_depois,
-        descricao, unidade, pedido_id, numero, obs, criado_em)
+        descricao, unidade, pedido_id, numero, obs, criado_em,
+        embalagem_unidades, total_pago, custo_unitario, custo_anterior, custo_depois)
      VALUES ${valores.join(",")}
      RETURNING id`,
     params
@@ -66,18 +74,30 @@ function mapRow(r) {
     quantidade: Number(r.quantidade), saldoDepois: Number(r.saldo_depois),
     descricao: r.descricao, unidade: r.unidade,
     pedidoId: r.pedido_id, numero: r.numero, obs: r.obs,
+    embalagemUnidades: r.embalagem_unidades == null ? null : Number(r.embalagem_unidades),
+    totalPago: r.total_pago == null ? null : Number(r.total_pago),
+    custoUnitario: r.custo_unitario == null ? null : Number(r.custo_unitario),
+    custoAnterior: r.custo_anterior == null ? null : Number(r.custo_anterior),
+    custoDepois: r.custo_depois == null ? null : Number(r.custo_depois),
     criadoEm: r.criado_em ? new Date(r.criado_em).toISOString() : null,
   };
 }
 
 // Extrato de UM saldo, mais recente primeiro. `antes` é cursor por data (ISO):
 // devolve o que for anterior a ele (paginação sem OFFSET).
-async function listar(dir, { itemId, variacaoId = null, limite = 30, antes = null, antesId = null } = {}) {
+// `tipo` (um dos TIPOS) filtra o extrato; `comCusto` deixa só as entradas com
+// preço (aba "Entradas e custo" da página do produto).
+async function listar(dir, { itemId, variacaoId = null, limite = 30, antes = null, antesId = null, tipo = null, comCusto = false } = {}) {
   const empId = await empresaId(dir);
   const lim = Math.min(Math.max(parseInt(limite, 10) || 30, 1), 100);
   const params = [empId, String(itemId), variacaoId == null ? null : String(variacaoId)];
   let sql = `SELECT * FROM estoque_movimentos
               WHERE empresa_id = $1 AND item_id = $2 AND variacao_id IS NOT DISTINCT FROM $3`;
+  if (tipo && TIPOS.includes(tipo)) {
+    params.push(tipo);
+    sql += ` AND tipo = $${params.length}`;
+  }
+  if (comCusto) sql += ` AND tipo = 'entrada' AND total_pago IS NOT NULL`;
   // Cursor pelo MESMO par da ordenação. Só `criado_em` perdia linha: o carimbo
   // vem de `new Date()` (milissegundo) e uma venda grava vários movimentos no
   // mesmo laço, então empate na borda da página é rotina — e o que empatava com

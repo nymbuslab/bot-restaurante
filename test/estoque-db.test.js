@@ -10,9 +10,9 @@ function fakeClient() {
     async query(sql, params) {
       calls.push({ sql, params });
       // INSERT ... RETURNING id: devolve um id canned por linha inserida (params
-      // vêm em blocos de 12 por movimento — ver estoque-db.registrarTx).
+      // vêm em blocos de 17 por movimento — ver estoque-db.registrarTx).
       if (/INSERT INTO estoque_movimentos/i.test(sql)) {
-        const n = params.length / 12;
+        const n = params.length / 17;
         return { rows: Array.from({ length: n }, (_, i) => ({ id: 100 + i })) };
       }
       return { rows: [], rowCount: 1 };
@@ -33,7 +33,7 @@ test("registrarTx: um INSERT só, com todos os movimentos, devolve os ids inseri
   assert.equal(c.calls.length, 1);
   assert.match(c.calls[0].sql, /INSERT INTO estoque_movimentos/i);
   assert.match(c.calls[0].sql, /RETURNING id/i);
-  assert.equal(c.calls[0].params.length, 2 * 12);
+  assert.equal(c.calls[0].params.length, 2 * 17);
   assert.equal(c.calls[0].params[0], "emp-uuid");
   assert.equal(c.calls[0].params[3], "venda");
 });

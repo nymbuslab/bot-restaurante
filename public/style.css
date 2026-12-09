@@ -3762,6 +3762,13 @@ tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--accent-fg); }
 .var-nome { flex: 1 1 140px; font-size: 13px; min-width: 0; }
 .var-est { width: 70px; font-size: 13px; text-align: center; }
 .var-estmin { width: 56px; font-size: 13px; text-align: center; }
+.var-margem { width: 56px; flex-shrink: 0; font-size: 13px; text-align: center; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.var-cab { color: var(--text-secondary); }
+.var-cab span { flex-shrink: 0; font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; white-space: nowrap; color: var(--text-secondary); }
+.var-cab .var-cab-preco { width: 98px; text-align: right; }
+.var-cab .var-nome { flex: 1 1 140px; }
+.var-cab::after { content: ""; width: calc(26px * 2 + 6px * 3 + 36px); }
+@media (max-width: 640px) { .var-cab { display: none; } }
 .var-order { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-primary); border-radius: var(--radius-sm); cursor: pointer; flex-shrink: 0; }
 .var-order:hover:not(:disabled) { background: var(--bg-elevated); }
 .var-order:disabled { opacity: 0.3; cursor: default; }
@@ -6935,95 +6942,153 @@ button.est-acao:hover { border-color: var(--accent-fg); }
   .est-sub::before { left: var(--space-3); }
 }
 
-/* ---- Gaveta do produto (Controle de estoque) ----
-   Reusa a gaveta única do painel (.gaveta*); daqui pra baixo é só o miolo. */
+/* ---- Página do produto (Controle de estoque) ----
+   Troca de lugar com a lista, como o extrato do cliente em Contas a Receber.
+   Tabelas reusam .cli-tabela (e o mesmo empilhamento em tela estreita). */
 .est-clicavel { cursor: pointer; }
-.est-g-saldo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-}
-.est-g-saldo-rot {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--text-secondary);
-}
-.est-g-saldo-num {
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -1px;
+.est-pag { display: flex; flex-direction: column; gap: var(--space-4); }
+.est-pag-topo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
+.est-pag-titulo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-width: 0; }
+.est-pag-titulo .cardapio-titulo { margin: 0; overflow-wrap: anywhere; }
+/* O título recebe foco ao abrir a página (leitor de tela anuncia onde está); o
+   contorno fica só para quem chegou pelo teclado. */
+#estPagTitulo:focus:not(:focus-visible) { outline: none; }
+.est-pag-titulo .sub { margin: 0; }
+.est-voltar { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 32px; }
+.est-pag-acoes { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.est-pag-acao { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; }
+
+.est-pag-resumo {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-5);
+  margin: 0;
   font-variant-numeric: tabular-nums;
 }
-.est-g-saldo-num .est-un { font-size: 15px; }
-
-/* Ritmo vertical da gaveta do estoque, na escala do painel: sem isto os blocos
-   (saldo, mínimo, ações, resumo, extrato) encostam uns nos outros. */
-#estGaveta .gaveta-conteudo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
-
-/* Rótulo + campo na primeira coluna, "Salvar" alinhado ao input, e a nota
-   ocupando a linha inteira embaixo (senão ela empurrava o botão para baixo). */
-.est-g-min {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  gap: var(--space-2) var(--space-3);
-}
-.est-g-min .campo { margin: 0; }
-.est-g-min .campo-nota { grid-column: 1 / -1; margin: 0; }
-.est-g-min input { font-variant-numeric: tabular-nums; }
-
-.est-g-acoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
-.est-g-acoes:has(> :only-child) { grid-template-columns: 1fr; }
-.est-g-acao {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-2);
-}
-.est-g-acao svg { width: 18px; height: 18px; }
-
-.est-g-lanc { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
-.est-g-lanc h3 { margin: 0; font-size: 13px; }
-.est-g-lanc .campo { margin: 0; }
-.est-g-lanc input { font-variant-numeric: tabular-nums; }
-.est-g-lanc-acoes { display: flex; gap: var(--space-2); justify-content: flex-end; }
-/* A conta da contagem aparece ANTES de gravar: é o que evita o susto. */
-.est-g-diferenca {
-  margin: 0;
-  padding: var(--space-3);
-  border-radius: var(--radius);
+.est-pag-resumo.est-pag-resumo-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.est-pag-num { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.est-pag-rot { font-size: 13px; color: var(--text-secondary); }
+.est-pag-valor { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 28px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.est-pag-valor small { font-size: 14px; font-weight: 500; color: var(--text-secondary); }
+.est-pag-valor .selo-pag { align-self: center; }
+.est-pag-sem { font-size: 18px; font-weight: 600; color: var(--text-secondary); }
+.est-pag-nota-num { font-size: 12px; color: var(--text-secondary); }
+.est-pag-30d { margin: calc(var(--space-2) * -1) 0 0; font-size: 13px; }
+.est-link {
+  align-self: flex-start;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-fg);
   font-size: 13px;
   font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
-.est-g-diferenca.menos { background: var(--error-subtle); color: var(--error-fg); }
-.est-g-diferenca.mais { background: var(--success-subtle); color: var(--success); }
-.est-g-diferenca.igual { background: var(--bg-elevated); color: var(--text-secondary); }
+.est-link:hover { color: var(--text-primary); }
 
-.est-g-bloco h3 { margin-bottom: var(--space-3); }
-.est-g-resumo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
-.est-g-resumo-item {
-  padding: var(--space-3);
+.est-pag-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-2); }
+.est-abas { width: min(380px, 100%); }
+.est-abas button { min-height: 44px; font-size: 14px; }
+.est-pag-card { margin: 0; }
+.est-pag-nota { margin: 0 0 var(--space-3); font-size: 13px; max-width: 70ch; }
+.est-tabela { font-variant-numeric: tabular-nums; }
+.est-tabela th.num, .est-tabela td.num { text-align: right; }
+.est-tabela td.est-td-data { color: var(--text-secondary); white-space: nowrap; }
+.est-tabela td.est-delta { font-weight: 700; }
+.est-tabela td.est-delta.mais { color: var(--success); }
+.est-tabela td.est-delta.menos { color: var(--error-fg); }
+
+.est-pag-rodape { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border-subtle); }
+.est-pag-rodape .sub { margin: 0; font-size: 12px; }
+
+/* Modal de lançamento */
+.est-modal { width: min(560px, calc(100vw - 32px)); max-width: 560px; }
+.est-modal-corpo { display: flex; flex-direction: column; gap: var(--space-4); }
+.est-modal-corpo .campo { margin: 0; }
+.est-modal-corpo input { font-variant-numeric: tabular-nums; }
+#estSimplesCampos { display: flex; flex-direction: column; gap: var(--space-4); }
+#estSimplesCampos[hidden], #estEntradaCampos[hidden] { display: none; }
+.est-rotulo { display: block; margin-bottom: 5px; font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+.est-calculado {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
   background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
-.est-g-resumo-item span { display: block; font-size: 12px; color: var(--text-secondary); }
-.est-g-resumo-item strong { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.est-g-resumo-item small { font-size: 12px; color: var(--text-secondary); margin-left: 3px; }
+.est-conferencia {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.est-conf-tabela { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); align-items: baseline; }
+.est-conf-tabela [hidden] { display: none; }
+.est-conf-cab { font-size: 12px; font-weight: 700; color: var(--text-secondary-fg); text-align: right; }
+.est-conf-rot { color: var(--text-secondary-fg); }
+.est-conf-num { text-align: right; }
+.est-conf-totais { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
+.est-conf-totais[hidden] { display: none; }
+.est-conf-totais div { display: flex; justify-content: space-between; gap: var(--space-3); }
+.est-conf-totais span { color: var(--text-secondary-fg); }
+#estConferencia .est-conf-regra { margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-secondary-fg); }
+.est-modal .campo-erro:empty { display: none; }
+.est-modal-acoes { margin-top: 0; }
 
+@media (max-width: 760px) {
+  .est-pag-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--space-4); }
+  .est-pag-valor { font-size: 22px; }
+  .est-pag-acoes { width: 100%; }
+  .est-pag-acao { flex: 1 1 0; justify-content: center; }
+  .est-pag-filtros { display: flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .est-pag-filtros::-webkit-scrollbar { display: none; }
+  .est-pag-filtros .filtro-chip { flex-shrink: 0; white-space: nowrap; }
+}
+/* Celular: o lançamento ocupa a tela inteira, com os botões sempre à vista. */
+@media (max-width: 640px) {
+  #estModalOverlay { padding: 0; align-items: stretch; }
+  #estModalOverlay > .est-modal {
+    width: 100%; max-width: none; max-height: none; height: 100dvh;
+    border-radius: 0; border: 0; display: flex; flex-direction: column; padding: var(--space-4);
+  }
+  .est-modal .est-modal-corpo { flex: 1; }
+  .est-modal .est-modal-acoes { margin-top: auto; flex-direction: row; }
+  .est-modal .est-modal-acoes > span { display: none; }
+  .est-modal .est-modal-acoes .cli-modal-acoes-dir { width: 100%; }
+  .est-modal .est-modal-acoes .cli-modal-acoes-dir button { flex: 1; min-height: 44px; }
+  .est-entrada-grid { gap: var(--space-3); }
+}
+/* Tabela estreita vira linhas empilhadas com rótulo, como o extrato do cliente. */
+@container clitab (max-width: 679px) {
+  #estProduto .cli-tabela tbody tr { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-1); }
+  #estProduto .cli-tabela tbody td.est-td-data { order: 0; font-size: 12px; }
+  #estProduto .cli-tabela tbody td:not(.est-td-data) {
+    display: flex; justify-content: space-between; gap: var(--space-3); text-align: right; color: var(--text-primary);
+  }
+  #estProduto .cli-tabela tbody td:not(.est-td-data)::before {
+    content: attr(data-label); text-align: left; color: var(--text-secondary-fg); font-weight: 400;
+  }
+  #estProduto .cli-tabela tbody td.cli-td-vazio { display: none; }
+  #estProduto .cli-tabela tbody td.est-td-data { color: var(--text-secondary); }
+  #estProduto .cli-tabela tbody td.est-td-tipo { font-size: 15px; }
+  #estProduto .cli-tabela tbody td.est-td-tipo::before { display: none; }
+  #estProduto .cli-tabela tbody td.est-delta.mais { color: var(--success); }
+  #estProduto .cli-tabela tbody td.est-delta.menos { color: var(--error-fg); }
+}
+
+/* Extrato geral (Relatórios → Estoque) */
 .est-g-mov {
   display: flex;
   align-items: flex-start;
@@ -7052,12 +7117,6 @@ button.est-acao:hover { border-color: var(--accent-fg); }
 }
 .est-g-pedido:hover { border-color: var(--secondary); background: var(--secondary-subtle); }
 .est-g-mais { width: 100%; margin-top: var(--space-3); }
-
-/* Rodapé da gaveta do estoque: "parar de controlar" fica separado dos lançamentos
-   por uma linha, porque não é movimento — é desfazer o controle. Botão discreto
-   (variante perigo) para não competir com Entrada/Perda/Contagem. */
-.est-g-desligar { border-top: 1px solid var(--border); padding-top: var(--space-4); }
-.est-g-desligar .campo-nota { margin-top: var(--space-2); }
 
 
 /* ====== CLIENTES (Cadastros) ====== */

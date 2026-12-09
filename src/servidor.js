@@ -2239,6 +2239,12 @@ function normalizarConteudoCardapio(cardapio) {
       const out = Object.assign({}, it);
       const ehKg = out.unidade === "kg";
       out.preco = Math.max(0, Number(String(out.preco == null ? 0 : out.preco).replace(",", ".")) || 0);
+      // custo médio do item: positivo com 6 casas; zero/vazio/lixo = sem custo (remove).
+      if (out.precoCusto !== undefined) {
+        const custo = Number(String(out.precoCusto == null ? "" : out.precoCusto).replace(",", "."));
+        if (Number.isFinite(custo) && custo > 0) out.precoCusto = Math.round(custo * 1e6) / 1e6;
+        else delete out.precoCusto;
+      }
       // estoque do item: vazio = ilimitado (remove); senão clampa ≥ 0 (kg decimal / un inteiro)
       if (out.estoque === "" || out.estoque == null) { delete out.estoque; delete out.estoqueMinimo; }
       else {
@@ -2345,7 +2351,11 @@ app.get("/api/estoque/movimentos", exigeAuth, exigePermissao("estoque.ver"), asy
   const variacaoId = req.query.variacaoId ? String(req.query.variacaoId) : null;
   try {
     const [movimentos, resumo] = await Promise.all([
-      estoqueDb.listar(req.tenantDir, { itemId, variacaoId, limite: req.query.limite, antes: req.query.antes || null, antesId: req.query.antesId || null }),
+      estoqueDb.listar(req.tenantDir, {
+        itemId, variacaoId, limite: req.query.limite, antes: req.query.antes || null, antesId: req.query.antesId || null,
+        tipo: estoqueDb.TIPOS.includes(String(req.query.tipo || "")) ? String(req.query.tipo) : null,
+        comCusto: req.query.comCusto === "1",
+      }),
       estoqueDb.resumo(req.tenantDir, { itemId, variacaoId, dias: 30 }),
     ]);
     res.json({ movimentos, resumo });
@@ -2407,6 +2417,8 @@ app.post("/api/estoque/movimentos", exigeAuth, exigePermissao("estoque.movimenta
     }
   } else if (num(b.quantidade) <= 0) {
     return res.status(400).json({ erro: "Informe uma quantidade maior que zero." });
+  } else if (tipo === "entrada" && b.porEmbalagem != null && b.porEmbalagem !== "" && num(b.porEmbalagem) <= 0) {
+    return res.status(400).json({ erro: "Informe quantas unidades vêm na embalagem." });
   }
   try {
     // comTransacao DENTRO do try: se o banco não entregar conexão, a falha vira
@@ -2414,7 +2426,12 @@ app.post("/api/estoque/movimentos", exigeAuth, exigePermissao("estoque.movimenta
     const r = await db.comTransacao((client) => store.ajustarEstoqueTx(client, req.tenantDir, {
       itemId, variacaoId: b.variacaoId ? String(b.variacaoId) : null, tipo,
       quantidade: num(b.quantidade), contado,
-      obs: String(b.obs || "").slice(0, 200),
+      // Entrada: embalagem e preço são opcionais. Sem `porEmbalagem` vale 1 (avulso,
+      // e o formato antigo da rota); sem preço, o saldo soma e o custo não muda.
+      porEmbalagem: tipo === "entrada" && b.porEmbalagem != null && b.porEmbalagem !== "" ? num(b.porEmbalagem) : null,
+      precoEmbalagem: tipo === "entrada" ? num(b.precoEmbalagem) : 0,
+      // A entrada não tem observação (decisão do dono); perda e contagem guardam o motivo.
+      obs: tipo === "entrada" ? "" : String(b.obs || "").slice(0, 200),
     }));
     store.sincronizarCardapio(req.tenantDir, r.cardapio);
     // `quantidade` sai do SALDO resultante, não do movimento. Contagem que liga o
@@ -2426,6 +2443,7 @@ app.post("/api/estoque/movimentos", exigeAuth, exigePermissao("estoque.movimenta
       ok: true,
       movimento: r.movimento,
       quantidade: saldoAgora && saldoAgora.controlado ? saldoAgora.quantidade : null,
+      custo: saldoAgora ? saldoAgora.custo : null,
     });
   } catch (e) {
     res.status(400).json({ erro: e.message || "Não foi possível registrar o movimento." });

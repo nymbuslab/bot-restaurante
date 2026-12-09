@@ -789,6 +789,8 @@ const EST_ICO = {
 function estChave(l) { return String(l.itemId) + "::" + (l.variacaoId == null ? "" : String(l.variacaoId)); }
 
 async function carregarEstoque() {
+  // Voltar à aba sempre mostra a lista: a página de um produto ficaria com saldo velho.
+  estFecharProduto(false);
   $("estoqueLock").hidden = true;
   $("estoqueConteudo").hidden = false;
   const cont = $("estoque-lista");
@@ -873,24 +875,24 @@ function renderEstoque() {
     return estLinhaHtml(l, varPorItem[l.itemId] || 0, ultimaSub);
   }).join("");
 
-  // A linha inteira abre a gaveta (no celular é o único caminho, já que as
-  // ações saem da linha); o botão abre a gaveta JÁ no lançamento escolhido.
+  // A linha inteira abre a página do produto (no celular é o único caminho, já
+  // que as ações saem da linha); o botão abre a página JÁ no lançamento escolhido.
   cont.querySelectorAll("[data-est-chave]").forEach((linha) => {
     linha.addEventListener("click", (e) => {
       if (e.target.closest("[data-est-acao]")) return;
-      estAbrirGaveta(linha.dataset.estChave, linha);
+      estAbrirProduto(linha.dataset.estChave, linha);
     });
     linha.addEventListener("keydown", (e) => {
       if (e.key !== "Enter" && e.key !== " ") return;
       if (e.target.closest("[data-est-acao]")) return;
       e.preventDefault();
-      estAbrirGaveta(linha.dataset.estChave, linha);
+      estAbrirProduto(linha.dataset.estChave, linha);
     });
   });
   cont.querySelectorAll("[data-est-acao]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const linha = btn.closest("[data-est-chave]");
-      if (linha) estAbrirGaveta(linha.dataset.estChave, btn, btn.dataset.estAcao);
+      if (linha) estAbrirProduto(linha.dataset.estChave, btn, btn.dataset.estAcao);
     });
   });
 }
@@ -952,28 +954,35 @@ function estLinhaHtml(l, qtdVariacoes, ultimaSub) {
   );
 }
 
-// ---- Gaveta do produto: saldo, mínimo, lançamentos e extrato -------------
-// Uma gaveta por SALDO (produto ou variação). O extrato é paginado por cursor
-// de data (`antes`), como a rota manda, então "Carregar mais" nunca repete nem
-// pula linha quando chega movimento novo no meio.
-let estGavetaLinha = null;
+// ---- Página do produto: saldo, custo médio, extrato e lançamentos ---------
+// Uma página por SALDO (produto ou variação), no lugar da lista, como o extrato
+// do cliente em Contas a Receber. O extrato é paginado por cursor (data + id),
+// então "Carregar mais" nunca repete nem pula linha. Lançar abre o modal
+// #estModalOverlay, por cima da página.
+let estProdLinha = null;
 let estMovs = [];
-let estFocoVolta = null;
-let estLancTipo = null;
 let estExtratoFim = false;
+let estCustos = [];
+let estCustoFim = false;
+let estAba = "mov";
+let estTipoFiltro = "";
+let estFocoVolta = null;
+let estModalFocoVolta = null;
+let estLancTipo = null;
 
 const EST_TIPO_ROTULO = {
   venda: "Venda", devolucao: "Devolução", entrada: "Entrada",
   perda: "Perda", contagem: "Contagem", ajuste: "Ajuste",
 };
 // Entrada e perda MEXEM no saldo (somam e subtraem); contagem SUBSTITUI o saldo
-// pelo que foi contado. A `nota` diz isso no campo, e a frase de conferência
-// (estAtualizarPrevia) mostra o resultado antes de gravar, nos três.
+// pelo que foi contado. A conferência (estAtualizarConferencia) mostra o
+// resultado antes de gravar, nos quatro.
 const EST_LANC_TEXTO = {
-  entrada: { titulo: "Registrar entrada", label: "Quantidade que chegou", botao: "Registrar entrada", dica: "Ex.: chegou do fornecedor", nota: "Soma ao que já existe." },
+  entrada: { titulo: "Registrar entrada", botao: "Registrar entrada" },
   perda: { titulo: "Registrar perda", label: "Quantidade perdida", botao: "Registrar perda", dica: "Ex.: quebrou na cozinha", nota: "Subtrai do que existe hoje." },
   contagem: { titulo: "Registrar contagem", label: "Quantidade que você contou", botao: "Registrar contagem", dica: "Ex.: conferência do fim do dia", nota: "Substitui o saldo pelo que você contou." },
   controlar: { titulo: "Começar a controlar", label: "Quantidade que você tem hoje", botao: "Começar a controlar", dica: "Ex.: contagem inicial", nota: "É a contagem inicial: o saldo começa neste número." },
+  minimo: { titulo: "Alterar estoque mínimo", label: "Estoque mínimo", botao: "Salvar mínimo", nota: "Abaixo disso o produto entra no contador \"Abaixo do mínimo\"." },
 };
 
 function estLinhaPorChave(chave) {
@@ -994,218 +1003,285 @@ function estQuando(iso) {
   return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "long" }) + ", " + hora;
 }
 
-function estAbrirGaveta(chave, origem, modo) {
+// Custo guardado com 6 casas, exibido com 2. Passa pelo arredondamento com folga
+// antes do `Dinheiro`: 3,325 direto viraria 3,32 pelo binário.
+function estMoeda(v) {
+  return v == null ? "–" : "R$ " + Dinheiro.formatar(Estoque.arredondar2(Number(v) || 0));
+}
+function estQtdTxt(q, un) {
+  return Estoque.formatarQtd(q, un) + " " + (un === "kg" ? "kg" : "un");
+}
+
+function estAbrirProduto(chave, origem, modo) {
   const l = estLinhaPorChave(chave);
   if (!l) return;
-  estGavetaLinha = l;
+  estProdLinha = l;
   estFocoVolta = origem || null;
-  estMovs = [];
-  estExtratoFim = false;
-
-  $("estGavetaTitulo").textContent = l.nome || "Sem nome";
-  $("estGavetaSub").textContent = l.pai ? l.pai + " · " + (l.categoria || "") : (l.categoria || "");
-  $("estMinimo").value = l.controlado ? Estoque.formatarQtd(l.minimo, l.unidade) : "";
-  $("formEstMinimo").hidden = !l.controlado;   // sem controle, o mínimo entra junto da contagem inicial
-  estPintarSaldo();
-  estRenderAcoesGaveta();
-  estFecharLancamento();
-
-  $("estGavetaOverlay").classList.add("visivel");
-  $("estGaveta").classList.add("aberto");
-  document.addEventListener("keydown", estGavetaEsc);
-
-  if (modo) estAbrirLancamento(modo);
+  estAba = "mov";
+  estTipoFiltro = "";
+  $("estListaTopo").hidden = true;
+  $("estoqueConteudo").hidden = true;
+  $("estProduto").hidden = false;
+  estPintarProduto();
+  estMostrarAba("mov", false);
+  estMarcarFiltroTipo("");
+  window.scrollTo(0, 0);
   estCarregarExtrato(true);
+  if (modo) estAbrirModal(modo);
+  else { try { $("estPagTitulo").focus(); } catch (_) {} }
 }
 
-function estPintarSaldo() {
-  const l = estGavetaLinha;
+// Volta para a lista. `devolverFoco` falso quando quem chama vai levar o foco
+// para outro lugar (troca de aba, link do pedido).
+function estFecharProduto(devolverFoco) {
+  if ($("estProduto").hidden) return;
+  estFecharModal(false);
+  $("estProduto").hidden = true;
+  $("estListaTopo").hidden = false;
+  $("estoqueConteudo").hidden = false;
+  const chave = estProdLinha ? estChave(estProdLinha) : null;
+  estProdLinha = null;
+  estMovs = [];
+  estCustos = [];
+  const volta = estFocoVolta;
+  estFocoVolta = null;
+  if (devolverFoco === false) return;
+  // A linha de origem pode ter sido redesenhada: procura a nova pela chave.
+  let alvo = volta && document.contains(volta) ? volta : null;
+  if (!alvo && chave) alvo = document.querySelector('[data-est-chave="' + CSS.escape(chave) + '"]');
+  if (!alvo) alvo = $("estBusca");
+  if (alvo) { try { alvo.focus(); } catch (_) {} }
+}
+
+function estPintarProduto() {
+  const l = estProdLinha;
   if (!l) return;
-  $("estGavetaSaldo").textContent = l.controlado ? Estoque.formatarQtd(l.quantidade, l.unidade) : "—";
-  $("estGavetaUn").textContent = l.controlado ? l.unidade : "sem controle";
-  const selo = $("estGavetaSelo");
-  if (l.esgotado) { selo.hidden = false; selo.className = "selo-pag selo-esgotado"; selo.textContent = "Esgotado"; }
-  else if (l.baixo) { selo.hidden = false; selo.className = "selo-pag selo-baixo"; selo.textContent = "Abaixo do mínimo"; }
-  else { selo.hidden = true; }
+  const un = l.unidade === "kg" ? "kg" : "un";
+  $("estPagTitulo").textContent = l.pai ? l.pai + " · " + (l.nome || "Sem nome") : (l.nome || "Sem nome");
+  $("estPagSub").textContent = (l.categoria || "Sem categoria") + " · estoque em " + (un === "kg" ? "quilos" : "unidades");
+
+  let selo = "";
+  if (l.esgotado) selo = '<span class="selo-pag selo-esgotado">Esgotado</span>';
+  else if (l.baixo) selo = '<span class="selo-pag selo-baixo">Abaixo do mínimo</span>';
+  const bloco = (rot, valor, nota) =>
+    '<div class="est-pag-num"><span class="est-pag-rot">' + rot + '</span>' +
+      '<div class="est-pag-valor">' + valor + '</div>' + (nota ? '<span class="est-pag-nota-num">' + nota + '</span>' : "") + '</div>';
+
+  if (!l.controlado) {
+    $("estPagResumo").innerHTML =
+      bloco("Saldo atual", '<span class="est-pag-sem">Sem controle</span>', "vendido sem limite de quantidade") +
+      bloco("Custo médio", l.custo != null ? estMoeda(l.custo) : '<span class="est-pag-sem">Sem custo</span>', l.custo != null ? "por " + (un === "kg" ? "kg" : "unidade") : "");
+  } else {
+    const valorEstoque = l.custo != null ? estMoeda(l.quantidade * l.custo) : '<span class="est-pag-sem">–</span>';
+    $("estPagResumo").innerHTML =
+      bloco("Saldo atual", escapar(Estoque.formatarQtd(l.quantidade, un)) + ' <small>' + un + '</small>' + selo) +
+      bloco("Custo médio",
+        l.custo != null ? estMoeda(l.custo) : '<span class="est-pag-sem">Sem custo</span>',
+        l.custo != null ? "por " + (un === "kg" ? "kg" : "unidade") : "registre uma entrada com preço") +
+      bloco("Valor em estoque", valorEstoque, "saldo × custo médio") +
+      bloco("Estoque mínimo",
+        (l.minimo > 0 ? escapar(Estoque.formatarQtd(l.minimo, un)) + ' <small>' + un + '</small>' : '<span class="est-pag-sem">Sem mínimo</span>'),
+        '<button type="button" class="est-link" id="btnEstAlterarMin">Alterar mínimo</button>');
+    const bMin = $("btnEstAlterarMin");
+    if (bMin) bMin.addEventListener("click", (e) => estAbrirModal("minimo", e.currentTarget));
+  }
+  $("estPagResumo").classList.toggle("est-pag-resumo-2", !l.controlado);
+
+  const acoes = $("estPagAcoes");
+  const botao = (tipo, ico, txt, classe) =>
+    '<button type="button" class="' + classe + ' est-pag-acao" data-est-lanc="' + tipo + '">' + ico + txt + '</button>';
+  acoes.innerHTML = l.controlado
+    ? botao("entrada", EST_ICO.entrada, "Entrada", "primario") + botao("perda", EST_ICO.perda, "Perda", "secundario") + botao("contagem", EST_ICO.contagem, "Contagem", "secundario")
+    : botao("controlar", EST_ICO.controlar, "Começar a controlar", "primario");
+  acoes.querySelectorAll("[data-est-lanc]").forEach((b) =>
+    b.addEventListener("click", () => estAbrirModal(b.dataset.estLanc, b)));
+  $("estDesligarBloco").hidden = !l.controlado;
 }
 
-function estRenderAcoesGaveta() {
-  const l = estGavetaLinha;
-  const cont = $("estGavetaAcoes");
-  if (!l || !cont) return;
-  // Os três funcionam como um controle segmentado: escolhem QUAL lançamento
-  // está aberto. Nascem todos neutros, porque nada foi escolhido ainda.
-  const botao = (tipo, ico, txt) =>
-    '<button type="button" class="secundario est-g-acao" data-est-lanc="' + tipo + '" aria-pressed="false">' + ico + txt + '</button>';
-  cont.innerHTML = l.controlado
-    ? botao("entrada", EST_ICO.entrada, "Entrada") + botao("perda", EST_ICO.perda, "Perda") + botao("contagem", EST_ICO.contagem, "Contagem")
-    : '<button type="button" class="est-g-acao" data-est-lanc="controlar" aria-pressed="false">' + EST_ICO.controlar + 'Começar a controlar</button>';
-  cont.querySelectorAll("[data-est-lanc]").forEach((b) =>
-    b.addEventListener("click", () => estAbrirLancamento(b.dataset.estLanc)));
-  // O rodapé só existe para quem já controla: "parar de controlar" não faz sentido
-  // em produto ilimitado, e o botão de ligar já está na fileira acima.
-  if ($("estDesligarBloco")) $("estDesligarBloco").hidden = !l.controlado;
-  estMarcarAcao(estLancTipo);
+// "Nos últimos 30 dias: entraram 24 un, saíram 18 em vendas e 1 em perda."
+function estRenderResumo30(resumo) {
+  const l = estProdLinha;
+  if (!l) return;
+  const un = l.unidade === "kg" ? "kg" : "un";
+  const n = (v) => Math.abs(Number(v) || 0);
+  const q = (v) => Estoque.formatarQtd(n(v), un);
+  const partes = [];
+  if (n(resumo.entrada)) partes.push("entraram " + q(resumo.entrada) + " " + un);
+  const saidas = [];
+  if (n(resumo.venda)) saidas.push(q(resumo.venda) + " em vendas");
+  if (n(resumo.perda)) saidas.push(q(resumo.perda) + " em perda");
+  if (saidas.length) partes.push("saíram " + saidas.join(" e "));
+  if (n(resumo.devolucao)) partes.push("voltaram " + q(resumo.devolucao) + " de pedidos cancelados");
+  $("estPag30d").textContent = partes.length
+    ? "Nos últimos 30 dias: " + partes.join(", ") + "."
+    : "Sem entradas, vendas ou perdas nos últimos 30 dias.";
 }
 
-// O botão do lançamento aberto fica preenchido (variante "selecionado" do design
-// system para controle segmentado). Sem isso o formulário mudava de texto e os
-// botões continuavam mostrando Entrada como escolhida.
-function estMarcarAcao(tipo) {
-  const cont = $("estGavetaAcoes");
-  if (!cont) return;
-  cont.querySelectorAll("[data-est-lanc]").forEach((b) => {
-    const ativo = b.dataset.estLanc === tipo;
-    b.classList.toggle("secundario", !ativo);
-    b.setAttribute("aria-pressed", ativo ? "true" : "false");
+// ---- Abas e filtro do extrato ----
+function estMostrarAba(aba, carregar) {
+  estAba = aba;
+  document.querySelectorAll("[data-est-aba]").forEach((b) => {
+    const ativa = b.dataset.estAba === aba;
+    b.classList.toggle("ativo", ativa);
+    b.setAttribute("aria-selected", ativa ? "true" : "false");
+    b.tabIndex = ativa ? 0 : -1;
+  });
+  $("estPainelMov").hidden = aba !== "mov";
+  $("estPainelCusto").hidden = aba !== "custo";
+  $("estPagFiltros").hidden = aba !== "mov";
+  if (carregar === false) return;
+  if (aba === "custo") estCarregarCustos(true);
+  else estCarregarExtrato(true);
+}
+
+function estMarcarFiltroTipo(tipo) {
+  estTipoFiltro = tipo;
+  document.querySelectorAll("#estPagFiltros [data-est-tipo]").forEach((c) => {
+    const ativo = c.dataset.estTipo === tipo;
+    c.classList.toggle("ativo", ativo);
+    c.setAttribute("aria-pressed", ativo ? "true" : "false");
   });
 }
 
-function estAbrirLancamento(tipo) {
-  const t = EST_LANC_TEXTO[tipo];
-  if (!t) return;
-  estLancTipo = tipo;
-  $("estLancTitulo").textContent = t.titulo;
-  $("estLancLabel").textContent = t.label;
-  $("estLancNota").textContent = t.nota;
-  $("btnEstLancConfirmar").textContent = t.botao;
-  $("estLancObs").placeholder = t.dica;
-  $("estLancQtd").value = "";
-  $("estLancObs").value = "";
-  $("estLancMin").value = "";
-  $("estLancMinWrap").hidden = tipo !== "controlar";
-  $("estLancDiferenca").hidden = true;
-  $("formEstLanc").hidden = false;
-  estMarcarAcao(tipo);
-  // O campo nasce vazio, então a frase só aparece quando o dono digita.
-  estAtualizarPrevia();
-  try { $("estLancQtd").focus(); } catch (_) {}
+function estUrlMovimentos(extra) {
+  const l = estProdLinha;
+  let url = "/api/estoque/movimentos?itemId=" + encodeURIComponent(l.itemId) + "&limite=20";
+  if (l.variacaoId != null) url += "&variacaoId=" + encodeURIComponent(l.variacaoId);
+  return url + (extra || "");
 }
 
-function estFecharLancamento() {
-  estLancTipo = null;
-  $("formEstLanc").hidden = true;
-  $("estLancDiferenca").hidden = true;
-  estMarcarAcao(null);          // nenhum lançamento aberto: os três voltam a neutro
+function estTabela(rotulos, linhas) {
+  return '<div class="tabela-wrap cli-tabela-wrap"><table class="tabela cli-tabela est-tabela">' +
+    '<thead><tr>' + rotulos.map((r) => '<th scope="col"' + (r[1] ? ' class="num"' : "") + '>' + r[0] + '</th>').join("") + '</tr></thead>' +
+    '<tbody>' + linhas.join("") + '</tbody></table></div>';
 }
-
-// Frase de conferência ANTES de gravar, nos três lançamentos. Sem ela, entrada e
-// perda eram digitadas no escuro e só se descobria o resultado depois: é a
-// diferença entre "somei" e "troquei o saldo", a dúvida clássica de estoque.
-function estAtualizarPrevia() {
-  const el = $("estLancDiferenca");
-  const l = estGavetaLinha;
-  if (!l || !estLancTipo) { el.hidden = true; return; }
-  const valor = parseFloat(String($("estLancQtd").value || "").replace(",", "."));
-  if (!Number.isFinite(valor)) { el.hidden = true; return; }
-  const un = l.unidade === "kg" ? " kg" : "";
-  const q = (n) => Estoque.formatarQtd(n, l.unidade) + un;
-  const tinha = l.controlado ? l.quantidade : 0;
-  let texto, classe;
-
-  if (estLancTipo === "controlar") {
-    texto = "O saldo vai começar em " + q(valor) + ".";
-    classe = "mais";
-  } else if (estLancTipo === "entrada") {
-    texto = "Você tem " + q(tinha) + ". Vai ficar com " + q(tinha + valor) + ".";
-    classe = "mais";
-  } else if (estLancTipo === "perda") {
-    // O servidor trava o saldo em zero e registra o que foi de fato aplicado.
-    const fica = Math.max(0, tinha - valor);
-    texto = valor > tinha
-      ? "Você tem " + q(tinha) + " e está perdendo " + q(valor) + ". O saldo trava em " + q(0) + "."
-      : "Você tem " + q(tinha) + ". Vai ficar com " + q(fica) + ".";
-    classe = "menos";
-  } else {
-    const delta = Math.round((valor - tinha) * 1000) / 1000;
-    if (delta === 0) {
-      texto = "Você contou " + q(valor) + " e o sistema também tinha isso. Nada muda.";
-      classe = "igual";
-    } else {
-      texto = "Você contou " + q(valor) + " e o sistema tinha " + q(tinha) +
-        ". Vai registrar " + (delta > 0 ? "mais " : "menos ") + q(Math.abs(delta)) + ".";
-      classe = delta > 0 ? "mais" : "menos";
-    }
-  }
-  el.textContent = texto;
-  el.className = "est-g-diferenca " + classe;
-  el.hidden = false;
+function estCel(rotulo, valor, classe) {
+  return '<td data-label="' + rotulo + '"' + (classe ? ' class="' + classe + '"' : "") + '>' + valor + '</td>';
 }
 
 async function estCarregarExtrato(reset) {
   const cont = $("estExtrato");
-  const l = estGavetaLinha;
+  const l = estProdLinha;
   if (!l || !cont) return;
-  if (reset) { estMovs = []; estExtratoFim = false; cont.innerHTML = '<p class="dash-vazio">Carregando…</p>'; }
-  let url = "/api/estoque/movimentos?itemId=" + encodeURIComponent(l.itemId) + "&limite=20";
-  if (l.variacaoId != null) url += "&variacaoId=" + encodeURIComponent(l.variacaoId);
+  if (reset) { estMovs = []; estExtratoFim = false; cont.innerHTML = '<p class="dash-vazio">Carregando…</p>'; $("btnEstMais").hidden = true; }
+  let extra = estTipoFiltro ? "&tipo=" + encodeURIComponent(estTipoFiltro) : "";
   const ultimo = estMovs[estMovs.length - 1];
   // Manda a data E o id: o cursor do servidor desempata pelo par, senão os
   // movimentos que dividem o carimbo com a borda da página somem do extrato.
-  if (!reset && ultimo) url += "&antes=" + encodeURIComponent(ultimo.criadoEm) + "&antesId=" + encodeURIComponent(ultimo.id);
-  const r = await api("GET", url);
-  if (!r) return;
+  if (!reset && ultimo) extra += "&antes=" + encodeURIComponent(ultimo.criadoEm) + "&antesId=" + encodeURIComponent(ultimo.id);
+  const pedido = l;
+  const r = await api("GET", estUrlMovimentos(extra));
+  if (!r || estProdLinha !== pedido) return;          // trocou de produto no meio
   if (!r.ok) {
-    cont.innerHTML = '<p class="dash-vazio">Não deu para carregar o histórico. Feche e abra de novo.</p>';
+    cont.innerHTML = '<div class="cli-estado"><div class="cli-estado-tit">Não deu para carregar o histórico</div>' +
+      '<p class="sub">A conexão falhou no meio do caminho.</p>' +
+      '<div class="cli-estado-acoes"><button type="button" class="secundario" id="btnEstExtratoDeNovo">Tentar de novo</button></div></div>';
+    $("btnEstExtratoDeNovo").addEventListener("click", () => estCarregarExtrato(true));
     return;
   }
   const dados = await r.json();
   const novos = Array.isArray(dados.movimentos) ? dados.movimentos : [];
   if (novos.length < 20) estExtratoFim = true;
   estMovs = estMovs.concat(novos);
-  if (reset) estRenderResumo(dados.resumo || {});
+  if (reset && dados.resumo) estRenderResumo30(dados.resumo);
   estRenderExtrato();
-}
-
-function estRenderResumo(resumo) {
-  const l = estGavetaLinha;
-  const un = l ? l.unidade : "un";
-  const abs = (v) => Estoque.formatarQtd(Math.abs(Number(v) || 0), un);
-  const item = (rot, v) => '<div class="est-g-resumo-item"><span>' + rot + '</span><strong>' + abs(v) + '</strong><small>' + un + '</small></div>';
-  $("estResumo").innerHTML =
-    item("Entrou", resumo.entrada) + item("Vendeu", resumo.venda) +
-    item("Perdeu", resumo.perda) + item("Devolveu", resumo.devolucao);
 }
 
 function estRenderExtrato() {
   const cont = $("estExtrato");
-  const l = estGavetaLinha;
+  const l = estProdLinha;
   if (!cont || !l) return;
   if (!estMovs.length) {
-    cont.innerHTML = '<p class="dash-vazio">Nenhuma movimentação ainda. Venda, entrada, perda e contagem aparecem aqui.</p>';
+    cont.innerHTML = estTipoFiltro
+      ? '<p class="dash-vazio">Nenhum movimento deste tipo. Volte para "Todos" para ver o resto.</p>'
+      : '<p class="dash-vazio">Nenhuma movimentação ainda. Venda, entrada, perda e contagem aparecem aqui.</p>';
     $("btnEstMais").hidden = true;
     return;
   }
-  cont.innerHTML = estMovs.map((m) => {
+  const linhas = estMovs.map((m) => {
+    const un = m.unidade || l.unidade;
     const q = Number(m.quantidade) || 0;
-    const sinal = q > 0 ? "mais" : "menos";
-    const pedido = m.numero
-      ? '<button type="button" class="est-g-pedido" data-est-pedido="' + escapar(String(m.numero)) + '">Pedido ' + escapar(String(m.numero)) + '</button>'
-      : "";
-    const obs = m.obs ? " · " + escapar(m.obs) : "";
-    return (
-      '<div class="est-g-mov">' +
-        '<div>' +
-          '<div class="est-g-mov-tipo">' + escapar(EST_TIPO_ROTULO[m.tipo] || m.tipo) + pedido + '</div>' +
-          '<div class="est-g-mov-quando">' + escapar(estQuando(m.criadoEm)) + obs + '</div>' +
-        '</div>' +
-        '<div class="est-g-mov-num">' +
-          '<div class="est-g-mov-delta ' + sinal + '">' + (q > 0 ? "+" : "-") + escapar(Estoque.formatarQtd(Math.abs(q), m.unidade || l.unidade)) + '</div>' +
-          '<div class="est-g-mov-ficou">ficou ' + escapar(Estoque.formatarQtd(m.saldoDepois, m.unidade || l.unidade)) + '</div>' +
-        '</div>' +
-      '</div>'
-    );
-  }).join("");
+    let detalhe = "";
+    if (m.numero) detalhe = '<button type="button" class="est-link" data-est-pedido="' + escapar(String(m.numero)) + '">Pedido #' + escapar(String(m.numero)) + '</button>';
+    else if (m.tipo === "entrada" && m.totalPago != null) detalhe = "Total " + escapar(estMoeda(m.totalPago));
+    else if (m.obs) detalhe = escapar(m.obs);
+    else if (m.tipo === "entrada" && m.embalagemUnidades != null) detalhe = "Sem preço informado";
+    return '<tr>' +
+      estCel("Data", escapar(estQuando(m.criadoEm)), "est-td-data") +
+      estCel("Movimento", '<strong>' + escapar(EST_TIPO_ROTULO[m.tipo] || m.tipo) + '</strong>', "est-td-tipo") +
+      estCel("Detalhe", detalhe || '<span class="sub">–</span>', detalhe ? "" : "cli-td-vazio") +
+      estCel("Quantidade", (q > 0 ? "+" : "−") + escapar(Estoque.formatarQtd(Math.abs(q), un)), "num est-delta " + (q > 0 ? "mais" : "menos")) +
+      estCel("Custo un.", m.custoUnitario != null ? escapar(estMoeda(m.custoUnitario)) : '<span class="sub">–</span>', "num" + (m.custoUnitario != null ? "" : " cli-td-vazio")) +
+      estCel("Saldo", escapar(Estoque.formatarQtd(m.saldoDepois, un)), "num") +
+    '</tr>';
+  });
+  cont.innerHTML = estTabela([["Data"], ["Movimento"], ["Detalhe"], ["Quantidade", 1], ["Custo un.", 1], ["Saldo", 1]], linhas);
   $("btnEstMais").hidden = estExtratoFim;
   // Venda e devolução carregam o pedido: o número leva para a aba Pedidos já
-  // filtrada nele (não existe rota de pedido avulso, e a busca já resolve).
+  // filtrada nele (a busca da aba resolve).
   cont.querySelectorAll("[data-est-pedido]").forEach((b) => b.addEventListener("click", () => {
     const busca = $("buscaPedido");
     if (busca) { busca.value = b.dataset.estPedido; busca.dispatchEvent(new Event("input")); }
-    estFecharGaveta();
+    estFecharProduto(false);
     const nav = document.querySelector("nav button[data-aba='pedidos']");
     if (nav) nav.click();
   }));
+}
+
+async function estCarregarCustos(reset) {
+  const cont = $("estCustos");
+  const l = estProdLinha;
+  if (!l || !cont) return;
+  if (reset) { estCustos = []; estCustoFim = false; cont.innerHTML = '<p class="dash-vazio">Carregando…</p>'; $("btnEstCustoMais").hidden = true; }
+  let extra = "&comCusto=1";
+  const ultimo = estCustos[estCustos.length - 1];
+  if (!reset && ultimo) extra += "&antes=" + encodeURIComponent(ultimo.criadoEm) + "&antesId=" + encodeURIComponent(ultimo.id);
+  const pedido = l;
+  const r = await api("GET", estUrlMovimentos(extra));
+  if (!r || estProdLinha !== pedido) return;
+  if (!r.ok) {
+    cont.innerHTML = '<div class="cli-estado"><div class="cli-estado-tit">Não deu para carregar as entradas</div>' +
+      '<p class="sub">A conexão falhou no meio do caminho.</p>' +
+      '<div class="cli-estado-acoes"><button type="button" class="secundario" id="btnEstCustoDeNovo">Tentar de novo</button></div></div>';
+    $("btnEstCustoDeNovo").addEventListener("click", () => estCarregarCustos(true));
+    return;
+  }
+  const dados = await r.json();
+  const novos = Array.isArray(dados.movimentos) ? dados.movimentos : [];
+  if (novos.length < 20) estCustoFim = true;
+  estCustos = estCustos.concat(novos);
+  estRenderCustos();
+}
+
+function estRenderCustos() {
+  const cont = $("estCustos");
+  const l = estProdLinha;
+  if (!cont || !l) return;
+  if (!estCustos.length) {
+    cont.innerHTML = '<p class="dash-vazio">Nenhuma entrada com preço ainda. Ao registrar uma entrada com o preço da embalagem, o custo aparece aqui.</p>';
+    $("btnEstCustoMais").hidden = true;
+    return;
+  }
+  const linhas = estCustos.map((m) => {
+    const un = m.unidade || l.unidade;
+    const q = Number(m.quantidade) || 0;
+    const antes = Math.round(((Number(m.saldoDepois) || 0) - q) * 1000) / 1000;
+    // Custo anterior só pesou na conta quando havia estoque: com saldo zerado o
+    // custo novo é o da entrada, e mostrar o velho sugeriria uma média que não houve.
+    const custoAnt = antes > 0 && m.custoAnterior != null ? estMoeda(m.custoAnterior) : "–";
+    return '<tr>' +
+      estCel("Data", escapar(estQuando(m.criadoEm)), "est-td-data") +
+      estCel("Entrou", '<strong>+' + escapar(estQtdTxt(q, un)) + '</strong>', "num est-td-tipo") +
+      estCel("Estoque ant.", escapar(estQtdTxt(antes, un)), "num") +
+      estCel("Estoque atual", escapar(estQtdTxt(m.saldoDepois, un)), "num") +
+      estCel("Total pago", escapar(estMoeda(m.totalPago)), "num") +
+      estCel("Custo ant.", escapar(custoAnt), "num") +
+      estCel("Custo da entrada", escapar(estMoeda(m.custoUnitario)), "num") +
+      estCel("Custo médio", '<strong>' + escapar(estMoeda(m.custoDepois)) + '</strong>', "num") +
+    '</tr>';
+  });
+  cont.innerHTML = estTabela([["Data"], ["Entrou", 1], ["Estoque ant.", 1], ["Estoque atual", 1], ["Total pago", 1], ["Custo ant.", 1], ["Custo da entrada", 1], ["Custo médio", 1]], linhas);
+  $("btnEstCustoMais").hidden = estCustoFim;
 }
 
 // ---- Relatórios → Estoque: extrato GERAL, todos os produtos juntos --------
@@ -1300,28 +1376,246 @@ function renderExtratoGeral() {
   }));
 }
 
+// ---- Modal de lançamento ----
+// Um modal para os cinco gestos: entrada (com embalagem e preço), perda,
+// contagem, primeira contagem ("Começar a controlar") e mínimo.
+function estAbrirModal(tipo, origem) {
+  const l = estProdLinha;
+  const t = EST_LANC_TEXTO[tipo];
+  if (!l || !t) return;
+  estLancTipo = tipo;
+  estModalFocoVolta = origem || document.activeElement;
+  const un = l.unidade === "kg" ? "kg" : "un";
+  const nome = l.pai ? l.pai + " · " + (l.nome || "") : (l.nome || "Produto");
+  $("estModalTitulo").textContent = t.titulo;
+  $("estModalSub").textContent = nome + (l.controlado ? " · saldo atual " + estQtdTxt(l.quantidade, un) : " · sem controle");
+  $("btnEstLancConfirmar").textContent = t.botao;
+  $("estModalErro").textContent = "";
+
+  const ehEntrada = tipo === "entrada";
+  $("estEntradaCampos").hidden = !ehEntrada;
+  $("estSimplesCampos").hidden = ehEntrada;
+  if (ehEntrada) {
+    $("estEntQtd").value = "1";
+    $("estEntEmb").value = "1";
+    $("estEntPreco").value = "";
+    $("estEntEmbLabel").textContent = un === "kg" ? "Kg na embalagem" : "Unidades na embalagem";
+    $("estEntEmbNota").textContent = un === "kg" ? "Peso de cada embalagem, ex.: 5 ou 2,5" : "Avulso: deixe 1";
+    $("estEntEmb").inputMode = un === "kg" ? "decimal" : "numeric";
+    $("estEntCustoRot").textContent = un === "kg" ? "Custo por kg" : "Custo por unidade";
+  } else {
+    $("estLancLabel").textContent = t.label;
+    $("estLancNota").textContent = t.nota || "";
+    $("estLancQtd").value = tipo === "minimo" && l.minimo > 0 ? Estoque.formatarQtd(l.minimo, un) : "";
+    $("estLancQtd").inputMode = un === "kg" ? "decimal" : "numeric";
+    $("estLancObs").value = "";
+    $("estLancObs").placeholder = t.dica || "";
+    $("estLancMin").value = "";
+    $("estLancMinWrap").hidden = tipo !== "controlar";
+    $("estLancObsWrap").hidden = tipo === "minimo";
+  }
+  $("estModalOverlay").style.display = "flex";
+  estAtualizarConferencia();
+  const foco = ehEntrada ? $("estEntQtd") : $("estLancQtd");
+  try { foco.focus(); foco.select(); } catch (_) {}
+}
+
+function estFecharModal(devolverFoco) {
+  const ov = $("estModalOverlay");
+  if (!ov || ov.style.display !== "flex") return;
+  ov.style.display = "none";
+  estLancTipo = null;
+  const volta = estModalFocoVolta;
+  estModalFocoVolta = null;
+  if (devolverFoco === false) return;
+  if (volta && document.contains(volta) && !volta.closest("[hidden]")) { try { volta.focus(); } catch (_) {} }
+  else if (!$("estProduto").hidden) { try { $("estPagTitulo").focus(); } catch (_) {} }
+}
+
+// Lê um número digitado com vírgula. Vazio ou lixo = NaN.
+function estNumero(id) {
+  const bruto = String($(id).value || "").trim().replace(/\./g, "").replace(",", ".");
+  if (bruto === "") return NaN;
+  const n = Number(bruto);
+  return Number.isFinite(n) ? n : NaN;
+}
+
+// Os números da entrada, na mesma regra que o servidor aplica (Estoque.calcularEntrada).
+function estDadosEntrada() {
+  const l = estProdLinha;
+  const qtd = estNumero("estEntQtd");
+  const emb = estNumero("estEntEmb");
+  return {
+    qtd, emb,
+    calc: Estoque.calcularEntrada({
+      unidade: l.unidade, saldoAnterior: l.controlado ? l.quantidade : 0, custoAnterior: l.custo,
+      quantidade: Number.isFinite(qtd) ? qtd : 0, porEmbalagem: Number.isFinite(emb) ? emb : 0,
+      precoEmbalagem: Dinheiro.valor("estEntPreco"),
+    }),
+  };
+}
+
+// Conferência ANTES de gravar: estoque e custo, antes e depois, e a conta
+// explicada. Sem ela entrada e perda eram digitadas no escuro.
+function estAtualizarConferencia() {
+  const l = estProdLinha;
+  const box = $("estConferencia");
+  if (!l || !estLancTipo || estLancTipo === "minimo") { box.hidden = true; return; }
+  const un = l.unidade === "kg" ? "kg" : "un";
+  const q = (n) => estQtdTxt(n, un);
+  const tinha = l.controlado ? l.quantidade : 0;
+  const mostrarCusto = (sim) => box.querySelectorAll(".est-conf-custo").forEach((e) => { e.hidden = !sim; });
+
+  if (estLancTipo === "entrada") {
+    const { calc } = estDadosEntrada();
+    $("estEntCustoUn").textContent = calc.custoEntrada != null ? estMoeda(calc.custoEntrada) : "–";
+    $("estConfSaldoAntes").textContent = q(tinha);
+    $("estConfSaldoDepois").textContent = q(tinha + calc.entram);
+    mostrarCusto(true);
+    $("estConfCustoAntes").textContent = tinha > 0 && l.custo != null ? estMoeda(l.custo) : "–";
+    $("estConfCustoDepois").textContent = calc.custoDepois != null ? estMoeda(calc.custoDepois) : "–";
+    $("estConfTotais").hidden = false;
+    $("estConfEntram").textContent = q(calc.entram);
+    $("estConfTotal").textContent = calc.totalPago != null ? estMoeda(calc.totalPago) : "Sem preço";
+    $("estConfCustoEntrada").textContent = calc.custoEntrada != null ? estMoeda(calc.custoEntrada) : "–";
+    let regra;
+    if (calc.regra === "sem-preco") regra = "Sem preço: o estoque soma e o custo continua o mesmo.";
+    else if (calc.regra === "media") regra = "Custo médio: " + q(tinha) + " a " + estMoeda(l.custo) + " + " + q(calc.entram) + " a " + estMoeda(calc.custoEntrada) + ", dividido por " + q(tinha + calc.entram) + ".";
+    else if (calc.regra === "zerado") regra = "Estoque zerado: o custo passa a ser o desta entrada.";
+    else regra = "Ainda não havia custo registrado: o custo passa a ser o desta entrada.";
+    $("estConfRegra").textContent = regra;
+    box.hidden = false;
+    return;
+  }
+
+  mostrarCusto(false);
+  $("estConfTotais").hidden = true;
+  const valor = estNumero("estLancQtd");
+  if (!Number.isFinite(valor)) { box.hidden = true; return; }
+  let depois, texto;
+  if (estLancTipo === "controlar") {
+    depois = valor;
+    texto = "O saldo vai começar em " + q(valor) + ".";
+  } else if (estLancTipo === "perda") {
+    // O servidor trava o saldo em zero e registra o que foi de fato aplicado.
+    depois = Math.max(0, tinha - valor);
+    texto = valor > tinha ? "Você está perdendo mais do que tem. O saldo trava em " + q(0) + "." : "Subtrai " + q(valor) + " do saldo.";
+  } else {
+    depois = valor;
+    const delta = Math.round((valor - tinha) * 1000) / 1000;
+    texto = delta === 0 ? "O sistema também tinha " + q(valor) + ". Nada muda."
+      : "Vai registrar " + (delta > 0 ? "mais " : "menos ") + q(Math.abs(delta)) + ".";
+  }
+  $("estConfSaldoAntes").textContent = l.controlado ? q(tinha) : "Sem controle";
+  $("estConfSaldoDepois").textContent = q(depois);
+  $("estConfRegra").textContent = texto;
+  box.hidden = false;
+}
+
+async function estEnviarLancamento(e) {
+  e.preventDefault();
+  const l = estProdLinha;
+  const tipo = estLancTipo;
+  if (!l || !tipo) return;
+  const erro = (msg, campo) => {
+    $("estModalErro").textContent = msg;
+    if (campo) { try { $(campo).focus(); } catch (_) {} }
+  };
+  $("estModalErro").textContent = "";
+  const un = l.unidade === "kg" ? "kg" : "un";
+  let corpo;
+
+  if (tipo === "entrada") {
+    const { qtd, emb, calc } = estDadosEntrada();
+    if (!Number.isFinite(qtd) || qtd <= 0 || !Number.isInteger(qtd)) return erro("Informe quantas embalagens chegaram, em número inteiro.", "estEntQtd");
+    if (!Number.isFinite(emb) || emb <= 0 || (un === "un" && !Number.isInteger(emb))) {
+      return erro(un === "kg" ? "Informe o peso de cada embalagem." : "Informe quantas unidades vêm na embalagem, em número inteiro.", "estEntEmb");
+    }
+    if (!(calc.entram > 0)) return erro("A quantidade que entra no estoque precisa ser maior que zero.", "estEntEmb");
+    corpo = { itemId: l.itemId, variacaoId: l.variacaoId, tipo: "entrada", quantidade: qtd, porEmbalagem: emb, precoEmbalagem: Dinheiro.valor("estEntPreco") };
+  } else {
+    const valor = estNumero("estLancQtd");
+    if (!Number.isFinite(valor) || valor < 0 || (tipo === "perda" && valor <= 0)) return erro("Informe uma quantidade válida.", "estLancQtd");
+    if (un === "un" && !Number.isInteger(valor)) return erro("Este produto é vendido por unidade: use um número inteiro.", "estLancQtd");
+    if (tipo === "minimo") return estSalvarMinimo(valor);
+    const contagem = tipo === "contagem" || tipo === "controlar";
+    corpo = {
+      itemId: l.itemId, variacaoId: l.variacaoId,
+      tipo: contagem ? "contagem" : tipo,
+      obs: $("estLancObs").value || (tipo === "controlar" ? "Controle ativado" : ""),
+    };
+    if (contagem) corpo.contado = valor; else corpo.quantidade = valor;
+  }
+
+  const btn = $("btnEstLancConfirmar");
+  btn.disabled = true;
+  let r;
+  try { r = await api("POST", "/api/estoque/movimentos", corpo); }
+  catch (_) { btn.disabled = false; return erro("Sem conexão. Nada foi registrado; tente de novo."); }
+  btn.disabled = false;
+  if (!r) return;
+  const dados = await r.json().catch(() => ({}));
+  if (!r.ok) return erro(dados.erro || "Não foi possível registrar.");
+
+  // "Começar a controlar" pode trazer o mínimo junto: é o mesmo gesto para o dono.
+  const min = estNumero("estLancMin");
+  if (tipo === "controlar" && Number.isFinite(min) && min >= 0) {
+    const rm = await api("POST", "/api/estoque/minimo", { itemId: l.itemId, variacaoId: l.variacaoId, minimo: min });
+    if (rm && rm.ok) l.minimo = min;
+  }
+  if (dados.custo !== undefined) l.custo = dados.custo;
+  estAplicarSaldoNovo(dados.quantidade);
+  estFecharModal();
+  const saldoTxt = l.quantidade != null ? " Saldo: " + estQtdTxt(l.quantidade, un) + "." : "";
+  toast(estLancTipoMensagem(tipo) + saldoTxt);
+  estMostrarAba(estAba);
+}
+
+function estLancTipoMensagem(tipo) {
+  if (tipo === "entrada") return "Entrada registrada.";
+  if (tipo === "perda") return "Perda registrada.";
+  if (tipo === "controlar") return "Controle ligado.";
+  return "Contagem registrada.";
+}
+
+async function estSalvarMinimo(min) {
+  const l = estProdLinha;
+  const btn = $("btnEstLancConfirmar");
+  btn.disabled = true;
+  let r;
+  try { r = await api("POST", "/api/estoque/minimo", { itemId: l.itemId, variacaoId: l.variacaoId, minimo: min }); }
+  catch (_) { btn.disabled = false; $("estModalErro").textContent = "Sem conexão. O mínimo não foi salvo."; return; }
+  btn.disabled = false;
+  if (!r) return;
+  if (!r.ok) { const d = await r.json().catch(() => ({})); $("estModalErro").textContent = d.erro || "Não foi possível salvar o mínimo."; return; }
+  l.minimo = min;
+  l.baixo = l.quantidade > 0 && min > 0 && l.quantidade <= min;
+  estRecalcularContadores();
+  estPintarProduto();
+  renderEstoque();
+  estFecharModal();
+  toast("Mínimo salvo.");
+}
+
 // Depois de gravar, o saldo novo volta do servidor: atualiza a linha da lista,
-// os contadores e a gaveta sem fechar nada nem recarregar a tela inteira.
+// os contadores e a página sem recarregar a tela inteira.
 function estAplicarSaldoNovo(quantidade) {
-  const l = estGavetaLinha;
+  const l = estProdLinha;
   if (!l || quantidade == null) return;
   l.quantidade = Number(quantidade);
   l.controlado = true;
   l.esgotado = l.quantidade === 0;
   l.baixo = l.quantidade > 0 && l.minimo > 0 && l.quantidade <= l.minimo;
   estRecalcularContadores();
-  estPintarSaldo();
-  estRenderAcoesGaveta();
-  $("formEstMinimo").hidden = false;
-  $("estMinimo").value = Estoque.formatarQtd(l.minimo, l.unidade);
+  estPintarProduto();
   renderEstoque();
 }
 
 // Espelho do estAplicarSaldoNovo para o caminho contrário: o produto deixou de ser
-// controlado, então sai dos contadores, perde o selo e a gaveta volta a oferecer
+// controlado, então sai dos contadores, perde o selo e a página volta a oferecer
 // só "Começar a controlar".
 function estAplicarSemControle() {
-  const l = estGavetaLinha;
+  const l = estProdLinha;
   if (!l) return;
   l.controlado = false;
   l.quantidade = null;
@@ -1329,17 +1623,14 @@ function estAplicarSemControle() {
   l.baixo = false;
   l.minimo = 0;
   estRecalcularContadores();
-  estPintarSaldo();
-  estRenderAcoesGaveta();
-  $("formEstMinimo").hidden = true;   // sem controle não há mínimo para guardar
-  $("estMinimo").value = "";
+  estPintarProduto();
   renderEstoque();
 }
 
 // Desliga o controle do produto. O saldo é descartado, então a confirmação diz o
 // número que vai embora: quem clicou por engano precisa ver o que está perdendo.
 async function estDesligarControle() {
-  const l = estGavetaLinha;
+  const l = estProdLinha;
   if (!l || !l.controlado) return;
   const saldo = Estoque.formatarQtd(l.quantidade, l.unidade) + " " + l.unidade;
   const ok = await confirmar(
@@ -1374,107 +1665,41 @@ function estRecalcularContadores() {
   $("estContBaixos").textContent = String(ctrl.filter((l) => l.baixo).length);
 }
 
-async function estEnviarLancamento(e) {
+if ($("estVoltar")) $("estVoltar").addEventListener("click", () => estFecharProduto());
+if ($("estModalFechar")) $("estModalFechar").addEventListener("click", () => estFecharModal());
+if ($("btnEstLancCancelar")) $("btnEstLancCancelar").addEventListener("click", () => estFecharModal());
+if ($("estModalOverlay")) $("estModalOverlay").addEventListener("click", (e) => { if (e.target === $("estModalOverlay")) estFecharModal(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || $("estModalOverlay").style.display !== "flex") return;
   e.preventDefault();
-  const l = estGavetaLinha;
-  if (!l || !estLancTipo) return;
-  const bruto = String($("estLancQtd").value || "").replace(",", ".");
-  const valor = parseFloat(bruto);
-  if (!Number.isFinite(valor) || (estLancTipo !== "contagem" && estLancTipo !== "controlar" && valor <= 0)) {
-    toast("Informe uma quantidade válida.", "erro");
-    try { $("estLancQtd").focus(); } catch (_) {}
-    return;
-  }
-  const contagem = estLancTipo === "contagem" || estLancTipo === "controlar";
-  const corpo = {
-    itemId: l.itemId, variacaoId: l.variacaoId,
-    tipo: contagem ? "contagem" : estLancTipo,
-    obs: $("estLancObs").value || (estLancTipo === "controlar" ? "Controle ativado" : ""),
-  };
-  if (contagem) corpo.contado = valor; else corpo.quantidade = valor;
-
-  const btn = $("btnEstLancConfirmar");
-  btn.disabled = true;
-  const r = await api("POST", "/api/estoque/movimentos", corpo);
-  btn.disabled = false;
-  if (!r) return;
-  const dados = await r.json().catch(() => ({}));
-  if (!r.ok) { toast(dados.erro || "Não foi possível registrar.", "erro"); return; }
-
-  // "Começar a controlar" pode trazer o mínimo junto: é o mesmo gesto para o dono.
-  const min = parseFloat(String($("estLancMin").value || "").replace(",", "."));
-  if (estLancTipo === "controlar" && Number.isFinite(min)) {
-    const rm = await api("POST", "/api/estoque/minimo", { itemId: l.itemId, variacaoId: l.variacaoId, minimo: min });
-    if (rm && rm.ok) l.minimo = min;
-  }
-  estAplicarSaldoNovo(dados.quantidade);
-  estFecharLancamento();
-  toast(estLancTipoMensagem(corpo.tipo));
-  estCarregarExtrato(true);
-}
-
-function estLancTipoMensagem(tipo) {
-  if (tipo === "entrada") return "Entrada registrada.";
-  if (tipo === "perda") return "Perda registrada.";
-  return "Contagem registrada.";
-}
-
-async function estSalvarMinimo(e) {
-  e.preventDefault();
-  const l = estGavetaLinha;
-  if (!l) return;
-  const min = parseFloat(String($("estMinimo").value || "").replace(",", "."));
-  if (!Number.isFinite(min) || min < 0) { toast("Informe um mínimo válido.", "erro"); return; }
-  const btn = $("btnEstMinimo");
-  btn.disabled = true;
-  const r = await api("POST", "/api/estoque/minimo", { itemId: l.itemId, variacaoId: l.variacaoId, minimo: min });
-  btn.disabled = false;
-  if (!r) return;
-  if (!r.ok) { const d = await r.json().catch(() => ({})); toast(d.erro || "Não foi possível salvar o mínimo.", "erro"); return; }
-  l.minimo = min;
-  l.baixo = l.quantidade > 0 && min > 0 && l.quantidade <= min;
-  estRecalcularContadores();
-  estPintarSaldo();
-  renderEstoque();
-  toast("Mínimo salvo.");
-}
-
-function estGavetaEsc(e) {
-  if (e.key !== "Escape") return;
-  if (!$("estGaveta").classList.contains("aberto")) return;
-  e.preventDefault();
-  estFecharGaveta();
-}
-
-function estFecharGaveta() {
-  document.removeEventListener("keydown", estGavetaEsc);
-  $("estGaveta").classList.remove("aberto");
-  $("estGavetaOverlay").classList.remove("visivel");
-  estFecharLancamento();
-  estGavetaLinha = null;
-  estMovs = [];
-  const volta = estFocoVolta;
-  estFocoVolta = null;
-  // Devolve o foco à linha de origem; se ela sumiu no re-render, volta pra busca.
-  // No PRÓXIMO quadro de propósito: o `a11y.js` observa a mudança de classe da
-  // gaveta e agenda o foco dele num rAF. Fechando pelo Esc com o foco FORA da
-  // gaveta (na linha da lista), o foco dele cairia dentro da gaveta que já está
-  // saindo e acabaria no <body>. Agendando depois, o nosso é o último a falar.
-  const alvo = (volta && document.contains(volta)) ? volta : $("estBusca");
-  if (!alvo) return;
-  const devolver = () => { try { alvo.focus(); } catch (_) {} };
-  if (window.requestAnimationFrame) requestAnimationFrame(devolver);
-  else setTimeout(devolver, 0);
-}
-
-if ($("estGavetaFechar")) $("estGavetaFechar").addEventListener("click", estFecharGaveta);
-if ($("estGavetaOverlay")) $("estGavetaOverlay").addEventListener("click", estFecharGaveta);
-if ($("btnEstLancCancelar")) $("btnEstLancCancelar").addEventListener("click", estFecharLancamento);
+  estFecharModal();
+});
 if ($("formEstLanc")) $("formEstLanc").addEventListener("submit", estEnviarLancamento);
-if ($("formEstMinimo")) $("formEstMinimo").addEventListener("submit", estSalvarMinimo);
-if ($("estLancQtd")) $("estLancQtd").addEventListener("input", estAtualizarPrevia);
+["estLancQtd", "estEntQtd", "estEntEmb", "estEntPreco"].forEach((id) => {
+  if ($(id)) $(id).addEventListener("input", estAtualizarConferencia);
+});
+if ($("estEntPreco")) Dinheiro.mascarar("estEntPreco");
 if ($("btnEstMais")) $("btnEstMais").addEventListener("click", () => estCarregarExtrato(false));
+if ($("btnEstCustoMais")) $("btnEstCustoMais").addEventListener("click", () => estCarregarCustos(false));
 if ($("btnEstDesligar")) $("btnEstDesligar").addEventListener("click", estDesligarControle);
+document.querySelectorAll("[data-est-aba]").forEach((b) => {
+  b.addEventListener("click", () => { if (estAba !== b.dataset.estAba) estMostrarAba(b.dataset.estAba); });
+  // Setas trocam de aba, como o padrão de tablist do WAI-ARIA.
+  b.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const outra = estAba === "mov" ? "custo" : "mov";
+    estMostrarAba(outra);
+    const alvo = document.querySelector('[data-est-aba="' + outra + '"]');
+    if (alvo) alvo.focus();
+  });
+});
+if ($("estPagFiltros")) $("estPagFiltros").addEventListener("click", (e) => {
+  const chip = e.target.closest("[data-est-tipo]");
+  if (!chip || chip.dataset.estTipo === estTipoFiltro) return;
+  estMarcarFiltroTipo(chip.dataset.estTipo);
+  estCarregarExtrato(true);
+});
 
 if ($("estBusca")) $("estBusca").addEventListener("input", (e) => {
   estTermoBusca = e.target.value || "";
@@ -2943,7 +3168,8 @@ async function abrirEditorItem(ci, ii) {
   } else {
     const it = cardapioAtual.categorias[ci].itens[ii];
     $("editor-nome").value = it.nome || "";
-    Dinheiro.setValor("editor-preco-custo", it.precoCusto);
+    // Custo guardado com 6 casas; o campo mostra centavos (3,325 → 3,33, não 3,32).
+    Dinheiro.setValor("editor-preco-custo", it.precoCusto ? Estoque.arredondar2(it.precoCusto) : 0);
     Dinheiro.setValor("editor-preco", it.preco);
     $("editor-desc").value = it.desc || "";
     $("editor-disponivel").checked = it.disponivel !== false;
@@ -3081,6 +3307,10 @@ async function salvarEditorItem() {
   // trocar só o preço às 15h reescrevia o estoque com o número das 9h e desfazia
   // as vendas do dia, ainda por cima com um "ajuste / Editor do produto" na trilha.
   if (Estoque.saldoMudou(orig, novoItem)) novoItem[Estoque.MARCA_ESTOQUE] = true;
+  // Mesma régua para o custo: a entrada com preço recalcula o custo no banco, e
+  // este formulário pode ter aberto antes dela. Sem a marca o servidor mantém o
+  // custo do banco; com ela, vale o que o dono digitou.
+  if (Estoque.custoMudou(orig, novoItem)) novoItem[Estoque.MARCA_CUSTO] = true;
 
   if (editorIi === -1) {
     cardapioAtual.categorias[novoCi].itens.push(novoItem);
@@ -3107,6 +3337,7 @@ async function salvarEditorItem() {
     // cardápio"): o item ia de novo com a marca e um saldo velho, e o servidor
     // gravava por cima das vendas do meio-tempo.
     delete novoItem[Estoque.MARCA_ESTOQUE];
+    delete novoItem[Estoque.MARCA_CUSTO];
     toast("Item salvo!");
     fecharEditorItem();
     renderCardapio();
@@ -3518,16 +3749,36 @@ $("egSubTabs").querySelectorAll(".filtro-chip").forEach((b) => b.addEventListene
 $("editor-nome").addEventListener("blur", (e) => { e.target.value = Texto.tituloPt(e.target.value); });
 
 // ---- Variações: opções com preço E estoque próprios (ex.: sabores de refrigerante) ----
+// Margem = (venda − custo) ÷ venda. Sem custo ou sem preço, fica em branco.
+function varMargemTxt(v) {
+  const preco = Number(v.preco) || 0;
+  const custo = Number(v.precoCusto) || 0;
+  if (!(preco > 0) || !(custo > 0)) return "–";
+  return Math.round(((preco - custo) / preco) * 100) + "%";
+}
+
 function renderEditorVariacoes() {
   const container = $("editor-variacoes-builder");
   container.innerHTML = "";
+  if (editorVariacoes.length) {
+    const cab = document.createElement("div");
+    cab.className = "var-linha var-cab";
+    cab.setAttribute("aria-hidden", "true");
+    cab.innerHTML = '<span class="var-nome">Nome</span><span class="var-cab-preco">Venda</span>' +
+      '<span class="var-cab-preco">Custo</span><span class="var-margem">Margem</span>' +
+      '<span class="var-est">Estoque</span><span class="var-estmin">Mín.</span>';
+    container.appendChild(cab);
+  }
   editorVariacoes.forEach((v, vi) => {
     const div = document.createElement("div");
     div.className = "var-linha";
     div.innerHTML = `
       <input class="var-nome" placeholder="Nome (ex.: Coca-Cola)" aria-label="Nome da variação" value="${escapar(v.nome || "")}" data-vi="${vi}" />
       <div class="opc-preco-wrap"><span class="opc-rs">R$</span>
-        <input type="text" inputmode="numeric" class="opc-preco var-preco" placeholder="0,00" value="${v.preco ? Dinheiro.formatar(v.preco) : ""}" data-vi="${vi}" /></div>
+        <input type="text" inputmode="numeric" class="opc-preco var-preco" placeholder="0,00" aria-label="Preço de venda" value="${v.preco ? Dinheiro.formatar(v.preco) : ""}" data-vi="${vi}" /></div>
+      <div class="opc-preco-wrap"><span class="opc-rs">R$</span>
+        <input type="text" inputmode="numeric" class="opc-preco var-custo" placeholder="Custo" aria-label="Custo" title="Custo por unidade. Atualiza sozinho quando você registra uma entrada com preço." value="${v.precoCusto ? Dinheiro.formatar(Estoque.arredondar2(v.precoCusto)) : ""}" data-vi="${vi}" /></div>
+      <span class="var-margem" data-vi="${vi}" title="Margem = (venda − custo) ÷ venda">${varMargemTxt(v)}</span>
       <input class="var-est" inputmode="numeric" placeholder="Ilimitado" title="Estoque desta opção (em branco = ilimitado)" value="${escapar(v.estoque != null ? String(v.estoque) : "")}" data-vi="${vi}" />
       <input class="var-estmin" inputmode="numeric" placeholder="Mín." title="Estoque mínimo (alerta de 'baixo')" value="${escapar(v.estoqueMinimo != null ? String(v.estoqueMinimo) : "")}" data-vi="${vi}" />
       <button type="button" class="var-order" data-vi="${vi}" data-dir="up" aria-label="Subir" title="Subir"${vi === 0 ? ' disabled' : ''}>
@@ -3556,9 +3807,24 @@ function renderEditorVariacoes() {
     el.addEventListener("input", (e) => { editorVariacoes[+e.target.dataset.vi].nome = e.target.value; });
     el.addEventListener("blur", (e) => { const val = Texto.tituloPt(e.target.value); e.target.value = val; editorVariacoes[+e.target.dataset.vi].nome = val; });
   });
+  const pintarMargem = (vi) => {
+    const m = container.querySelector('.var-margem[data-vi="' + vi + '"]');
+    if (m) m.textContent = varMargemTxt(editorVariacoes[vi]);
+  };
   container.querySelectorAll(".var-preco").forEach((el) => {
     Dinheiro.mascarar(el);
-    el.addEventListener("input", (e) => { editorVariacoes[+e.target.dataset.vi].preco = Dinheiro.valor(e.target); });
+    el.addEventListener("input", (e) => { editorVariacoes[+e.target.dataset.vi].preco = Dinheiro.valor(e.target); pintarMargem(+e.target.dataset.vi); });
+  });
+  // Custo vazio = sem custo (remove). O valor exibido tem 2 casas; se o dono não
+  // mexer, `custoMudou` não carimba e o servidor mantém as 6 casas do banco.
+  container.querySelectorAll(".var-custo").forEach((el) => {
+    Dinheiro.mascarar(el);
+    el.addEventListener("input", (e) => {
+      const vi = +e.target.dataset.vi;
+      const c = Dinheiro.valor(e.target);
+      if (c > 0) editorVariacoes[vi].precoCusto = c; else delete editorVariacoes[vi].precoCusto;
+      pintarMargem(vi);
+    });
   });
   container.querySelectorAll(".var-est").forEach((el) =>
     el.addEventListener("input", (e) => { editorVariacoes[+e.target.dataset.vi].estoque = e.target.value; })

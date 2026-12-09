@@ -176,20 +176,25 @@ desabilitados até existirem de verdade.
   filtram (Esgotados, Abaixo do minimo, Controlados), busca e chips (So controlados / Todos /
   Esgotados / Baixo). Lista com **uma linha por SALDO**, nao por produto: item com variacoes vira
   linha-mae sem numero ("3 tamanhos") e cada tamanho entra recuado com barra a esquerda. Produto
-  sem controle aparece apagado, com o botao **Controlar**. Gaveta do produto (componente `.gaveta`
-  unico do painel) com saldo em destaque + selo, minimo editavel, os tres lancamentos, resumo dos
-  ultimos 30 dias e extrato paginado por cursor.
+  sem controle aparece apagado, com o botao **Controlar**. **Pagina do produto** (desde 09/12/2026,
+  no lugar da gaveta; prancheta em `design/canvas/estoque-entrada-custo/`): troca de lugar com a
+  lista, faixa com saldo, custo medio, valor em estoque e minimo, linha dos ultimos 30 dias, abas
+  Movimentos (filtro por tipo) e Entradas e custo, tabelas `.cli-tabela` que viram cartoes em tela
+  estreita. Lancamentos num modal unico (`#estModalOverlay`) com conferencia antes/depois; a Entrada
+  pede quantidade, unidades na embalagem e preco da embalagem. No editor, as variacoes ganharam
+  Custo e Margem.
 - **Regra que a tela precisa dizer:** Entrada **soma**, Perda **subtrai** (trava em zero) e
   Contagem **substitui** o saldo pelo contado. Os tres mostram o resultado antes de gravar
   ("Voce tem 4. Vai ficar com 14."), e o botao do lancamento aberto fica preenchido.
 - **Dados/rotas:** `GET/POST /api/estoque*` no gate `exigePdv`; saldo no jsonb do cardapio e
   trilha em `estoque_movimentos`. Detalhe em `docs/arquitetura/modelo-dados.md`.
-- **Limites (nao construir aqui):** contagem em lote para inventario, compra/fornecedor (entrada e
-  um numero com observacao, nao um documento), alerta ativo por e-mail/WhatsApp, e estoque por
+- **Limites (nao construir aqui):** contagem em lote para inventario, compra/fornecedor (a entrada tem
+  preco e custo medio, mas nao e um documento de compra), alerta ativo por e-mail/WhatsApp, e estoque por
   opcao de complemento (fica com Insumos, etapa 4/4). Quantidade **nao e dinheiro**: sem mascara
   monetaria, `Estoque.formatarQtd`. O extrato **geral** do restaurante (todos os produtos juntos)
   deixou de ser limite — ver tela 12.
-- **No celular:** as tres acoes saem da linha e ficam na gaveta, que ocupa a tela inteira.
+- **No celular:** as tres acoes saem da linha e ficam na pagina do produto; o modal de lancamento
+  ocupa a tela inteira.
 
 ### 11. Comanda no PDV — CONCLUIDO (Plano Completo)
 - **Feito (desenho aprovado pelo dono em 12/09, revisao do portao de design):** o tipo de venda e

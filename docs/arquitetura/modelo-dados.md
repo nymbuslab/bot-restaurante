@@ -237,8 +237,23 @@ estoque_movimentos (
   quantidade numeric,   -- ASSINADA: +20 entrada, -3 perda, ±N contagem
   saldo_depois numeric, -- saldo após aplicar o movimento
   descricao text,       -- nome do produto COMO ESTAVA (snapshot: renomear/excluir não apaga o rastro)
-  unidade text, pedido_id bigint, numero integer, obs text, criado_em timestamptz )
+  unidade text, pedido_id bigint, numero integer, obs text, criado_em timestamptz,
+  -- custo da entrada avulsa (migration 20261209120000), NULL nos outros tipos e na entrada sem preço:
+  embalagem_unidades numeric(14,3), -- unidades (ou kg) por embalagem informadas
+  total_pago numeric(12,2),         -- embalagens × preço da embalagem
+  custo_unitario numeric(14,6),     -- total pago ÷ unidades que entraram
+  custo_anterior numeric(14,6),     -- custo médio antes (NULL se não havia)
+  custo_depois numeric(14,6) )      -- custo médio depois; espelha o precoCusto gravado na mesma transação
 ```
+
+**Custo médio (`precoCusto`).** Mora no jsonb, no item ou em cada variação, com 6 casas (como o
+saldo, o custo atual não é a soma da trilha). A entrada com preço recalcula dentro do
+`ajustarEstoqueTx`, sob o mesmo `FOR UPDATE`, por `Estoque.calcularEntrada`: média ponderada com
+saldo positivo e custo conhecido; custo da entrada com saldo ≤ 0 ou sem custo anterior; sem preço,
+nada muda (D-P1-01/D-P1-02). O editor do produto também edita o custo, e o salvamento segue a mesma
+régua da intenção que o saldo: só vale o custo do payload no item marcado com `_custoEditado`
+(`Estoque.custoMudou`, que compara em centavos); o resto recebe o custo do banco
+(`preservarSaldos`). A projeção pública (`cardapio-web.js`) nunca copia `precoCusto`.
 
 ### Os seis tipos, e quem gera cada um
 
@@ -246,7 +261,7 @@ estoque_movimentos (
 | --- | --- | --- |
 | `venda` | baixa da venda (cardápio web, PDV, balcão, mesa), carimbada com o pedido | subtrai |
 | `devolucao` | cancelamento com a caixinha "devolver ao estoque" marcada | soma |
-| `entrada` | tela de estoque, botão Entrada | **SOMA** ao que existe |
+| `entrada` | tela de estoque, botão Entrada (embalagens × unidades por embalagem, preço opcional) | **SOMA** ao que existe; com preço, recalcula o custo médio |
 | `perda` | tela de estoque, botão Perda | **SUBTRAI** do que existe (trava em zero) |
 | `contagem` | tela de estoque, botão Contagem | **SUBSTITUI** o saldo pelo contado; a `quantidade` gravada é a diferença (`contado − saldo`) |
 | `ajuste` | editar o estoque no editor do produto (`PUT /api/cardapio` roda `diffEstoque`) | o que o dono digitou lá |
@@ -264,7 +279,7 @@ saldo_atual = saldo_no_início + entradas + devoluções - vendas - perdas ± co
 ```
 
 Vale linha a linha, porque cada movimento carrega o `saldo_depois` do momento em que foi aplicado.
-É o que faz a conta fechar na vertical no extrato da gaveta.
+É o que faz a conta fechar na vertical no extrato da página do produto.
 
 ### Por que a venda não é derivada de `itens_venda`
 

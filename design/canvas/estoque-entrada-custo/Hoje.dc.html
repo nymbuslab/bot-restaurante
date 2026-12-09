@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Controle de estoque hoje</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0F1117}</style>
+</helmet>
+<div style="width:900px;box-sizing:border-box;padding:24px;font-family:'Plus Jakarta Sans',-apple-system,sans-serif;color:#F0F2FA;background:#0F1117;display:flex;flex-direction:column;gap:16px">
+  <h1 style="margin:0;font-size:20px;font-weight:700">Como é hoje: tudo numa gaveta lateral</h1>
+  <p style="margin:0;font-size:14px;color:#8B92B3;line-height:1.5">A gaveta empilha saldo, mínimo, os três botões, o formulário, o resumo de 30 dias e os movimentos. O formulário pede só a quantidade. O histórico fica no fim da rolagem, e o resumo de 30 dias mostra zero mesmo com a lista cheia de vendas mais antigas.</p>
+  <img src="/_blob/220ce9f76d34389fb794d77a612b55ca" alt="Gaveta atual com o formulário de entrada aberto" style="width:852px;height:533px;object-fit:cover;border:1px solid #2E3247;border-radius:10px">
+  <img src="/_blob/f89e16f7a8e2ac38d41cc52aa4a6d55c" alt="Gaveta atual rolada até a lista de movimentos" style="width:852px;height:533px;object-fit:cover;border:1px solid #2E3247;border-radius:10px">
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":1280}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

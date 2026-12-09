@@ -200,7 +200,7 @@ async function pararControleTx(client, dir, { itemId, variacaoId = null } = {}) 
   return { cardapio: novo };
 }
 
-async function ajustarEstoqueTx(client, dir, { itemId, variacaoId = null, tipo, quantidade, contado, obs } = {}) {
+async function ajustarEstoqueTx(client, dir, { itemId, variacaoId = null, tipo, quantidade, contado, obs, porEmbalagem = null, precoEmbalagem = 0 } = {}) {
   const slug = slugDe(dir);
   const r = await client.query("SELECT id, cardapio FROM empresas WHERE slug = $1 FOR UPDATE", [slug]);
   if (!r.rows[0]) throw new Error("Tenant não encontrado: " + slug);
@@ -219,13 +219,26 @@ async function ajustarEstoqueTx(client, dir, { itemId, variacaoId = null, tipo, 
   }
 
   let delta;
+  let entrada = null; // custo da entrada (só no tipo "entrada")
   if (tipo === "contagem") {
     const contadoNum = Number(contado);
     if (!Number.isFinite(contadoNum)) throw new Error("Informe uma contagem numérica válida.");
     delta = contadoNum - (alvo.controlado ? alvo.quantidade : 0);
   } else if (tipo === "entrada" || tipo === "perda") {
     if (!alvo.controlado) throw new Error("Ative o controle de estoque deste produto antes de lançar entrada ou perda.");
-    delta = tipo === "entrada" ? Math.abs(Number(quantidade) || 0) : -Math.abs(Number(quantidade) || 0);
+    if (tipo === "entrada") {
+      // Custo médio calculado AQUI, sobre o saldo e o custo frescos da linha travada:
+      // duas entradas simultâneas não se atropelam, e a venda que commitou antes já
+      // está no saldo anterior. Quantidade × embalagem = unidades que entram.
+      entrada = Estoque.calcularEntrada({
+        unidade: alvo.unidade, saldoAnterior: alvo.quantidade, custoAnterior: alvo.custo,
+        quantidade: Math.abs(Number(quantidade) || 0), porEmbalagem, precoEmbalagem,
+      });
+      if (!(entrada.entram > 0)) throw new Error("Informe uma quantidade maior que zero.");
+      delta = entrada.entram;
+    } else {
+      delta = -Math.abs(Number(quantidade) || 0);
+    }
   } else {
     throw new Error("Tipo de movimento inválido: " + tipo);
   }
@@ -234,7 +247,19 @@ async function ajustarEstoqueTx(client, dir, { itemId, variacaoId = null, tipo, 
   // que já tinha ilimitado, ou seja, zero) — é a diferença entre "nunca
   // controlei" e "controlei e o saldo bate".
   const ligaControle = tipo === "contagem" && !alvo.controlado;
-  const { cardapio: novo, movimento } = Estoque.aplicarAjuste(cardapio, { itemId, variacaoId, delta, ligaControle });
+  const opcoes = { itemId, variacaoId, delta, ligaControle };
+  // Só a entrada com preço mexe no custo; sem preço, o custo do alvo fica como está.
+  if (entrada && entrada.totalPago != null) opcoes.custo = entrada.custoDepois;
+  const { cardapio: novo, movimento } = Estoque.aplicarAjuste(cardapio, opcoes);
+  if (movimento && entrada) {
+    movimento.embalagemUnidades = entrada.porEmbalagem;
+    if (entrada.totalPago != null) {
+      movimento.totalPago = entrada.totalPago;
+      movimento.custoUnitario = entrada.custoEntrada;
+      movimento.custoAnterior = entrada.custoAnterior;
+      movimento.custoDepois = entrada.custoDepois;
+    }
+  }
 
   if (!movimento) {
     if (!ligaControle) return { cardapio, movimento: null }; // nada mudou: não persiste

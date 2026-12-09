@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Extrato do produto</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1117}
+button,input{font-family:inherit}
+button{cursor:pointer}
+.t{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #2E3247;border-radius:10px;overflow:clip;font-size:13px;font-variant-numeric:tabular-nums}
+.t th{background:#222533;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#8B92B3;text-align:left;padding:10px 14px;border-bottom:1px solid #242738}
+.t td{padding:12px 14px;border-bottom:1px solid #242738;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.t .num{text-align:right}
+.lnk{background:none;border:0;padding:0;color:#A589EA;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:24px}
+.lnk:hover{color:#F0F2FA}
+.btn{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid #2E3247;background:transparent;color:#F0F2FA;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:#222533}
+.btn.pri{background:#6344BC;border-color:#6344BC;color:#fff}
+.btn.pri:hover{background:#7150D0}
+.btn:focus-visible,.chip:focus-visible,.aba:focus-visible,.lnk:focus-visible,.campo:focus-visible{outline:2px solid #A589EA;outline-offset:2px}
+.chip{min-height:36px;padding:0 14px;border-radius:6px;border:0;background:transparent;color:#8B92B3;font-size:13px;font-weight:600}
+.chip.on{background:#6344BC;color:#fff}
+.aba{min-height:44px;padding:0 18px;border:0;border-radius:6px;background:transparent;color:#8B92B3;font-size:14px;font-weight:600}
+.aba.on{background:#6344BC;color:#fff}
+.campo{width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:6px;border:1px solid #2E3247;background:#0F1117;color:#F0F2FA;font-size:16px;font-variant-numeric:tabular-nums}
+.lbl{display:block;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#8B92B3;margin-bottom:6px}
+</style>
+</helmet>
+<div style="font-family:'Plus Jakarta Sans',-apple-system,sans-serif;color:#F0F2FA;background:#0F1117;min-height:100%;position:relative;box-sizing:border-box;padding:32px">
+<div style="max-width:1216px;margin:0 auto">
+  <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end">
+    <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+      <button class="btn" style="min-height:32px;align-self:flex-start;font-size:12px;padding:0 12px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        Voltar para Controle de estoque</button>
+      <h1 style="margin:0;font-size:24px;font-weight:700">Coca-Cola lata</h1>
+      <span style="font-size:13px;color:#8B92B3">Bebidas · estoque em unidades</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn pri" onClick="{{abrirEntrada}}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Entrada</button>
+      <button class="btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+        Perda</button>
+      <button class="btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+        Contagem</button>
+    </div>
+  </div>
+
+  <div style="margin-top:24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:20px;background:#1A1D27;border:1px solid #2E3247;border-radius:14px;font-variant-numeric:tabular-nums">
+    <div><span style="font-size:13px;color:#8B92B3">Saldo atual</span><div style="margin-top:4px;font-size:28px;font-weight:700">{{saldo}} <span style="font-size:14px;color:#8B92B3;font-weight:500">un</span></div></div>
+    <div><span style="font-size:13px;color:#8B92B3">Custo médio</span><div style="margin-top:4px;font-size:28px;font-weight:700">R$ {{custoFmt}}</div><span style="font-size:12px;color:#8B92B3">por unidade</span></div>
+    <div><span style="font-size:13px;color:#8B92B3">Valor em estoque</span><div style="margin-top:4px;font-size:28px;font-weight:700">R$ {{valorFmt}}</div><span style="font-size:12px;color:#8B92B3">saldo × custo médio</span></div>
+    <div><span style="font-size:13px;color:#8B92B3">Estoque mínimo</span><div style="margin-top:4px;font-size:28px;font-weight:700">5 <span style="font-size:14px;color:#8B92B3;font-weight:500">un</span></div><button class="lnk" style="font-size:12px">Alterar mínimo</button></div>
+  </div>
+  <p style="margin:12px 0 0;font-size:13px;color:#8B92B3">Nos últimos 30 dias: entraram {{entrou30}} un, saíram 18 em vendas e 1 em perda.</p>
+
+  <div style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center">
+    <div role="tablist" aria-label="Extrato do produto" style="display:flex;gap:4px;padding:4px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px">
+      <button role="tab" class="{{abaMovCls}}" aria-selected="{{abaMovSel}}" onClick="{{verMov}}">Movimentos</button>
+      <button role="tab" class="{{abaCustoCls}}" aria-selected="{{abaCustoSel}}" onClick="{{verCusto}}">Entradas e custo</button>
+    </div>
+    <sc-if value="{{abaMov}}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px">
+        <sc-for list="{{filtros}}" as="f" hint-placeholder-count="5">
+          <button class="{{f.cls}}" onClick="{{f.pick}}">{{f.nome}}</button>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{abaMov}}" hint-placeholder-val="{{ true }}">
+    <div style="margin-top:16px;overflow-x:auto">
+      <table class="t">
+        <thead><tr><th>Data</th><th>Movimento</th><th>Detalhe</th><th class="num">Quantidade</th><th class="num">Custo un.</th><th class="num">Saldo</th></tr></thead>
+        <tbody>
+          <sc-for list="{{movs}}" as="m" hint-placeholder-count="6">
+            <tr>
+              <td style="color:#8B92B3;white-space:nowrap">{{m.data}}</td>
+              <td style="font-weight:600">{{m.tipo}}</td>
+              <td><sc-if value="{{m.pedido}}" hint-placeholder-val="{{ false }}"><button class="lnk">{{m.pedido}}</button></sc-if><span style="color:#8B92B3">{{m.det}}</span></td>
+              <td class="num" style="font-weight:700;color:{{m.cor}}">{{m.qtd}}</td>
+              <td class="num" style="color:#8B92B3">{{m.custo}}</td>
+              <td class="num">{{m.saldo}}</td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;display:flex;justify-content:center"><button class="btn">Carregar mais</button></div>
+  </sc-if>
+
+  <sc-if value="{{abaCusto}}" hint-placeholder-val="{{ false }}">
+    <p style="margin:16px 0 0;font-size:13px;color:#8B92B3;max-width:70ch">Cada entrada com preço recalcula o custo médio. Entradas sem preço somam ao saldo e mantêm o custo.</p>
+    <div style="margin-top:12px;overflow-x:auto">
+      <table class="t">
+        <thead><tr><th>Data</th><th class="num">Entrou</th><th class="num">Estoque ant.</th><th class="num">Estoque atual</th><th class="num">Total pago</th><th class="num">Custo ant.</th><th class="num">Custo da entrada</th><th class="num">Custo médio</th></tr></thead>
+        <tbody>
+          <sc-for list="{{compras}}" as="c" hint-placeholder-count="3">
+            <tr>
+              <td style="color:#8B92B3;white-space:nowrap">{{c.data}}</td>
+                            <td class="num" style="font-weight:600">{{c.qtd}}</td>
+              <td class="num" style="color:#8B92B3">{{c.ant}}</td>
+              <td class="num">{{c.atual}}</td>
+              <td class="num">{{c.total}}</td>
+              <td class="num" style="color:#8B92B3">{{c.custoAnt}}</td>
+              <td class="num">{{c.un}}</td>
+              <td class="num" style="font-weight:700">{{c.medio}}</td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+  </sc-if>
+
+  <div style="margin-top:32px;padding-top:16px;border-top:1px solid #242738;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+    <button class="btn" style="color:#F87171;border-color:transparent;padding:0">Parar de controlar</button>
+    <span style="font-size:12px;color:#8B92B3">O produto volta a ser ilimitado. O histórico continua aqui.</span>
+  </div>
+</div>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+  <div role="status" style="position:absolute;right:32px;bottom:32px;padding:14px 18px;background:#222533;border:1px solid #2E3247;border-radius:10px;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,0.5)">{{toast}}</div>
+</sc-if>
+
+<sc-if value="{{modal}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;background:rgba(15,17,23,0.78);display:flex;align-items:flex-start;justify-content:center;padding:96px 16px">
+    <div role="dialog" aria-modal="true" aria-labelledby="tituloEntrada" style="width:100%;max-width:560px;background:#1A1D27;border:1px solid #2E3247;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,0.6)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 24px;border-bottom:1px solid #242738">
+        <div><h2 id="tituloEntrada" style="margin:0;font-size:18px;font-weight:700">Registrar entrada</h2><span style="font-size:13px;color:#8B92B3">Coca-Cola lata · saldo atual {{saldo}} un</span></div>
+        <button class="btn" aria-label="Fechar" style="min-height:40px;width:40px;padding:0;justify-content:center;border-color:transparent" onClick="{{fechar}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div style="padding:20px 24px;display:flex;flex-direction:column;gap:18px">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+          <div><label class="lbl" for="eQtd">Quantidade</label><input id="eQtd" class="campo" inputmode="numeric" value="{{qtd}}" onInput="{{setQtd}}"><span style="font-size:12px;color:#8B92B3">Ex.: 1 fardo, 2 caixas</span></div>
+          <div><label class="lbl" for="eEmb">Unidades na embalagem</label><input id="eEmb" class="campo" inputmode="numeric" value="{{emb}}" onInput="{{setEmb}}"><span style="font-size:12px;color:#8B92B3">Avulso: deixe 1</span></div>
+          <div><label class="lbl" for="ePreco">Preço da embalagem</label><input id="ePreco" class="campo" inputmode="numeric" placeholder="0,00" value="{{precoTxt}}" onInput="{{setPreco}}"><span style="font-size:12px;color:#8B92B3">Opcional. Sem preço, o custo não muda.</span></div>
+          <div><span class="lbl">Custo por unidade</span><div style="min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:6px;background:#222533;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums">{{custoUnTxt}}</div><span style="font-size:12px;color:#8B92B3">Calculado</span></div>
+        </div>
+        <div style="padding:16px;background:#222533;border-radius:10px;font-size:14px;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:10px">
+          <div style="display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:8px 12px;align-items:baseline">
+            <span></span><span style="font-size:12px;font-weight:700;color:#9AA1BF;text-align:right">Antes</span><span style="font-size:12px;font-weight:700;color:#9AA1BF;text-align:right">Depois</span>
+            <span style="color:#9AA1BF">Estoque</span><span style="text-align:right">{{saldo}} un</span><strong style="text-align:right">{{saldoDepois}} un</strong>
+            <span style="color:#9AA1BF">Custo por unidade</span><span style="text-align:right">{{custoAntTxt}}</span><strong style="text-align:right">{{custoDepoisTxt}}</strong>
+          </div>
+          <div style="border-top:1px solid #2E3247;padding-top:10px;display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:#9AA1BF">Entram no estoque</span><strong>{{entramTxt}}</strong></div>
+            <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:#9AA1BF">Total pago</span><strong>{{totalTxt}}</strong></div>
+            <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:#9AA1BF">Custo desta entrada</span><strong>{{custoUnTxt}}</strong></div>
+          </div>
+          <p style="margin:0;font-size:12px;line-height:1.5;color:#9AA1BF">{{regraTxt}}</p>
+        </div>
+        <sc-if value="{{erro}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:13px;color:#F87171">{{erro}}</p></sc-if>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;padding:16px 24px;border-top:1px solid #242738">
+        <button class="btn" onClick="{{fechar}}">Cancelar</button>
+        <button class="btn pri" onClick="{{registrar}}">Registrar entrada</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estoqueAnterior":{"editor":"int","default":17,"min":0,"max":200},"$preview":{"width":1280,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { aba: 'mov', filtro: 'todos', modal: false, qtd: '1', emb: '12', centavos: 3990, saldo: (p.estoqueAnterior ?? 17), custo: 3.17, extra: [], toast: '' }; }
+  renderVals() {
+    const s = this.state;
+    const br = (n) => (Math.round((n + (n >= 0 ? 1e-9 : -1e-9)) * 100) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const q = parseInt(s.qtd, 10) || 0, e = parseInt(s.emb, 10) || 0;
+    const entram = q * e, preco = s.centavos / 100, total = q * preco;
+    const custoUn = entram > 0 && total > 0 ? total / entram : 0;
+    const novoMedio = custoUn > 0 ? (s.saldo > 0 ? (s.saldo * s.custo + total) / (s.saldo + entram) : custoUn) : s.custo;
+    const base = [
+      { k: 'venda', data: '09/12 12:40', tipo: 'Venda', pedido: 'Pedido #31', det: '', qtd: '−2', cor: '#F87171', custo: '', saldo: '17' },
+      { k: 'entrada', data: '08/12 09:15', tipo: 'Entrada', pedido: '', det: 'Total R$ 39,90', qtd: '+12', cor: '#22C55E', custo: 'R$ 3,33', saldo: '19' },
+      { k: 'perda', data: '07/12 22:05', tipo: 'Perda', pedido: '', det: 'Lata amassada', qtd: '−1', cor: '#F87171', custo: '', saldo: '7' },
+      { k: 'venda', data: '07/12 20:11', tipo: 'Venda', pedido: 'Pedido #28', det: '', qtd: '−3', cor: '#F87171', custo: '', saldo: '8' },
+      { k: 'contagem', data: '05/12 08:00', tipo: 'Contagem', pedido: '', det: 'Contagem semanal', qtd: '−1', cor: '#F87171', custo: '', saldo: '11' },
+      { k: 'entrada', data: '01/12 10:30', tipo: 'Entrada', pedido: '', det: 'Sem preço informado', qtd: '+12', cor: '#22C55E', custo: '', saldo: '12' }
+    ];
+    const todos = s.extra.concat(base);
+    const movs = s.filtro === 'todos' ? todos : todos.filter((m) => m.k === s.filtro);
+    const nomes = [['todos', 'Todos'], ['entrada', 'Entradas'], ['venda', 'Vendas'], ['perda', 'Perdas'], ['contagem', 'Contagens']];
+    const extraCompras = s.extra.filter((m) => m.compra).map((m) => m.compra);
+    return {
+      saldo: s.saldo, custoFmt: br(s.custo), valorFmt: br(s.saldo * s.custo), entrou30: 24 + s.extra.reduce((a, m) => a + (m.n || 0), 0),
+      abaMov: s.aba === 'mov', abaCusto: s.aba === 'custo',
+      abaMovCls: s.aba === 'mov' ? 'aba on' : 'aba', abaCustoCls: s.aba === 'custo' ? 'aba on' : 'aba',
+      abaMovSel: String(s.aba === 'mov'), abaCustoSel: String(s.aba === 'custo'),
+      verMov: () => this.setState({ aba: 'mov' }), verCusto: () => this.setState({ aba: 'custo' }),
+      filtros: nomes.map(([id, nome]) => ({ nome, cls: s.filtro === id ? 'chip on' : 'chip', pick: () => this.setState({ filtro: id }) })),
+      movs,
+      compras: extraCompras.concat([
+        { data: '08/12 09:15', qtd: '+12', ant: '7 un', atual: '19 un', custoAnt: 'R$ 2,90', total: 'R$ 39,90', un: 'R$ 3,33', medio: 'R$ 3,17' },
+        { data: '20/11 14:02', qtd: '+24', ant: '0 un', atual: '24 un', custoAnt: '–', total: 'R$ 69,60', un: 'R$ 2,90', medio: 'R$ 2,90' }
+      ]),
+      modal: s.modal, toast: s.toast,
+      abrirEntrada: () => this.setState({ modal: true, toast: '' }), fechar: () => this.setState({ modal: false }),
+      qtd: s.qtd, emb: s.emb, precoTxt: s.centavos ? br(preco) : '',
+      setQtd: (ev) => this.setState({ qtd: ev.target.value.replace(/\D/g, '') }),
+      setEmb: (ev) => this.setState({ emb: ev.target.value.replace(/\D/g, '') }),
+      setPreco: (ev) => this.setState({ centavos: parseInt(ev.target.value.replace(/\D/g, '') || '0', 10) }),
+      custoUnTxt: custoUn > 0 ? 'R$ ' + br(custoUn) : '–',
+      entramTxt: entram + ' un',
+      saldoDepois: s.saldo + entram, totalTxt: total > 0 ? 'R$ ' + br(total) : 'Sem preço',
+      custoAntTxt: s.saldo > 0 ? 'R$ ' + br(s.custo) : '–', custoDepoisTxt: 'R$ ' + br(novoMedio),
+      regraTxt: custoUn <= 0 ? 'Sem preço: o estoque soma e o custo continua o mesmo.' : (s.saldo > 0 ? 'Custo médio: ' + s.saldo + ' un a R$ ' + br(s.custo) + ' + ' + entram + ' un a R$ ' + br(custoUn) + ', dividido por ' + (s.saldo + entram) + ' un.' : 'Estoque zerado: o custo passa a ser o desta entrada.'),
+      erro: s.erro || '',
+      registrar: () => {
+        if (entram <= 0) { this.setState({ erro: 'Informe a quantidade e as unidades na embalagem.' }); return; }
+        const linha = { k: 'entrada', n: entram, data: '09/12 13:05', tipo: 'Entrada', pedido: '', det: total > 0 ? 'Total R$ ' + br(total) : 'Sem preço informado', qtd: '+' + entram, cor: '#22C55E', custo: custoUn > 0 ? 'R$ ' + br(custoUn) : '', saldo: String(s.saldo + entram),
+          compra: total > 0 ? { data: '09/12 13:05', qtd: '+' + entram, ant: s.saldo + ' un', atual: (s.saldo + entram) + ' un', custoAnt: s.saldo > 0 ? 'R$ ' + br(s.custo) : '–', total: 'R$ ' + br(total), un: 'R$ ' + br(custoUn), medio: 'R$ ' + br(novoMedio) } : null };
+        this.setState({ extra: [linha].concat(s.extra), saldo: s.saldo + entram, custo: novoMedio, modal: false, erro: '', toast: 'Entrada registrada. Saldo: ' + (s.saldo + entram) + ' un.' });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

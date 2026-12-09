@@ -4,7 +4,8 @@
 // preço e estoque). O cliente escolhe várias COM QUANTIDADE; o preço
 // soma; cada variação dá baixa no seu próprio estoque.
 //
-// - normalizarVariacoes: whitelist/coação ([{id,nome,preco,estoque?,estoqueMinimo?}]).
+// - normalizarVariacoes: whitelist/coação ([{id,nome,preco,precoCusto?,estoque?,estoqueMinimo?}]).
+//   `precoCusto` é dado interno do painel: a projeção pública (cardapio-web) não o copia.
 // - precoAPartir: menor preço entre as variações (p/ o card "a partir de R$ X").
 // - avaliarVariacoes: valida as escolhas do cliente (≥1, clamp qtd, ids válidos) e soma.
 // - todasEsgotadas: item com variações todas controladas e zeradas.
@@ -48,6 +49,12 @@
       // dono digitou (fica inerte até ele preencher o estoque; nunca vira "baixo" sozinho).
       if (v.estoqueMinimo !== undefined && v.estoqueMinimo !== null && v.estoqueMinimo !== "") {
         out1.estoqueMinimo = Math.max(0, parseInt(v.estoqueMinimo, 10) || 0);
+      }
+      // Custo médio da opção (6 casas, atualizado pela entrada com preço). Só
+      // entra quando positivo; zero ou vazio = "sem custo".
+      if (v.precoCusto !== undefined && v.precoCusto !== null && v.precoCusto !== "") {
+        const custo = Number(String(v.precoCusto).replace(",", "."));
+        if (Number.isFinite(custo) && custo > 0) out1.precoCusto = Math.round(custo * 1e6) / 1e6;
       }
       out.push(out1);
     });

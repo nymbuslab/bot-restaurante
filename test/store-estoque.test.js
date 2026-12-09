@@ -12,7 +12,7 @@ function fakeClient(cardapio) {
       calls.push({ sql, params });
       if (/SELECT id, cardapio/i.test(sql)) return { rows: [{ id: "emp-uuid", cardapio }] };
       if (/INSERT INTO estoque_movimentos/i.test(sql)) {
-        const n = params.length / 12; // params vêm em blocos de 12 por movimento
+        const n = params.length / 17; // params vêm em blocos de 17 por movimento
         return { rows: Array.from({ length: n }, (_, i) => ({ id: 900 + i })) };
       }
       return { rows: [] }; // UPDATE

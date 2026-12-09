@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Extrato do produto no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1117}
+button,input{font-family:inherit;cursor:pointer}
+.btn{min-height:44px;padding:0 12px;border-radius:6px;border:1px solid #2E3247;background:transparent;color:#F0F2FA;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:#6344BC;border-color:#6344BC;color:#fff}
+.aba{flex:1;min-height:44px;border:0;border-radius:6px;background:transparent;color:#8B92B3;font-size:14px;font-weight:600}
+.aba.on{background:#6344BC;color:#fff}
+.chip{min-height:36px;padding:0 12px;border-radius:6px;border:0;background:transparent;color:#8B92B3;font-size:13px;font-weight:600;white-space:nowrap}
+.chip.on{background:#6344BC;color:#fff}
+.lnk{background:none;border:0;padding:0;color:#A589EA;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:24px}
+.campo{width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:6px;border:1px solid #2E3247;background:#0F1117;color:#F0F2FA;font-size:16px}
+.lbl{display:block;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#8B92B3;margin-bottom:6px}
+</style>
+</helmet>
+<div style="width:390px;min-height:1240px;box-sizing:border-box;padding:16px;font-family:'Plus Jakarta Sans',-apple-system,sans-serif;color:#F0F2FA;background:#0F1117;position:relative;font-variant-numeric:tabular-nums">
+  <button class="btn" style="min-height:32px;font-size:12px">Voltar para Controle de estoque</button>
+  <h1 style="margin:12px 0 2px;font-size:22px;font-weight:700">Coca-Cola lata</h1>
+  <span style="font-size:13px;color:#8B92B3">Bebidas · estoque em unidades</span>
+
+  <div style="margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+    <button class="btn pri" onClick="{{abrir}}">Entrada</button>
+    <button class="btn">Perda</button>
+    <button class="btn">Contagem</button>
+  </div>
+
+  <div style="margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px;background:#1A1D27;border:1px solid #2E3247;border-radius:14px">
+    <div><span style="font-size:12px;color:#8B92B3">Saldo atual</span><div style="font-size:22px;font-weight:700">17 un</div></div>
+    <div><span style="font-size:12px;color:#8B92B3">Custo médio</span><div style="font-size:22px;font-weight:700">R$ 3,17</div></div>
+    <div><span style="font-size:12px;color:#8B92B3">Valor em estoque</span><div style="font-size:22px;font-weight:700">R$ 53,89</div></div>
+    <div><span style="font-size:12px;color:#8B92B3">Mínimo</span><div style="font-size:22px;font-weight:700">5 un</div><button class="lnk" style="font-size:12px">Alterar</button></div>
+  </div>
+
+  <div role="tablist" style="margin-top:20px;display:flex;gap:4px;padding:4px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px">
+    <button role="tab" class="aba on" aria-selected="true">Movimentos</button>
+    <button role="tab" class="aba" aria-selected="false">Entradas e custo</button>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:4px;overflow-x:auto;padding:4px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px">
+    <button class="chip on">Todos</button><button class="chip">Entradas</button><button class="chip">Vendas</button><button class="chip">Perdas</button><button class="chip">Contagens</button>
+  </div>
+
+  <div style="margin-top:12px;border:1px solid #2E3247;border-radius:10px;overflow:clip">
+    <sc-for list="{{movs}}" as="m" hint-placeholder-count="6">
+      <div style="display:flex;justify-content:space-between;gap:12px;padding:14px;border-bottom:1px solid #242738">
+        <div style="min-width:0;display:flex;flex-direction:column;gap:2px">
+          <strong style="font-size:14px">{{m.tipo}}</strong>
+          <span style="font-size:12px;color:#8B92B3">{{m.data}}</span>
+          <sc-if value="{{m.pedido}}" hint-placeholder-val="{{ false }}"><button class="lnk" style="align-self:flex-start">{{m.pedido}}</button></sc-if>
+          <span style="font-size:12px;color:#8B92B3">{{m.det}}</span>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:16px;font-weight:700;color:{{m.cor}}">{{m.qtd}}</div>
+          <span style="font-size:12px;color:#8B92B3">ficou {{m.saldo}}</span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <button class="btn" style="margin-top:12px;width:100%">Carregar mais</button>
+
+  <sc-if value="{{modal}}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="tCel" style="position:absolute;inset:0;background:#1A1D27;display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;border-bottom:1px solid #242738">
+        <div><h2 id="tCel" style="margin:0;font-size:18px;font-weight:700">Registrar entrada</h2><span style="font-size:13px;color:#8B92B3">Coca-Cola lata · saldo 17 un</span></div>
+        <button class="btn" aria-label="Fechar" style="width:44px;padding:0;border-color:transparent" onClick="{{fechar}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+          <div><label class="lbl" for="cQ">Quantidade</label><input id="cQ" class="campo" inputmode="numeric" value="1"></div>
+          <div><label class="lbl" for="cE">Un. na embalagem</label><input id="cE" class="campo" inputmode="numeric" value="12"></div>
+          <div><label class="lbl" for="cP">Preço da embalagem</label><input id="cP" class="campo" inputmode="numeric" value="39,90"></div>
+          <div><span class="lbl">Custo por unidade</span><div style="min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:6px;background:#222533;font-size:16px;font-weight:700">R$ 3,33</div></div>
+        </div>
+        <div style="padding:14px;background:#222533;border-radius:10px;display:flex;flex-direction:column;gap:8px;font-size:14px">
+          <div style="display:grid;grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr));gap:6px 8px">
+            <span></span><span style="font-size:12px;font-weight:700;color:#9AA1BF;text-align:right">Antes</span><span style="font-size:12px;font-weight:700;color:#9AA1BF;text-align:right">Depois</span>
+            <span style="color:#9AA1BF">Estoque</span><span style="text-align:right">17 un</span><strong style="text-align:right">29 un</strong>
+            <span style="color:#9AA1BF">Custo/un.</span><span style="text-align:right">R$ 3,17</span><strong style="text-align:right">R$ 3,23</strong>
+          </div>
+          <div style="border-top:1px solid #2E3247;padding-top:8px;display:flex;justify-content:space-between"><span style="color:#9AA1BF">Entram</span><strong>12 un</strong></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:#9AA1BF">Total pago</span><strong>R$ 39,90</strong></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:#9AA1BF">Custo desta entrada</span><strong>R$ 3,33</strong></div>
+          <p style="margin:0;font-size:12px;line-height:1.5;color:#9AA1BF">Custo médio: 17 un a R$ 3,17 + 12 un a R$ 3,33, dividido por 29 un.</p>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:16px;border-top:1px solid #242738">
+        <button class="btn" onClick="{{fechar}}">Cancelar</button>
+        <button class="btn pri" onClick="{{fechar}}">Registrar entrada</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { modal: false }; }
+  renderVals() {
+    return {
+      modal: this.state.modal,
+      abrir: () => this.setState({ modal: true }), fechar: () => this.setState({ modal: false }),
+      movs: [
+        { data: '09/12 12:40', tipo: 'Venda', pedido: 'Pedido #31', det: '', qtd: '−2', cor: '#F87171', saldo: '17' },
+        { data: '08/12 09:15', tipo: 'Entrada', pedido: '', det: 'Custo R$ 3,33/un', qtd: '+12', cor: '#22C55E', saldo: '19' },
+        { data: '07/12 22:05', tipo: 'Perda', pedido: '', det: 'Lata amassada', qtd: '−1', cor: '#F87171', saldo: '7' },
+        { data: '07/12 20:11', tipo: 'Venda', pedido: 'Pedido #28', det: '', qtd: '−3', cor: '#F87171', saldo: '8' },
+        { data: '05/12 08:00', tipo: 'Contagem', pedido: '', det: 'Contagem semanal', qtd: '−1', cor: '#F87171', saldo: '11' },
+        { data: '01/12 10:30', tipo: 'Entrada', pedido: '', det: 'Sem preço informado', qtd: '+12', cor: '#22C55E', saldo: '12' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
