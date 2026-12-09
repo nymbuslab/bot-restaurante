@@ -21,8 +21,8 @@ _(nada no momento)_
 
 | Frente                      | Abertas | Maior prioridade | Bloqueio                                        |
 |-----------------------------|---------|------------------|-------------------------------------------------|
-| Estoque e custos            | 2       | P1               | nenhum                                          |
-| Clientes e Contas a Receber | 4       | P1               | deploy pendente de autorização                  |
+| Estoque e custos            | 4       | P1               | conferência autenticada em produção             |
+| Clientes e Contas a Receber | 4       | P1               | conferência autenticada em produção             |
 | WhatsApp                    | 1       | P2               | conferência pela tela do Monitoramento          |
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
 | Segurança e conta           | 1       | P2               | validar os autenticadores do super-admin        |
@@ -38,6 +38,13 @@ _(nada no momento)_
 ### Estoque e custos
 > Contexto: [docs/estoque-e-custos/](docs/estoque-e-custos/README.md) · Split de Produtos: **1/4 Categorias**, **2/4 Complementos** e **3/4 Controle de estoque** estão entregues. A etapa 4/4 segue aberta.
 
+- [ ] **(P1) Conferir em produção a entrada com custo e a página do produto (publicada na v177)**
+  - [x] Aplicar a migração `20261209120000_estoque_movimentos_custo` (só colunas novas e anuláveis) e fazer o deploy do código, anotando o digest atual para rollback.
+  - [ ] Conferir no painel de produção, com a conta de teste, a página do produto, uma entrada com preço, a aba Entradas e custo e o editor com Custo e Margem nas variações.
+  - Parado: falta abrir o painel de produção com a conta de teste. Migração e deploy feitos em 2026-12-09 (v177).
+- [ ] **(P2) Acertar o histórico de migrações do banco descartável**
+  - O `supabase db push` no projeto de teste recusa: seis migrações (`20260916110000` a `20261205193000`) foram aplicadas à mão e não constam no registro. A de 2026-12-09 também entrou à mão (SQL idempotente).
+  - [ ] Registrar essas versões com `supabase migration repair --status applied` no projeto de teste, para o próximo `db push` voltar a funcionar.
 - [ ] **(P1) Sprint 05: Compras e confirmação atômica** → `docs/estoque-e-custos/sprint-05/`
   - Rascunho, rateio, parcelas e confirmação que atualiza estoque, custo e financeiro num único commit.
   - Depende de: Sprint 04 (concluída em 2026-09-16).
@@ -50,10 +57,10 @@ _(nada no momento)_
 ### Clientes e Contas a Receber
 > Contexto: [Contas a Receber e A Prazo](docs/sprintx/features/clientes-contas-receber/RECEBER.md). Disponível em produção no Plano Completo.
 
-- [ ] **(P1) Publicar em produção o extrato em abas, o Ver venda e o vencimento da conta avulsa**
-  - [ ] Deploy do commit `89ebd50` no Fly (só código, sem migração), anotando o digest atual para rollback.
+- [ ] **(P1) Conferir em produção o extrato em abas, o Ver venda e o vencimento da conta avulsa (publicados na v177)**
+  - [x] Deploy do commit `89ebd50` no Fly (só código, sem migração), anotando o digest atual para rollback.
   - [ ] Conferir no painel de produção, com a conta de teste, as abas, o filtro, o modal da venda e o vencimento sugerido.
-  - Parado: aguarda autorização do dono para o deploy.
+  - Parado: falta abrir o painel de produção com a conta de teste. O deploy saiu junto com o estoque na v177.
 
 - [ ] **(P2) Conferir a revisão de Contas a Receber no painel de produção**
   - Validar com uma sessão autenticada do Plano Completo o extrato, o recebimento em lote, a conta avulsa e o bloco A Prazo no PDV, em Pedidos e em Mesas.
@@ -559,3 +566,5 @@ _(nada no momento)_
 - [x] [Usabilidade] **Contraste das pílulas de alerta acima de 4,5:1**. O texto `--error` (#EF4444) sobre `--error-subtle` media 3,96:1 sobre o card (4,51:1 no fundo da página, 3,59:1 em fundo elevado). Passou a usar o token existente `--error-fg` (#F87171): 5,39:1 no card, 6,13:1 no fundo, 4,88:1 no elevado. Corrigidos todos os usos da dupla: pílula Fechado (topo e Configurações), `.assin-badge.alerta`, `.fatura-status.alerta`, chip de estoque zerado, tendência em queda, status suspenso e ícone de alerta do super-admin, badges do Monitoramento e os hovers de remover; no cardápio web, a pílula Fechado e o aviso de loja fechada (token `--error-fg` criado em `cardapio.css`). O projeto tem um tema só (escuro). — 2026-12-06
 - [x] [Usabilidade] **Barra Salvar e contraste das pílulas publicados em produção (v176)**. PR #28 mergeado com rebase na main (`8a3c16a`), sem migração. Digest da v175 anotado para rollback (`sha256:a948bb1f…e62a7`). Deploy por digest (`sha256:34dcbd3f…e938`), uma máquina em gru, `/health` 200, boot sem erro novo. Painel de produção com a conta de teste, sem salvar nada: as 8 sub-abas das Configurações sem edição mantêm a barra escondida, uma edição faz a barra aparecer (no celular acima da navegação), Descartar some com ela, e a pílula Fechado sai em #F87171 ([prints](design/canvas/barra-salvar-contraste/producao/)). — 2026-12-06
 - [x] [Clientes e Contas a Receber] **Ajustes pedidos por clientes no Contas a Receber**. A conta avulsa sugere o vencimento pela regra do cadastro (no parcelado, o primeiro vencimento). "Pedido #N" na conta abre a venda num modal só para consulta, pela nova `GET /api/pedidos/:id` (presa à empresa e a `pedidos.ver`). O extrato do cliente ganhou as abas Contas (filtro Em aberto/Quitadas/Canceladas/Todas, com motivo da cancelada) e Histórico (recebimentos, estornos com motivo, ajustes). Correções: alinhamento das linhas, telefone formatado, ajuste só de data como "Sem mudança de valor" e botão de opção da conta avulsa no tema escuro. Protótipo aprovado no Claude Design ([pranchetas](design/canvas/contas-a-receber/extrato-abas/)). Commit `89ebd50` na main. — 2026-12-09 (`npm run check` OK; `npm run test:ci` 810 pass; `npm run test:integracao` 161 pass; navegador visível em 1440 e 390 px; deploy pendente)
+- [x] [Estoque e custos] **Entrada com preço, custo médio e página do produto (homologado, sem deploy)**. A gaveta do Controle de estoque virou página própria: saldo, custo médio, valor em estoque, mínimo, abas Movimentos (filtro por tipo) e Entradas e custo, e lançamentos num modal único com conferência antes e depois. A entrada pede quantidade, unidades (ou kg) na embalagem e preço da embalagem; o custo vira média ponderada com estoque positivo, o da entrada com estoque zerado, e não muda sem preço (D-P1-01). O custo mora no `precoCusto` do item ou da variação (6 casas), as colunas de custo entraram em `estoque_movimentos` (migração `20261209120000`) e as variações ganharam Custo e Margem no editor. Salvar o produto sem mexer no custo não desfaz o custo da entrada (`_custoEditado`). O cardápio público não expõe custo. Testes: 22 unitários novos (os de média e preservação quebrados de propósito antes), 14 de integração no banco descartável; `npm run check` OK, `test:ci` 832/832, `test:integracao` 175/175. Navegador visível em 1440, 390 e 320 px: entrada (17 un a R$ 3,17 + 12 por R$ 39,90 = R$ 3,23), perda com motivo, contagem, "Começar a controlar" com mínimo, produto por kg (R$ 66,00), editor mudando só o preço com custo de 6 casas preservado no banco. Relatório de usabilidade: heurísticas de Nielsen e percurso de tarefa sem problema crítico ou alto; corrigidos na hora o rótulo do custo calculado, uma margem herdada na conferência, a célula vazia nos cartões do celular, o contorno de foco do título ao clicar, o cabeçalho das variações e a frase dos 30 dias. Baixo, aceito: no editor, o cabeçalho de colunas some no celular (as linhas já quebram). [Protótipo e prints](design/canvas/estoque-entrada-custo/). — 2026-12-09
+- [x] [Estoque e custos] **Entrada com custo, página do produto e ajustes do Contas a Receber publicados em produção (v177)**. Commit `3c11703` na main (push com os 832 testes do hook). Migração `20261209120000` aplicada com `supabase db push --remote` depois de um dry-run que listava só ela; as cinco colunas novas conferidas em produção, anuláveis, e os 866 movimentos existentes intactos. Digest da v176 anotado para rollback (`sha256:34dcbd3f…e938`). Imagem gerada de cópia limpa do commit, sem `.env`, e publicada por digest (`sha256:2e86b492…97f4`). Uma máquina em gru, health check passando 4 s após o boot, `/health` e login 200, `estoque.js` novo servido. A mesma release leva o `89ebd50` (extrato em abas do Contas a Receber). Conferência autenticada no painel de produção fica aberta nas duas frentes. — 2026-12-09
