@@ -15,7 +15,27 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 ## 🔄 Em Andamento
 
-_(nada no momento)_
+- [ ] [Contas a Receber] Ajustes pedidos por clientes: vencimento do cadastro aplicado na conta avulsa; botão "Ver venda" no extrato (modal do pedido só consulta); extrato em abas Contas (filtro Em aberto/Quitadas/Canceladas/Todas) e Histórico (recebimentos, estornos, ajustes). Protótipo aprovado e implementado; testes e percurso no navegador feitos. Falta revisão do dono, commit e deploy.
+
+**Checkpoint salvo em 2026-12-09 01:14**
+
+### Feito nesta sessão
+- Vencimento da conta avulsa vem da regra do cadastro: `clientesAvulsa` em `src/contas-receber.js` devolve `vencimento`, e a tela preenche a data (no parcelado, o primeiro vencimento). Conferido no navegador: dia fixo 15 deu 15/12/2026 e 15/01/2027.
+- Ver venda: rota `GET /api/pedidos/:id` (`pedidos.ver`, presa ao tenant) em `src/servidor.js`; o extrato devolve `vendas` (id e número); `abrirModalPedido(p, { consulta: true })` em `public/app.js` esconde acrescentar, cancelar, receber e trocar pagamento.
+- Extrato em abas em `public/contas-receber.js` (`renderExtrato`, `linhasHistorico`, `notasConta`, `origemConta`, `trocarAba`), com CSS novo em `public/style.css`. O extrato do servidor passou a trazer `titulos` por recebimento e eventos de `estorno`.
+- Correções: linhas alinhadas (espaço reservado para a caixa de seleção), telefone formatado, ajuste só de data como "Sem mudança de valor", botão de opção da conta avulsa com `color-scheme: dark`.
+- Validação: 805 testes unitários e CI, 161 de integração (uma rodada caiu por timeout de rede do Supabase e passou ao repetir), percurso no navegador visível em 1440 px e 390 px. Protótipo aprovado no Claude Design (https://claude.ai/artifact/C5jXEG6vzJXdySz1YumzV5), com cópia em `design/canvas/contas-a-receber/extrato-abas/`. Seção nova em `docs/sprintx/features/clientes-contas-receber/RECEBER.md`.
+
+### Próximo passo
+- Dono revisa no painel de homologação (Financeiro > Contas a Receber > Ver extrato do Marcos Andrade). Depois: commit atômico dos 10 arquivos modificados mais `design/canvas/contas-a-receber/extrato-abas/`, rodar `concluir-tarefa` e fazer o deploy (só código, sem migração).
+
+### Decisões pendentes
+- Autorização do dono para o commit e o deploy.
+
+### Documentação possivelmente afetada
+- `CHANGELOG.md`: marco observável (abas no extrato, Ver venda, vencimento automático).
+- `docs/arquitetura/arquitetura.md`: rota nova `GET /api/pedidos/:id`, se ele lista as rotas.
+- `design/UI.md` / `docs/arquitetura/design-system.md`: componente de abas `.receber-abas` e link `.receber-venda`, se forem tratados como padrão.
 
 ## 📋 Próximos Passos
 

@@ -124,3 +124,12 @@ O modal mostra a quantidade de contas e o saldo total. A opção **Ver contas
 selecionadas** abre a lista de títulos e vencimentos. O rodapé mantém a
 confirmação acessível enquanto a lista rola. Cada conta em aberto no extrato
 tem uma área de toque de 44 × 44 px para seleção individual.
+
+## Extrato em abas e venda de origem
+
+Pedido de clientes em 09/12/2026. [Protótipo aprovado](../../../../design/canvas/contas-a-receber/extrato-abas/).
+
+- **Aba Contas.** O filtro por situação abre em Em aberto, ou em Todas quando o cliente não deve nada, e mostra a quantidade de contas em cada opção. A conta cancelada traz o motivo e a data na própria linha. A venda acima do limite traz a confirmação.
+- **Aba Histórico.** Reúne recebimentos (com Reimprimir e Estornar), estornos com motivo e ajustes, do mais recente para o mais antigo. Um ajuste só de data aparece como "Sem mudança de valor".
+- **Venda de origem.** "Pedido #N" na conta abre o modal do pedido só para consulta (`abrirModalPedido(p, { consulta: true })`), sem acrescentar, cancelar, receber ou trocar o pagamento. A leitura usa `GET /api/pedidos/:id`, presa à empresa da sessão e à permissão `pedidos.ver`. O extrato devolve `vendas` (id e número) em cada conta.
+- **Conta avulsa.** Ao escolher o cliente, o vencimento vem da regra do cadastro, pelo mesmo cálculo da venda A Prazo. No parcelado, essa data é o primeiro vencimento.

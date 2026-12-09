@@ -12,7 +12,7 @@ const vm = require("node:vm");
 const APP = fs.readFileSync(path.join(__dirname, "..", "public", "app.js"), "utf8");
 
 function extrairAbridor(src) {
-  const inicio = src.indexOf("function abrirModalPedido(p) {");
+  const inicio = src.indexOf("function abrirModalPedido(p");
   const fim = src.indexOf("// ---- Avisar cliente ----");
   assert.ok(inicio > -1, "funcao abrirModalPedido nao encontrada em public/app.js");
   assert.ok(fim > inicio, "marcador '// ---- Avisar cliente ----' nao encontrado");

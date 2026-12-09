@@ -151,11 +151,26 @@
 .receber-avulsa-modos legend { padding: 0; margin-bottom: var(--space-2); font-size: 13px; }
 .receber-avulsa-modo { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; }
 .receber-avulsa-modo:has(:checked) { border-color: var(--accent-fg); background: var(--accent-subtle); }
-.receber-avulsa-modo input { width: auto; margin: 0; accent-color: var(--accent); }
+/* Tema escuro no controle nativo: no claro o não marcado fica branco cheio e o marcado some. */
+.receber-avulsa-modo input { flex: none; width: 16px; height: 16px; margin: 0; padding: 0; color-scheme: dark; accent-color: var(--accent-fg); }
 .receber-avulsa-parcelas { margin-top: var(--space-4); }
 .receber-avulsa-linha { display: grid; grid-template-columns: minmax(0, .55fr) repeat(2, minmax(0, 1fr)); gap: var(--space-3); align-items: end; padding: var(--space-3) 0; border-bottom: 1px solid var(--border); }
 .receber-avulsa-linha strong { padding-bottom: var(--space-2); font-size: 13px; }
 #receberAvulsaRedistribuir { margin-top: var(--space-3); }
+/* Extrato do cliente: abas Contas/Histórico, filtro por situação e link da venda. */
+.receber-abas { display: flex; gap: 6px; width: min(360px, 100%); padding: var(--space-1); background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius); box-sizing: border-box; }
+.receber-abas button { flex: 1; min-height: 40px; padding: 0 18px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font-size: 13px; font-weight: 600; }
+.receber-abas button:hover { color: var(--text-primary); }
+.receber-abas button.ativo { background: var(--accent); color: #fff; }
+.receber-barra { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; margin: var(--space-4) 0 var(--space-3); }
+.receber-filtro { flex-wrap: wrap; }
+.receber-filtro .filtro-chip { min-height: 36px; }
+#receberDados .receber-historico-nota { margin: var(--space-4) 0 var(--space-3); }
+#receberDados .receber-vazio { margin: var(--space-6) 0 var(--space-2); }
+.receber-nota { font-size: 12px; color: var(--text-secondary-fg); }
+button.receber-venda { display: inline; min-height: 24px; padding: 0; border: 0; background: none; color: var(--accent-fg); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+button.receber-venda:hover { background: none; color: var(--text-primary); }
+@media (max-width: 640px) { .receber-abas { width: 100%; } .receber-barra .receber-check { width: 100%; } }
 #receberAvulsaResumo { font-size: 13px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 @media (max-width: 580px) {
   .receber-dialogo-form .cli-modal-topo, .receber-dialogo-form .cli-modal-acoes,

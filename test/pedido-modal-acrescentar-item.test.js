@@ -10,7 +10,7 @@ const vm = require("node:vm");
 const APP = fs.readFileSync(path.join(__dirname, "..", "public", "app.js"), "utf8");
 
 function extrairAbridor(src) {
-  const inicio = src.indexOf("function abrirModalPedido(p) {");
+  const inicio = src.indexOf("function abrirModalPedido(p");
   const fim = src.indexOf("// ---- Avisar cliente ----");
   assert.ok(inicio > -1, "funcao abrirModalPedido nao encontrada em public/app.js");
   assert.ok(fim > inicio, "marcador '// ---- Avisar cliente ----' nao encontrado");
@@ -39,7 +39,7 @@ function pedidoBase() {
   };
 }
 
-function monteHarness(pedido) {
+function monteHarness(pedido, opcoes) {
   const capturados = [];
   const chamadas = { fechar: 0, modoAtivar: [] };
   const btnAdd = {
@@ -80,7 +80,7 @@ function monteHarness(pedido) {
     ICO_PAG: "p",
     ICO_LIXEIRA: "x",
     pedidoModalAtual: null,
-    montarAcoes: () => {},
+    montarAcoes: (_p, consulta) => { chamadas.consulta = consulta; },
     fecharModalPedido: () => { chamadas.fechar++; },
     pedidoModoAtivar: (d) => { chamadas.modoAtivar.push(d); },
     toast: () => {},
@@ -91,7 +91,7 @@ function monteHarness(pedido) {
   const sandbox = ctx;
   vm.createContext(sandbox);
   vm.runInContext(extrairAbridor(APP), sandbox);
-  sandbox.abrirModalPedido(pedido);
+  sandbox.abrirModalPedido(pedido, opcoes);
   return { corpo, capturados, chamadas };
 }
 
@@ -114,6 +114,15 @@ test("T-03.03 pedido recebido ou cancelado NAO mostra o botao", () => {
     assert.ok(!h.corpo.innerHTML.includes("btn-acrescentar-item"), "botao nao pode aparecer");
     assert.equal(h.capturados.length, 0, "nenhum listener pode ser registrado");
   }
+});
+
+test("venda aberta pelo Contas a Receber fica só para consulta", () => {
+  const h = monteHarness(pedidoBase(), { consulta: true });
+  assert.ok(!h.corpo.innerHTML.includes("btn-acrescentar-item"), "consulta nao acrescenta item");
+  assert.ok(!h.corpo.innerHTML.includes("ped-item-del"), "consulta nao cancela item");
+  assert.ok(!h.corpo.innerHTML.includes("pedidoEdicaoPg\""), "consulta nao troca o pagamento");
+  assert.equal(h.capturados.length, 0, "nenhum listener de edicao");
+  assert.equal(h.chamadas.consulta, true, "rodape recebe o modo consulta");
 });
 
 test("T-03.03 clicar em Acrescentar item ativa o modo comanda com id e numero do pedido", () => {

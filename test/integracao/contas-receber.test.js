@@ -59,6 +59,13 @@ test("busca de conta avulsa aceita documento e telefone formatados e isola cadas
   }
   await ok(req(rota + "?id=" + clienteVizinha.id), 404);
   assert.deepEqual(await ok(req(rota)), []);
+  // O vencimento sugerido segue a regra do cadastro de cada cliente.
+  const { vencimento } = require("../../src/contas-receber");
+  const proprio = await ok(req(rota + "?id=" + cliente.id));
+  assert.equal(proprio.vencimento, vencimento("dias_apos", 15));
+  const daBusca = await ok(req(rota + "?" + new URLSearchParams({ q: "VISINHANCA" }), undefined, vizinha.token));
+  assert.equal(daBusca[0].vencimento, vencimento("dia_fixo", 10));
+  assert.equal(Object.hasOwn(proprio, "vencimento_tipo"), false);
   await ok(app.pedir(rota + "?q=cliente"), 401);
 });
 
@@ -131,6 +138,14 @@ test("PDV grava uma venda dividida, uma dívida e apenas a parte paga na confer�
   assert.equal(contas.length, 1);
   assert.equal(Number(contas[0].pedidos[0]), Number(pedido.id));
   assert.equal(contas[0].saldo, 7000);
+  // O extrato traz o número da venda e o pedido pode ser aberto só pela própria empresa.
+  assert.deepEqual(contas[0].vendas, [{ id: Number(pedido.id), numero: Number(pedido.numero) }]);
+  const venda = await ok(req("/api/pedidos/" + pedido.id));
+  assert.equal(Number(venda.numero), Number(pedido.numero));
+  assert.equal(venda.itens.length, 1);
+  await ok(req("/api/pedidos/" + pedido.id, undefined, vizinha.token), 404);
+  await ok(req("/api/pedidos/abc"), 404);
+  await ok(app.pedir("/api/pedidos/" + pedido.id), 401);
   const resumo = (await ok(req("/api/caixa"))).resumo;
   assert.equal(resumo.totalRecebido, 30);
   assert.equal(resumo.vendidoPrazo, 70);
@@ -162,6 +177,11 @@ test("baixa parcial, reimpressão, ajuste e estorno preservam a trilha e o isola
   assert.equal((await extrato()).contas[0].saldo, 6500);
   assert.equal((await ok(req("/api/caixa"))).resumo.estornadoContas, 40);
   assert.equal((await ok(req("/api/receber/baixas/" + baixa.id))).estornado, true);
+  // O Histórico mostra as contas de cada recebimento e um único estorno com o motivo.
+  const { baixas: pagamentos, eventos } = await extrato();
+  assert.deepEqual(pagamentos.find((b) => Number(b.id) === Number(baixa.id)).titulos.map(Number), [conta.id]);
+  const estornos = eventos.filter((e) => e.tipo === "estorno" && Number(e.baixa_id) === Number(baixa.id));
+  assert.deepEqual(estornos.map((e) => [Number(e.titulo_id), Number(e.valor_centavos), e.motivo]), [[conta.id, 4000, "Teste"]]);
   await ok(req("/api/pedidos/" + conta.pedidos[0] + "/cancelar", {}));
   assert.equal((await extrato()).contas[0].cancelado, true);
   assert.equal((await ok(req("/api/receber"))).resumo.aberto, 0);

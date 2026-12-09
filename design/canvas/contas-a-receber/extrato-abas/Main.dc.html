@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Extrato do cliente com abas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1117}
+button{font-family:inherit;cursor:pointer}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #2E3247;border-radius:10px;font-size:13px}
+.t th{background:#222533;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#8B92B3;text-align:left;padding:10px 14px;border-bottom:1px solid #242738}
+.t td{padding:10px 14px;border-bottom:1px solid #242738;vertical-align:middle;text-align:left}
+.t tbody tr:last-child td{border-bottom:0}
+.lnk{background:none;border:0;padding:0;color:#A589EA;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:24px}
+.lnk:hover{color:#F0F2FA}
+.btn{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid #2E3247;background:transparent;color:#F0F2FA;font-size:13px;font-weight:600}
+.btn:hover{background:#222533}
+.perigo{border-color:transparent;color:#F87171}
+</style>
+</helmet>
+<div style="font-family:'Plus Jakarta Sans',-apple-system,sans-serif;color:#F0F2FA;background:#0F1117;padding:{{pad}};box-sizing:border-box;min-height:100%;position:relative">
+  <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+      <button class="btn" style="min-height:32px;align-self:flex-start;font-size:12px">Voltar para Contas a Receber</button>
+      <h1 style="margin:0;font-size:22px;font-weight:700">Marcos Andrade</h1>
+      <span style="font-size:13px;color:#8B92B3">Extrato do cliente · (11) 98888-7777</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;{{acoesTopo}}">
+      <button class="btn" style="flex:1">Ver cadastro</button>
+      <button class="btn" style="flex:1">Lançar conta avulsa</button>
+    </div>
+  </div>
+
+  <div style="margin-top:20px;display:grid;grid-template-columns:{{colsMetricas}};gap:16px;padding:20px;background:#1A1D27;border:1px solid #2E3247;border-radius:14px">
+    <div><span style="font-size:13px;color:#8B92B3">Em aberto</span><strong style="display:block;margin-top:4px;font-size:20px">R$ 139,00</strong></div>
+    <div><span style="font-size:13px;color:#8B92B3">Vencidas</span><strong style="display:block;margin-top:4px;font-size:20px;color:#F87171">R$ 0,00</strong></div>
+    <div><span style="font-size:13px;color:#8B92B3">Vencem hoje</span><strong style="display:block;margin-top:4px;font-size:20px;color:#EAB308">R$ 0,00</strong></div>
+    <div><span style="font-size:13px;color:#8B92B3">A vencer</span><strong style="display:block;margin-top:4px;font-size:20px">R$ 139,00</strong></div>
+  </div>
+
+  <div style="margin-top:16px;padding:{{padCard}};background:#1A1D27;border:1px solid #2E3247;border-radius:14px">
+    <div role="tablist" aria-label="Extrato" style="display:flex;gap:6px;padding:4px;background:#0F1117;border:1px solid #2E3247;border-radius:10px;width:{{larguraAbas}};box-sizing:border-box">
+      <sc-for list="{{abas}}" as="aba" hint-placeholder-count="2">
+        <button role="tab" aria-selected="{{aba.ativa}}" onClick="{{aba.pick}}" style="{{aba.estilo}}">{{aba.rotulo}}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{emContas}}" hint-placeholder-val="{{ true }}">
+      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+        <div role="group" aria-label="Situação das contas" style="display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:#222533;border-radius:6px">
+          <sc-for list="{{filtros}}" as="f" hint-placeholder-count="4">
+            <button aria-pressed="{{f.ativo}}" onClick="{{f.pick}}" style="{{f.estilo}}">{{f.rotulo}}</button>
+          </sc-for>
+        </div>
+        <sc-if value="{{mostraLote}}" hint-placeholder-val="{{ true }}">
+          <label style="display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px"><input type="checkbox" style="width:16px;height:16px;accent-color:#6344BC"> Selecionar todas em aberto</label>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{largo}}" hint-placeholder-val="{{ true }}">
+        <table class="t" style="margin-top:12px">
+          <thead><tr>
+            <th scope="col" style="width:4%"><br></th><th scope="col" style="width:26%">Conta / origem</th><th scope="col" style="width:14%">Vencimento</th>
+            <th scope="col" style="width:10%">Valor</th><th scope="col" style="width:10%">Recebido</th><th scope="col" style="width:10%">Saldo</th><th scope="col" style="width:26%"><br></th>
+          </tr></thead>
+          <tbody>
+            <sc-for list="{{contas}}" as="c" hint-placeholder-count="3">
+              <tr>
+                <td><sc-if value="{{c.aberta}}" hint-placeholder-val="{{ true }}"><input type="checkbox" aria-label="Selecionar conta" style="width:16px;height:16px;accent-color:#6344BC"></sc-if></td>
+                <td><div style="display:flex;flex-direction:column;gap:2px"><strong>Conta #{{c.id}}</strong>
+                  <sc-if value="{{c.venda}}" hint-placeholder-val="{{ true }}"><span style="color:#8B92B3">PDV · <button class="lnk" onClick="{{c.abrir}}" aria-label="Ver venda, pedido {{c.venda}}">Pedido #{{c.venda}}</button></span></sc-if>
+                  <sc-if value="{{c.semVenda}}" hint-placeholder-val="{{ false }}"><span style="color:#8B92B3">{{c.ref}}</span></sc-if>
+                  <sc-if value="{{c.nota}}" hint-placeholder-val="{{ false }}"><span style="color:#9AA1BF;font-size:12px">{{c.nota}}</span></sc-if>
+                </div></td>
+                <td><div style="display:flex;flex-direction:column;gap:2px">{{c.vence}}<span style="font-size:12px;{{c.corStatus}}">{{c.status}}</span></div></td>
+                <td>{{c.valor}}</td><td>{{c.recebido}}</td><td><strong>{{c.saldo}}</strong></td>
+                <td><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+                  <sc-if value="{{c.aberta}}" hint-placeholder-val="{{ true }}"><button class="btn">Receber</button><button class="btn">Editar conta</button></sc-if>
+                  <sc-if value="{{c.cancelavel}}" hint-placeholder-val="{{ false }}"><button class="btn perigo">Cancelar conta</button></sc-if>
+                </div></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </sc-if>
+
+      <sc-if value="{{compacto}}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{contas}}" as="c" hint-placeholder-count="3">
+            <div style="border:1px solid #2E3247;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;gap:10px;align-items:flex-start">
+                <sc-if value="{{c.aberta}}" hint-placeholder-val="{{ true }}"><input type="checkbox" aria-label="Selecionar conta" style="width:16px;height:16px;margin-top:2px;accent-color:#6344BC"></sc-if>
+                <div style="flex:1;display:flex;flex-direction:column;gap:2px"><strong>Conta #{{c.id}}</strong>
+                  <sc-if value="{{c.venda}}" hint-placeholder-val="{{ true }}"><span style="color:#8B92B3;font-size:13px">PDV · <button class="lnk" onClick="{{c.abrir}}">Pedido #{{c.venda}}</button></span></sc-if>
+                  <sc-if value="{{c.semVenda}}" hint-placeholder-val="{{ false }}"><span style="color:#8B92B3;font-size:13px">{{c.ref}}</span></sc-if>
+                  <sc-if value="{{c.nota}}" hint-placeholder-val="{{ false }}"><span style="color:#9AA1BF;font-size:12px">{{c.nota}}</span></sc-if>
+                </div>
+                <div style="text-align:right"><strong>{{c.saldo}}</strong><span style="display:block;font-size:12px;{{c.corStatus}}">{{c.status}} · {{c.vence}}</span></div>
+              </div>
+              <span style="font-size:12px;color:#9AA1BF">Valor {{c.valor}} · Recebido {{c.recebido}}</span>
+              <sc-if value="{{c.aberta}}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:8px"><button class="btn" style="flex:1">Receber</button><button class="btn" style="flex:1">Editar conta</button></div></sc-if>
+              <sc-if value="{{c.cancelavel}}" hint-placeholder-val="{{ false }}"><button class="btn perigo">Cancelar conta</button></sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{vazio}}" hint-placeholder-val="{{ false }}">
+        <p style="margin:24px 0 8px;color:#9AA1BF;font-size:14px">Nenhuma conta nesta situação.</p>
+      </sc-if>
+
+      <sc-if value="{{mostraLote}}" hint-placeholder-val="{{ true }}">
+        <div style="margin-top:12px;display:flex;justify-content:flex-end"><button class="btn" style="{{larguraLote}}">Receber todo o saldo</button></div>
+      </sc-if>
+    </sc-if>
+
+    <sc-if value="{{emHistorico}}" hint-placeholder-val="{{ false }}">
+      <p style="margin:16px 0 0;font-size:13px;color:#9AA1BF">Recebimentos, estornos e ajustes, do mais recente para o mais antigo.</p>
+      <div style="margin-top:12px;display:flex;flex-direction:column">
+        <sc-for list="{{historico}}" as="h" hint-placeholder-count="4">
+          <div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:14px 0;border-bottom:1px solid #242738">
+            <span style="font-size:12px;color:#9AA1BF;width:{{larguraData}}">{{h.quando}}</span>
+            <div style="flex:1 1 220px;display:flex;flex-direction:column;gap:2px;min-width:0">
+              <strong style="font-size:14px">{{h.titulo}}</strong>
+              <span style="font-size:13px;color:#8B92B3">{{h.detalhe}}</span>
+            </div>
+            <strong style="font-size:14px;min-width:90px;text-align:right;{{h.corValor}}">{{h.valor}}</strong>
+            <div style="display:flex;gap:8px;justify-content:flex-end;min-width:{{larguraAcoesHist}}">
+              <sc-if value="{{h.reimprimir}}" hint-placeholder-val="{{ true }}"><button class="btn">Reimprimir</button></sc-if>
+              <sc-if value="{{h.estornar}}" hint-placeholder-val="{{ false }}"><button class="btn perigo">Estornar</button></sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{modal}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:rgba(15,17,23,.82);display:flex;justify-content:center;align-items:flex-start;padding:{{padModal}};box-sizing:border-box">
+      <div role="dialog" aria-modal="true" aria-labelledby="vendaTitulo" style="width:100%;max-width:720px;background:#2A2E3F;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+          <div><h2 id="vendaTitulo" style="margin:0;font-size:22px">Pedido #{{v.numero}}</h2><span style="font-size:13px;color:#9AA1BF">{{v.quando}}</span></div>
+          <span style="font-size:12px;font-weight:600;color:#9AA1BF;border:1px solid #2E3247;border-radius:999px;padding:4px 10px">Somente consulta</span>
+        </div>
+        <div style="display:grid;grid-template-columns:{{colsModal}};gap:20px">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <span style="font-size:11px;font-weight:700;letter-spacing:.5px;color:#9AA1BF">CLIENTE</span>
+            <strong>Marcos Andrade</strong>
+            <span style="font-size:11px;font-weight:700;letter-spacing:.5px;color:#9AA1BF;margin-top:8px">ITENS DO PEDIDO</span>
+            <sc-for list="{{v.itens}}" as="i" hint-placeholder-count="2">
+              <div style="display:flex;justify-content:space-between;gap:12px;padding:12px;background:#1A1D27;border-radius:10px;font-size:14px"><span><strong style="color:#A589EA">{{i.qtd}}</strong> <strong>{{i.nome}}</strong></span><strong>{{i.preco}}</strong></div>
+            </sc-for>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <span style="font-size:11px;font-weight:700;letter-spacing:.5px;color:#9AA1BF">ENTREGA</span>
+            <span style="font-size:14px">Consumo no local</span>
+            <span style="font-size:11px;font-weight:700;letter-spacing:.5px;color:#9AA1BF;margin-top:8px">PAGAMENTO</span>
+            <span style="font-size:14px;white-space:pre-line">{{v.pagamento}}</span>
+            <div style="margin-top:8px;padding:16px;background:#1A1D27;border-radius:10px;display:flex;justify-content:space-between;align-items:center"><strong>Total</strong><strong style="font-size:22px;color:#A589EA">{{v.total}}</strong></div>
+          </div>
+        </div>
+        <p style="margin:0;font-size:13px;color:#9AA1BF">Para alterar ou cancelar esta venda, use a tela Pedidos.</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+          <button class="btn">Reimprimir comanda</button>
+          <button class="btn" onClick="{{fechar}}" style="background:#6344BC;border-color:#6344BC;color:#fff">Voltar ao extrato</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"compacto":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { aba: 'contas', filtro: 'aberto', venda: null }; }
+  renderVals() {
+    const compacto = !!this.props.compacto;
+    const s = this.state;
+    const vendas = {
+      1: { numero: 1, quando: '09/12/2026, 00:29:30', itens: [{ qtd: '2x', nome: 'Marmitex média', preco: 'R$ 50,00' }, { qtd: '2x', nome: 'Refrigerante lata', preco: 'R$ 12,00' }], pagamento: 'A Prazo R$ 62,00', total: 'R$ 62,00' },
+      2: { numero: 2, quando: '09/12/2026, 00:29:33', itens: [{ qtd: '1x', nome: 'Feijoada completa', preco: 'R$ 48,00' }, { qtd: '1x', nome: 'Refrigerante lata', preco: 'R$ 6,00' }], pagamento: 'PIX R$ 20,00\nA Prazo R$ 34,00', total: 'R$ 54,00' },
+      3: { numero: 3, quando: '09/12/2026, 00:29:36', itens: [{ qtd: '1x', nome: 'Marmitex média', preco: 'R$ 25,00' }], pagamento: 'A Prazo R$ 25,00', total: 'R$ 25,00' },
+    };
+    const todas = [
+      { id: 619, venda: 2, vence: '15/12/2026', status: 'A vencer', sit: 'aberto', valor: 'R$ 34,00', recebido: 'R$ 0,00', saldo: 'R$ 34,00' },
+      { id: 621, ref: 'Saldo do caderno', vence: '15/12/2026', status: 'A vencer', sit: 'aberto', valor: 'R$ 120,00', recebido: 'R$ 40,00', saldo: 'R$ 80,00', cancelavel: true },
+      { id: 620, venda: 3, vence: '20/01/2027', status: 'A vencer', sit: 'aberto', valor: 'R$ 25,00', recebido: 'R$ 0,00', saldo: 'R$ 25,00' },
+      { id: 618, venda: 1, vence: '15/12/2026', status: 'Quitada', sit: 'quitada', valor: 'R$ 62,00', recebido: 'R$ 62,00', saldo: 'R$ 0,00' },
+      { id: 622, ref: 'Lançado em duplicidade', vence: '15/12/2026', status: 'Cancelada', sit: 'cancelada', valor: 'R$ 50,00', recebido: 'R$ 0,00', saldo: 'R$ 0,00', nota: 'Cancelada em 09/12/2026 · Lançamento repetido' },
+    ];
+    const conta = (sit) => todas.filter((c) => sit === 'todas' || c.sit === sit).length;
+    const nomes = [['aberto', 'Em aberto'], ['quitada', 'Quitadas'], ['cancelada', 'Canceladas'], ['todas', 'Todas']];
+    const chip = (ativo) => 'border:0;border-radius:6px;padding:0 12px;min-height:36px;font-size:13px;font-weight:600;' + (ativo ? 'background:#6344BC;color:#fff' : 'background:transparent;color:#8B92B3');
+    const filtros = nomes.map(([k, n]) => ({ rotulo: n + ' (' + conta(k) + ')', ativo: s.filtro === k, estilo: chip(s.filtro === k), pick: () => this.setState({ filtro: k }) }));
+    const contas = todas.filter((c) => s.filtro === 'todas' || c.sit === s.filtro).map((c) => ({
+      ...c, aberta: c.sit === 'aberto', semVenda: !c.venda, cancelavel: !!c.cancelavel, nota: c.nota || '',
+      corStatus: c.sit === 'aberto' ? 'color:#8B92B3' : 'color:#9AA1BF',
+      abrir: () => this.setState({ venda: c.venda }),
+    }));
+    const abaEstilo = (ativa) => 'flex:1;border:0;border-radius:6px;padding:0 18px;min-height:40px;font-size:13px;font-weight:600;' + (ativa ? 'background:#6344BC;color:#fff' : 'background:transparent;color:#8B92B3');
+    const abas = [['contas', 'Contas'], ['historico', 'Histórico (4)']].map(([k, n]) => ({ rotulo: n, ativa: s.aba === k, estilo: abaEstilo(s.aba === k), pick: () => this.setState({ aba: k }) }));
+    const historico = [
+      { quando: '09/12/2026 00:29', titulo: 'Ajuste da conta #620', detalhe: 'Novo vencimento 20/01/2027 · Cliente pediu para pagar no dia 20', valor: 'Sem mudança de valor', corValor: 'color:#9AA1BF;font-weight:500;font-size:13px' },
+      { quando: '09/12/2026 00:29', titulo: 'Estorno do recebimento #107', detalhe: 'Conta #621 · Dinheiro · Valor digitado errado', valor: '− R$ 10,00', corValor: 'color:#F87171', reimprimir: true },
+      { quando: '09/12/2026 00:29', titulo: 'Recebimento #106', detalhe: 'Conta #621 · Dinheiro', valor: 'R$ 40,00', corValor: '', reimprimir: true, estornar: true },
+      { quando: '09/12/2026 00:29', titulo: 'Recebimento #105', detalhe: 'Conta #618 · PIX', valor: 'R$ 62,00', corValor: '', reimprimir: true, estornar: true },
+    ];
+    const v = vendas[s.venda] || vendas[2];
+    return {
+      compacto, largo: !compacto, abas, filtros, contas, historico, v,
+      emContas: s.aba === 'contas', emHistorico: s.aba === 'historico',
+      vazio: contas.length === 0, mostraLote: s.filtro === 'aberto' && contas.length > 0,
+      modal: !!s.venda, fechar: () => this.setState({ venda: null }),
+      pad: compacto ? '16px' : '32px', padCard: compacto ? '16px' : '24px', padModal: compacto ? '16px' : '64px 32px',
+      colsMetricas: compacto ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))',
+      colsModal: compacto ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))',
+      acoesTopo: compacto ? 'width:100%' : '', larguraAbas: compacto ? '100%' : '360px',
+      larguraLote: compacto ? 'width:100%' : '', larguraData: compacto ? '100%' : '120px',
+      larguraAcoesHist: compacto ? '0' : '210px',
+    };
+  }
+}
+</script>
+</body>
+</html>

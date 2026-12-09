@@ -6,7 +6,7 @@
   const esc = (valor) => pdvEsc(valor);
   const dia = (iso) => iso ? String(iso).slice(0, 10).split("-").reverse().join("/") : "Sem vencimento em aberto";
   const dataHora = (iso) => new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
-  const estado = { visivel: false, novasVendas: false, pagina: 1, cliente: null, extrato: null, requisicao: 0, marcadas: new Set() };
+  const estado = { visivel: false, novasVendas: false, pagina: 1, cliente: null, extrato: null, requisicao: 0, marcadas: new Set(), aba: "contas", filtro: null };
   const parcelas = new Map();
   const botao = (acao, rotulo, valor = "", classe = "secundario mini") =>
     `<button type="button" class="${classe}" data-receber="${acao}" data-id="${esc(valor)}">${rotulo}</button>`;
@@ -85,52 +85,145 @@
     return ["A vencer", ""];
   }
 
+  const situacao = (t) => t.cancelado ? "cancelada" : t.saldo ? "aberto" : "quitada";
+  const FILTROS = [["aberto", "Em aberto"], ["quitada", "Quitadas"], ["cancelada", "Canceladas"], ["todas", "Todas"]];
+
+  // Liga "Pedido #N" da referência ao modal da venda. Quem não vê pedidos fica com o texto.
+  function origemConta(t) {
+    let html = esc(t.referencia);
+    if (!t.vendas?.length || !painelPode("pedidos.ver")) return html;
+    const extras = [];
+    for (const v of t.vendas) {
+      const alvo = "Pedido #" + v.numero;
+      const link = `<button type="button" class="receber-venda" data-receber="venda" data-id="${v.id}" aria-label="Ver venda, pedido ${v.numero}">${alvo}</button>`;
+      if (html.includes(alvo)) html = html.replace(alvo, link);
+      else extras.push(link);
+    }
+    return html + (extras.length ? " · " + extras.join(" ") : "");
+  }
+
+  function notasConta(eventos) {
+    const notas = new Map();
+    for (const e of eventos) {
+      const texto = e.tipo === "cancelamento" ? "Cancelada em " + dia(e.criado_em) + (e.motivo ? " · " + esc(e.motivo) : "")
+        : e.tipo === "limite_confirmado" ? "Venda acima do limite confirmada em " + dia(e.criado_em) : "";
+      if (texto) notas.set(Number(e.titulo_id), [...(notas.get(Number(e.titulo_id)) || []), texto]);
+    }
+    return notas;
+  }
+
+  function linhasHistorico(baixas, eventos) {
+    const contasDe = (ids) => (ids || []).map((id) => "Conta #" + id).join(", ");
+    const formaDe = new Map(baixas.map((b) => [Number(b.id), b.forma]));
+    const itens = baixas.map((b) => ({
+      quando: b.criado_em, titulo: "Recebimento #" + b.id,
+      detalhe: [contasDe(b.titulos), b.forma, b.estornado ? "Estornado" : ""].filter(Boolean).join(" · "),
+      valor: m(b.valor),
+      acoes: botao("comprovante", "Reimprimir comprovante", b.id) +
+        (!b.estornado && podeClientes() ? botao("estorno", "Estornar", b.id, "perigo mini") : ""),
+    }));
+    const estornos = new Map();
+    for (const e of eventos.filter((ev) => ev.tipo === "estorno")) {
+      const atual = estornos.get(e.baixa_id) || { ...e, titulos: [], total: 0 };
+      atual.titulos.push(Number(e.titulo_id));
+      atual.total += Number(e.valor_centavos);
+      estornos.set(e.baixa_id, atual);
+    }
+    for (const e of estornos.values()) {
+      itens.push({ quando: e.criado_em, titulo: "Estorno do recebimento #" + e.baixa_id,
+        detalhe: [contasDe(e.titulos.sort((a, b) => a - b)), formaDe.get(Number(e.baixa_id)), e.motivo].filter(Boolean).join(" · "),
+        valor: '<span class="receber-vencido">− ' + m(e.total) + "</span>", acoes: "" });
+    }
+    for (const e of eventos.filter((ev) => ev.tipo === "ajuste")) {
+      const delta = Number(e.valor_centavos);
+      itens.push({ quando: e.criado_em, titulo: "Ajuste da conta #" + e.titulo_id,
+        detalhe: [e.vencimento ? "Vencimento " + dia(e.vencimento) : "", e.motivo].filter(Boolean).join(" · "),
+        valor: delta ? (delta < 0 ? "− " : "+ ") + m(Math.abs(delta)) : '<span class="sub">Sem mudança de valor</span>', acoes: "" });
+    }
+    return itens.sort((a, b) => new Date(b.quando) - new Date(a.quando)).map((h) => `<tr>
+      ${cel("Data", dataHora(h.quando))}
+      ${cel("Movimento", `<div><strong>${h.titulo}</strong><span class="sub">${esc(h.detalhe)}</span></div>`)}
+      ${cel("Valor", h.valor, "num")}
+      ${cel("Ações", h.acoes ? `<div class="receber-acoes">${h.acoes}</div>` : "", "cli-col-acoes")}</tr>`);
+  }
+
   function renderExtrato({ cliente, contas, baixas, eventos, data }) {
     $("receberTitulo").textContent = cliente.nome;
-    $("receberSub").textContent = cliente.telefone ? "Extrato do cliente · " + cliente.telefone : "Extrato do cliente";
+    const telefone = cliFmtTelefone(cliente.telefone);
+    $("receberSub").textContent = telefone ? "Extrato do cliente · " + telefone : "Extrato do cliente";
     const r = { aberto: 0, vencido: 0, hoje: 0, futuro: 0 };
     for (const t of contas) {
       r.aberto += t.saldo;
       r[t.vencimento < data ? "vencido" : t.vencimento === data ? "hoje" : "futuro"] += t.saldo;
     }
     metricas(r);
-    const abertas = contas.filter((t) => t.saldo > 0);
-    const selecionadas = abertas.filter((t) => estado.marcadas.has(t.id));
-    const linhas = contas.map((t) => {
-      const [status, classe] = statusConta(t, data);
-      return `<tr>${cel("Conta", `<div class="receber-conta">
-        ${t.saldo ? `<label class="receber-check"><input type="checkbox" data-titulo="${t.id}" aria-label="Selecionar conta ${t.id}" ${estado.marcadas.has(t.id) ? "checked" : ""}></label>` : ""}
-        <div><strong>Conta #${t.id}${t.parcela ? ` · Parcela ${t.parcela}/${t.totalParcelas}` : ""}</strong><span class="sub">${esc(t.referencia)}</span></div></div>`)}
-        ${cel("Vencimento", `${dia(t.vencimento)}<span class="sub ${classe}">${status}</span>`)}
-        ${cel("Valor", m(t.valor), "num")}${cel("Recebido", m(t.recebido), "num")}${cel("Saldo", m(t.saldo), "num")}
-        ${cel("Ações", `<div class="receber-acoes">
-          ${t.saldo ? botao("individual", "Receber", t.id) : ""}
-          ${t.saldo && podeClientes() ? botao("ajustar", "Editar conta", t.id) : ""}
-          ${t.origem === "avulsa" && !t.pedidos.length && t.saldo && podeClientes() ? botao("cancelar", "Cancelar conta", t.id, "perigo mini") : ""}
-        </div>`, "cli-col-acoes")}</tr>`;
-    });
-    const historico = baixas.map((b) => `<tr>${cel("Pagamento", `Recebimento #${b.id}<span class="sub">${esc(b.estornado ? "Estornado" : b.forma)}</span>`)}
-      ${cel("Data", dataHora(b.criado_em))}${cel("Valor", m(b.valor), "num")}${cel("Ações", `<div class="receber-acoes">
-        ${botao("comprovante", "Reimprimir comprovante", b.id)}
-        ${!b.estornado && podeClientes() ? botao("estorno", "Estornar", b.id, "perigo mini") : ""}</div>`, "cli-col-acoes")}</tr>`);
-    const movimentos = eventos.map((e) => {
-      const descricao = { ajuste: "Ajuste", cancelamento: "Cancelamento", limite_confirmado: "Venda acima do limite confirmada" }[e.tipo];
-      const delta = Number(e.valor_centavos);
-      const complemento = e.tipo === "ajuste" ? " · " + (delta < 0 ? "−" : "+") + m(Math.abs(delta)) + " · Vencimento " + dia(e.vencimento) : "";
-      return `<li>Conta #${e.titulo_id} · ${descricao}${complemento} · ${dataHora(e.criado_em)}${e.motivo ? " · " + esc(e.motivo) : ""}</li>`;
-    });
-    $("receberDados").innerHTML = `<h3 class="receber-subtitulo">Contas do cliente</h3>
-      ${linhas.length ? tabela(["Conta / origem", "Vencimento", "Valor", "Recebido", "Saldo", semAcao], linhas) : '<p class="sub">Este cliente ainda não tem contas.</p>'}
-      <div class="receber-lote"><div>
-        ${abertas.length ? `<label class="receber-check"><input type="checkbox" id="receberTodas" ${selecionadas.length === abertas.length ? "checked" : ""}> Selecionar todas em aberto</label>` : ""}
-        ${selecionadas.length ? `<span class="sub">${selecionadas.length} selecionadas · ${m(selecionadas.reduce((total, t) => total + t.saldo, 0))}</span>` : ""}</div>
-        <div class="receber-acoes">${abertas.length ? botao("todas", "Receber todo o saldo") : ""}
-          ${selecionadas.length ? botao("selecionadas", "Receber selecionadas", "", "primario") : ""}</div>
-      </div>
-      <h3 class="receber-subtitulo">Histórico de pagamentos</h3>
-      ${historico.length ? tabela(["Pagamento", "Data", "Valor", semAcao], historico) : '<p class="sub">Nenhum pagamento registrado.</p>'}
-      ${movimentos.length ? `<h3 class="receber-subtitulo">Ajustes de contas</h3><ul class="lista-dicas">${movimentos.join("")}</ul>` : ""}`;
-    if ($("receberTodas")) $("receberTodas").indeterminate = selecionadas.length > 0 && selecionadas.length < abertas.length;
+    const historico = linhasHistorico(baixas, eventos);
+    const aba = estado.aba;
+    const abas = `<div class="receber-abas" role="tablist" aria-label="Extrato do cliente">
+      ${[["contas", "Contas"], ["historico", "Histórico (" + historico.length + ")"]].map(([chave, rotulo]) =>
+        `<button type="button" role="tab" id="receberAba-${chave}" aria-controls="receberPainel" aria-selected="${aba === chave}"
+          tabindex="${aba === chave ? 0 : -1}" class="${aba === chave ? "ativo" : ""}" data-receber="aba" data-id="${chave}">${rotulo}</button>`).join("")}
+    </div>`;
+    let painel;
+    if (aba === "historico") {
+      painel = `<p class="sub receber-historico-nota">Recebimentos, estornos e ajustes, do mais recente para o mais antigo.</p>
+        ${historico.length ? tabela(["Data", "Movimento", "Valor", semAcao], historico) : '<p class="sub">Nenhuma movimentação registrada.</p>'}`;
+    } else {
+      const filtro = estado.filtro;
+      const visiveis = contas.filter((t) => filtro === "todas" || situacao(t) === filtro);
+      const abertas = contas.filter((t) => t.saldo > 0);
+      const selecionadas = abertas.filter((t) => estado.marcadas.has(t.id));
+      const notas = notasConta(eventos);
+      const loteVisivel = abertas.length > 0 && (filtro === "aberto" || filtro === "todas");
+      const linhas = visiveis.map((t) => {
+        const [status, classe] = statusConta(t, data);
+        const nota = (notas.get(t.id) || []).map((n) => `<span class="sub receber-nota">${n}</span>`).join("");
+        return `<tr>${cel("Conta", `<div class="receber-conta">
+          ${t.saldo ? `<label class="receber-check"><input type="checkbox" data-titulo="${t.id}" aria-label="Selecionar conta ${t.id}" ${estado.marcadas.has(t.id) ? "checked" : ""}></label>`
+            : '<span class="receber-check" aria-hidden="true"></span>'}
+          <div><strong>Conta #${t.id}${t.parcela ? ` · Parcela ${t.parcela}/${t.totalParcelas}` : ""}</strong><span class="sub">${origemConta(t)}</span>${nota}</div></div>`)}
+          ${cel("Vencimento", `${dia(t.vencimento)}<span class="sub ${classe}">${status}</span>`)}
+          ${cel("Valor", m(t.valor), "num")}${cel("Recebido", m(t.recebido), "num")}${cel("Saldo", m(t.saldo), "num")}
+          ${cel("Ações", `<div class="receber-acoes">
+            ${t.saldo ? botao("individual", "Receber", t.id) : ""}
+            ${t.saldo && podeClientes() ? botao("ajustar", "Editar conta", t.id) : ""}
+            ${t.origem === "avulsa" && !t.pedidos.length && t.saldo && podeClientes() ? botao("cancelar", "Cancelar conta", t.id, "perigo mini") : ""}
+          </div>`, "cli-col-acoes")}</tr>`;
+      });
+      painel = `<div class="receber-barra">
+          <div class="filtro-chips receber-filtro" role="group" aria-label="Situação das contas">
+            ${FILTROS.map(([chave, rotulo]) => {
+              const total = contas.filter((t) => chave === "todas" || situacao(t) === chave).length;
+              return `<button type="button" class="filtro-chip${filtro === chave ? " ativo" : ""}" aria-pressed="${filtro === chave}" data-receber="filtro" data-id="${chave}">${rotulo} (${total})</button>`;
+            }).join("")}
+          </div>
+          ${loteVisivel ? `<label class="receber-check"><input type="checkbox" id="receberTodas" ${selecionadas.length === abertas.length ? "checked" : ""}> Selecionar todas em aberto</label>` : ""}
+        </div>
+        ${!contas.length ? '<p class="sub">Este cliente ainda não tem contas.</p>'
+          : linhas.length ? tabela(["Conta / origem", "Vencimento", "Valor", "Recebido", "Saldo", semAcao], linhas)
+          : '<p class="sub receber-vazio">Nenhuma conta nesta situação.</p>'}
+        ${loteVisivel ? `<div class="receber-lote"><div>
+          ${selecionadas.length ? `<span class="sub">${selecionadas.length} selecionadas · ${m(selecionadas.reduce((total, t) => total + t.saldo, 0))}</span>` : ""}</div>
+          <div class="receber-acoes">${botao("todas", "Receber todo o saldo")}
+            ${selecionadas.length ? botao("selecionadas", "Receber selecionadas", "", "primario") : ""}</div>
+        </div>` : ""}`;
+    }
+    $("receberDados").innerHTML = abas + `<div id="receberPainel" role="tabpanel" aria-labelledby="receberAba-${aba}">${painel}</div>`;
+    const todas = $("receberTodas");
+    if (todas) {
+      const abertas = contas.filter((t) => t.saldo > 0);
+      const marcadas = abertas.filter((t) => estado.marcadas.has(t.id)).length;
+      todas.indeterminate = marcadas > 0 && marcadas < abertas.length;
+    }
+  }
+
+  async function abrirVenda(id) {
+    try {
+      const r = await api("GET", "/api/pedidos/" + encodeURIComponent(id));
+      const pedido = await r?.json().catch(() => null);
+      if (!r?.ok || !pedido) throw erroOperacao(pedido?.erro || "Não foi possível abrir a venda.");
+      abrirModalPedido(pedido, { consulta: true });
+    } catch (e) { toast(e.message, "erro"); }
   }
 
   async function carregar({ foco = false } = {}) {
@@ -141,6 +234,8 @@
         const dados = await requisitar("GET", "/clientes/" + encodeURIComponent(estado.cliente));
         if (atual !== estado.requisicao) return;
         estado.extrato = dados;
+        // Abre no que o cliente deve; sem nada em aberto, mostra todas as contas.
+        if (!estado.filtro) estado.filtro = dados.contas.some((t) => t.saldo > 0) ? "aberto" : "todas";
         renderExtrato(dados);
       } else {
         const consulta = new URLSearchParams({ busca: $("receberBusca").value, situacao: $("receberSituacao").value, pagina: estado.pagina });
@@ -164,6 +259,8 @@
     estado.cliente = id || null;
     estado.extrato = null;
     estado.marcadas.clear();
+    estado.aba = "contas";
+    estado.filtro = null;
   }
 
   function abrirCliente(id) {
@@ -523,6 +620,11 @@
     escolherClienteAvulsa(form, inicial, (selecionado) => {
       cliente = selecionado;
       dados.hidden = dados.disabled = salvar.disabled = !selecionado;
+      // A regra de vencimento do cadastro preenche a data; o operador ainda pode mudar.
+      if (selecionado?.vencimento) {
+        $("receberVence").value = selecionado.vencimento;
+        gerarParcelas();
+      }
       atualizarResumo();
       if (selecionado) $("receberValor").focus();
     });
@@ -599,6 +701,9 @@
       case "pagina": estado.pagina = Number(id); carregar({ foco: true }); break;
       case "limpar": $("receberBusca").value = ""; $("receberSituacao").value = "aberto"; estado.pagina = 1; carregar(); break;
       case "recarregar": carregar(); break;
+      case "aba": trocarAba(id); break;
+      case "filtro": estado.filtro = id; renderExtrato(estado.extrato); document.querySelector(`[data-receber="filtro"][data-id="${id}"]`)?.focus(); break;
+      case "venda": abrirVenda(id); break;
       case "avulsa": avulsa(); break;
       case "fechar": if ($("receberForm")?.getAttribute("aria-busy") !== "true") dialogo.close(); break;
       case "caixa": dialogo.close(); document.querySelector('nav button[data-aba="caixa"]')?.click(); break;
@@ -621,6 +726,12 @@
           (f) => salvarSimples("POST", "/baixas/" + id + "/estornar", { motivo: f.get("motivo") }, "Recebimento estornado."), "perigo");
         break;
     }
+  }
+
+  function trocarAba(aba) {
+    estado.aba = aba;
+    renderExtrato(estado.extrato);
+    $("receberAba-" + aba)?.focus();
   }
 
   async function imprimir(btn, id) {
@@ -654,6 +765,11 @@
       else tratarAcao(btn.dataset.receber, btn.dataset.id);
     });
   }
+  $("receberDados").addEventListener("keydown", (e) => {
+    if (e.target.getAttribute("role") !== "tab" || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    e.preventDefault();
+    trocarAba(estado.aba === "contas" ? "historico" : "contas");
+  });
   $("receberDados").addEventListener("change", (e) => {
     if (e.target.id === "receberTodas") {
       estado.marcadas = new Set(e.target.checked ? estado.extrato.contas.filter((t) => t.saldo).map((t) => t.id) : []);

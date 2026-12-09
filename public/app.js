@@ -5901,7 +5901,10 @@ const ICO_USER = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
 const ICO_LOCAL = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
 const ICO_PAG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>`;
 
-function abrirModalPedido(p) {
+// `consulta`: aberto fora da tela Pedidos (ex.: venda de uma conta no extrato do
+// Contas a Receber). Mostra o pedido sem acrescentar, cancelar, receber ou trocar
+// o pagamento: a conta já foi gerada a partir dele.
+function abrirModalPedido(p, { consulta = false } = {}) {
   pedidoModalAtual = p;
   const btnImp = $("btnImprimirPedido");
   // Pedido cancelado vira só leitura — não faz sentido reimprimir comanda de um cancelado.
@@ -5924,7 +5927,7 @@ function abrirModalPedido(p) {
     + (i.variacoes || []).reduce((s, v) => s + (v.preco || 0) * (v.qtd || 1), 0);
   const subtotal = p.itens.reduce((acc, i) => acc + (i.preco + extrasDe(i)) * i.qtd, 0);
 
-  const podeModificar = !p.recebidoEm && p.status !== "cancelado";
+  const podeModificar = !consulta && !p.recebidoEm && p.status !== "cancelado";
 
   // Itens como cards de leitura — com botão de cancelar item se pedido modificável
   const itensHtml = p.itens.map((i, idx) => {
@@ -6027,7 +6030,7 @@ function abrirModalPedido(p) {
             <div class="ped-info-texto">${escapar(textoPagamento(p)) || "—"}${trocoHtml}</div>
           </div>
           ${!p.recebidoEm && p.pagamento === "A Prazo" ? '<p class="campo-nota">Vínculo pendente</p>' : ""}
-          ${globalThis.ContasReceber?.montarEdicaoPagamento && planoAtual === "completo" && p.origem !== "mesa" && p.status !== "cancelado" &&
+          ${!consulta && globalThis.ContasReceber?.montarEdicaoPagamento && planoAtual === "completo" && p.origem !== "mesa" && p.status !== "cancelado" &&
             painelPode("pedidos.editar") && painelPode("caixa.movimentar") ? '<div id="pedidoEdicaoPg"></div>' : ""}
         </div>
         <div class="ped-bloco ped-resumo">
@@ -6056,7 +6059,7 @@ function abrirModalPedido(p) {
     carregarPedidos();
     toast("Pagamento atualizado.");
   });
-  montarAcoes(p);
+  montarAcoes(p, consulta);
 
   // Reabre uma comanda em aberto no PDV para acrescentar mais itens (modo comanda).
   if (podeModificar) {
@@ -6128,9 +6131,13 @@ function textoAvisar(p) {
     : "Avisar que está pronto para retirada";
 }
 
-function montarAcoes(p) {
+function montarAcoes(p, consulta = false) {
   const cont = $("pedido-acoes");
   if (!cont) return;
+  if (consulta) {
+    cont.innerHTML = '<span class="pedido-nota-mesa">Somente consulta. Para alterar ou cancelar esta venda, use a tela Pedidos.</span>';
+    return;
+  }
   if (!podeAvisar(p)) {
     cont.innerHTML = ""; // sem canal: não oferece avisar
   } else if (p.avisadoEm) {

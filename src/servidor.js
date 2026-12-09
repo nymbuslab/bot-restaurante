@@ -2863,7 +2863,21 @@ app.get("/api/pedidos/ultimo", exigeAuth, exigePermissao("pedidos.ver"), async (
   }
 });
 
-app.post("/api/pedidos/:id/cancelar", exigeAuth, exigePermissao("pedidos.cancelar"), async (req, res) => {
+// Um pedido pelo id, para consulta fora da lista (ex.: venda de uma conta no
+// extrato do Contas a Receber, que pode ser antiga demais para a janela de datas).
+app.get("/api/pedidos/:id", exigeAuth, exigePermissao("pedidos.ver"), async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id <= 0) return res.status(404).json({ erro: "Pedido não encontrado." });
+  try {
+    const p = await pedidos.lerPorId(req.tenantDir, id);
+    if (!p) return res.status(404).json({ erro: "Pedido não encontrado." });
+    res.json(p);
+  } catch (e) {
+    res.status(500).json({ erro: "Falha ao consultar pedidos." });
+  }
+});
+
+app.post("/api/pedidos/:id/cancelar",exigeAuth, exigePermissao("pedidos.cancelar"), async (req, res) => {
   try {
     const id = Number(req.params.id);
     // `devolver` volta ao estoque os itens do pedido cancelado; padrão true.

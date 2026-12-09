@@ -439,7 +439,7 @@ async function listar(empresaId, { busca = "", situacao = "aberto", pagina = 1 }
   return { ...r, data: hoje() };
 }
 
-const CAMPOS_BUSCA = "select id,nome,tipo,documento,telefone from clientes where empresa_id=$1";
+const CAMPOS_BUSCA = "select id,nome,tipo,documento,telefone,vencimento_tipo,vencimento_valor from clientes where empresa_id=$1";
 
 async function pesquisarClientes(empresaId, busca, apenasHabilitados) {
   const termo = String(busca || "").trim().slice(0, 100);
@@ -459,11 +459,16 @@ async function buscarClientes(empresaId, busca, apenasHabilitados = false) {
   }));
 }
 
+// A conta avulsa sugere o vencimento pela regra do cadastro, a mesma da venda A Prazo.
+function comVencimento({ vencimento_tipo, vencimento_valor, ...c }) {
+  return { ...c, vencimento: vencimento(vencimento_tipo, vencimento_valor) };
+}
+
 async function clientesAvulsa(empresaId, busca, id) {
-  if (!id) return String(busca || "").trim() ? pesquisarClientes(empresaId, busca, false) : [];
+  if (!id) return String(busca || "").trim() ? (await pesquisarClientes(empresaId, busca, false)).map(comVencimento) : [];
   const { rows: [c] } = await db.query(CAMPOS_BUSCA + " and id=$2", [empresaId, uuid(id, "Cliente inválido.")]);
   if (!c) throw erro("Cliente não encontrado.", 404);
-  return c;
+  return comVencimento(c);
 }
 
 const ESTORNADO = "exists (select 1 from receber_eventos e where e.empresa_id=b.empresa_id and e.baixa_id=b.id and e.tipo='estorno')";
@@ -472,12 +477,25 @@ async function extrato(empresaId, clienteId) {
   const c = await cliente(db, empresaId, clienteId);
   const [contas, baixas, eventos] = await Promise.all([
     titulos(db, empresaId, c.id),
-    db.query(`select b.id,b.forma,b.criado_em,b.valor_centavos as valor,${ESTORNADO} as estornado
+    db.query(`select b.id,b.forma,b.criado_em,b.valor_centavos as valor,${ESTORNADO} as estornado,
+      (select array_agg(distinct e.titulo_id) from receber_eventos e
+        where e.empresa_id=b.empresa_id and e.baixa_id=b.id and e.tipo='baixa') as titulos
       from receber_baixas b where b.empresa_id=$1 and b.cliente_id=$2 order by b.id desc`, [empresaId, c.id]),
-    db.query(`select e.titulo_id,e.tipo,e.valor_centavos,e.vencimento::text,e.motivo,e.criado_em
+    db.query(`select e.titulo_id,e.tipo,e.valor_centavos,e.baixa_id,e.vencimento::text,e.motivo,e.criado_em
       from receber_eventos e join receber_titulos t on t.empresa_id=e.empresa_id and t.id=e.titulo_id
-      where e.empresa_id=$1 and t.cliente_id=$2 and e.tipo in ('ajuste','cancelamento','limite_confirmado') order by e.id desc`, [empresaId, c.id]),
+      where e.empresa_id=$1 and t.cliente_id=$2 and e.tipo in ('ajuste','cancelamento','limite_confirmado','estorno')
+      order by e.id desc`, [empresaId, c.id]),
   ]);
+  // Número de cada venda ligada, para o extrato abrir o pedido. `pedidos` fica como está.
+  const ids = [...new Set(contas.flatMap((t) => t.pedidos || []))];
+  const numeros = new Map();
+  if (ids.length) {
+    const { rows } = await db.query("select id,numero from pedidos where empresa_id=$1 and id=any($2::bigint[])", [empresaId, ids]);
+    for (const r of rows) numeros.set(String(r.id), Number(r.numero));
+  }
+  for (const t of contas) {
+    t.vendas = (t.pedidos || []).filter((id) => numeros.has(String(id))).map((id) => ({ id: Number(id), numero: numeros.get(String(id)) }));
+  }
   return { cliente: { id: c.id, nome: c.nome, telefone: c.telefone }, contas, baixas: baixas.rows, eventos: eventos.rows, data: hoje() };
 }
 
