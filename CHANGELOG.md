@@ -1287,3 +1287,12 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - O caixa mostra as vendas do dia com um card por forma de pagamento, com valor, número de vendas e percentual.
 - O quadro "Esperado na gaveta" mostra a conta do dinheiro passo a passo e, logo abaixo, o total para conferência com PIX e cartão.
 - As ações do caixa ficam ao lado do título. No celular a tela mostra só o resumo.
+- Disponível em produção desde 09/12/2026.
+
+## [1.2.32] - PDV mais rápido de fechar - 2026-12-09
+
+- A venda fecha no próprio carrinho: tipo de venda, forma de pagamento, troco, desconto e CPF ficam na mesma coluna, sem abrir outra tela.
+- Entrega abre os dados do cliente com um clique e permite escolher entre pagar agora ou pagar na entrega, com troco anotado para o entregador.
+- Venda A Prazo abre um quadro próprio para escolher o cliente, o valor e o vencimento.
+- O caixa não deixa mais tentar fechar com pedido antigo a receber, e o erro do fechamento aparece em vermelho.
+- No item com escolha obrigatória, o botão avisa o que falta.

@@ -21,13 +21,29 @@ _(nada no momento)_
 
 | Frente                      | Abertas | Maior prioridade | Bloqueio                                        |
 |-----------------------------|---------|------------------|-------------------------------------------------|
+| PDV                         | 4       | P1               | deploy e conferência em produção                |
 | Estoque e custos            | 4       | P1               | conferência autenticada em produção             |
 | Clientes e Contas a Receber | 4       | P1               | conferência autenticada em produção             |
-| Usabilidade                 | 3       | P1               | deploy e conferência em produção                |
+| Usabilidade                 | 2       | P2               | falta conferência autenticada em produção       |
 | WhatsApp                    | 1       | P2               | conferência pela tela do Monitoramento          |
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
 | Segurança e conta           | 1       | P2               | validar os autenticadores do super-admin        |
 | Documentação                | 1       | P2               | decisão do dono                                 |
+
+### PDV
+> Contexto: [docs/planos-e-frete.md](docs/planos-e-frete.md) (seção PDV) · fechamento no carrinho no padrão elprato desde 2026-12-09, prints em [design/canvas/pdv-elprato/](design/canvas/pdv-elprato/).
+
+- [ ] **(P1) Publicar o PDV novo e conferir em produção**
+  - [ ] Deploy do commit, anotando o digest atual para rollback. Sem migração.
+  - [ ] Conferir no painel de produção, com a conta de teste: Balcão com troco, Entrega com "Pagar agora" (entra no caixa) e "Pagar na entrega" (fica a receber com forma e troco), Comanda e A Prazo.
+  - Parado: falta o deploy. Na homologação o caixa estava vencido e a loja sem entrega configurada, então caixa, frete e cliente A Prazo foram simulados no navegador.
+- [ ] **(P2) Provar que os testes de integração novos da Entrega falham com a regra quebrada**
+  - [ ] Trocar a condição `pagaAgora` em `src/servidor.js`, rodar `test/integracao/pdv.test.js` e ver os 3 casos novos falharem.
+  - Parado: o comando direto com `PERMITIR_BANCO_EM_TESTE=1` foi bloqueado pela permissão automática. Pelo `npm run test:integracao` roda a bateria inteira (cerca de 6 minutos).
+- [ ] **(P2) Modal Venda A Prazo com Limite, Em aberto e Disponível, como no protótipo**
+  - Hoje mostra só "Crédito disponível", que vem do bloco do `contas-receber.js`.
+- [ ] **(P2) Aviso claro quando a loja não tem entrega configurada**
+  - O servidor responde "fora da área" (`entrega_disponivel: false`) e o PDV diz "Endereço fora da área de entrega". Deveria dizer que a entrega não está configurada e apontar para Configurações.
 
 ### WhatsApp
 
@@ -77,10 +93,6 @@ _(nada no momento)_
 
 ### Usabilidade
 
-- [ ] **(P1) Publicar a nova aba Caixa e conferir em produção**
-  - [ ] Deploy do commit, anotando o digest atual para rollback.
-  - [ ] Conferir no painel de produção, com a conta de teste, um caixa com vendas em várias formas: barra de divisão, percentuais e as notas de "recebimento de contas" e "A Prazo". Na homologação a conta de teste não tinha venda no caixa aberto, então isso só foi visto nos testes.
-  - Parado: falta o commit e o deploy. Protótipo e prints em [design/canvas/caixa/](design/canvas/caixa/).
 - [ ] **(P2) Nome do restaurante cortado no topo do painel no celular**
   - [ ] Conferir com nome longo em 390 px e decidir entre quebrar a linha ou reticências com o nome inteiro acessível. Com as pílulas de status e do WhatsApp no topo, sobra pouco espaço para o "Olá, <nome>".
 - [ ] **(P2) Conferir a revisão de usabilidade em produção**
@@ -575,3 +587,7 @@ _(nada no momento)_
 - [x] [Estoque e custos] **Entrada com preço, custo médio e página do produto (homologado, sem deploy)**. A gaveta do Controle de estoque virou página própria: saldo, custo médio, valor em estoque, mínimo, abas Movimentos (filtro por tipo) e Entradas e custo, e lançamentos num modal único com conferência antes e depois. A entrada pede quantidade, unidades (ou kg) na embalagem e preço da embalagem; o custo vira média ponderada com estoque positivo, o da entrada com estoque zerado, e não muda sem preço (D-P1-01). O custo mora no `precoCusto` do item ou da variação (6 casas), as colunas de custo entraram em `estoque_movimentos` (migração `20261209120000`) e as variações ganharam Custo e Margem no editor. Salvar o produto sem mexer no custo não desfaz o custo da entrada (`_custoEditado`). O cardápio público não expõe custo. Testes: 22 unitários novos (os de média e preservação quebrados de propósito antes), 14 de integração no banco descartável; `npm run check` OK, `test:ci` 832/832, `test:integracao` 175/175. Navegador visível em 1440, 390 e 320 px: entrada (17 un a R$ 3,17 + 12 por R$ 39,90 = R$ 3,23), perda com motivo, contagem, "Começar a controlar" com mínimo, produto por kg (R$ 66,00), editor mudando só o preço com custo de 6 casas preservado no banco. Relatório de usabilidade: heurísticas de Nielsen e percurso de tarefa sem problema crítico ou alto; corrigidos na hora o rótulo do custo calculado, uma margem herdada na conferência, a célula vazia nos cartões do celular, o contorno de foco do título ao clicar, o cabeçalho das variações e a frase dos 30 dias. Baixo, aceito: no editor, o cabeçalho de colunas some no celular (as linhas já quebram). [Protótipo e prints](design/canvas/estoque-entrada-custo/). — 2026-12-09
 - [x] [Estoque e custos] **Entrada com custo, página do produto e ajustes do Contas a Receber publicados em produção (v177)**. Commit `3c11703` na main (push com os 832 testes do hook). Migração `20261209120000` aplicada com `supabase db push --remote` depois de um dry-run que listava só ela; as cinco colunas novas conferidas em produção, anuláveis, e os 866 movimentos existentes intactos. Digest da v176 anotado para rollback (`sha256:34dcbd3f…e938`). Imagem gerada de cópia limpa do commit, sem `.env`, e publicada por digest (`sha256:2e86b492…97f4`). Uma máquina em gru, health check passando 4 s após o boot, `/health` e login 200, `estoque.js` novo servido. A mesma release leva o `89ebd50` (extrato em abas do Contas a Receber). Conferência autenticada no painel de produção fica aberta nas duas frentes. — 2026-12-09
 - [x] [Usabilidade] **Aba Caixa com nova estrutura (homologado, sem deploy)**. Título com ícone e as ações na mesma linha (Fechar caixa em destaque); faixa da sessão (aberto em, operador, fundo de troco); "Vendas do dia" com total, barra de divisão e um card por forma (valor líquido, número de vendas e percentual); extrato e "Esperado na gaveta" com o total para conferência, os dois com a mesma altura e a lista do extrato rolando por dentro, com o cabeçalho da tabela preso (ajuste pedido pelo dono após o protótipo). No celular as ações ficam em duas por linha e o extrato fica oculto. Recebimento de contas e A Prazo aparecem como nota sob os cards. Cálculos inalterados. Os 4 testes da tela passaram a renderizar o HTML com o caso Débito R$ 110,00 − R$ 12,00, cada um quebrado de propósito antes. `npm run check` OK, `test:ci` 832/832. Navegador visível em 1440 e 390 px na homologação: suprimento R$ 50,00 e sangria R$ 20,00 deram R$ 30,00 na gaveta; histórico abre; modal de fechamento abre e fecha com Esc. [Protótipo e prints](design/canvas/caixa/). — 2026-12-09
+- [x] [Usabilidade] **Nova aba Caixa publicada em produção e conferida pelo dono**. Push dos commits `489c0e5` e `3c6d74c` na main (pre-push com 832 testes). O deploy foi feito pelo dono, que conferiu a tela do caixa no painel de produção sem problemas. — 2026-12-09
+- [x] [Usabilidade] **Fechamento do caixa trava com pedido antigo a receber**. O botão Fechar fica desabilitado e o aviso manda receber o pedido na aba Pedidos (o servidor já recusava desde 12/09, e a tela dizia que podia fechar). O erro do servidor no fechamento passou a aparecer como erro, não como sucesso. Teste novo `test/caixa-fechamento-front.test.js`, quebrado de propósito antes. — 2026-12-09
+- [x] [PDV] **Item com escolha obrigatória pendente responde no botão**. O botão do modal do item diz "Escolha os obrigatórios" e leva ao primeiro grupo que falta, como no elprato. Teste novo `test/pdv-item-obrigatorio.test.js`, quebrado de propósito antes. — 2026-12-09
+- [x] [PDV] **Fechamento da venda no carrinho, no padrão elprato**. Tipo de venda em tiles, pagamento em tiles, valor recebido com troco, dividir pagamento, desconto e CPF no próprio carrinho, sem o modal "Finalizar venda". Entrega abre "Dados da entrega" num clique e escolhe "Pagar agora" (entra no caixa, `pagarAgora: true`) ou "Pagar na entrega" (a receber, com forma prevista e troco, `pdv.pagamentoPrevisto`). A Prazo abre o modal "Venda A Prazo". No celular o carrinho passou a cobrir a barra inferior, que escondia o botão de registrar. Testes: 21 unitários novos (fechamento quebrado de propósito antes) e 3 de integração da Entrega; `npm run check` OK, `test:ci` 851/851, `test:integracao` 178/178. Navegador visível em 1440 e 390 px com caixa, frete e cliente A Prazo simulados. Usabilidade: corrigidos na hora o botão escondido no celular (alto), os tiles estourando a largura (médio) e o nome da forma cortado (baixo). [Protótipo e prints](design/canvas/pdv-elprato/). — 2026-12-09
