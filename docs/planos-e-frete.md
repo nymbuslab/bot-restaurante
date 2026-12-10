@@ -283,18 +283,21 @@ que vêm do WhatsApp.
   **selo** "A receber"/"Recebido" + **filtro** por pagamento (só no Completo) pra achar os pendentes.
 - **Abertura:** informa **operador** (pré-preenchido com o nome do painel, editável), **saldo inicial**
   (fundo de troco) e **observações** (`caixas.operador`/`obs_abertura`).
-- **Tela do caixa aberto (estilo PDV):** **Dinheiro em caixa** em destaque (= saldo inicial +
-  suprimentos + vendas em dinheiro líquidas − sangrias), cards **Vendas líquidas por forma** (todas as
-  formas configuradas, zeradas se sem venda; recebimentos − cancelamentos/estornos por forma, subtotal
-  eletrônico + dinheiro + total líquido) e **Movimentação do caixa** (valor inicial, suprimentos,
-  sangrias, cancelamentos/estornos, dinheiro em caixa e **Total para conferência**). O total para
-  conferência soma dinheiro físico + eletrônico líquido; não é chamado de caixa porque inclui PIX/cartão.
-  O **extrato do turno** segue em tabela (Hora/Nº/Tipo/Cliente/Valor/Forma; sangria destacada;
+- **Tela do caixa aberto:** as ações (**Suprimento**, **Sangria**, **Caixas anteriores** e **Fechar caixa**)
+  ficam no cabeçalho da aba, ao lado do título. Abaixo: faixa da sessão (aberto em, operador, fundo de
+  troco); **Vendas do dia** com o total líquido do dia, uma barra de divisão e **um card por forma**
+  (todas as formas configuradas, zeradas se sem venda; valor = recebimentos − cancelamentos/estornos da
+  forma, número de vendas e percentual), com nota quando há recebimento de contas (entra nas formas, não
+  é venda do dia) ou venda A Prazo (entra no total, não nas formas); e o quadro **Esperado na gaveta**
+  (fundo + vendas em dinheiro líquidas + suprimentos − sangrias = dinheiro na gaveta), seguido do
+  **Total para conferência** (dinheiro na gaveta + PIX e cartão líquidos) e, quando houver, da linha de
+  cancelamentos já descontados. O total para conferência não é chamado de caixa porque inclui
+  PIX/cartão. No celular o extrato fica oculto e a tela mostra só o resumo (decisão de 2026-12-09).
+  O **extrato do turno** segue em tabela, no bloco ao lado do Esperado na gaveta e com a mesma altura dele: a lista rola por dentro, com o cabeçalho preso (Hora/Nº/Tipo e cliente/Forma/Valor, com pago e troco embaixo do valor; sangria destacada;
   venda + cancelamento/estorno do mesmo pedido aparece como uma única linha visual de venda cancelada/estornada,
   pareando a reversão com o recebimento anterior pelo `id` do movimento,
   enquanto o rastro bruto continua separado na API; **Estornar** só em recebimento de pedido a-receber — web/PDV-Entrega/Retirada, **não** Mesa/Balcão —
-  que **deixa rastro** via movimento `estorno` que deduz em vez de apagar). Ações: **sangria/suprimento** (com motivo),
-  **Caixas anteriores** e **Fechar caixa**.
+  que **deixa rastro** via movimento `estorno` que deduz em vez de apagar). Sangria e suprimento aceitam um motivo opcional.
 - **Comprovantes avulsos:** `config.impressao.caixa` decide se suprimento, sangria e cancelamento de
   pedido pago geram comprovante para conferência. A impressão é melhor esforço: se a fila falhar, o
   movimento financeiro continua registrado e o servidor retorna aviso quando possível. No extrato do
@@ -364,7 +367,7 @@ depende do **tipo de venda** (todos com `origem='pdv'` e **baixa de estoque ATÔ
 `store.baixarEstoqueTx`: `FOR UPDATE` no tenant + revalida + decrementa; falta de estoque desfaz a venda):
 
 - **Balcão** (paga na hora): `caixa.venderLocal` grava numa transação o pedido **já `recebido_em`** +
-  **1 movimento de recebimento por forma** no caixa; aparece no **Caixa** (Vendas líquidas por forma).
+  **1 movimento de recebimento por forma** no caixa; aparece no **Caixa** (card da forma em Vendas do dia).
   Imprime
   **cozinha (se houver item marcado) + cupom**.
 - **Entrega** (sem cobrança agora): pedido nasce **"a receber"** (`recebido_em` nulo), **sem

@@ -1274,3 +1274,16 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - O extrato do cliente separa as contas do histórico em duas abas. As contas abrem filtradas no que está em aberto, com opções para quitadas, canceladas e todas.
 - O número do pedido na conta abre a venda com os itens, sem sair do extrato.
 - Ao lançar uma conta avulsa, o vencimento já vem pela regra do cadastro do cliente.
+
+## [1.2.30] - Controle de estoque com custo - 2026-12-09
+
+- Cada produto com estoque tem página própria: saldo, custo médio, valor em estoque e o histórico de movimentos e de entradas.
+- A entrada de mercadoria pede o preço da embalagem e calcula o custo médio sozinha.
+- As variações mostram custo e margem no editor do produto.
+- Disponível em produção desde 09/12/2026.
+
+## [1.2.31] - Caixa do dia mais fácil de conferir - 2026-12-09
+
+- O caixa mostra as vendas do dia com um card por forma de pagamento, com valor, número de vendas e percentual.
+- O quadro "Esperado na gaveta" mostra a conta do dinheiro passo a passo e, logo abaixo, o total para conferência com PIX e cartão.
+- As ações do caixa ficam ao lado do título. No celular a tela mostra só o resumo.

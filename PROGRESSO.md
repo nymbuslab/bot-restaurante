@@ -23,10 +23,10 @@ _(nada no momento)_
 |-----------------------------|---------|------------------|-------------------------------------------------|
 | Estoque e custos            | 4       | P1               | conferência autenticada em produção             |
 | Clientes e Contas a Receber | 4       | P1               | conferência autenticada em produção             |
+| Usabilidade                 | 3       | P1               | deploy e conferência em produção                |
 | WhatsApp                    | 1       | P2               | conferência pela tela do Monitoramento          |
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
 | Segurança e conta           | 1       | P2               | validar os autenticadores do super-admin        |
-| Usabilidade                 | 2       | P2               | falta conferência autenticada em produção       |
 | Documentação                | 1       | P2               | decisão do dono                                 |
 
 ### WhatsApp
@@ -75,6 +75,19 @@ _(nada no momento)_
 - [ ] **(P2) Mostrar o vencimento anterior no ajuste do Histórico ("de 15/12 para 20/01")**
   - Parado: o evento de ajuste guarda só a data nova. Precisa de decisão do dono sobre gravar a anterior.
 
+### Usabilidade
+
+- [ ] **(P1) Publicar a nova aba Caixa e conferir em produção**
+  - [ ] Deploy do commit, anotando o digest atual para rollback.
+  - [ ] Conferir no painel de produção, com a conta de teste, um caixa com vendas em várias formas: barra de divisão, percentuais e as notas de "recebimento de contas" e "A Prazo". Na homologação a conta de teste não tinha venda no caixa aberto, então isso só foi visto nos testes.
+  - Parado: falta o commit e o deploy. Protótipo e prints em [design/canvas/caixa/](design/canvas/caixa/).
+- [ ] **(P2) Nome do restaurante cortado no topo do painel no celular**
+  - [ ] Conferir com nome longo em 390 px e decidir entre quebrar a linha ou reticências com o nome inteiro acessível. Com as pílulas de status e do WhatsApp no topo, sobra pouco espaço para o "Olá, <nome>".
+- [ ] **(P2) Conferir a revisão de usabilidade em produção**
+  - [ ] Conferir o menu nos planos Essencial e Completo e o cadastro de clientes com sessão autenticada.
+  - [ ] Conferir a finalização no celular e medir o tempo até o feedback visível e a conclusão da busca, do frete e do envio.
+  - Parado: publicada na v171 (2026-12-06); falta conferir com sessão autenticada e no celular. Os percursos foram validados localmente com APIs simuladas.
+
 ### Agente de impressão
 > Contexto: [docs/planos-e-frete.md](docs/planos-e-frete.md) · versão atual 0.3.0, fluxo USB validado em restaurante real.
 
@@ -101,15 +114,6 @@ _(nada no momento)_
   - [ ] Ativar a obrigatoriedade e conferir o login conforme o [DEPLOY.md](DEPLOY.md#ativar-mfa-do-super-admin-e-reaceite-dos-termos).
   - Parado: a conta master ainda precisa de autenticadores validados.
 
-### Usabilidade
-
-- [ ] **(P2) Nome do restaurante cortado no topo do painel no celular**
-  - [ ] Conferir com nome longo em 390 px e decidir entre quebrar a linha ou reticências com o nome inteiro acessível. Com as pílulas de status e do WhatsApp no topo, sobra pouco espaço para o "Olá, <nome>".
-- [ ] **(P2) Conferir a revisão de usabilidade em produção**
-  - [ ] Conferir o menu nos planos Essencial e Completo e o cadastro de clientes com sessão autenticada.
-  - [ ] Conferir a finalização no celular e medir o tempo até o feedback visível e a conclusão da busca, do frete e do envio.
-  - Parado: publicada na v171 (2026-12-06); falta conferir com sessão autenticada e no celular. Os percursos foram validados localmente com APIs simuladas.
-
 ### Documentação
 
 - [ ] **(P2) Decidir onde moram os docs vivos de feature que estão em `docs/sprintx/`**
@@ -128,6 +132,8 @@ _(nada no momento)_
 - **Texto que o cliente digita não vira tarefa** — nome de grupo, de produto, de categoria e descrição são conteúdo do restaurante, não do sistema. Ex.: os grupos cadastrados como "Guarnicao" e "Proteina", sem acento. O Title Case do projeto arruma maiúscula e conectivo de propósito, e **não** mexe em acentuação, porque corrigir a escrita de quem digitou seria adivinhar. Levantado e descartado pelo dono em 31/08/2026.
 - **Os 3 gaps de "Caixa do dia" (conferência cega, justificativa obrigatória na diferença, limite de gaveta) seguem como ideia futura sem compromisso** — ficam no `ROADMAP.md`, seção "P3 — Ideias futuras". O rótulo "P0" que confundia a leitura (sugeria prioridade real) foi retirado em 2026-11-22; não virou tarefa.
 - **Item fora do cardápio segue respondendo 409, não 400** — a rota `POST /api/c/:slug/pedido` trata o que `recalcularItens` lança (item inexistente, opcional inválido, variação inválida) como um único conflito de disponibilidade. Dá para argumentar que item inexistente é corpo malformado (400), mas o dono decidiu manter o comportamento atual: zero risco de quebrar quem já integrou com o cardápio web. O teste de integração continua travando o 409 nos três casos, de propósito. Decidido em 02/09/2026.
+
+- **No celular, a aba Caixa não mostra o extrato de movimentos** — decisão do dono no protótipo, em 09/12/2026: o celular mostra o resumo (sessão, vendas por forma, esperado na gaveta e total para conferência). Consequência aceita: reimprimir comprovante do caixa fica só no desktop.
 
 ### Revisões de tela encerradas
 
@@ -568,3 +574,4 @@ _(nada no momento)_
 - [x] [Clientes e Contas a Receber] **Ajustes pedidos por clientes no Contas a Receber**. A conta avulsa sugere o vencimento pela regra do cadastro (no parcelado, o primeiro vencimento). "Pedido #N" na conta abre a venda num modal só para consulta, pela nova `GET /api/pedidos/:id` (presa à empresa e a `pedidos.ver`). O extrato do cliente ganhou as abas Contas (filtro Em aberto/Quitadas/Canceladas/Todas, com motivo da cancelada) e Histórico (recebimentos, estornos com motivo, ajustes). Correções: alinhamento das linhas, telefone formatado, ajuste só de data como "Sem mudança de valor" e botão de opção da conta avulsa no tema escuro. Protótipo aprovado no Claude Design ([pranchetas](design/canvas/contas-a-receber/extrato-abas/)). Commit `89ebd50` na main. — 2026-12-09 (`npm run check` OK; `npm run test:ci` 810 pass; `npm run test:integracao` 161 pass; navegador visível em 1440 e 390 px; deploy pendente)
 - [x] [Estoque e custos] **Entrada com preço, custo médio e página do produto (homologado, sem deploy)**. A gaveta do Controle de estoque virou página própria: saldo, custo médio, valor em estoque, mínimo, abas Movimentos (filtro por tipo) e Entradas e custo, e lançamentos num modal único com conferência antes e depois. A entrada pede quantidade, unidades (ou kg) na embalagem e preço da embalagem; o custo vira média ponderada com estoque positivo, o da entrada com estoque zerado, e não muda sem preço (D-P1-01). O custo mora no `precoCusto` do item ou da variação (6 casas), as colunas de custo entraram em `estoque_movimentos` (migração `20261209120000`) e as variações ganharam Custo e Margem no editor. Salvar o produto sem mexer no custo não desfaz o custo da entrada (`_custoEditado`). O cardápio público não expõe custo. Testes: 22 unitários novos (os de média e preservação quebrados de propósito antes), 14 de integração no banco descartável; `npm run check` OK, `test:ci` 832/832, `test:integracao` 175/175. Navegador visível em 1440, 390 e 320 px: entrada (17 un a R$ 3,17 + 12 por R$ 39,90 = R$ 3,23), perda com motivo, contagem, "Começar a controlar" com mínimo, produto por kg (R$ 66,00), editor mudando só o preço com custo de 6 casas preservado no banco. Relatório de usabilidade: heurísticas de Nielsen e percurso de tarefa sem problema crítico ou alto; corrigidos na hora o rótulo do custo calculado, uma margem herdada na conferência, a célula vazia nos cartões do celular, o contorno de foco do título ao clicar, o cabeçalho das variações e a frase dos 30 dias. Baixo, aceito: no editor, o cabeçalho de colunas some no celular (as linhas já quebram). [Protótipo e prints](design/canvas/estoque-entrada-custo/). — 2026-12-09
 - [x] [Estoque e custos] **Entrada com custo, página do produto e ajustes do Contas a Receber publicados em produção (v177)**. Commit `3c11703` na main (push com os 832 testes do hook). Migração `20261209120000` aplicada com `supabase db push --remote` depois de um dry-run que listava só ela; as cinco colunas novas conferidas em produção, anuláveis, e os 866 movimentos existentes intactos. Digest da v176 anotado para rollback (`sha256:34dcbd3f…e938`). Imagem gerada de cópia limpa do commit, sem `.env`, e publicada por digest (`sha256:2e86b492…97f4`). Uma máquina em gru, health check passando 4 s após o boot, `/health` e login 200, `estoque.js` novo servido. A mesma release leva o `89ebd50` (extrato em abas do Contas a Receber). Conferência autenticada no painel de produção fica aberta nas duas frentes. — 2026-12-09
+- [x] [Usabilidade] **Aba Caixa com nova estrutura (homologado, sem deploy)**. Título com ícone e as ações na mesma linha (Fechar caixa em destaque); faixa da sessão (aberto em, operador, fundo de troco); "Vendas do dia" com total, barra de divisão e um card por forma (valor líquido, número de vendas e percentual); extrato e "Esperado na gaveta" com o total para conferência, os dois com a mesma altura e a lista do extrato rolando por dentro, com o cabeçalho da tabela preso (ajuste pedido pelo dono após o protótipo). No celular as ações ficam em duas por linha e o extrato fica oculto. Recebimento de contas e A Prazo aparecem como nota sob os cards. Cálculos inalterados. Os 4 testes da tela passaram a renderizar o HTML com o caso Débito R$ 110,00 − R$ 12,00, cada um quebrado de propósito antes. `npm run check` OK, `test:ci` 832/832. Navegador visível em 1440 e 390 px na homologação: suprimento R$ 50,00 e sangria R$ 20,00 deram R$ 30,00 na gaveta; histórico abre; modal de fechamento abre e fecha com Esc. [Protótipo e prints](design/canvas/caixa/). — 2026-12-09
