@@ -203,6 +203,7 @@ desabilitados até existirem de verdade.
   sem o antigo modal "Finalizar venda". Entrega abre "Dados da entrega" no mesmo clique e escolhe
   "Pagar agora" ou "Pagar na entrega"; A Prazo abre o modal "Venda A Prazo". Detalhe em
   `docs/planos-e-frete.md` (secao PDV).
+  Cada item do carrinho ocupa uma linha: nome e valores à esquerda, −/+ e lixeira à direita.
   **Retirada nao existe no PDV** (segue no cardapio web e no historico) e o campo "Cliente (opcional)"
   saiu da lateral (nome so na Entrega, via overlay). Nos modos Mesa e Acrescentar a Comanda o seletor
   e o fechamento somem (`#pdvTipoBloco[hidden]`, `#pdvCheckout[hidden]`) e voltam ao sair.

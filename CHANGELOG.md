@@ -1296,3 +1296,4 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - Venda A Prazo abre um quadro próprio para escolher o cliente, o valor e o vencimento.
 - O caixa não deixa mais tentar fechar com pedido antigo a receber, e o erro do fechamento aparece em vermelho.
 - No item com escolha obrigatória, o botão avisa o que falta.
+- No carrinho, os botões de quantidade e a lixeira ficam na mesma linha do item.
