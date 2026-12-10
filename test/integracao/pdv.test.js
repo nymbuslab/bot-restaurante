@@ -27,7 +27,7 @@ const db = require("../../src/db");
 
 const PRECO = 10;
 const ID_ITEM = 101;
-const ESTOQUE_INICIAL = 5;
+const ESTOQUE_INICIAL = 8;
 
 let loja;
 let essencial;
@@ -187,6 +187,57 @@ test("Entrega no PDV nasce a receber e não toca o caixa", async () => {
     "Entrega não é paga na hora: não pode lançar movimento no caixa"
   );
   assert.equal(depois.corpo.pedidosAReceber, 1, "a entrega tinha que ficar a receber");
+});
+
+// PDV no padrão elprato (2026-12-09): a Entrega escolhe entre pagar agora (entra no
+// caixa como o Balcão) e pagar na entrega (fica a receber com a forma prevista e o troco).
+function vendaEntrega(extra) {
+  return Object.assign({
+    itens: [{ id: ID_ITEM, qtd: 1 }],
+    tipoEntrega: "Entrega",
+    cliente: "Cliente Entrega",
+    telefone: "11999990000",
+    endereco: "Rua do Teste, 100",
+  }, extra);
+}
+
+test("Entrega com Pagar agora nasce recebida e lança movimento no caixa", async () => {
+  const antes = await app.pedir("/api/caixa", { token: loja.token });
+  const r = await app.pedir("/api/pdv/vender", {
+    token: loja.token,
+    corpo: vendaEntrega({ pagarAgora: true, pagamentos: [{ forma: "Dinheiro", valor: PRECO, valorPago: 20, troco: 10 }] }),
+  });
+  assert.equal(r.status, 200, "falha na entrega paga agora: " + JSON.stringify(r.corpo));
+  assert.equal(r.corpo.pedido.tipoEntrega, "Entrega");
+
+  const depois = await app.pedir("/api/caixa", { token: loja.token });
+  assert.equal(depois.corpo.movimentos.length, antes.corpo.movimentos.length + 1, "a entrega paga agora tinha que entrar no caixa");
+  assert.ok(depois.corpo.movimentos.some((m) => m.forma === "Dinheiro" && m.valor === PRECO), "o movimento precisa ser do valor da venda, sem o troco");
+  assert.equal(depois.corpo.pedidosAReceber, antes.corpo.pedidosAReceber, "entrega paga agora não pode ficar a receber");
+});
+
+test("Entrega com Pagar agora sem pagamento é recusada e não cria pedido", async () => {
+  const pedidosAntes = (await pedidosDaLoja()).length;
+  const estoqueAntes = await saldoDoItem();
+  const r = await app.pedir("/api/pdv/vender", { token: loja.token, corpo: vendaEntrega({ pagarAgora: true, pagamentos: [] }) });
+  assert.equal(r.status, 400, "aceitou entrega paga agora sem pagamento: " + JSON.stringify(r.corpo));
+  assert.equal((await pedidosDaLoja()).length, pedidosAntes);
+  assert.equal(await saldoDoItem(), estoqueAntes);
+});
+
+test("Entrega com Pagar na entrega guarda a forma prevista e o troco, sem tocar o caixa", async () => {
+  const antes = await app.pedir("/api/caixa", { token: loja.token });
+  const r = await app.pedir("/api/pdv/vender", {
+    token: loja.token,
+    corpo: vendaEntrega({ pagarAgora: false, pagamentoPrevisto: "Dinheiro", trocoPara: 50, pagamentos: [{ forma: "Dinheiro", valor: PRECO }] }),
+  });
+  assert.equal(r.status, 200, "falha na entrega paga na entrega: " + JSON.stringify(r.corpo));
+  assert.equal(r.corpo.pedido.pagamento, "Dinheiro", "a forma prevista precisa ficar no pedido para o entregador");
+  assert.equal(r.corpo.pedido.trocoPara, 50);
+
+  const depois = await app.pedir("/api/caixa", { token: loja.token });
+  assert.equal(depois.corpo.movimentos.length, antes.corpo.movimentos.length, "pagar na entrega não lança movimento no caixa, mesmo com pagamentos no corpo");
+  assert.equal(depois.corpo.pedidosAReceber, antes.corpo.pedidosAReceber + 1, "a entrega tinha que ficar a receber");
 });
 
 test("os pedidos do PDV são marcados com origem pdv", async () => {

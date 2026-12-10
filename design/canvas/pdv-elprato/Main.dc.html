@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>PDV: venda no balcão</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1117}
+*{box-sizing:border-box}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+.tile{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border:1px solid #2E3247;border-radius:10px;background:#222533;color:#F0F2FA;font-size:14px;font-weight:600}
+.lbl{font-size:12px;font-weight:600;color:#8B92B3;margin:0 0 8px}
+.inp{width:100%;height:44px;border:1px solid #2E3247;border-radius:6px;background:#222533;color:#F0F2FA;font-size:16px;padding:0 12px}
+.step{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid #2E3247;border-radius:8px;background:#222533;color:#F0F2FA}
+.lnk{background:none;border:0;padding:0;color:#A589EA;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.num{font-variant-numeric:tabular-nums}
+.f label{display:block;font-size:13px;font-weight:600;color:#F0F2FA;margin-bottom:6px}
+.f label b{color:#F87171;font-weight:600}
+</style>
+</helmet>
+<div style="position: relative; min-height: 1180px; background: #0F1117; color: #F0F2FA; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; font-size: 14px; display: flex">
+  <nav aria-label="Menu" style="width: 240px; flex-shrink: 0; background: #1A1D27; border-right: 1px solid #242738; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px">
+    <div style="font-weight: 700; font-size: 15px; padding: 0 12px 20px">Nymbus Pedidos</div>
+    <div style="padding: 10px 12px; color: #8B92B3">Dashboard</div>
+    <div style="padding: 10px 12px; color: #8B92B3">Pedidos</div>
+    <div style="padding: 10px 12px; border-radius: 10px; background: rgba(99,68,188,0.16); color: #A589EA; font-weight: 600">PDV</div>
+    <div style="padding: 10px 12px; color: #8B92B3">Mesas / Comandas</div>
+    <div style="padding: 10px 12px; color: #8B92B3">Caixa</div>
+    <div style="padding: 10px 12px; color: #8B92B3">Clientes</div>
+  </nav>
+  <main style="flex: 1 1 auto; min-width: 0; padding: 32px">
+    <h1 style="margin: 0; font-size: 22px; font-weight: 700">Venda no balcão</h1>
+    <p style="margin: 4px 0 24px; color: #8B92B3">Monte o pedido e registre a forma de pagamento.</p>
+    <div style="display: grid; grid-template-columns: 140px minmax(0, 1fr) 380px; gap: 18px; align-items: start">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <button class="tile" style="justify-content: flex-start; padding: 0 14px; background: #6344BC; border-color: #6344BC">Todos</button>
+        <button class="tile" style="justify-content: flex-start; padding: 0 14px; color: #8B92B3">Marmitas</button>
+        <button class="tile" style="justify-content: flex-start; padding: 0 14px; color: #8B92B3">Bebidas</button>
+      </div>
+      <div>
+        <input class="inp" placeholder="Buscar produto ou prato…" aria-label="Buscar produto" style="margin-bottom: 14px">
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+          <div style="border: 1px solid #2E3247; border-radius: 14px; overflow: hidden; background: #1A1D27"><div style="height: 104px; background: #222533"></div><div style="padding: 12px"><div style="font-weight: 600">Marmitex P</div><div class="num" style="color: #A589EA; font-weight: 700; margin-top: 4px">R$ 15,00</div></div></div>
+          <div style="border: 1px solid #2E3247; border-radius: 14px; overflow: hidden; background: #1A1D27"><div style="height: 104px; background: #222533"></div><div style="padding: 12px"><div style="font-weight: 600">Coca-Cola lata</div><div class="num" style="color: #A589EA; font-weight: 700; margin-top: 4px">R$ 3,00</div></div></div>
+          <div style="border: 1px solid #2E3247; border-radius: 14px; overflow: hidden; background: #1A1D27"><div style="height: 104px; background: #222533"></div><div style="padding: 12px"><div style="font-weight: 600">Salgados diversos</div><div class="num" style="color: #A589EA; font-weight: 700; margin-top: 4px">R$ 6,00</div></div></div>
+        </div>
+      </div>
+
+      <aside aria-label="Venda atual" style="background: #1A1D27; border: 1px solid #2E3247; border-radius: 14px">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px; border-bottom: 1px dashed #2E3247">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">Venda atual</h2>
+          <span style="color: #8B92B3">2 itens</span>
+        </div>
+        <div style="padding: 4px 16px">
+          <div style="display: flex; gap: 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid #242738">
+            <div style="flex: 1; min-width: 0"><div style="font-weight: 600">Coca-Cola lata</div><div class="num" style="color: #8B92B3; font-size: 12px; margin-top: 2px">R$ 3,00 · R$ 3,00</div></div>
+            <button class="step" aria-label="Diminuir">−</button><span class="num" style="width: 18px; text-align: center; font-weight: 700">1</span><button class="step" aria-label="Aumentar">+</button>
+            <button class="step" aria-label="Remover Coca-Cola lata" style="border: 0; background: none; color: #8B92B3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center; padding: 12px 0">
+            <div style="flex: 1; min-width: 0"><div style="font-weight: 600">Marmitex P</div><div style="color: #8B92B3; font-size: 12px; margin-top: 2px">Arroz, Feijão, Macarrão, Frango grelhado, Salada do dia</div><div class="num" style="color: #8B92B3; font-size: 12px; margin-top: 2px">R$ 15,00 · R$ 15,00</div></div>
+            <button class="step" aria-label="Diminuir">−</button><span class="num" style="width: 18px; text-align: center; font-weight: 700">1</span><button class="step" aria-label="Aumentar">+</button>
+            <button class="step" aria-label="Remover Marmitex P" style="border: 0; background: none; color: #8B92B3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
+          </div>
+        </div>
+
+        <div style="padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 16px; border-top: 1px solid #242738">
+          <div>
+            <p class="lbl">Tipo de venda</p>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+              <button class="tile" style="{{tBalcao}}" onClick="{{goBalcao}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l2-5h14l2 5M3 9h18v11H3zM9 20v-6h6v6"/></svg>Balcão</button>
+              <button class="tile" style="{{tEntrega}}" onClick="{{goEntrega}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-8h5l3 8M10 9H7"/></svg>Entrega</button>
+              <button class="tile" style="{{tComanda}}" onClick="{{goComanda}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Comanda</button>
+            </div>
+          </div>
+
+          <sc-if value="{{isEntrega}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid #2E3247; border-radius: 10px; background: #222533">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A589EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 2px; flex-shrink: 0"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <div style="flex: 1; min-width: 0; line-height: 1.5"><div style="font-weight: 600">Maria Souza · (11) 99999-0000</div><div style="color: #9AA1BF">Av. Paulista, 1000, ap 12 · Bela Vista · CEP 01310-100</div></div>
+                <button class="step" aria-label="Editar dados da entrega" onClick="{{abrirEntrega}}" style="border: 0; background: none; color: #A589EA"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                <button class="tile" style="{{tPagarAgora}}" onClick="{{pagarAgora}}">Pagar agora</button>
+                <button class="tile" style="{{tPagarNa}}" onClick="{{pagarNa}}">Pagar na entrega</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{isComanda}}" hint-placeholder-val="{{ false }}">
+            <div>
+              <p class="lbl">Identificação da comanda (opcional)</p>
+              <input class="inp" placeholder="Nome, número ou referência" aria-label="Identificação da comanda">
+              <p style="margin: 8px 0 0; color: #9AA1BF; font-size: 13px; line-height: 1.5">A comanda fica aberta em Mesas / Comandas. O pagamento é feito ao fechar a conta.</p>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{mostraPagamento}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; justify-content: space-between; align-items: baseline">
+                <p class="lbl" style="margin: 0">{{tituloPagamento}}</p>
+                <sc-if value="{{dividir}}" hint-placeholder-val="{{ false }}"><button class="lnk" onClick="{{umaForma}}">Uma forma só</button></sc-if>
+              </div>
+              <sc-if value="{{naoDividir}}" hint-placeholder-val="{{ true }}">
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                  <button class="tile" style="{{fDinheiro}}" onClick="{{pDinheiro}}">Dinheiro</button>
+                  <button class="tile" style="{{fPix}}" onClick="{{pPix}}">PIX</button>
+                  <button class="tile" style="{{fCredito}}" onClick="{{pCredito}}">Crédito</button>
+                  <button class="tile" style="{{fDebito}}" onClick="{{pDebito}}">Débito</button>
+                  <sc-if value="{{podePrazo}}" hint-placeholder-val="{{ true }}">
+                    <button class="tile" style="{{fPrazo}}" onClick="{{abrirPrazo}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>A Prazo</button>
+                  </sc-if>
+                </div>
+                <sc-if value="{{temPrazo}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; gap: 10px; align-items: center; padding: 12px; border: 1px solid #6344BC; border-radius: 10px; background: rgba(99,68,188,0.16)">
+                    <div style="flex: 1; line-height: 1.5"><div style="font-weight: 600">João Pereira</div><div class="num" style="color: #9AA1BF">Vence em 09/01/2027 · R$ 18,00 em Contas a Receber</div></div>
+                    <button class="lnk" onClick="{{abrirPrazo}}">Trocar</button>
+                  </div>
+                </sc-if>
+                <sc-if value="{{dinheiroAgora}}" hint-placeholder-val="{{ true }}">
+                  <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end">
+                    <div><p class="lbl">Valor recebido (opcional)</p><input class="inp num" value="R$ 20,00" aria-label="Valor recebido"></div>
+                    <div class="num" style="padding-bottom: 12px; color: #22C55E; font-weight: 700">Troco R$ 2,00</div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{dinheiroNaEntrega}}" hint-placeholder-val="{{ false }}">
+                  <div><p class="lbl">Troco para (opcional)</p><input class="inp num" value="R$ 50,00" aria-label="Troco para"></div>
+                </sc-if>
+                <div style="display: flex; gap: 20px"><button class="lnk" onClick="{{abrirDividir}}">Dividir pagamento</button><button class="lnk">Desconto</button></div>
+              </sc-if>
+              <sc-if value="{{dividir}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 8px">
+                  <div style="border: 1px solid #2E3247; border-radius: 10px; padding: 12px; background: #222533">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px"><strong style="font-size: 13px">Pagamento 1 · Dinheiro</strong><span class="num" style="font-weight: 700">R$ 10,00</span></div>
+                    <div style="color: #9AA1BF; font-size: 13px">Recebido R$ 10,00</div>
+                  </div>
+                  <div style="border: 1px solid #2E3247; border-radius: 10px; padding: 12px; background: #222533">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px"><strong style="font-size: 13px">Pagamento 2 · PIX</strong><span class="num" style="font-weight: 700">R$ 8,00</span></div>
+                    <div style="color: #9AA1BF; font-size: 13px">O que falta</div>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: center"><button class="tile" style="height: 36px; padding: 0 12px">+ Adicionar pagamento</button><span style="color: #22C55E; font-weight: 600; font-size: 13px">Fecha o total</span></div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{naoComanda}}" hint-placeholder-val="{{ true }}">
+            <div><p class="lbl">CPF na nota (opcional)</p><input class="inp num" placeholder="000.000.000-00" aria-label="CPF na nota"></div>
+          </sc-if>
+        </div>
+
+        <div style="padding: 16px; border-top: 1px dashed #2E3247; display: flex; flex-direction: column; gap: 6px">
+          <div class="num" style="display: flex; justify-content: space-between; color: #9AA1BF"><span>Subtotal</span><span>R$ 18,00</span></div>
+          <sc-if value="{{isEntrega}}" hint-placeholder-val="{{ false }}"><div class="num" style="display: flex; justify-content: space-between; color: #9AA1BF"><span>Entrega</span><span>+ R$ 5,00</span></div></sc-if>
+          <div class="num" style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px"><span style="font-weight: 600; font-size: 15px">Total</span><strong style="font-size: 26px; color: #A589EA">{{total}}</strong></div>
+          <div style="display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; margin-top: 10px">
+            <button class="tile" style="height: 48px; background: transparent">Limpar</button>
+            <button class="tile" style="height: 48px; background: #6344BC; border-color: #6344BC; font-size: 15px">{{acao}}</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <sc-if value="{{modalEntrega}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(5,6,10,0.72); display: flex; align-items: flex-start; justify-content: center; padding-top: 120px">
+      <div role="dialog" aria-modal="true" aria-label="Dados da entrega" class="f" style="width: 560px; background: #1A1D27; border: 1px solid #2E3247; border-radius: 18px; padding: 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.6)">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start">
+          <div><h2 style="margin: 0; font-size: 20px; font-weight: 700">Dados da entrega</h2><p style="margin: 4px 0 20px; color: #9AA1BF">Para quem e para onde levar o pedido.</p></div>
+          <button class="step" aria-label="Fechar" onClick="{{fechar}}" style="border-radius: 50%"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+          <div><label>Nome do cliente <b>*</b></label><input class="inp" value="Maria Souza"></div>
+          <div><label>Telefone <b>*</b></label><input class="inp num" value="(11) 99999-0000"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; margin-top: 16px">
+          <div><label>CEP</label><input class="inp num" value="01310-100"></div>
+          <div><label>Rua ou avenida <b>*</b></label><input class="inp" value="Avenida Paulista"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px">
+          <div><label>Número <b>*</b></label><input class="inp num" value="1000"></div>
+          <div><label>Complemento</label><input class="inp" value="ap 12"></div>
+          <div><label>Bairro <b>*</b></label><input class="inp" value="Bela Vista"></div>
+        </div>
+        <div style="margin-top: 16px"><label>Ponto de referência</label><input class="inp" placeholder="Ex.: portão azul, ao lado da farmácia"></div>
+        <div style="display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: end">
+          <div><label>Taxa de entrega</label><input class="inp num" value="R$ 5,00"></div>
+          <p style="margin: 0 0 12px; color: #9AA1BF; font-size: 13px">Calculada pelo bairro. São Paulo/SP pelo CEP.</p>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px">
+          <button class="tile" onClick="{{fechar}}" style="padding: 0 18px; background: transparent">Cancelar</button>
+          <button class="tile" onClick="{{salvarEntrega}}" style="padding: 0 18px; background: #6344BC; border-color: #6344BC">Usar estes dados</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{modalPrazo}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(5,6,10,0.72); display: flex; align-items: flex-start; justify-content: center; padding-top: 120px">
+      <div role="dialog" aria-modal="true" aria-label="Venda A Prazo" class="f" style="width: 520px; background: #1A1D27; border: 1px solid #2E3247; border-radius: 18px; padding: 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.6)">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start">
+          <div><h2 style="margin: 0; font-size: 20px; font-weight: 700">Venda A Prazo</h2><p style="margin: 4px 0 20px; color: #9AA1BF">O valor vai para Contas a Receber no nome do cliente.</p></div>
+          <button class="step" aria-label="Fechar" onClick="{{fechar}}" style="border-radius: 50%"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>
+        <div><label>Cliente <b>*</b></label><input class="inp" value="joão" aria-label="Buscar cliente por nome, CPF, CNPJ ou telefone"></div>
+        <div style="margin-top: 8px; border: 1px solid #2E3247; border-radius: 10px; overflow: hidden">
+          <button style="display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 12px; background: rgba(99,68,188,0.16); border: 0; border-bottom: 1px solid #2E3247; color: #F0F2FA; text-align: left"><span><strong>João Pereira</strong><br><span class="num" style="color: #9AA1BF; font-size: 13px">CPF final 4521 · (11) 98888-1234</span></span><span style="color: #A589EA; font-weight: 600">Selecionado</span></button>
+          <div style="padding: 12px; color: #8B92B3; font-size: 13px">João Batista · A Prazo não liberado no cadastro</div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px">
+          <div style="background: #222533; border-radius: 10px; padding: 12px"><div style="color: #9AA1BF; font-size: 12px">Limite</div><div class="num" style="font-weight: 700; margin-top: 2px">R$ 300,00</div></div>
+          <div style="background: #222533; border-radius: 10px; padding: 12px"><div style="color: #9AA1BF; font-size: 12px">Em aberto</div><div class="num" style="font-weight: 700; margin-top: 2px">R$ 120,00</div></div>
+          <div style="background: #222533; border-radius: 10px; padding: 12px"><div style="color: #9AA1BF; font-size: 12px">Disponível</div><div class="num" style="font-weight: 700; margin-top: 2px; color: #22C55E">R$ 180,00</div></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px">
+          <div><label>Valor A Prazo</label><input class="inp num" value="R$ 18,00"></div>
+          <div><label>Vencimento <b>*</b></label><input class="inp num" value="09/01/2027"></div>
+        </div>
+        <p style="margin: 8px 0 0; color: #9AA1BF; font-size: 13px">Vencimento sugerido pelo prazo do cliente (30 dias). Valor menor que o total: o resto se paga em outra forma.</p>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px">
+          <button class="tile" onClick="{{fechar}}" style="padding: 0 18px; background: transparent">Cancelar</button>
+          <button class="tile" onClick="{{salvarPrazo}}" style="padding: 0 18px; background: #6344BC; border-color: #6344BC">Lançar A Prazo</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { destino: 'Balcão', forma: 'Dinheiro', dividir: false, modal: null, entregaOk: false, pagarAgora: false, prazoOk: false }; }
+  renderVals() {
+    const s = this.state;
+    const on = 'border-color:#6344BC;background:rgba(99,68,188,0.16);color:#A589EA';
+    const off = 'border-color:#2E3247;background:#222533;color:#F0F2FA';
+    const set = (o) => () => this.setState(o);
+    const isEntrega = s.destino === 'Entrega';
+    const isComanda = s.destino === 'Comanda';
+    const mostraPagamento = s.destino === 'Balcão' || isEntrega;
+    const agora = s.destino === 'Balcão' || (isEntrega && s.pagarAgora);
+    const naoDividir = !s.dividir;
+    return {
+      tBalcao: s.destino === 'Balcão' ? on : off, tEntrega: isEntrega ? on : off, tComanda: isComanda ? on : off,
+      goBalcao: set({ destino: 'Balcão' }),
+      goEntrega: () => this.setState(s.entregaOk ? { destino: 'Entrega' } : { destino: 'Entrega', modal: 'entrega' }),
+      goComanda: set({ destino: 'Comanda', dividir: false }),
+      isEntrega, isComanda, naoComanda: !isComanda, mostraPagamento,
+      tPagarAgora: s.pagarAgora ? on : off, tPagarNa: s.pagarAgora ? off : on,
+      pagarAgora: set({ pagarAgora: true }), pagarNa: set({ pagarAgora: false, forma: s.forma === 'A Prazo' ? 'Dinheiro' : s.forma }),
+      tituloPagamento: s.dividir ? 'Pagamento dividido' : (agora ? 'Pagamento' : 'Como vai pagar na entrega'),
+      dividir: s.dividir, naoDividir,
+      fDinheiro: s.forma === 'Dinheiro' ? on : off, fPix: s.forma === 'PIX' ? on : off, fCredito: s.forma === 'Crédito' ? on : off, fDebito: s.forma === 'Débito' ? on : off, fPrazo: s.forma === 'A Prazo' ? on : off,
+      pDinheiro: set({ forma: 'Dinheiro' }), pPix: set({ forma: 'PIX' }), pCredito: set({ forma: 'Crédito' }), pDebito: set({ forma: 'Débito' }),
+      podePrazo: agora, temPrazo: s.forma === 'A Prazo' && s.prazoOk,
+      dinheiroAgora: s.forma === 'Dinheiro' && agora, dinheiroNaEntrega: s.forma === 'Dinheiro' && !agora,
+      abrirPrazo: set({ modal: 'prazo' }), abrirDividir: set({ dividir: true }), umaForma: set({ dividir: false }),
+      abrirEntrega: set({ modal: 'entrega' }),
+      modalEntrega: s.modal === 'entrega', modalPrazo: s.modal === 'prazo',
+      fechar: () => this.setState(s.modal === 'entrega' && !s.entregaOk ? { modal: null, destino: 'Balcão' } : { modal: null }),
+      salvarEntrega: set({ modal: null, entregaOk: true }),
+      salvarPrazo: set({ modal: null, prazoOk: true, forma: 'A Prazo' }),
+      total: isEntrega ? 'R$ 23,00' : 'R$ 18,00',
+      acao: isComanda ? 'Abrir comanda' : isEntrega ? 'Registrar entrega' : (s.forma === 'A Prazo' ? 'Registrar venda A Prazo' : 'Registrar venda')
+    };
+  }
+}
+</script>
+</body>
+</html>

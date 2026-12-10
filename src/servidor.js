@@ -3478,12 +3478,15 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
     const obs = String(b.observacao || "").slice(0, 200);
 
     // Comportamento por tipo de venda:
-    //  • Balcão  → cliente paga na hora: pedido RECEBIDO + movimento no caixa (exige
-    //    caixa aberto). Baixa de estoque atômica dentro de caixa.venderLocal.
-    //  • Entrega/Comanda → SEM pagamento agora: pedido nasce "a receber" e vai para a
-    //    aba Pedidos (recebimento depois); baixa de estoque atômica, sem mexer no caixa.
+    //  • Balcão, e Entrega com "Pagar agora" (b.pagarAgora === true, desde 2026-12-09)
+    //    → cliente paga na hora: pedido RECEBIDO + movimento no caixa (exige caixa
+    //    aberto). Baixa de estoque atômica dentro de caixa.venderLocal.
+    //  • Entrega "Pagar na entrega" e Comanda → SEM pagamento agora: pedido nasce "a
+    //    receber" e vai para a aba Pedidos; baixa de estoque atômica, sem mexer no caixa.
+    //    A Entrega guarda a forma prevista e o troco, como o pedido do cardápio web.
+    const pagaAgora = tipoEntrega === "Balcão" || (tipoEntrega === "Entrega" && b.pagarAgora === true);
     let pedido;
-    if (tipoEntrega === "Balcão") {
+    if (pagaAgora) {
       // Normaliza valorPago/troco no SERVIDOR (não confia no cliente) e valida a
       // forma contra as configuradas antes de gravar no caixa.
       //
@@ -3513,11 +3516,14 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
       // aberto e do dia, como o Balcão (decisão de 2026-11-29). A conferência cedo dá
       // o erro claro; a trava dentro da transação serializa com o fechamento do caixa.
       await caixa.conferirCaixaParaVender(req.tenantDir);
+      const { pagamento, trocoPara } = tipoEntrega === "Entrega"
+        ? pdv.pagamentoPrevisto(b.pagamentoPrevisto, b.trocoPara, total, (f) => formasPag.formaPermitida((store.getConfig(req.tenantDir) || {}).pagamentos, f))
+        : { pagamento: "", trocoPara: null };
       try {
         pedido = await lancamento.gravarComBaixa(req.tenantDir, itens, (clientTx) =>
           pedidos.salvarPedido(req.tenantDir, {
             cliente, telefone, tipoEntrega, endereco,
-            pagamento: "", taxaEntrega, itens, total, observacao: obs,
+            pagamento, trocoPara, taxaEntrega, itens, total, observacao: obs,
             desconto, origem: "pdv",
           }, clientTx),
           { antes: (clientTx) => caixa.travarCaixaParaVender(clientTx, req.tenantDir) }

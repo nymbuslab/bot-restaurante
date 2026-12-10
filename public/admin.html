@@ -973,23 +973,31 @@
         <aside class="pdv-carrinho" id="pdvCarrinho">
           <div class="pdv-cart-head">
             <h3>Venda atual</h3>
+            <span class="pdv-cart-qtd" id="pdvCartQtd"></span>
             <button type="button" class="pdv-cart-fechar" id="pdvCartFechar" aria-label="Fechar carrinho"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
           </div>
-          <div class="pdv-tve-bloco" id="pdvTipoBloco">
-            <span class="pdv-ops-tit">Tipo de venda</span>
-            <div class="pdv-tve" id="pdvTipo" role="group" aria-label="Tipo de venda"></div>
+          <div class="pdv-cart-corpo">
+            <div class="pdv-cart-itens" id="pdvCartItens"></div>
+            <div class="pdv-tve-bloco" id="pdvTipoBloco">
+              <span class="pdv-ops-tit">Tipo de venda</span>
+              <div class="pdv-tve" id="pdvTipo" role="group" aria-label="Tipo de venda"></div>
+            </div>
+            <div class="pdv-checkout" id="pdvCheckout" hidden></div>
           </div>
-          <div class="pdv-cart-itens" id="pdvCartItens"></div>
           <div class="pdv-cart-rodape">
             <div class="pdv-tot-linha" id="pdvSubLinha" hidden><span>Subtotal</span><span id="pdvSubtotal">R$ 0,00</span></div>
             <div class="pdv-tot-linha pdv-desc-row" id="pdvDescLinha" hidden>
               <span>Desconto</span>
               <span class="pdv-desc-valor" id="pdvDescValor">− R$ 0,00</span>
             </div>
+            <div class="pdv-tot-linha" id="pdvFreteLinha" hidden>
+              <span>Entrega</span>
+              <span class="pdv-frete-val"><span id="pdvFreteValor">+ R$ 0,00</span><button type="button" class="pdv-frete-zerar" id="pdvFreteZerar" title="Não cobrar a entrega (cortesia)" aria-label="Não cobrar a entrega"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></span>
+            </div>
             <div class="pdv-tot-linha pdv-tot-total"><span>Total</span><strong id="pdvTotal">R$ 0,00</strong></div>
             <div class="pdv-cart-acoes">
-              <button type="button" class="secundario pdv-cancelar" id="pdvCancelar">Cancelar</button>
-              <button type="button" class="pdv-cobrar" id="pdvCobrar" disabled>Cobrar</button>
+              <button type="button" class="secundario pdv-cancelar" id="pdvCancelar">Limpar</button>
+              <button type="button" class="pdv-cobrar" id="pdvCobrar" disabled>Registrar venda</button>
             </div>
           </div>
         </aside>
@@ -1008,16 +1016,16 @@
       <div class="pdv-modal-caixa" id="pdvItemCaixa" role="dialog" aria-modal="true" aria-label="Item"></div>
     </div>
 
-    <!-- PDV: modal de pagamento (formas / troco) -->
-    <div class="pdv-modal" id="pdvPagarOverlay" hidden>
-      <div class="pdv-modal-overlay" data-pdv-close="pagar"></div>
-      <div class="pdv-modal-caixa pdv-pagar-caixa" id="pdvPagarCaixa" role="dialog" aria-modal="true" aria-label="Pagamento"></div>
+    <!-- PDV: modal da venda A Prazo (cliente, crédito, valor e vencimento) -->
+    <div class="pdv-modal" id="pdvPrazoOverlay" hidden>
+      <div class="pdv-modal-overlay" data-pdv-close="prazo"></div>
+      <div class="pdv-modal-caixa pdv-prazo-caixa" id="pdvPrazoCaixa" role="dialog" aria-modal="true" aria-label="Venda A Prazo"></div>
     </div>
 
-    <!-- PDV: modal de endereço de entrega -->
+    <!-- PDV: modal dos dados da entrega -->
     <div class="pdv-modal" id="pdvEntregaOverlay" hidden>
       <div class="pdv-modal-overlay" data-pdv-close="entrega"></div>
-      <div class="pdv-modal-caixa pdv-entrega-caixa" id="pdvEntregaCaixa" role="dialog" aria-modal="true" aria-label="Endereço de entrega"></div>
+      <div class="pdv-modal-caixa pdv-entrega-caixa" id="pdvEntregaCaixa" role="dialog" aria-modal="true" aria-label="Dados da entrega"></div>
     </div>
 
     <!-- PDV: modal de desconto -->

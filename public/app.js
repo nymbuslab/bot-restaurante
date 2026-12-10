@@ -5053,7 +5053,9 @@ function renderFechamentoCaixa(data) {
   const pendentesAntigos = Number(antigos.quantidade) || 0; // pedidos a receber anteriores ao turno
   const totalAntigos = Number(antigos.total) || 0;
   const mesasAbertas = Number(data.mesasAbertas) || 0; // mesas com consumo em aberto
-  const bloqueado = pendentes > 0 || mesasAbertas > 0;
+  // Pedido antigo a receber também trava: o servidor recusa o fechamento com qualquer
+  // pendência, de qualquer data (regra de 2026-09-12, `_contarAReceberTotal`).
+  const bloqueado = pendentes > 0 || pendentesAntigos > 0 || mesasAbertas > 0;
   const operador = (data.caixa && data.caixa.operador) || "";
 
   const linhaHTML = (l) => `
@@ -5096,10 +5098,10 @@ function renderFechamentoCaixa(data) {
         <button type="button" id="fcVerPedidos" class="secundario">Ver pedido${pendentes > 1 ? "s" : ""} a receber</button>
       </div>` : ""}
       ${pendentesAntigos > 0 ? `
-      <div class="fc-bloqueio fc-aviso">
+      <div class="fc-bloqueio">
         <div class="fc-bloqueio-txt">
           <strong>${pendentesAntigos} pedido${pendentesAntigos > 1 ? "s" : ""} antigo${pendentesAntigos > 1 ? "s" : ""} a receber.</strong>
-          <span>Total pendente: R$ ${fmtBRn(totalAntigos)}. O caixa de hoje pode fechar, mas esse pagamento continua pendente.</span>
+          <span>Total pendente: R$ ${fmtBRn(totalAntigos)}. Receba ${pendentesAntigos > 1 ? "esses pedidos" : "esse pedido"} (aba Pedidos) antes de fechar o caixa.</span>
         </div>
         <button type="button" id="fcVerPedidosAntigos" class="secundario">Ver pedido${pendentesAntigos > 1 ? "s" : ""} a receber</button>
       </div>` : ""}
@@ -5189,7 +5191,7 @@ function renderFechamentoCaixa(data) {
   document.addEventListener("keydown", onKey);
   $("fcFechar").addEventListener("click", async () => {
     if (mesasAbertas > 0) { toast("Feche as mesas abertas antes de fechar o caixa."); return; }
-    if (pendentes > 0) { toast("Receba todos os pedidos antes de fechar o caixa."); return; }
+    if (pendentes > 0 || pendentesAntigos > 0) { toast("Receba todos os pedidos antes de fechar o caixa.", "erro"); return; }
     // `confirmando` evita que o Esc/Tab do modal do caixa reajam enquanto o diálogo de
     // confirmação (por cima) está aberto.
     confirmando = true;
@@ -5232,7 +5234,7 @@ if ($("relatorio-overlay")) $("relatorio-overlay").addEventListener("click", (e)
 // no handler que chama.
 async function fecharCaixaFinal(contado) {
   const r = await api("POST", "/api/caixa/fechar", { contado });
-  if (!r || !r.ok) { const d = r ? await r.json().catch(() => ({})) : {}; toast(d.erro || "Não foi possível fechar o caixa. Tente de novo."); return null; }
+  if (!r || !r.ok) { const d = r ? await r.json().catch(() => ({})) : {}; toast(d.erro || "Não foi possível fechar o caixa. Tente de novo.", "erro"); return null; }
   return await r.json();
 }
 
@@ -7032,7 +7034,7 @@ function abrirPdvItemModal(item, uid) {
   } else {
     html += '<div class="pdv-stepper pdv-stepper-qtd"><button type="button" data-qstep="-1" aria-label="Diminuir">−</button><input id="pdvMqtd" class="pdv-qtd-input" type="text" inputmode="numeric" value="' + qtdIni + '" aria-label="Quantidade" /><button type="button" data-qstep="1" aria-label="Aumentar">+</button></div>';
   }
-  html += '<button type="button" class="primario pdv-m-add" id="pdvMadd"><span>' + (uid != null ? "Salvar" : "Adicionar") + '</span><span id="pdvMtot">R$ 0,00</span></button>';
+  html += '<button type="button" class="primario pdv-m-add" id="pdvMadd" data-rotulo="' + (uid != null ? "Salvar" : "Adicionar") + '"><span id="pdvMaddTxt">' + (uid != null ? "Salvar" : "Adicionar") + '</span><span id="pdvMtot">R$ 0,00</span></button>';
   html += '</div>';
 
   $("pdvItemCaixa").innerHTML = html;
@@ -7169,10 +7171,29 @@ function _pdvLerModalItem() {
 function pdvItemRecalc() {
   const { item, qtd, grupos, variacoes } = _pdvLerModalItem();
   const bib = (pdvItemCtx && pdvItemCtx.bib) || [];
-  const add = window.Grupos.avaliarEscolhas(bib, grupos).addUnit;
+  const av = window.Grupos.avaliarEscolhas(bib, grupos);
   const addV = (variacoes || []).reduce((s, v) => s + v.preco * v.qtd, 0);
-  const tot = ((Number(item.preco) || 0) + add + addV) * (Number(qtd) || 0);
+  const tot = ((Number(item.preco) || 0) + av.addUnit + addV) * (Number(qtd) || 0);
   const el = $("pdvMtot"); if (el) el.textContent = pdvMoney(tot);
+  // O botão diz o que falta (padrão de mercado): enquanto houver obrigatório pendente,
+  // ele avisa no próprio lugar, em vez de só reclamar depois do clique.
+  const falta = !av.valido || ((pdvItemCtx.vars || []).length && !(variacoes || []).length);
+  const btn = $("pdvMadd"), txt = $("pdvMaddTxt");
+  if (btn && txt) {
+    btn.classList.toggle("pendente", !!falta);
+    txt.textContent = falta ? "Escolha os obrigatórios" : btn.dataset.rotulo;
+  }
+}
+// Leva o operador ao primeiro grupo obrigatório ainda incompleto (selo "Obrigatório" visível).
+function pdvIrParaPendente() {
+  const cx = $("pdvItemCaixa");
+  const selo = cx.querySelector(".pdv-m-grp-selo.obrig:not([hidden])");
+  const cab = selo ? selo.closest(".pdv-m-grp-cab") : null;
+  if (!cab) return;
+  const suave = !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  cx.scrollTo({ top: Math.max(0, cab.offsetTop - 8), behavior: suave ? "smooth" : "auto" });
+  const primeiro = cab.parentElement && cab.parentElement.querySelector("input:not(:disabled), button");
+  if (primeiro) primeiro.focus({ preventScroll: true });
 }
 function pdvConfirmarItem() {
   const { item, qtd, grupos, variacoes, observacao, ehKg } = _pdvLerModalItem();
@@ -7181,7 +7202,7 @@ function pdvConfirmarItem() {
   // avaliarEscolhas valida E devolve composição/adicionais no formato do pedido: o
   // carrinho, a comanda e o caixa seguem iguais, sem nada saber de id.
   const av = window.Grupos.avaliarEscolhas(bib, grupos);
-  if (!av.valido) { toast(av.pendencias[0] || "Complete as escolhas.", "erro"); return; }
+  if (!av.valido) { pdvIrParaPendente(); toast(av.pendencias[0] || "Complete as escolhas.", "erro"); return; }
   const compLinha = av.composicao;
   const opsLinha = av.opcionais;
   const gruposLinha = grupos.filter((e) => e.opcoes && e.opcoes.length);
@@ -7242,23 +7263,34 @@ function renderPdvCarrinho() {
       el.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target === el) { e.preventDefault(); editar(); } });
     });
   }
-  // Rodapé: reflete o desconto aplicado no Finalizar venda (Subtotal/Desconto só
-  // aparecem quando há desconto; senão mostra só o Total).
+  // Rodapé: Subtotal aparece quando há desconto ou entrega, para mostrar a composição do total.
   const sub = pdvTotal();
-  const { desconto, total } = pdvDescontoCalc(sub);
+  const { desconto } = pdvDescontoCalc(sub);
   const temDesc = !!pdvDesconto && desconto > 0;
+  const temEntrega = pdvTipoEntrega === "Entrega" && !!(pdvEntrega && pdvEntrega.endereco) && !pdvEmModo();
+  const frete = pdvFreteValor();
+  const total = pdvTotalCobrar();
   $("pdvSubtotal").textContent = pdvMoney(sub);
   $("pdvDescValor").textContent = "− " + pdvMoney(desconto);
-  $("pdvSubLinha").hidden = !temDesc;
+  $("pdvSubLinha").hidden = !(temDesc || temEntrega);
   $("pdvDescLinha").hidden = !temDesc;
+  if ($("pdvFreteLinha")) {
+    $("pdvFreteLinha").hidden = !temEntrega;
+    $("pdvFreteValor").textContent = frete > 0 ? "+ " + pdvMoney(frete) : "Grátis";
+    $("pdvFreteZerar").hidden = !(frete > 0);
+  }
   $("pdvTotal").textContent = pdvMoney(total);
-  $("pdvCobrar").disabled = !pdvCart.length;
+  const qtdItens = pdvCart.reduce((s, l) => s + (l.unidade === "kg" ? 1 : l.qtd), 0);
+  if ($("pdvCartQtd")) $("pdvCartQtd").textContent = qtdItens ? qtdItens + (qtdItens === 1 ? " item" : " itens") : "";
+  $("pdvCobrar").disabled = !pdvCart.length || pdvEnviando;
+  if (!pdvEmModo() && !pdvEnviando) $("pdvCobrar").textContent = pdvRotuloCobrar();
   const fab = $("pdvFab");
   if (pdvCart.length) {
     fab.hidden = false;
-    $("pdvFabCount").textContent = pdvCart.reduce((s, l) => s + (l.unidade === "kg" ? 1 : l.qtd), 0);
+    $("pdvFabCount").textContent = qtdItens;
     $("pdvFabTotal").textContent = pdvMoney(total);
   } else { fab.hidden = true; fab.classList.remove("oculto"); $("pdvCarrinho").classList.remove("aberto"); pdvDesconto = null; }
+  renderPdvCheckout();
   pdvAtualizarBadges(); // reflete a quantidade nos cards da grade
 }
 
@@ -7269,13 +7301,26 @@ function pdvAcharItem(id) {
   return null;
 }
 
-// ---- Pagamento (forma em tiles + split + troco + desconto) ----
-let pdvPagamentos = []; // [{ forma, valor }] adicionados (tendência)
-let pdvFormaSel = null;
-let pdvDescTipoSel = "valor"; // tipo do desconto na tela de pagamento ('valor'|'pct')
-let pdvTipoEntrega = "Balcão"; // 'Balcão' | 'Comanda' | 'Entrega' (Retirada não existe no PDV)
-let pdvEntrega = null; // { endereco, enderecoCampos, telefone, taxaEntrega } | null
+// ---- Fechamento da venda no próprio carrinho (protótipo design/canvas/pdv-elprato) ----
+// Tipo de venda em tiles, pagamento em tiles, dividir, desconto e CPF ficam na coluna
+// do carrinho; o botão do rodapé registra direto. Entrega abre os dados num clique e
+// escolhe entre pagar agora (entra no caixa) e pagar na entrega (fica a receber).
+const PDV_PRAZO = "A Prazo";
+let pdvPagamentos = []; // modo dividir: [{ forma, valor }]
+let pdvFormaSel = null; // forma única (modo normal)
+let pdvDividir = false;
+let pdvRecebido = 0; // Dinheiro em forma única: quanto o cliente entregou (opcional)
+let pdvTrocoPara = 0; // Pagar na entrega em Dinheiro: troco para (opcional)
+let pdvPagarAgora = true; // Entrega: true = paga agora no caixa; false = paga na entrega
+let pdvPrazoInfo = null; // { nome, vencimento } do cliente confirmado no modal A Prazo
+let pdvFormaAntesPrazo = null; // forma a restaurar se o modal A Prazo for cancelado
+let pdvDescTipoSel = "valor"; // tipo do desconto no modal ('valor'|'pct')
+let pdvTipoEntrega = "Balcão"; // 'Balcão' | 'Entrega' | 'Comanda' (Retirada não existe no PDV)
+let pdvTipoAntesEntrega = "Balcão"; // volta para ele se o modal de entrega for cancelado
+let pdvEntrega = null; // { endereco, enderecoCampos, nome, telefone, referencia, taxaEntrega } | null
 let pdvComandaId = ""; // identificação opcional da Comanda (nome/mesa/referência) → pedidos.cliente
+let pdvCpf = "";
+let pdvEnviando = false;
 
 function pdvEhDinheiro(f) { return window.Pagamentos.ehDinheiro(f); } // mesma regra do servidor (public/pagamentos.js)
 
@@ -7322,174 +7367,401 @@ function pdvIconeForma(f) {
   return w('<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><circle cx="16" cy="14" r="1.5"/>');
 }
 
-// A11y: foca o primeiro controle do modal ao abrir (navegação por teclado/leitor).
-function abrirPdvPagar() {
-  if (!pdvCart.length) return;
-  window.ContasReceber?.reiniciarPrazo("pdvReceber");
-  pdvPagamentos = [];
-  pdvFormaSel = pdvFormasPg[0] || "Dinheiro";
-  pdvDescTipoSel = (pdvDesconto && pdvDesconto.tipo) || "valor";
-  // O tipo de venda é escolhido no seletor da lateral ANTES de Cobrar; o modal só honra ele.
-  pdvEntrega = null;
-  renderPdvPagar();
-  $("pdvPagarOverlay").hidden = false; // a11y.js foca o modal ao abrir
+function pdvRound(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+function pdvEmModo() {
+  return !!((typeof mesaModoId !== "undefined" && mesaModoId) || (typeof pedidoModoId !== "undefined" && pedidoModoId));
 }
-function fecharPdvPagar() { $("pdvPagarOverlay").hidden = true; }
-function pdvPagoTotal() { return Math.round(pdvPagamentos.reduce((s, p) => s + (Number(p.valor) || 0), 0) * 100) / 100; }
+// Balcão sempre paga na hora; Entrega só quando "Pagar agora". Comanda paga ao fechar a conta.
+function pdvPagaAgora() { return pdvTipoEntrega === "Balcão" || (pdvTipoEntrega === "Entrega" && pdvPagarAgora); }
+// Pagar na entrega não tem A Prazo: a venda fica a receber e o dinheiro chega com o entregador.
+function pdvFormasCheckout() {
+  const base = pdvFormasPg.slice();
+  return pdvPagaAgora() ? (window.ContasReceber?.formasVenda(base) || base) : base;
+}
+function pdvPagoTotal() { return pdvRound(pdvPagamentos.reduce((s, p) => s + (Number(p.valor) || 0), 0)); }
 
-// Tipo de venda — seletor na lateral do carrinho (Balcão/Comanda/Entrega no PDV).
+// Pagamentos como o cliente entregou (antes de separar o troco). Forma única cobre o
+// total; em Dinheiro com valor recebido maior, o excedente vira troco.
+function pdvPagamentosBrutos() {
+  const total = pdvTotalCobrar();
+  if (pdvDividir) return pdvPagamentos.filter((p) => p.forma && Number(p.valor) > 0).map((p) => ({ forma: p.forma, valor: pdvRound(p.valor) }));
+  if (!pdvFormaSel || total <= 0) return [];
+  if (pdvEhDinheiro(pdvFormaSel) && pdvRecebido > total) return [{ forma: pdvFormaSel, valor: pdvRound(pdvRecebido) }];
+  return [{ forma: pdvFormaSel, valor: total }];
+}
+
+// O que impede registrar a venda agora (texto para o operador) ou null.
+function pdvPendenciaVenda() {
+  if (!pdvCart.length) return "Adicione itens à venda.";
+  if (pdvTipoEntrega === "Entrega" && !(pdvEntrega && pdvEntrega.endereco)) return "Informe os dados da entrega.";
+  if (!pdvPagaAgora()) return null;
+  const total = pdvTotalCobrar();
+  if (total <= 0.001) return null;
+  if (!pdvDividir) {
+    if (!pdvFormaSel) return "Escolha a forma de pagamento.";
+    if (pdvEhDinheiro(pdvFormaSel) && pdvRecebido > 0 && pdvRecebido < total) return "O valor recebido é menor que o total.";
+    return null;
+  }
+  const brutos = pdvPagamentosBrutos();
+  if (!brutos.length) return "Informe os valores do pagamento.";
+  const pago = pdvRound(brutos.reduce((s, p) => s + p.valor, 0));
+  const falta = pdvRound(total - pago);
+  if (falta > 0.001) return "Falta " + pdvMoney(falta) + " para fechar o total.";
+  if (falta < -0.001 && !brutos.some((p) => pdvEhDinheiro(p.forma))) return "Os pagamentos passam do total. Ajuste os valores.";
+  return null;
+}
+
+function pdvRotuloCobrar() {
+  if (pdvTipoEntrega === "Comanda") return "Abrir comanda";
+  if (pdvTipoEntrega === "Entrega") return "Registrar entrega";
+  if (!pdvDividir && pdvFormaSel === PDV_PRAZO) return "Registrar venda A Prazo";
+  return "Registrar venda";
+}
+
+// Tipo de venda: tiles com ícone no carrinho (Balcão/Entrega/Comanda no PDV).
 // Retirada continua existindo no cardápio web e no histórico, só não no PDV.
-const pdvTipos = ["Balcão", "Comanda", "Entrega"];
+const pdvTipos = ["Balcão", "Entrega", "Comanda"];
+const PDV_ICO_TIPO = {
+  "Balcão": '<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M10 20v-6h4v6"/>',
+  "Entrega": '<circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M15 6h2l3 7.5"/><path d="M5.5 17.5 9 10h6l3.5 7.5"/><path d="M12 6h-2"/>',
+  "Comanda": '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h6"/>',
+};
 function pdvTipoHtml() {
   return pdvTipos.map((t) =>
-    '<button type="button"' + (pdvTipoEntrega === t ? ' class="ativo"' : "") + ' data-tipo="' + t + '">' + t + "</button>"
+    '<button type="button"' + (pdvTipoEntrega === t ? ' class="ativo"' : "") + ' data-tipo="' + t + '" aria-pressed="' + (pdvTipoEntrega === t) + '">' +
+      '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PDV_ICO_TIPO[t] + "</svg>" +
+      "<span>" + t + "</span></button>"
   ).join("");
 }
 function pdvRenderTipo() {
   const cont = $("pdvTipo");
   if (!cont) return;
   cont.innerHTML = pdvTipoHtml();
-  cont.querySelectorAll("[data-tipo]").forEach((b) => b.addEventListener("click", () => {
-    if (pdvTipoEntrega === b.dataset.tipo) return;
-    pdvTipoEntrega = b.dataset.tipo;
-    pdvRenderTipo();
-  }));
+  cont.querySelectorAll("[data-tipo]").forEach((b) => b.addEventListener("click", () => pdvEscolherTipo(b.dataset.tipo)));
 }
-// Nos modos Mesa e Acrescentar à Comanda o tipo é fixo (não faz sentido trocar),
-// então o seletor some e volta ao sair do modo.
-function pdvOcultarTipoVenda() { const b = $("pdvTipoBloco"); if (b) b.hidden = true; }
+// Entrega sem endereço abre o formulário no mesmo clique (antes eram 2 a 3 cliques).
+function pdvEscolherTipo(tipo) {
+  if (tipo === "Entrega" && !(pdvEntrega && pdvEntrega.endereco)) {
+    if (pdvTipoEntrega !== "Entrega") pdvTipoAntesEntrega = pdvTipoEntrega;
+    pdvTipoEntrega = "Entrega";
+    pdvRenderTipo();
+    renderPdvCarrinho();
+    abrirPdvEntrega();
+    return;
+  }
+  if (pdvTipoEntrega === tipo) return;
+  pdvTipoEntrega = tipo;
+  pdvAjustarFormaAoTipo();
+  pdvRenderTipo();
+  renderPdvCarrinho();
+}
+// A Prazo some em "Pagar na entrega": não deixa a forma escolhida apontando para ele.
+function pdvAjustarFormaAoTipo() {
+  const formas = pdvFormasCheckout();
+  if (pdvFormaSel && !formas.includes(pdvFormaSel)) pdvFormaSel = null;
+  if (!pdvPagaAgora()) pdvDividir = false;
+}
+// Nos modos Mesa e Acrescentar à Comanda o tipo é fixo (não faz sentido trocar) e a
+// cobrança acontece depois, então o seletor e o fechamento somem e voltam ao sair do modo.
+function pdvOcultarTipoVenda() {
+  const b = $("pdvTipoBloco"); if (b) b.hidden = true;
+  const c = $("pdvCheckout"); if (c) c.hidden = true;
+}
 function pdvMostrarTipoVenda() { const b = $("pdvTipoBloco"); if (b) { b.hidden = false; pdvRenderTipo(); } }
 
-function renderPdvPagar() {
-  const total = pdvTotalCobrar();
-  // Só Balcão recebe na hora (paga no caixa). Entrega/Comanda vão para
-  // Pedidos como "a receber" — sem bloco de pagamento; o recebimento é feito depois.
-  // O tipo de venda já foi definido no seletor da lateral, então o modal não repete
-  // os tiles: só mostra o bloco do tipo escolhido.
-  const ehBalcao = pdvTipoEntrega === "Balcão";
-  const tiles = (window.ContasReceber?.formasVenda(pdvFormasPg) || pdvFormasPg).map((f) =>
-    '<button type="button" class="pdv-forma' + (f === pdvFormaSel ? " ativo" : "") + '" data-forma="' + pdvEsc(f) + '">' + pdvIconeForma(f) + "<span>" + pdvEsc(f) + "</span></button>"
-  ).join("");
-  const itensHtml = pdvCart.map((l) => {
-    const q = l.unidade === "kg" ? window.Estoque.formatarQtd(l.qtd, "kg") + " kg" : l.qtd + "x";
-    const det = (l.variacoes || []).map((v) => (v.qtd > 1 ? v.qtd + "x " : "") + v.nome).join(", ");
-    return '<div class="pdv-resumo-item"><span>' + q + " " + pdvEsc(l.nome) + (det ? ' <small>(' + pdvEsc(det) + ")</small>" : "") + "</span><span>" + pdvMoney(pdvPrecoLinha(l)) + "</span></div>";
-  }).join("");
-  const html =
-    '<button class="pdv-modal-x" type="button" data-pdv-close="pagar" aria-label="Fechar"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>' +
-    '<div class="pdv-pg-grid">' +
-      '<div class="pdv-pg-main">' +
-        '<h3 class="pdv-modal-titulo">Finalizar venda</h3>' +
-        (pdvTipoEntrega === "Entrega"
-          ? '<div class="pdv-entrega-resumo" id="pdvEntregaResumo"></div>'
-          : "") +
-        (ehBalcao
-          ? '<span class="pdv-ops-tit">Forma de pagamento</span>' +
-            '<div class="pdv-formas">' + tiles + "</div>" +
-            '<div class="pdv-pg-add-row"><div class="campo-prefixo pdv-pg-campo"><span class="campo-prefixo-moeda">R$</span><input id="pdvPgValor" type="text" inputmode="numeric" placeholder="0,00" /></div><button type="button" class="pdv-pg-addbtn" id="pdvPgAdd">Adicionar</button><button type="button" class="pdv-desc-acao' + (pdvDesconto ? " ativo" : "") + '" id="pdvDescBtn">Desconto</button></div>' +
-            '<div class="pdv-pg-lista" id="pdvPgLista"></div>' + (window.ContasReceber?.blocoPrazo("pdvReceber") || "")
-          : '<div class="pdv-areceber-nota"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Sem cobrança agora: o pedido vai para a aba <strong>Pedidos</strong> como <strong>a receber</strong>. O recebimento é feito depois.</span></div>' +
-            (pdvTipoEntrega === "Comanda"
-              ? '<label class="pdv-campo pdv-comanda-id"><span>Identificação (opcional)</span><input id="pdvComandaId" type="text" placeholder="Nome, mesa ou referência" autocomplete="off" value="' + pdvEsc(pdvComandaId || "") + '" /></label>'
-              : "")) +
+const PDV_ICO_LAPIS = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+
+function pdvEntregaCardHtml() {
+  if (!(pdvEntrega && pdvEntrega.endereco)) {
+    return '<div class="pdv-ck-sec"><button type="button" class="pdv-entrega-btn" id="pdvEntEditar">Informar dados da entrega</button></div>';
+  }
+  const contato = [pdvEntrega.nome, pdvEntrega.telefone ? cliFmtTelefone(pdvEntrega.telefone) : ""].filter(Boolean).join(" · ");
+  return '<div class="pdv-ck-sec">' +
+    '<div class="pdv-ck-entrega">' +
+      '<div class="pdv-ck-entrega-info">' +
+        (contato ? "<strong>" + pdvEsc(contato) + "</strong>" : "") +
+        "<span>" + pdvEsc(pdvEntrega.endereco) + "</span>" +
       "</div>" +
-      '<aside class="pdv-pg-resumo-box">' +
-        '<button type="button" class="pdv-pg-resumo-toggle" id="pdvPgResumoToggle" aria-expanded="false" aria-controls="pdvPgResumoCorpo"><span>Resumo do pedido</span><strong id="pdvPgTotalCompacto">' + pdvMoney(total) + '</strong></button>' +
-        '<div id="pdvPgResumoCorpo">' +
-        '<span class="pdv-ops-tit">Resumo do pedido</span>' +
-        '<div class="pdv-resumo-itens">' + itensHtml + "</div>" +
-        '<div class="pdv-resumo-linha" id="pdvResSubLinha" hidden><span>Subtotal</span><span id="pdvResSub"></span></div>' +
-        '<div class="pdv-resumo-linha pdv-resumo-desc" id="pdvResDescLinha" hidden><span>Desconto</span><span id="pdvResDesc"></span></div>' +
-        '<div class="pdv-resumo-linha pdv-resumo-frete" id="pdvResFreteLinha" hidden><span>Frete</span><span class="pdv-frete-val"><span id="pdvResFrete"></span><button type="button" class="pdv-frete-zerar" id="pdvFreteZerar" title="Não cobrar frete (cortesia)" aria-label="Não cobrar frete"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></span></div>' +
-        '<div class="pdv-resumo-tot"><span>Total</span><strong id="pdvPgTotal">' + pdvMoney(total) + "</strong></div>" +
-        (ehBalcao
-          ? '<div class="pdv-resumo-linha"><span>Pago agora</span><span id="pdvPgPago">R$ 0,00</span></div>' +
-            '<div class="pdv-resumo-linha" id="pdvPgTotalPrazo" hidden><span>A Prazo</span><span></span></div>' +
-            '<div class="pdv-resumo-linha"><span>Falta</span><span id="pdvPgFalta" class="falta">' + pdvMoney(total) + "</span></div>" +
-            '<div class="pdv-resumo-linha"><span>Troco</span><span id="pdvPgTroco" class="troco">R$ 0,00</span></div>' +
-            '<label class="pdv-campo pdv-cpf"><span>CPF na nota (opcional)</span><input id="pdvCpf" type="text" inputmode="numeric" placeholder="000.000.000-00" /></label>'
-          : "") +
-        "</div></aside>" +
+      '<button type="button" class="pdv-ck-icone" id="pdvEntEditar" aria-label="Editar dados da entrega" title="Editar dados da entrega">' + PDV_ICO_LAPIS + "</button>" +
     "</div>" +
-    '<div class="pdv-pg-acoes">' +
-      '<button type="button" class="secundario" id="pdvVoltar">Voltar</button>' +
-      '<button type="button" class="pdv-pg-confirmar" id="pdvFinalizar" disabled>' + (ehBalcao ? "Confirmar pagamento" : pdvTipoEntrega === "Comanda" ? "Abrir Comanda" : "Enviar para Pedidos") + "</button>" +
-    "</div>";
-  $("pdvPagarCaixa").innerHTML = html;
-  const resumoToggle = $("pdvPgResumoToggle");
-  resumoToggle.addEventListener("click", () => {
-    resumoToggle.setAttribute("aria-expanded", String(resumoToggle.getAttribute("aria-expanded") !== "true"));
-  });
-
-  // Tipo de venda já definido na lateral (seletor) — o modal só mostra o bloco certo.
-  if (pdvTipoEntrega === "Entrega") {
-    pdvRenderEntregaResumo();
-    const eb = $("pdvEntregaBtn"); if (eb) eb.addEventListener("click", abrirPdvEntrega);
-  }
-  // Identificação da Comanda fica em memória: sobrevive a Voltar/Cobrar e vira pedidos.cliente.
-  const comandaId = $("pdvComandaId");
-  if (comandaId) comandaId.addEventListener("input", () => { pdvComandaId = comandaId.value; });
-  const fz = $("pdvFreteZerar");
-  if (fz) fz.addEventListener("click", () => {
-    if (pdvEntrega) pdvEntrega.taxaEntrega = 0;
-    pdvSyncResumo(); pdvPagarRecalc();
-    Dinheiro.setValor($("pdvPgValor"), Math.max(0, Math.round((pdvTotalCobrar() - pdvPagoTotal()) * 100) / 100));
-    toast("Frete zerado (cortesia).");
-  });
-
-  $("pdvPagarCaixa").querySelectorAll("[data-forma]").forEach((b) => b.addEventListener("click", () => {
-    pdvFormaSel = b.dataset.forma;
-    $("pdvPagarCaixa").querySelectorAll("[data-forma]").forEach((x) => x.classList.toggle("ativo", x === b));
-    const inp = $("pdvPgValor"); if (inp) inp.focus();
-    pdvPagarRecalc();
-  }));
-  // Desconto: botão ao lado do recebimento → abre o modal de desconto.
-  if ($("pdvDescBtn")) $("pdvDescBtn").addEventListener("click", abrirPdvDescModal);
-
-  if (ehBalcao) {
-    const valInp = $("pdvPgValor");
-    Dinheiro.mascarar(valInp);
-    Dinheiro.setValor(valInp, Math.max(0, Math.round((total - pdvPagoTotal()) * 100) / 100));
-    $("pdvPgAdd").addEventListener("click", pdvAddPagamento);
-    valInp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); pdvAddPagamento(); } });
-    valInp.addEventListener("input", pdvPagarRecalc);
-    // valInp já é mascarado (Dinheiro.mascarar acima) → seleção ao focar automática.
-  }
-  $("pdvVoltar").addEventListener("click", fecharPdvPagar);
-  $("pdvFinalizar").addEventListener("click", finalizarVendaPdv);
-  const xb = $("pdvPagarCaixa").querySelector('[data-pdv-close="pagar"]'); if (xb) xb.addEventListener("click", fecharPdvPagar);
-  pdvSyncResumo();
-  if (ehBalcao) renderPdvPgLista(); else pdvPagarRecalc(); // recalc liga/desliga o botão Enviar
+    '<div class="pdv-seg" role="group" aria-label="Quando o cliente paga">' +
+      '<button type="button" data-pagar="agora" aria-pressed="' + pdvPagarAgora + '"' + (pdvPagarAgora ? ' class="ativo"' : "") + ">Pagar agora</button>" +
+      '<button type="button" data-pagar="entrega" aria-pressed="' + !pdvPagarAgora + '"' + (!pdvPagarAgora ? ' class="ativo"' : "") + ">Pagar na entrega</button>" +
+    "</div>" +
+  "</div>";
 }
 
-// Atualiza as linhas Subtotal/Desconto/Frete do RESUMO. Subtotal aparece quando há
-// desconto OU frete (p/ o cliente ver a composição do total).
-function pdvSyncResumo() {
-  const sub = pdvTotal();
-  const { desconto } = pdvDescontoCalc(sub);
-  const frete = pdvFreteValor();
-  const temDesc = pdvDesconto && desconto > 0;
-  const temFrete = frete > 0;
-  const sl = $("pdvResSubLinha"), dl = $("pdvResDescLinha"), fl = $("pdvResFreteLinha");
-  if (sl) { sl.hidden = !(temDesc || temFrete); $("pdvResSub").textContent = pdvMoney(sub); }
-  if (dl) { dl.hidden = !temDesc; if (temDesc) $("pdvResDesc").textContent = "− " + pdvMoney(desconto); }
-  if (fl) { fl.hidden = !temFrete; if (temFrete) $("pdvResFrete").textContent = "+ " + pdvMoney(frete); }
+function pdvTilesFormasHtml() {
+  return '<div class="pdv-formas pdv-ck-formas">' + pdvFormasCheckout().map((f) =>
+    '<button type="button" class="pdv-forma' + (f === pdvFormaSel ? " ativo" : "") + '" data-forma="' + pdvEsc(f) + '" aria-pressed="' + (f === pdvFormaSel) + '">' + pdvIconeForma(f) + "<span>" + pdvEsc(f) + "</span></button>"
+  ).join("") + "</div>";
 }
 
-// Resumo do endereço de entrega no bloco "Tipo de venda" (botão adicionar/editar).
-function pdvRenderEntregaResumo() {
-  const box = $("pdvEntregaResumo");
+function pdvCampoMoeda(id, rotulo, nota) {
+  return '<label class="pdv-campo pdv-ck-campo"><span>' + rotulo + '</span><div class="campo-prefixo"><span class="campo-prefixo-moeda">R$</span><input id="' + id + '" type="text" inputmode="numeric" placeholder="0,00" autocomplete="off" /></div>' +
+    (nota ? '<span class="pdv-ck-info" id="' + id + 'Info" role="status"></span>' : "") + "</label>";
+}
+
+// Cartão do cliente A Prazo (forma única ou uma das linhas do dividir).
+function pdvPrazoCardHtml() {
+  const temPrazo = pdvDividir ? pdvPagamentos.some((p) => p.forma === PDV_PRAZO) : pdvFormaSel === PDV_PRAZO;
+  if (!temPrazo) return "";
+  if (!pdvPrazoInfo) {
+    return '<div class="pdv-ck-prazo"><span>Venda A Prazo sem cliente definido.</span><button type="button" class="secundario mini" data-prazo-abrir>Escolher cliente</button></div>';
+  }
+  const venc = pdvPrazoInfo.vencimento ? String(pdvPrazoInfo.vencimento).split("-").reverse().join("/") : "";
+  return '<div class="pdv-ck-prazo">' +
+    '<div class="pdv-ck-prazo-info"><strong>' + pdvEsc(pdvPrazoInfo.nome || "Cliente") + "</strong>" +
+      (venc ? "<span>Vence em " + venc + "</span>" : "") + "</div>" +
+    '<button type="button" class="secundario mini" data-prazo-abrir>Trocar</button>' +
+  "</div>";
+}
+
+function pdvSplitHtml() {
+  const formas = pdvFormasCheckout();
+  const linhas = pdvPagamentos.map((p, i) =>
+    '<div class="pdv-split-linha">' +
+      '<div class="pdv-split-cab"><span>Pagamento ' + (i + 1) + "</span>" +
+        (pdvPagamentos.length > 1 ? '<button type="button" class="pdv-ck-icone" data-split-rm="' + i + '" aria-label="Remover pagamento ' + (i + 1) + '">' + ICO_LIXEIRA + "</button>" : "") +
+      "</div>" +
+      '<div class="pdv-split-campos">' +
+        '<select data-split-forma="' + i + '" aria-label="Forma do pagamento ' + (i + 1) + '">' +
+          formas.map((f) => '<option value="' + pdvEsc(f) + '"' + (f === p.forma ? " selected" : "") + ">" + pdvEsc(f) + "</option>").join("") +
+        "</select>" +
+        '<div class="campo-prefixo"><span class="campo-prefixo-moeda">R$</span><input type="text" inputmode="numeric" placeholder="0,00" data-split-valor="' + i + '" aria-label="Valor do pagamento ' + (i + 1) + '" /></div>' +
+      "</div>" +
+    "</div>"
+  ).join("");
+  return '<div class="pdv-split">' + linhas + "</div>" +
+    '<button type="button" class="pdv-ck-add" id="pdvSplitAdd">+ Adicionar pagamento</button>' +
+    '<p class="pdv-ck-info" id="pdvSplitStatus" role="status"></p>';
+}
+
+function renderPdvCheckout() {
+  const box = $("pdvCheckout");
   if (!box) return;
-  if (pdvEntrega && pdvEntrega.endereco) {
-    const contato = [pdvEntrega.nome, pdvEntrega.telefone].filter(Boolean).join(" · ");
-    box.innerHTML =
-      (contato ? '<div class="pdv-entrega-contato">' + pdvEsc(contato) + "</div>" : "") +
-      '<div class="pdv-entrega-end"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>' + pdvEsc(pdvEntrega.endereco) + "</span></div>" +
-      '<button type="button" class="pdv-entrega-btn" id="pdvEntregaBtn">Editar endereço</button>';
+  box.hidden = pdvEmModo() || !pdvCart.length;
+  if (box.hidden) { box.innerHTML = ""; return; }
+  const ehComanda = pdvTipoEntrega === "Comanda";
+  const pagaAgora = pdvPagaAgora();
+  let html = "";
+  if (pdvTipoEntrega === "Entrega") html += pdvEntregaCardHtml();
+  if (ehComanda) {
+    html += '<div class="pdv-ck-sec">' +
+      '<label class="pdv-campo pdv-comanda-id"><span>Identificação da comanda (opcional)</span><input id="pdvComandaId" type="text" placeholder="Nome, mesa ou referência" autocomplete="off" maxlength="120" value="' + pdvEsc(pdvComandaId || "") + '" /></label>' +
+      '<p class="pdv-ck-nota">A comanda fica aberta em Mesas / Comandas. O pagamento é feito ao fechar a conta.</p>' +
+    "</div>";
   } else {
-    box.innerHTML =
-      '<p class="pdv-entrega-vazio">Informe o endereço de entrega para calcular o frete.</p>' +
-      '<button type="button" class="pdv-entrega-btn" id="pdvEntregaBtn">Adicionar endereço</button>';
+    html += '<div class="pdv-ck-sec">' +
+      '<span class="pdv-ops-tit">' + (pagaAgora ? "Pagamento" : "Como vai pagar na entrega") + "</span>";
+    if (pagaAgora && pdvDividir) {
+      html += pdvSplitHtml();
+    } else {
+      html += pdvTilesFormasHtml();
+      if (pdvFormaSel && pdvEhDinheiro(pdvFormaSel)) {
+        html += pagaAgora ? pdvCampoMoeda("pdvRecebido", "Valor recebido (opcional)", true) : pdvCampoMoeda("pdvTrocoPara", "Troco para (opcional)", true);
+      }
+    }
+    if (pagaAgora) html += pdvPrazoCardHtml();
+    html += '<div class="pdv-ck-links">' +
+      (pagaAgora ? '<button type="button" class="pdv-ck-link" id="pdvDividirBtn">' + (pdvDividir ? "Uma forma só" : "Dividir pagamento") + "</button>" : "") +
+      '<button type="button" class="pdv-ck-link' + (pdvDesconto ? " ativo" : "") + '" id="pdvDescBtn">' + (pdvDesconto ? "Editar desconto" : "Desconto") + "</button>" +
+    "</div></div>" +
+    '<div class="pdv-ck-sec"><label class="pdv-campo pdv-cpf"><span>CPF na nota (opcional)</span><input id="pdvCpf" type="text" inputmode="numeric" placeholder="000.000.000-00" autocomplete="off" value="' + pdvEsc(pdvCpf) + '" /></label></div>';
+  }
+  box.innerHTML = html;
+  pdvLigarCheckout(box);
+  pdvCheckoutRecalc();
+}
+
+function pdvLigarCheckout(box) {
+  const ed = $("pdvEntEditar"); if (ed) ed.addEventListener("click", abrirPdvEntrega);
+  box.querySelectorAll("[data-pagar]").forEach((b) => b.addEventListener("click", () => {
+    const agora = b.dataset.pagar === "agora";
+    if (pdvPagarAgora === agora) return;
+    pdvPagarAgora = agora;
+    pdvAjustarFormaAoTipo();
+    renderPdvCarrinho();
+    const alvo = document.querySelector('#pdvCheckout [data-pagar="' + b.dataset.pagar + '"]'); if (alvo) alvo.focus();
+  }));
+  const cid = $("pdvComandaId"); if (cid) cid.addEventListener("input", () => { pdvComandaId = cid.value; });
+  const cpf = $("pdvCpf"); if (cpf) cpf.addEventListener("input", () => { cpf.value = cliMascaraDocumento(cpf.value, "PF"); pdvCpf = cpf.value; });
+  box.querySelectorAll("[data-forma]").forEach((b) => b.addEventListener("click", () => {
+    const f = b.dataset.forma;
+    if (f === PDV_PRAZO) {
+      if (pdvFormaSel !== PDV_PRAZO) pdvFormaAntesPrazo = pdvFormaSel;
+      pdvFormaSel = f;
+      renderPdvCheckout();
+      abrirPdvPrazo();
+      return;
+    }
+    if (pdvFormaSel === f) return;
+    pdvFormaSel = f;
+    pdvRecebido = 0; pdvTrocoPara = 0;
+    renderPdvCheckout();
+    const novo = $("pdvRecebido") || $("pdvTrocoPara");
+    if (novo) novo.focus(); else { const t = box.querySelector('[data-forma="' + CSS.escape(f) + '"]'); if (t) t.focus(); }
+  }));
+  const rec = $("pdvRecebido");
+  if (rec) {
+    Dinheiro.mascarar(rec);
+    if (pdvRecebido > 0) Dinheiro.setValor(rec, pdvRecebido);
+    rec.addEventListener("input", () => { pdvRecebido = Dinheiro.valor(rec); pdvCheckoutRecalc(); });
+  }
+  const tp = $("pdvTrocoPara");
+  if (tp) {
+    Dinheiro.mascarar(tp);
+    if (pdvTrocoPara > 0) Dinheiro.setValor(tp, pdvTrocoPara);
+    tp.addEventListener("input", () => { pdvTrocoPara = Dinheiro.valor(tp); pdvCheckoutRecalc(); });
+  }
+  box.querySelectorAll("[data-split-valor]").forEach((inp) => {
+    const i = Number(inp.dataset.splitValor);
+    Dinheiro.mascarar(inp);
+    if (pdvPagamentos[i] && pdvPagamentos[i].valor > 0) Dinheiro.setValor(inp, pdvPagamentos[i].valor);
+    inp.addEventListener("input", () => {
+      pdvPagamentos[i].valor = Dinheiro.valor(inp);
+      // Com duas formas, a outra completa o total: o operador digita um valor só.
+      if (pdvPagamentos.length === 2) {
+        const j = i === 0 ? 1 : 0;
+        pdvPagamentos[j].valor = Math.max(0, pdvRound(pdvTotalCobrar() - pdvPagamentos[i].valor));
+        const outro = box.querySelector('[data-split-valor="' + j + '"]');
+        if (outro) Dinheiro.setValor(outro, pdvPagamentos[j].valor);
+      }
+      pdvCheckoutRecalc();
+    });
+  });
+  box.querySelectorAll("[data-split-forma]").forEach((sel) => sel.addEventListener("change", () => {
+    const i = Number(sel.dataset.splitForma);
+    pdvPagamentos[i].forma = sel.value;
+    renderPdvCheckout();
+    if (sel.value === PDV_PRAZO && !pdvPrazoInfo) abrirPdvPrazo();
+  }));
+  box.querySelectorAll("[data-split-rm]").forEach((b) => b.addEventListener("click", () => {
+    pdvPagamentos.splice(Number(b.dataset.splitRm), 1);
+    if (pdvPagamentos.length === 1) { pdvDividir = false; pdvFormaSel = pdvPagamentos[0].forma; pdvPagamentos = []; }
+    renderPdvCheckout();
+  }));
+  const add = $("pdvSplitAdd");
+  if (add) add.addEventListener("click", () => {
+    const usadas = pdvPagamentos.map((p) => p.forma);
+    const forma = pdvFormasCheckout().find((f) => f !== PDV_PRAZO && !usadas.includes(f)) || pdvFormasPg[0] || "Dinheiro";
+    pdvPagamentos.push({ forma, valor: Math.max(0, pdvRound(pdvTotalCobrar() - pdvPagoTotal())) });
+    renderPdvCheckout();
+    const ult = box.querySelector('[data-split-valor="' + (pdvPagamentos.length - 1) + '"]'); if (ult) ult.focus();
+  });
+  const dv = $("pdvDividirBtn");
+  if (dv) dv.addEventListener("click", () => {
+    if (pdvDividir) {
+      pdvDividir = false;
+      pdvFormaSel = (pdvPagamentos.find((p) => Number(p.valor) > 0) || pdvPagamentos[0] || {}).forma || null;
+      pdvPagamentos = [];
+    } else {
+      const formas = pdvFormasCheckout().filter((f) => f !== PDV_PRAZO);
+      const primeira = pdvFormaSel || formas[0] || "Dinheiro";
+      const segunda = formas.find((f) => f !== primeira) || primeira;
+      pdvDividir = true;
+      pdvPagamentos = [{ forma: primeira, valor: 0 }, { forma: segunda, valor: 0 }];
+    }
+    pdvRecebido = 0;
+    renderPdvCheckout();
+    const foco = box.querySelector('[data-split-valor="0"]') || $("pdvDividirBtn"); if (foco) foco.focus();
+  });
+  const db = $("pdvDescBtn"); if (db) db.addEventListener("click", abrirPdvDescModal);
+  box.querySelectorAll("[data-prazo-abrir]").forEach((b) => b.addEventListener("click", abrirPdvPrazo));
+}
+
+// Atualiza o que depende de valor digitado, sem redesenhar (o foco fica no campo).
+function pdvCheckoutRecalc() {
+  const total = pdvTotalCobrar();
+  const ri = $("pdvRecebidoInfo");
+  if (ri) {
+    const troco = pdvRound(pdvRecebido - total);
+    ri.classList.toggle("erro", pdvRecebido > 0 && troco < 0);
+    ri.textContent = pdvRecebido <= 0 ? "" : troco >= 0 ? "Troco " + pdvMoney(troco) : "Faltam " + pdvMoney(-troco);
+  }
+  const ti = $("pdvTrocoParaInfo");
+  if (ti) {
+    const troco = pdvRound(pdvTrocoPara - total);
+    ti.classList.toggle("erro", pdvTrocoPara > 0 && troco <= 0);
+    ti.textContent = pdvTrocoPara <= 0 ? "" : troco > 0 ? "Levar " + pdvMoney(troco) + " de troco" : "Troco para precisa ser maior que o total.";
+  }
+  const st = $("pdvSplitStatus");
+  if (st) {
+    const pago = pdvPagoTotal();
+    const falta = pdvRound(total - pago);
+    const temDinheiro = pdvPagamentos.some((p) => pdvEhDinheiro(p.forma) && Number(p.valor) > 0);
+    st.classList.toggle("ok", Math.abs(falta) <= 0.001 || (falta < 0 && temDinheiro));
+    st.classList.toggle("erro", falta < -0.001 && !temDinheiro);
+    st.textContent = Math.abs(falta) <= 0.001 ? "Fecha o total"
+      : falta > 0 ? "Falta " + pdvMoney(falta)
+      : temDinheiro ? "Troco " + pdvMoney(-falta) : "Passa do total em " + pdvMoney(-falta);
+  }
+  const cobrar = $("pdvCobrar");
+  if (cobrar && !pdvEmModo() && !pdvEnviando) cobrar.textContent = pdvRotuloCobrar();
+}
+
+// ---- Venda A Prazo (modal: cliente, crédito, valor e vencimento) ----
+function abrirPdvPrazo() {
+  const total = pdvTotalCobrar();
+  const linha = pdvDividir ? pdvPagamentos.find((p) => p.forma === PDV_PRAZO) : null;
+  const sugerido = linha && linha.valor > 0 ? linha.valor : total;
+  const html =
+    '<h3 class="pdv-modal-titulo">Venda A Prazo</h3>' +
+    '<p class="pdv-modal-sub">O valor vai para Contas a Receber no nome do cliente.</p>' +
+    (window.ContasReceber?.blocoPrazo("pdvReceber") || "") +
+    '<label class="pdv-campo"><span>Valor A Prazo</span><div class="campo-prefixo"><span class="campo-prefixo-moeda">R$</span><input id="pdvPrazoValor" type="text" inputmode="numeric" placeholder="0,00" autocomplete="off" /></div>' +
+      '<span class="pdv-ck-info">Total da venda: ' + pdvMoney(total) + ". Se for menos, o restante vai para outra forma.</span></label>" +
+    '<div class="pdv-pg-acoes">' +
+      '<button type="button" class="secundario" data-pdv-close="prazo">Cancelar</button>' +
+      '<button type="button" class="pdv-pg-confirmar" id="pdvPrazoLancar">Lançar A Prazo</button>' +
+    "</div>";
+  $("pdvPrazoCaixa").innerHTML = html;
+  const inp = $("pdvPrazoValor");
+  Dinheiro.mascarar(inp);
+  Dinheiro.setValor(inp, sugerido);
+  const atualizar = () => window.ContasReceber?.atualizarPrazo("pdvReceber", PDV_PRAZO, [], Dinheiro.valor(inp));
+  inp.addEventListener("input", atualizar);
+  atualizar();
+  $("pdvPrazoLancar").addEventListener("click", pdvLancarPrazo);
+  $("pdvPrazoCaixa").querySelectorAll('[data-pdv-close="prazo"]').forEach((b) => b.addEventListener("click", () => fecharPdvPrazo()));
+  $("pdvPrazoOverlay").hidden = false; // a11y.js foca o modal ao abrir
+}
+
+function pdvLancarPrazo() {
+  const total = pdvTotalCobrar();
+  const v = Dinheiro.valor($("pdvPrazoValor"));
+  if (!(v > 0)) { toast("Informe o valor A Prazo.", "erro"); $("pdvPrazoValor").focus(); return; }
+  if (v > total + 0.001) { toast("O valor A Prazo passa do total da venda (" + pdvMoney(total) + ").", "erro"); $("pdvPrazoValor").focus(); return; }
+  // Mesma conferência do envio (cliente, vencimento, limite), com a mensagem do módulo.
+  try { window.ContasReceber?.dadosPrazo("pdvReceber", [{ forma: PDV_PRAZO, valor: v }]); }
+  catch (e) { toast(e.message, "erro"); return; }
+  pdvPrazoInfo = { nome: (($("pdvReceberNome") || {}).textContent || "").trim(), vencimento: ($("pdvReceberVence") || {}).value || "" };
+  if (v >= total - 0.001 && !pdvDividir) {
+    pdvFormaSel = PDV_PRAZO;
+  } else {
+    const resto = Math.max(0, pdvRound(total - v));
+    if (!pdvDividir) {
+      const outra = pdvFormasCheckout().find((f) => f !== PDV_PRAZO) || "Dinheiro";
+      pdvDividir = true;
+      pdvPagamentos = resto > 0 ? [{ forma: PDV_PRAZO, valor: v }, { forma: outra, valor: resto }] : [{ forma: PDV_PRAZO, valor: v }];
+    } else {
+      const linha = pdvPagamentos.find((p) => p.forma === PDV_PRAZO);
+      if (linha) linha.valor = v; else pdvPagamentos.push({ forma: PDV_PRAZO, valor: v });
+      const outras = pdvPagamentos.filter((p) => p.forma !== PDV_PRAZO);
+      if (outras.length === 1) outras[0].valor = resto;
+    }
+  }
+  $("pdvPrazoOverlay").hidden = true;
+  renderPdvCarrinho();
+  const cobrar = $("pdvCobrar"); if (cobrar) cobrar.focus();
+}
+
+// Cancelar sem confirmar cliente desfaz a escolha do tile A Prazo.
+function fecharPdvPrazo() {
+  $("pdvPrazoOverlay").hidden = true;
+  if (!pdvPrazoInfo && !pdvDividir && pdvFormaSel === PDV_PRAZO) {
+    pdvFormaSel = pdvFormaAntesPrazo;
+    renderPdvCheckout();
   }
 }
 
@@ -7549,48 +7821,58 @@ function pdvAplicarDesconto() {
   toast(pdvDesconto ? "Desconto aplicado." : "Desconto removido.");
 }
 
-// Refresca tudo após mudar o desconto (RESUMO, total a cobrar, campo de
-// recebimento, estado do botão Desconto e rodapé do carrinho).
+// Refresca tudo após mudar o desconto: o total a cobrar muda, então o carrinho
+// (rodapé e fechamento) é redesenhado.
 function pdvAposDesconto() {
-  pdvSyncResumo();
-  pdvPagarRecalc();
-  const rest = Math.max(0, Math.round((pdvTotalCobrar() - pdvPagoTotal()) * 100) / 100);
-  if ($("pdvPgValor")) Dinheiro.setValor($("pdvPgValor"), rest);
-  const db = $("pdvDescBtn"); if (db) db.classList.toggle("ativo", !!pdvDesconto);
   renderPdvCarrinho();
 }
 
-// ---- Entrega (overlay com endereço + cálculo de frete) ----
+// ---- Dados da entrega (modal aberto direto pelo tile Entrega) ----
 function abrirPdvEntrega() {
-  const ec = (pdvEntrega && pdvEntrega.enderecoCampos) || {};
+  const e = pdvEntrega || {};
+  const ec = e.enderecoCampos || {};
   const v = (x) => pdvEsc(ec[x] || "");
+  const taxa = pdvEntrega ? (Number(pdvEntrega.taxaEntrega) > 0 ? pdvMoney(pdvEntrega.taxaEntrega) : "Grátis") : "Calculada ao usar estes dados";
   const html =
-    '<button class="pdv-modal-x" type="button" data-pdv-close="entrega" aria-label="Fechar"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>' +
-    '<h3 class="pdv-modal-titulo">Endereço de entrega</h3>' +
+    '<h3 class="pdv-modal-titulo">Dados da entrega</h3>' +
+    '<p class="pdv-modal-sub">Para quem e para onde levar o pedido.</p>' +
     '<div class="pdv-ent-grid">' +
-      '<label class="pdv-campo pdv-ent-nome"><span>Nome do cliente</span><input id="pdvEntNome" type="text" placeholder="Nome" value="' + pdvEsc((pdvEntrega && pdvEntrega.nome) || "") + '" /></label>' +
-      '<label class="pdv-campo pdv-ent-tel"><span>Telefone</span><input id="pdvEntTelefone" type="text" inputmode="numeric" placeholder="(00) 00000-0000" value="' + pdvEsc((pdvEntrega && pdvEntrega.telefone) || "") + '" /></label>' +
-      '<label class="pdv-campo pdv-ent-cep"><span>CEP</span><input id="pdvEntCep" type="text" inputmode="numeric" placeholder="00000-000" value="' + v("cep") + '" /></label>' +
-      '<label class="pdv-campo pdv-ent-logr"><span>Rua</span><input id="pdvEntLogradouro" type="text" placeholder="Logradouro" value="' + v("logradouro") + '" /></label>' +
-      '<label class="pdv-campo pdv-ent-num"><span>Número</span><input id="pdvEntNumero" type="text" inputmode="numeric" placeholder="Nº" value="' + v("numero") + '" /></label>' +
-      '<label class="pdv-campo pdv-ent-bairro"><span>Bairro</span><input id="pdvEntBairro" type="text" placeholder="Bairro" value="' + v("bairro") + '" /></label>' +
-      '<label class="pdv-campo pdv-ent-compl"><span>Complemento</span><input id="pdvEntComplemento" type="text" placeholder="Apto, bloco… (opcional)" value="' + v("complemento") + '" /></label>' +
-      '<label class="pdv-campo pdv-ent-cidade"><span>Cidade</span><input id="pdvEntCidade" type="text" placeholder="Cidade" value="' + v("cidade") + '" /></label>' +
-      '<label class="pdv-campo pdv-ent-uf"><span>UF</span><input id="pdvEntUf" type="text" maxlength="2" placeholder="UF" value="' + v("uf") + '" /></label>' +
+      '<label class="pdv-campo pdv-ent-nome"><span>Nome do cliente *</span><input id="pdvEntNome" type="text" autocomplete="off" maxlength="120" value="' + pdvEsc(e.nome || "") + '" /></label>' +
+      '<label class="pdv-campo pdv-ent-tel"><span>Telefone *</span><input id="pdvEntTelefone" type="tel" inputmode="numeric" placeholder="(00) 00000-0000" autocomplete="off" value="' + pdvEsc(e.telefone ? cliFmtTelefone(e.telefone) : "") + '" /></label>' +
+      '<label class="pdv-campo pdv-ent-cep"><span>CEP</span><input id="pdvEntCep" type="text" inputmode="numeric" placeholder="00000-000" autocomplete="off" value="' + v("cep") + '" /></label>' +
+      '<label class="pdv-campo pdv-ent-logr"><span>Rua ou avenida *</span><input id="pdvEntLogradouro" type="text" autocomplete="off" maxlength="160" value="' + v("logradouro") + '" /></label>' +
+      '<label class="pdv-campo pdv-ent-num"><span>Número *</span><input id="pdvEntNumero" type="text" autocomplete="off" maxlength="20" value="' + v("numero") + '" /></label>' +
+      '<label class="pdv-campo pdv-ent-compl"><span>Complemento</span><input id="pdvEntComplemento" type="text" placeholder="Apto, bloco" autocomplete="off" maxlength="80" value="' + v("complemento") + '" /></label>' +
+      '<label class="pdv-campo pdv-ent-bairro"><span>Bairro *</span><input id="pdvEntBairro" type="text" autocomplete="off" maxlength="80" value="' + v("bairro") + '" /></label>' +
+      '<label class="pdv-campo pdv-ent-ref"><span>Ponto de referência</span><input id="pdvEntReferencia" type="text" placeholder="Perto de, em frente a" autocomplete="off" maxlength="100" value="' + pdvEsc(e.referencia || "") + '" /></label>' +
+      '<input id="pdvEntCidade" type="hidden" value="' + v("cidade") + '" /><input id="pdvEntUf" type="hidden" value="' + v("uf") + '" />' +
     "</div>" +
+    '<div class="pdv-ent-taxa"><span>Taxa de entrega</span><strong id="pdvEntTaxa">' + taxa + "</strong></div>" +
+    '<p class="pdv-ck-info">Calculada pela regra de frete das Configurações (taxa fixa, raio ou bairro).</p>' +
     '<div class="pdv-pg-acoes">' +
       '<button type="button" class="secundario" data-pdv-close="entrega">Cancelar</button>' +
-      '<button type="button" class="pdv-pg-confirmar" id="pdvEntConfirmar">Confirmar endereço</button>' +
+      '<button type="button" class="pdv-pg-confirmar" id="pdvEntConfirmar">Usar estes dados</button>' +
     "</div>";
   $("pdvEntregaCaixa").innerHTML = html;
   if (window.EnderecoCep) {
     window.EnderecoCep.ligarBuscaCep({ cep: "pdvEntCep", logradouro: "pdvEntLogradouro", numero: "pdvEntNumero", bairro: "pdvEntBairro", cidade: "pdvEntCidade", uf: "pdvEntUf" });
   }
+  const tel = $("pdvEntTelefone");
+  tel.addEventListener("input", () => { tel.value = cliMascaraTelefone(tel.value); });
   $("pdvEntConfirmar").addEventListener("click", pdvConfirmarEntrega);
-  $("pdvEntregaCaixa").querySelectorAll('[data-pdv-close="entrega"]').forEach((b) => b.addEventListener("click", fecharPdvEntrega));
+  $("pdvEntregaCaixa").querySelectorAll("input").forEach((i) => i.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); pdvConfirmarEntrega(); } }));
+  $("pdvEntregaCaixa").querySelectorAll('[data-pdv-close="entrega"]').forEach((b) => b.addEventListener("click", () => fecharPdvEntrega()));
   $("pdvEntregaOverlay").hidden = false; // a11y.js foca o modal ao abrir
 }
-function fecharPdvEntrega() { $("pdvEntregaOverlay").hidden = true; }
+// Fechar sem dados salvos desfaz a escolha de Entrega (volta ao tipo anterior).
+function fecharPdvEntrega() {
+  $("pdvEntregaOverlay").hidden = true;
+  if (pdvTipoEntrega === "Entrega" && !(pdvEntrega && pdvEntrega.endereco)) {
+    pdvTipoEntrega = pdvTipoAntesEntrega && pdvTipoAntesEntrega !== "Entrega" ? pdvTipoAntesEntrega : "Balcão";
+    pdvRenderTipo();
+    renderPdvCarrinho();
+  }
+}
 
 async function pdvConfirmarEntrega() {
   const g = (id) => ($(id) ? $(id).value.trim() : "");
@@ -7601,124 +7883,111 @@ async function pdvConfirmarEntrega() {
     cidade: g("pdvEntCidade"), uf: g("pdvEntUf").toUpperCase().slice(0, 2),
   };
   const nome = g("pdvEntNome");
-  const telefone = g("pdvEntTelefone");
-  if (!campos.logradouro || !campos.numero) { toast("Informe a rua e o número.", "erro"); return; }
-  const btn = $("pdvEntConfirmar"); btn.disabled = true; btn.textContent = "Calculando…";
-  const r = await api("POST", "/api/pdv/frete", { cep: campos.cep, numero: campos.numero, bairro: campos.bairro });
-  btn.disabled = false; btn.textContent = "Confirmar endereço";
-  if (!r) return;
+  const telefone = g("pdvEntTelefone").replace(/\D/g, "");
+  const referencia = g("pdvEntReferencia");
+  const faltas = [
+    ["pdvEntNome", !nome, "Informe o nome do cliente."],
+    ["pdvEntTelefone", !(telefone.length === 10 || telefone.length === 11), "Informe o telefone com DDD."],
+    ["pdvEntLogradouro", !campos.logradouro, "Informe a rua ou avenida."],
+    ["pdvEntNumero", !campos.numero, "Informe o número."],
+    ["pdvEntBairro", !campos.bairro, "Informe o bairro."],
+  ];
+  faltas.forEach(([id, falta]) => { if ($(id)) $(id).setAttribute("aria-invalid", String(falta)); });
+  const primeira = faltas.find((f) => f[1]);
+  if (primeira) { toast(primeira[2], "erro"); $(primeira[0]).focus(); return; }
+  const btn = $("pdvEntConfirmar"); btn.disabled = true; btn.textContent = "Calculando a entrega…";
+  const r = await api("POST", "/api/pdv/frete", { cep: campos.cep, numero: campos.numero, bairro: campos.bairro }).catch(() => null);
+  btn.disabled = false; btn.textContent = "Usar estes dados";
+  if (!r) { toast("Não foi possível calcular a entrega. Confira a conexão e tente de novo.", "erro"); return; }
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) { toast(d.erro || "Não foi possível calcular o frete. Confira o endereço e tente de novo.", "erro"); return; }
-  if (d.incompleto) { toast("Para o frete por raio, informe CEP e número.", "erro"); return; }
-  // Fora da área: não prossegue com frete grátis em silêncio — o operador decide
-  // (entrega em outro endereço ou Balcão). Mantém o overlay aberto.
-  if (d.foraDaArea) { toast("Endereço fora da área de entrega. Use Balcão ou ajuste o endereço.", "erro"); return; }
-  let taxa = Number(d.valor_frete) || 0;
-  const endereco = window.EnderecoCep ? window.EnderecoCep.comporEndereco(campos) : (campos.logradouro + ", " + campos.numero);
-  pdvEntrega = { endereco, enderecoCampos: campos, nome, telefone, taxaEntrega: taxa };
-  fecharPdvEntrega();
-  renderPdvPagar();
+  if (!r.ok) { toast(d.erro || "Não foi possível calcular a entrega. Confira o endereço e tente de novo.", "erro"); return; }
+  if (d.incompleto) { toast("Para o frete por raio, informe CEP e número.", "erro"); $("pdvEntCep").focus(); return; }
+  // Fora da área: não prossegue com frete grátis em silêncio. O operador decide
+  // (outro endereço ou Balcão) e o modal continua aberto.
+  if (d.foraDaArea) { toast("Endereço fora da área de entrega. Ajuste o endereço ou use Balcão.", "erro"); return; }
+  const base = window.EnderecoCep ? window.EnderecoCep.comporEndereco(campos) : (campos.logradouro + ", " + campos.numero);
+  const endereco = referencia ? base + " · Ref.: " + referencia : base;
+  pdvEntrega = { endereco, enderecoCampos: campos, nome, telefone, referencia, taxaEntrega: Number(d.valor_frete) || 0 };
+  pdvTipoEntrega = "Entrega";
+  $("pdvEntregaOverlay").hidden = true;
+  pdvAjustarFormaAoTipo();
+  pdvRenderTipo();
+  renderPdvCarrinho();
+  const seg = document.querySelector("#pdvCheckout [data-pagar].ativo"); if (seg) seg.focus();
 }
 
-function pdvAddPagamento() {
-  let v = Dinheiro.valor($("pdvPgValor"));
-  if (!(v > 0)) { toast("Informe o valor.", "erro"); return; }
-  if (!pdvFormaSel) { toast("Escolha a forma de pagamento.", "erro"); return; }
-  const total = pdvTotalCobrar();
-  const restante = Math.round((total - pdvPagoTotal()) * 100) / 100;
-  // Só DINHEIRO pode exceder (gera troco); as demais formas limitam ao restante.
-  if (!pdvEhDinheiro(pdvFormaSel)) {
-    if (restante <= 0) { toast("Pagamento já fechado.", "erro"); return; }
-    v = Math.min(v, restante);
-  }
-  pdvPagamentos.push({ forma: pdvFormaSel, valor: v });
-  renderPdvPgLista();
-  const novoRest = Math.max(0, Math.round((total - pdvPagoTotal()) * 100) / 100);
-  Dinheiro.setValor($("pdvPgValor"), novoRest);
-  pdvPagarRecalc();
+// Volta o PDV ao estado de venda nova (depois de registrar ou ao limpar).
+function pdvNovaVenda() {
+  pdvCart = []; pdvDesconto = null; pdvPagamentos = []; pdvFormaSel = null; pdvDividir = false;
+  pdvRecebido = 0; pdvTrocoPara = 0; pdvPagarAgora = true; pdvPrazoInfo = null; pdvFormaAntesPrazo = null;
+  pdvTipoEntrega = "Balcão"; pdvTipoAntesEntrega = "Balcão"; pdvEntrega = null; pdvComandaId = ""; pdvCpf = "";
+  window.ContasReceber?.reiniciarPrazo("pdvReceber");
+  pdvRenderTipo();
 }
 
-function renderPdvPgLista() {
-  const box = $("pdvPgLista");
-  box.innerHTML = pdvPagamentos.map((p, i) =>
-    '<div class="pdv-pg-item">' + pdvIconeForma(p.forma) + "<span>" + pdvEsc(p.forma) + "</span><strong>" + pdvMoney(p.valor) + '</strong><button type="button" data-rmpg="' + i + '" aria-label="Remover">' + ICO_LIXEIRA + '</button></div>'
-  ).join("");
-  box.querySelectorAll("[data-rmpg]").forEach((b) => b.addEventListener("click", () => { pdvPagamentos.splice(Number(b.dataset.rmpg), 1); renderPdvPgLista(); }));
-  pdvPagarRecalc();
-}
-
-function pdvPagarRecalc() {
-  window.ContasReceber?.atualizarPrazo("pdvReceber", pdvFormaSel, pdvPagamentos, window.Dinheiro?.valor("pdvPgValor"));
-  const total = pdvTotalCobrar();
-  const pago = pdvPagoTotal();
-  const falta = Math.max(0, Math.round((total - pago) * 100) / 100);
-  const troco = Math.max(0, Math.round((pago - total) * 100) / 100);
-  if ($("pdvPgTotal")) $("pdvPgTotal").textContent = pdvMoney(total);
-  if ($("pdvPgTotalCompacto")) $("pdvPgTotalCompacto").textContent = pdvMoney(total);
-  atualizarTotalPrazo("pdvPg", pdvPagamentos, pago);
-  if ($("pdvPgFalta")) $("pdvPgFalta").textContent = pdvMoney(falta);
-  if ($("pdvPgTroco")) $("pdvPgTroco").textContent = pdvMoney(troco);
-  // Entrega exige endereço definido antes de fechar a venda.
-  const entregaOk = pdvTipoEntrega !== "Entrega" || !!(pdvEntrega && pdvEntrega.endereco);
-  // Balcão: precisa quitar (falta 0 + ao menos 1 pagamento). Entrega/Retirada/Comanda:
-  // sem pagamento — basta o endereço (Entrega) / sempre ok (Retirada/Comanda).
-  // Total 0 (cortesia/100% de desconto): finaliza sem exigir pagamento.
-  const pode = pdvTipoEntrega === "Balcão"
-    ? (total <= 0.001 ? entregaOk : (falta <= 0.001 && pdvPagamentos.length && entregaOk))
-    : entregaOk;
-  if ($("pdvFinalizar")) $("pdvFinalizar").disabled = !pode;
+// Leva o operador ao que falta: dados da entrega ou o bloco de pagamento.
+function pdvFocarPendencia() {
+  if (pdvTipoEntrega === "Entrega" && !(pdvEntrega && pdvEntrega.endereco)) { abrirPdvEntrega(); return; }
+  const box = $("pdvCheckout");
+  if (!box) return;
+  const alvo = box.querySelector("[data-split-valor]") || box.querySelector("[data-forma]");
+  if (alvo) { alvo.scrollIntoView({ block: "center", behavior: "smooth" }); alvo.focus({ preventScroll: true }); }
 }
 
 async function finalizarVendaPdv() {
-  const ehBalcao = pdvTipoEntrega === "Balcão";
-  const ehComanda = pdvTipoEntrega === "Comanda";
+  if (pdvEnviando) return;
+  const pendencia = pdvPendenciaVenda();
+  if (pendencia) { toast(pendencia, "erro"); pdvFocarPendencia(); return; }
+  const tipo = pdvTipoEntrega;
+  const ehComanda = tipo === "Comanda";
+  const ehEntrega = tipo === "Entrega";
+  const pagaAgora = pdvPagaAgora();
   const total = pdvTotalCobrar();
-  // Só Balcão registra pagamento agora. Entrega/Retirada vão "a receber" (sem pagamento).
-  let registrados = [];
-  let observacao = "";
-  if (ehBalcao) {
-    // Pagamentos REGISTRADOS (somam o total): o troco (dinheiro) é descontado e
-    // valor_pago/troco vão anexados por forma — regra única em montarPagamentosRegistrados.
-    registrados = montarPagamentosRegistrados(pdvPagamentos, total);
-    const cpf = (($("pdvCpf") || {}).value || "").replace(/\D/g, "");
-    observacao = cpf ? ("CPF na nota: " + cpf) : "";
-  }
-  // Telefone: só a Entrega tem (vem do overlay); Comanda/Balcão vão sem contato.
-  const telefone = (pdvEntrega && pdvEntrega.telefone) || "";
+  // Pagamentos REGISTRADOS (somam o total): o troco do dinheiro é descontado e
+  // valor_pago/troco vão por forma (regra única em montarPagamentosRegistrados).
+  const registrados = pagaAgora && total > 0.001 ? montarPagamentosRegistrados(pdvPagamentosBrutos(), total) : [];
+  const cpf = ehComanda ? "" : pdvCpf.replace(/\D/g, "");
+  const naEntrega = ehEntrega && !pdvPagarAgora;
   const body = {
-    // Entrega: nome do overlay. Comanda: identificação opcional (nome/mesa/referência).
-    cliente: ((pdvTipoEntrega === "Entrega" && pdvEntrega && pdvEntrega.nome) || (pdvTipoEntrega === "Comanda" && pdvComandaId) || "").trim(),
+    // Entrega: nome do formulário. Comanda: identificação opcional (nome/mesa/referência).
+    cliente: ((ehEntrega && pdvEntrega && pdvEntrega.nome) || (ehComanda && pdvComandaId) || "").trim(),
     itens: pdvCart.map((l) => ({ id: l.id, qtd: l.qtd, composicao: (l.composicao || []), opcionais: (l.opcionais || []).map((o) => ({ nome: o.nome, qtd: o.qtd })), grupos: (l.grupos || []), variacoes: (l.variacoes || []).map((v) => ({ id: v.id, qtd: v.qtd })), observacao: l.observacao })),
     desconto: pdvDesconto,
     pagamentos: registrados,
-    observacao,
-    tipoEntrega: pdvTipoEntrega,
-    endereco: pdvTipoEntrega === "Entrega" && pdvEntrega ? pdvEntrega.endereco : "",
-    enderecoCampos: pdvTipoEntrega === "Entrega" && pdvEntrega ? pdvEntrega.enderecoCampos : null,
-    telefone,
+    observacao: cpf ? "CPF na nota: " + cpf : "",
+    tipoEntrega: tipo,
+    pagarAgora: ehEntrega ? pdvPagarAgora : undefined,
+    pagamentoPrevisto: naEntrega ? (pdvFormaSel || "") : "",
+    trocoPara: naEntrega && pdvFormaSel && pdvEhDinheiro(pdvFormaSel) ? pdvTrocoPara : 0,
+    endereco: ehEntrega && pdvEntrega ? pdvEntrega.endereco : "",
+    enderecoCampos: ehEntrega && pdvEntrega ? pdvEntrega.enderecoCampos : null,
+    telefone: (ehEntrega && pdvEntrega && pdvEntrega.telefone) || "",
     taxaEntrega: pdvFreteValor(),
   };
-  try { body.prazo = window.ContasReceber?.dadosPrazo("pdvReceber", registrados); }
-  catch (e) { toast(e.message, "erro"); return; }
-  const btn = $("pdvFinalizar");
-  const rotulo = ehBalcao ? "Confirmar pagamento" : "Enviar para Pedidos";
-  btn.disabled = true; btn.textContent = ehBalcao ? "Registrando…" : "Enviando…";
-  const r = await api("POST", "/api/pdv/vender", body).catch(() => null);
-  btn.textContent = rotulo;
-  if (!r) { btn.disabled = false; toast("Não foi possível confirmar a venda. Tente de novo.", "erro"); return; }
+  try { body.prazo = pagaAgora ? window.ContasReceber?.dadosPrazo("pdvReceber", registrados) : undefined; }
+  catch (e) { toast(e.message, "erro"); abrirPdvPrazo(); return; }
+  const btn = $("pdvCobrar");
+  pdvEnviando = true;
+  btn.disabled = true; btn.textContent = ehComanda ? "Abrindo comanda…" : "Registrando…";
+  let r = null;
+  try { r = await api("POST", "/api/pdv/vender", body); } catch (_) { r = null; }
+  pdvEnviando = false;
+  btn.disabled = false; btn.textContent = pdvRotuloCobrar();
+  if (!r) { toast("Não foi possível registrar a venda. Confira a conexão e tente de novo.", "erro"); return; }
   if (!r.ok) {
     const d = await r.json().catch(() => ({}));
-    toast(d.erro || "Não foi possível registrar a venda. Confira os itens e tente de novo.", "erro"); btn.disabled = false; return;
+    toast(d.erro || "Não foi possível registrar a venda. Confira os itens e tente de novo.", "erro"); return;
   }
-  // Sem supressão client-side: o servidor já escopa o alerta de "novo pedido" só ao
-  // cardápio web (origem='web'), então venda de PDV (qualquer tipo) nunca abre o modal.
-  toast(ehBalcao ? "Venda registrada. Já está em Pedidos." : ehComanda ? "Comanda aberta com os itens lançados." : "Pedido enviado. Fica a receber em Pedidos.");
+  // O servidor só abre o alerta de "novo pedido" para o cardápio web (origem='web').
+  toast(ehComanda ? "Comanda aberta com os itens lançados."
+    : naEntrega ? "Entrega registrada. Fica a receber em Pedidos."
+    : ehEntrega ? "Entrega registrada e paga. Já está em Pedidos."
+    : "Venda registrada. Já está em Pedidos.");
   // Comanda avulsa: o servidor devolve o pedido criado; leva o operador direto para
   // o card em Mesas / Comandas (D-05). A criação NÃO é refeita se a abertura falhar.
   const criada = ehComanda ? ((await r.json().catch(() => ({}))).pedido || null) : null;
   // Impressão (cupom/cozinha conforme o tipo) é enfileirada no servidor e sai pelo agente.
-  pdvCart = []; pdvDesconto = null; pdvPagamentos = []; pdvTipoEntrega = "Balcão"; pdvEntrega = null; pdvComandaId = ""; pdvRenderTipo();
-  fecharPdvPagar();
+  pdvNovaVenda();
   $("pdvCarrinho").classList.remove("aberto");
   const rc = await api("GET", "/api/cardapio"); if (rc && rc.ok) cardapioAtual = await rc.json();
   renderPdvProdutos();
@@ -7778,7 +8047,7 @@ function pedidoModoDesativar(voltarParaPedidos) {
   var banner = $("pdvPedidoBanner");
   if (banner) banner.remove();
   var cobrar = $("pdvCobrar");
-  if (cobrar) cobrar.textContent = "Cobrar";
+  if (cobrar) cobrar.textContent = "Registrar venda";
   pdvMostrarTipoVenda();
   pdvTituloModoPedido(false);
   renderPdvCarrinho();
@@ -7877,20 +8146,27 @@ function pdvLimparBusca() {
   pdvCatAtiva = null;
   if ($("pdvBusca")) $("pdvBusca").value = "";
 }
-if ($("pdvCobrar")) $("pdvCobrar").addEventListener("click", function () { if (mesaModoId) mesaLancarDoPdv(); else if (pedidoModoId) pedidoLancarDoPdv(); else abrirPdvPagar(); });
+if ($("pdvCobrar")) $("pdvCobrar").addEventListener("click", function () { if (mesaModoId) mesaLancarDoPdv(); else if (pedidoModoId) pedidoLancarDoPdv(); else finalizarVendaPdv(); });
 if ($("pdvCancelar")) $("pdvCancelar").addEventListener("click", async () => {
   if (pdvCart.length) {
-    const ok = await confirmar("Cancelar venda?", "Isso esvazia o carrinho atual. Esta ação não pode ser desfeita.", "Cancelar venda");
+    const ok = await confirmar("Limpar a venda?", "O carrinho, o pagamento e os dados da entrega desta venda são apagados.", "Limpar venda");
     if (!ok) return;
   }
-  pdvCart = []; pdvDesconto = null; renderPdvCarrinho();
+  pdvNovaVenda(); renderPdvCarrinho();
+});
+// Cortesia: zera a taxa de entrega (o servidor aceita só 0 ou o valor calculado).
+if ($("pdvFreteZerar")) $("pdvFreteZerar").addEventListener("click", () => {
+  if (!pdvEntrega) return;
+  pdvEntrega.taxaEntrega = 0;
+  renderPdvCarrinho();
+  toast("Entrega sem cobrança nesta venda.");
 });
 if ($("pdvFab")) $("pdvFab").addEventListener("click", () => { $("pdvCarrinho").classList.add("aberto"); $("pdvFab").classList.add("oculto"); });
 if ($("pdvCartFechar")) $("pdvCartFechar").addEventListener("click", () => { $("pdvCarrinho").classList.remove("aberto"); $("pdvFab").classList.remove("oculto"); });
 document.querySelectorAll("[data-pdv-close]").forEach((el) => el.addEventListener("click", (e) => {
   if (e.target !== el) return;
   if (el.dataset.pdvClose === "item") fecharPdvItemModal();
-  if (el.dataset.pdvClose === "pagar") fecharPdvPagar();
+  if (el.dataset.pdvClose === "prazo") fecharPdvPrazo();
   if (el.dataset.pdvClose === "entrega") fecharPdvEntrega();
   if (el.dataset.pdvClose === "desc") fecharPdvDescModal();
 }));
@@ -7899,7 +8175,7 @@ document.addEventListener("keydown", (e) => {
   if (!$("pdvItemOverlay").hidden) fecharPdvItemModal();
   else if (!$("pdvEntregaOverlay").hidden) fecharPdvEntrega();
   else if (!$("pdvDescOverlay").hidden) fecharPdvDescModal();
-  else if (!$("pdvPagarOverlay").hidden) fecharPdvPagar();
+  else if (!$("pdvPrazoOverlay").hidden) fecharPdvPrazo();
 });
 
 $("btnAtualizarPedidos").addEventListener("click", carregarPedidos);
@@ -8691,7 +8967,7 @@ function abrirMesaPainel() {
 function mesaPainelEsc(e) {
   if (e.key !== "Escape") return;
   if (!$("mesasPainel").classList.contains("aberto")) return;
-  if (!$("pdvItemOverlay").hidden || !$("pdvPagarOverlay").hidden ||
+  if (!$("pdvItemOverlay").hidden || !$("pdvPrazoOverlay").hidden ||
       !$("pdvEntregaOverlay").hidden || !$("pdvDescOverlay").hidden) return;
   e.preventDefault();
   fecharMesaPainel();
@@ -9133,7 +9409,7 @@ function desativarMesaModoPdv(voltarParaMesa) {
   var banner = $("pdvMesaBanner");
   if (banner) banner.remove();
   var cobrar = $("pdvCobrar");
-  if (cobrar) cobrar.textContent = "Cobrar";
+  if (cobrar) cobrar.textContent = "Registrar venda";
   pdvMostrarTipoVenda();
   pdvTituloModoMesa(false);
   renderPdvCarrinho();

@@ -8,7 +8,7 @@ const vm = require("vm");
 // Harness: extrai a seção REAL "Modo PDV acrescentando" de public/app.js (estado
 // pedidoModo*/funções pedidoModoAtivar/pedidoModoDesativar/pdvTituloModoPedido/
 // pedidoLancarDoPdv/abrirComandaNaTela) e a linha de wiring de #pdvCobrar, e executa
-// tudo numa vm com stubs (api, $, abrirPdvPagar).
+// tudo numa vm com stubs (api, $, finalizarVendaPdv).
 
 function itemCarrinho(patch) {
   return Object.assign({ id: 201, qtd: 2, nome: "Pizza", composicao: [], opcionais: [], grupos: [], variacoes: [], observacao: "" }, patch || {});
@@ -28,7 +28,7 @@ function carregarHarness() {
 
   const apiCalls = [];
   const navClicks = [];
-  const chamadas = { mesaLancar: 0, abrirPdvPagar: 0 };
+  const chamadas = { mesaLancar: 0, finalizarVenda: 0 };
   const cobrar = {
     disabled: false, textContent: "", querySelectorAll: () => [],
     addEventListener: (evt, fn) => { if (evt === "click") cobrar._click = fn; },
@@ -48,7 +48,7 @@ function carregarHarness() {
     comandaState: {},
     mesaModoId: null,
     mesaLancarDoPdv: () => { chamadas.mesaLancar++; },
-    abrirPdvPagar: () => { chamadas.abrirPdvPagar++; },
+    finalizarVendaPdv: () => { chamadas.finalizarVenda++; },
     pdvCart: [],
     renderPdvCarrinho: () => {},
     pdvLimparBusca: () => {},
@@ -64,7 +64,7 @@ function carregarHarness() {
   return { ctx, apiCalls, chamadas, cobrar, navClicks };
 }
 
-test("T-03.02 com pedidoModoId setado, o clique em #pdvCobrar posta em /api/pedidos/:id/itens e não abre a tela de pagamento", async () => {
+test("T-03.02 com pedidoModoId setado, o clique em #pdvCobrar posta em /api/pedidos/:id/itens e não registra venda normal", async () => {
   const h = carregarHarness();
   h.ctx.pedidoModoId = 42;
   h.ctx.pedidoModoNumero = "7";
@@ -80,7 +80,7 @@ test("T-03.02 com pedidoModoId setado, o clique em #pdvCobrar posta em /api/pedi
   assert.equal(corpo.itens.length, 1);
   assert.equal(corpo.itens[0].id, 201);
   assert.equal(corpo.itens[0].qtd, 2);
-  assert.equal(h.chamadas.abrirPdvPagar, 0, "abrirPdvPagar nao pode ser chamada no modo comanda");
+  assert.equal(h.chamadas.finalizarVenda, 0, "finalizarVendaPdv (venda normal) nao pode ser chamada no modo comanda");
   assert.equal(h.chamadas.mesaLancar, 0, "o modo mesa nao pode roubar o clique");
 });
 
@@ -107,7 +107,7 @@ test("T-03.02 pedidoLancarDoPdv monta o corpo {itens:[...]} e posta na rota cert
   assert.equal(linha.observacao, "gelada");
   assert.equal(linha.opcionais.length, 0);
   assert.equal(linha.composicao.length, 0);
-  assert.equal(h.chamadas.abrirPdvPagar, 0);
+  assert.equal(h.chamadas.finalizarVenda, 0);
 });
 
 test("T-03.02 na via da Comanda o acréscimo posta em /api/comandas/:id/itens (pdv.operar + caixa)", async () => {
@@ -159,7 +159,7 @@ test("T-03.02 carrinho vazio não dispara a chamada", async () => {
   h.ctx.pedidoModoId = 42;
   await h.ctx.pedidoLancarDoPdv();
   assert.deepEqual(h.apiCalls, []);
-  assert.equal(h.chamadas.abrirPdvPagar, 0);
+  assert.equal(h.chamadas.finalizarVenda, 0);
 });
 
 test("T-03.02 o banner do modo acréscimo mostra a identificação da comanda quando existe", () => {

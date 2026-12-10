@@ -187,4 +187,15 @@ function formaUnica(pagamentos) {
   return formas.length === 1 ? formas[0] : "";
 }
 
-module.exports = { LIMITE_QTD, LIMITE_KG, recalcularVenda, aplicarDesconto, validarPagamentos, normalizarPagamentos, calcularTroco, resumoPagamento, formaUnica, freteEfetivo, totalComFrete };
+// Entrega "Pagar na entrega": a forma que o cliente vai usar e o troco ficam no pedido
+// (o entregador leva o troco), mas nada entra no caixa agora. Forma fora da config ou
+// A Prazo vira "" (sem forma prevista); troco só para dinheiro e acima do total.
+function pagamentoPrevisto(forma, trocoPara, total, formaPermitida) {
+  const f = String(forma || "").trim().slice(0, 60);
+  if (!f || f === "A Prazo" || !formaPermitida(f)) return { pagamento: "", trocoPara: null };
+  const troco = Math.round((Number(trocoPara) || 0) * 100) / 100;
+  const temTroco = formasPag.ehDinheiro(f) && troco > (Number(total) || 0);
+  return { pagamento: f, trocoPara: temTroco ? troco : null };
+}
+
+module.exports = { LIMITE_QTD, LIMITE_KG, pagamentoPrevisto, recalcularVenda, aplicarDesconto, validarPagamentos, normalizarPagamentos, calcularTroco, resumoPagamento, formaUnica, freteEfetivo, totalComFrete };

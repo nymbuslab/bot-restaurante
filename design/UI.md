@@ -197,18 +197,21 @@ desabilitados até existirem de verdade.
   ocupa a tela inteira.
 
 ### 11. Comanda no PDV — CONCLUIDO (Plano Completo)
-- **Feito (desenho aprovado pelo dono em 12/09, revisao do portao de design):** o tipo de venda e
-  escolhido num **seletor na lateral do carrinho** (`[Balcão] [Comanda] [Entrega]`, `#pdvTipo`) ANTES
-  do Cobrar — o modal "Finalizar venda" **nao repete os tiles**, so monta o bloco do tipo escolhido.
+- **Feito (desenho aprovado pelo dono em 12/09; refeito em 2026-12-09 no padrao elprato, ver
+  `design/canvas/pdv-elprato/`):** o tipo de venda e escolhido em tiles com icone no carrinho
+  (`[Balcão] [Entrega] [Comanda]`, `#pdvTipo`) e a venda fecha no proprio carrinho (`#pdvCheckout`),
+  sem o antigo modal "Finalizar venda". Entrega abre "Dados da entrega" no mesmo clique e escolhe
+  "Pagar agora" ou "Pagar na entrega"; A Prazo abre o modal "Venda A Prazo". Detalhe em
+  `docs/planos-e-frete.md` (secao PDV).
   **Retirada nao existe no PDV** (segue no cardapio web e no historico) e o campo "Cliente (opcional)"
   saiu da lateral (nome so na Entrega, via overlay). Nos modos Mesa e Acrescentar a Comanda o seletor
-  some (`#pdvTipoBloco[hidden]`) e volta ao sair.
-- **Comanda:** o pedido nasce **a receber** (sem bloco de pagamento) com o botao "Abrir Comanda"; ao
+  e o fechamento somem (`#pdvTipoBloco[hidden]`, `#pdvCheckout[hidden]`) e voltam ao sair.
+- **Comanda:** o pedido nasce **a receber** (sem bloco de pagamento) com o botao "Abrir comanda"; ao
   reabrir pelo **Acrescentar item** do modal do pedido, o cabecalho da aba muda e o site entra no modo
-  "Acrescentando à Comanda #NN" (banner com o mesmo visual do modo mesa; Cobrar vira "Acrescentar à
-  Comanda").
-- **Identificacao da comanda (12/09, sugestao do dono):** o modal da Comanda traz o campo opcional
-  **"Identificação (opcional)"** (`#pdvComandaId`, placeholder "Nome, mesa ou referência"), gravado em
+  "Acrescentando à Comanda #NN" (banner com o mesmo visual do modo mesa; o botao do rodape vira
+  "Acrescentar à Comanda").
+- **Identificacao da comanda (12/09, sugestao do dono):** com Comanda escolhida, o carrinho traz o campo
+  opcional **"Identificação da comanda (opcional)"** (`#pdvComandaId`, placeholder "Nome, mesa ou referência"), gravado em
   `pedidos.cliente` — e o que preenche o campo **Cliente** do pedido na aba Pedidos. O banner do modo
   acrescimo mostra "Acrescentando à Comanda #NN · <identificação>" quando ela existe.
 - **Fluxo:** reabrir pelo pedido na aba Pedidos (botao **Acrescentar item**, vale para qualquer pedido

@@ -264,3 +264,23 @@ test("formaUnica: o que vai para `pagamento` não tem valor colado", () => {
   assert.equal(formaUnica(pags), "Cartão de Débito");
   assert.equal(resumoPagamento(pags), "Cartão de Débito R$ 26,00");
 });
+
+// Entrega "Pagar na entrega" (PDV, 2026-12-09): guarda a forma prevista e o troco como
+// o pedido do cardápio web, sem lançar nada no caixa.
+const { pagamentoPrevisto } = require("../src/pdv");
+const permitidas = (f) => ["Dinheiro", "PIX", "Crédito"].includes(f);
+
+test("pagamentoPrevisto: forma configurada passa, troco só em dinheiro acima do total", () => {
+  assert.deepEqual(pagamentoPrevisto("Dinheiro", 100, 42.5, permitidas), { pagamento: "Dinheiro", trocoPara: 100 });
+  assert.deepEqual(pagamentoPrevisto("PIX", 100, 42.5, permitidas), { pagamento: "PIX", trocoPara: null });
+  assert.deepEqual(pagamentoPrevisto("Dinheiro", 40, 42.5, permitidas), { pagamento: "Dinheiro", trocoPara: null });
+  assert.deepEqual(pagamentoPrevisto("Dinheiro", 42.5, 42.5, permitidas), { pagamento: "Dinheiro", trocoPara: null });
+});
+
+test("pagamentoPrevisto: A Prazo, forma fora da configuração ou vazia viram sem forma", () => {
+  const vazio = { pagamento: "", trocoPara: null };
+  assert.deepEqual(pagamentoPrevisto("A Prazo", 0, 42.5, () => true), vazio);
+  assert.deepEqual(pagamentoPrevisto("Vale", 0, 42.5, permitidas), vazio);
+  assert.deepEqual(pagamentoPrevisto("", 50, 42.5, permitidas), vazio);
+  assert.deepEqual(pagamentoPrevisto(undefined, undefined, 42.5, permitidas), vazio);
+});

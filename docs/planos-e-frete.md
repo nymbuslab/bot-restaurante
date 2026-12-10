@@ -344,18 +344,27 @@ que vêm do WhatsApp.
 Aba **PDV** no painel (gate `temPdv`, front+back) para registrar venda de balcão. **Exige caixa
 aberto** (senão mostra "Abra o caixa para vender"). Fluxo: grade de produtos (chips de categoria +
 busca) → toque adiciona ao carrinho; itens com **grupo da biblioteca**, **variações** ou por **kg** abrem um mini-modal
-(peso/adicionais/observação). O **tipo de venda** é escolhido num **seletor na lateral do carrinho**
-(`[Balcão] [Comanda] [Entrega]`, `#pdvTipo` — aprovação do dono em 12/09: o modal não repete os tiles)
-ANTES do **Cobrar**, que abre a tela de pagamento já no tipo escolhido: **desconto** (R$ ou %),
-**pagamento dividido** (várias formas, soma = total), **troco** (dinheiro) e **CPF na nota** (opcional).
+(peso/adicionais/observação). Desde 2026-12-09 a venda **fecha no próprio carrinho**, no padrão do
+elprato (protótipo e prints em `design/canvas/pdv-elprato/`; não há mais modal "Finalizar venda"):
+**tipo de venda** em tiles com ícone (`[Balcão] [Entrega] [Comanda]`, `#pdvTipo`), formas de
+pagamento em tiles (`#pdvCheckout`), **valor recebido** com troco em Dinheiro, **Dividir pagamento**
+(linhas "Pagamento N"; com duas linhas, a outra completa o total), **Desconto** (modal R$ ou %) e
+**CPF na nota** (opcional). O botão do rodapé registra direto e muda de nome: "Registrar venda",
+"Registrar venda A Prazo", "Registrar entrega" ou "Abrir comanda". O que falta (forma, valor,
+endereço) vira aviso e leva o foco ao campo. **A Prazo** abre o modal **Venda A Prazo** (busca do
+cliente, crédito, vencimento e valor, reaproveitando `ContasReceber.blocoPrazo("pdvReceber")`);
+valor abaixo do total passa a venda para o modo dividir com o restante em outra forma.
 **Retirada não existe no PDV** (segue como opção do cardápio web e no histórico); nos modos Mesa e
-Acrescentar à Comanda o seletor some (o tipo é fixo nesses modos).
+Acrescentar à Comanda o seletor e o fechamento somem (o tipo é fixo e a cobrança é depois).
 
-**Entrega no PDV:** escolhendo **Entrega**, um botão abre o overlay de endereço (CEP autopreenche
-logradouro/bairro/cidade/UF via `window.EnderecoCep`; número, complemento, telefone). O **frete** é
+**Entrega no PDV:** o tile **Entrega** abre o modal **Dados da entrega** no mesmo clique (nome e
+telefone obrigatórios, CEP que autopreenche via `window.EnderecoCep`, rua, número, complemento,
+bairro e ponto de referência, que vai no fim do endereço). Cancelar sem dados volta ao tipo anterior.
+Salvo, o carrinho mostra o cartão do endereço (lápis para editar) e a escolha **Pagar agora** /
+**Pagar na entrega**. O **frete** é
 **calculado pelo servidor** (`POST /api/pdv/frete`, autenticada: fixo = `taxaFixa` da config; raio =
 geocode + Haversine + faixa) e entra como linha **Frete** no RESUMO (`Total = Subtotal − Desconto +
-Frete`), com **lixeira** para zerar (cortesia) em endereço **dentro** da área. **"Fora da área"
+Frete`), na linha **Entrega** do rodapé do carrinho, com **lixeira** para zerar (cortesia) em endereço **dentro** da área. **"Fora da área"
 bloqueia** (front mantém o overlay aberto + aviso; servidor responde 400) — o operador decide
 Balcão ou ajusta o endereço, em vez de cobrar 0 em silêncio; `incompleto` (CEP/número)
 também avisa. O servidor é a fonte de verdade
@@ -370,15 +379,20 @@ depende do **tipo de venda** (todos com `origem='pdv'` e **baixa de estoque ATÔ
   **1 movimento de recebimento por forma** no caixa; aparece no **Caixa** (card da forma em Vendas do dia).
   Imprime
   **cozinha (se houver item marcado) + cupom**.
-- **Entrega** (sem cobrança agora): pedido nasce **"a receber"** (`recebido_em` nulo), **sem
-  movimento no caixa** (mas exige caixa aberto e do dia, como o Balcão); vai para **Pedidos** e o recebimento é feito **depois** (botão Receber). Impressão: cozinha
-  (se houver) + cupom (tem os dados da entrega). Na tela Finalizar venda esse tipo **não pede
-  pagamento** (o botão vira "Enviar para Pedidos"). **Retirada não é tipo de venda do PDV**: pedidos
+- **Entrega com "Pagar agora"** (`pagarAgora: true` no corpo, desde 2026-12-09): mesmo caminho do
+  Balcão (`caixa.venderLocal`), pedido **recebido** + movimento no caixa, A Prazo e dividir aceitos.
+- **Entrega com "Pagar na entrega"** (`pagarAgora` diferente de `true`): pedido nasce **"a receber"**
+  (`recebido_em` nulo), **sem movimento no caixa** (mas exige caixa aberto e do dia, como o Balcão);
+  guarda a **forma prevista** e o **troco para** em `pedidos.pagamento`/`troco_para`, como o
+  cardápio web (`pdv.pagamentoPrevisto`: forma fora da config ou A Prazo vira vazio; troco só em
+  dinheiro e acima do total). Vai para **Pedidos** e o recebimento é feito **depois** (botão
+  Receber). Impressão nos dois casos: cozinha (se houver) + cupom (tem os dados da entrega).
+  **Retirada não é tipo de venda do PDV**: pedidos
   de Retirada continuam nascendo pelo **cardápio web** (mesmo caminho "a receber", impressão só de
   cozinha) e seguem aparecendo no histórico/Pedidos normalmente.
 - **Comanda** (pedido em aberto, sem cobrança na abertura): nasce **"a receber"** como
   a Entrega (`recebido_em` nulo, sem caixa) e **não imprime cupom** (D-14) — quando há item de
-  cozinha, sai só a via de cozinha. No modal de abertura há uma **identificação opcional**
+  cozinha, sai só a via de cozinha. No carrinho há uma **identificação opcional**
   (nome/mesa/referência, `#pdvComandaId`) gravada em `pedidos.cliente` — o campo **Cliente** da aba
   Pedidos — que também volta no banner do modo acréscimo ("Acrescentando à Comanda #NN · Maria").
   O atendente reabre o pedido pela aba **Pedidos** (modal de detalhe) ou pela seção **Comandas
