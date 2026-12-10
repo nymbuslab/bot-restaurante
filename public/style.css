@@ -5609,17 +5609,21 @@ html.embed, html.embed body { background: var(--bg-primary); }
 .pdv-cart-vazio { color: var(--text-secondary); text-align: center; font-size: 13px; padding: 28px 8px; }
 
 /* Linha do item: nome+total (topo) · preço unit · controles */
-.pdv-linha { display: flex; flex-direction: column; gap: 4px; padding: 12px 2px; border-bottom: 1px solid var(--border-subtle); }
+.pdv-linha { display: flex; align-items: center; gap: 10px; padding: 12px 2px; border-bottom: 1px solid var(--border-subtle); }
 .pdv-linha:last-child { border-bottom: none; }
-.pdv-linha-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; cursor: pointer; }
-.pdv-linha-nome { font-size: 13px; font-weight: 600; min-width: 0; }
+.pdv-linha-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+.pdv-linha-nome { font-size: 13px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 .pdv-linha-preco { flex: none; font-size: 13px; font-weight: 700; white-space: nowrap; }
-.pdv-linha-unit { font-size: 11px; color: var(--text-secondary); }
+.pdv-linha-unit { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .pdv-linha-ops { font-size: 11px; color: var(--text-secondary); }
 .pdv-linha-obs { font-size: 11px; color: var(--accent-fg); }
-.pdv-linha-ctrl { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+.pdv-linha-ctrl { flex: none; display: flex; align-items: center; gap: 6px; }
+.pdv-linha-step { width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px; }
+.pdv-linha-step:hover { background: var(--bg-overlay); }
+.pdv-linha-qtd { min-width: 20px; text-align: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .pdv-linha-step { width: 40px; height: 40px; } }
 .pdv-linha-kg { font-size: 12px; font-weight: 700; color: var(--text-secondary); cursor: pointer; padding: 4px 10px; border: 1px solid var(--border); border-radius: 20px; }
-.pdv-linha-rm { flex: none; background: transparent; color: var(--text-secondary); border: none; padding: 4px; }
+.pdv-linha-rm { flex: none; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: var(--text-secondary); border: none; padding: 0; }
 .pdv-linha-rm:hover { background: transparent; color: var(--error); }
 
 /* Stepper (qtd / opcionais) */

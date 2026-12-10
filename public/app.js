@@ -7232,20 +7232,21 @@ function renderPdvCarrinho() {
       const unit = pdvMoney(pdvPrecoUnit(l)) + (ehKg ? "/kg" : "");
       const ctrl = ehKg
         ? '<span class="pdv-linha-kg" data-edit="' + l.uid + '">' + window.Estoque.formatarQtd(l.qtd, "kg") + " kg</span>"
-        : '<div class="pdv-stepper sm"><button type="button" data-dec="' + l.uid + '">−</button><span>' + l.qtd + '</span><button type="button" data-inc="' + l.uid + '">+</button></div>';
+        : '<button class="pdv-linha-step" type="button" data-dec="' + l.uid + '" aria-label="Diminuir ' + pdvEsc(l.nome) + '">−</button>' +
+          '<span class="pdv-linha-qtd">' + l.qtd + "</span>" +
+          '<button class="pdv-linha-step" type="button" data-inc="' + l.uid + '" aria-label="Aumentar ' + pdvEsc(l.nome) + '">+</button>';
       div.innerHTML =
-        '<div class="pdv-linha-top" data-edit="' + l.uid + '" tabindex="0" role="button" aria-label="Editar ' + pdvEsc(l.nome) + '">' +
+        '<div class="pdv-linha-info" data-edit="' + l.uid + '" tabindex="0" role="button" aria-label="Editar ' + pdvEsc(l.nome) + '">' +
           '<span class="pdv-linha-nome">' + pdvEsc(l.nome) + "</span>" +
-          '<span class="pdv-linha-preco">' + pdvMoney(pdvPrecoLinha(l)) + "</span>" +
+          (varsTxt ? '<span class="pdv-linha-ops">' + pdvEsc(varsTxt) + "</span>" : "") +
+          (compTxt ? '<span class="pdv-linha-ops">' + pdvEsc(compTxt) + "</span>" : "") +
+          (opsTxt ? '<span class="pdv-linha-ops">' + pdvEsc(opsTxt) + "</span>" : "") +
+          (l.observacao ? '<span class="pdv-linha-obs">' + pdvEsc(l.observacao) + "</span>" : "") +
+          '<span class="pdv-linha-unit">' + unit + " · " + pdvMoney(pdvPrecoLinha(l)) + "</span>" +
         "</div>" +
-        '<span class="pdv-linha-unit">Preço unit: ' + unit + "</span>" +
-        (varsTxt ? '<span class="pdv-linha-ops">' + pdvEsc(varsTxt) + "</span>" : "") +
-        (compTxt ? '<span class="pdv-linha-ops">' + pdvEsc(compTxt) + "</span>" : "") +
-        (opsTxt ? '<span class="pdv-linha-ops">' + pdvEsc(opsTxt) + "</span>" : "") +
-        (l.observacao ? '<span class="pdv-linha-obs">' + pdvEsc(l.observacao) + "</span>" : "") +
         '<div class="pdv-linha-ctrl">' +
           ctrl +
-          '<button class="pdv-linha-rm" type="button" data-rm="' + l.uid + '" aria-label="Remover"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>' +
+          '<button class="pdv-linha-rm" type="button" data-rm="' + l.uid + '" aria-label="Remover ' + pdvEsc(l.nome) + '"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>' +
         "</div>";
       cont.appendChild(div);
     });
