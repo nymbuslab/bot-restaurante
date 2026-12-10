@@ -4485,6 +4485,7 @@ async function carregarCaixa() {
   // O gate é decidido pela RESPOSTA da API (autoritativa), não pelo `planoAtual`
   // — que pode ainda não ter carregado na navegação inicial (evita cadeado falso).
   $("caixaLock").hidden = true;
+  $("caixaAcoes").innerHTML = ""; // só o caixa aberto tem ações no cabeçalho
   $("caixaConteudo").hidden = false;
   $("caixaConteudo").innerHTML = '<p class="sub">Carregando…</p>';
   const r = await api("GET", "/api/caixa");
@@ -4708,17 +4709,62 @@ function renderCaixaAberto(data) {
     : "—";
 
   // Vendas por forma: TODAS as formas configuradas (zeradas se não houve venda) +
-  // qualquer forma que tenha tido recebimento fora da config + subtotal + dinheiro.
+  // qualquer forma que tenha tido recebimento fora da config. Dinheiro vem primeiro.
   const formasElet = (data.formasPagamento || []).filter((f) => !ehFormaDinheiro(f));
   Object.keys(recebidoPorForma).forEach((f) => {
     if (!ehFormaDinheiro(f) && !formasElet.includes(f)) formasElet.push(f);
   });
-  const linhasElet = formasElet
-    .map((f) => `<div class="caixa-linha"><span>${escapar(f)}</span><span>R$ ${fmtBRn(valorLiquidoForma(f))}</span></div>`)
-    .join("");
+  const nomeDinheiro = (data.formasPagamento || []).find(ehFormaDinheiro) || "Dinheiro";
+  const movsVisiveis = movimentosCaixaVisiveis(data.movimentos || []);
+  // Quantas vendas cada forma recebeu: conta o recebimento que continua valendo
+  // (o ajustado conta; o cancelado ou estornado por inteiro, não).
+  const qtdPorForma = {};
+  movsVisiveis.forEach((m) => {
+    if (!m || m.tipo !== "recebimento") return;
+    if (m.tipoVisual === "venda_cancelada" || m.tipoVisual === "venda_estornada") return;
+    const chave = ehFormaDinheiro(m.forma) ? nomeDinheiro : (m.forma || "Outros");
+    qtdPorForma[chave] = (qtdPorForma[chave] || 0) + 1;
+  });
+  // Cor de cada forma na barra e no ponto do card: Dinheiro sempre verde; as
+  // outras seguem a paleta na ordem em que aparecem.
+  const coresForma = ["var(--secondary)", "var(--accent-fg)", "var(--info)", "var(--warning)", "var(--error-fg)", "var(--text-secondary)"];
+  const cards = [nomeDinheiro, ...formasElet].map((f, i) => ({
+    nome: f,
+    valor: ehFormaDinheiro(f) ? dinheiroLiquido : valorLiquidoForma(f),
+    qtd: qtdPorForma[f] || 0,
+    cor: i === 0 ? "var(--success)" : coresForma[(i - 1) % coresForma.length],
+  }));
+  const somaFormas = cards.reduce((s, c) => s + Math.max(0, c.valor), 0);
+  const pctForma = (v) => somaFormas > 0 ? (Math.max(0, v) / somaFormas) * 100 : 0;
+  const fmtPct = (p) => p.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
+  const qtdVendas = cards.reduce((s, c) => s + c.qtd, 0);
+  const rotuloQtd = (n) => n === 1 ? "1 venda" : n + " vendas";
 
-  // Extrato do turno: a API continua trazendo todos os movimentos para auditoria;
-  // visualmente, venda e reversão do mesmo pedido viram uma única linha.
+  const barraSegs = cards
+    .filter((c) => c.valor > 0)
+    .map((c) => `<span class="cx-barra-seg" style="flex-grow:${pctForma(c.valor).toFixed(2)};background:${c.cor}"></span>`)
+    .join("");
+  const barraLabel = somaFormas > 0
+    ? "Divisão das vendas: " + cards.filter((c) => c.valor > 0).map((c) => `${c.nome} ${fmtPct(pctForma(c.valor))}`).join(", ")
+    : "Nenhuma venda ainda";
+  const cardsFormas = cards.map((c) => `
+      <div class="cx-forma">
+        <div class="cx-forma-cab">
+          <span class="cx-forma-ponto" style="background:${c.cor}" aria-hidden="true"></span>
+          <span class="cx-forma-nome">${escapar(c.nome)}</span>
+          <span class="cx-forma-pct">${fmtPct(pctForma(c.valor))}</span>
+        </div>
+        <strong class="cx-forma-valor">R$ ${fmtBRn(c.valor)}</strong>
+        <span class="cx-forma-qtd">${rotuloQtd(c.qtd)}</span>
+      </div>`).join("");
+  // Recebimento de conta entra nas formas (é dinheiro/PIX que chegou hoje), mas
+  // não é venda do dia; A Prazo é venda do dia, mas não entrou em forma nenhuma.
+  // As duas notas explicam por que o total não é a soma dos cards.
+  const notasVendas = [
+    contasRecebidas ? `As formas incluem R$ ${fmtBRn(contasRecebidas)} de recebimento de contas.` : "",
+    aPrazo ? `Vendido A Prazo: R$ ${fmtBRn(aPrazo)}. Entra no total e não nas formas.` : "",
+  ].filter(Boolean).map((t) => `<p class="cx-vendas-nota">${t}</p>`).join("");
+
   const tipoLabel = {
     recebimento: "Venda",
     sangria: "Sangria",
@@ -4734,7 +4780,10 @@ function renderCaixaAberto(data) {
     cancelamento_prazo: "Cancelamento A Prazo",
   };
   const ehNeg = (t) => ["sangria", "cancelamento", "estorno", "estorno_conta", "cancelamento_prazo"].includes(t);
-  const linhasMov = movimentosCaixaVisiveis(data.movimentos || []).map((m) => {
+  const horaCurta = (iso) => iso
+    ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+    : "—";
+  const linhasMov = movsVisiveis.map((m) => {
     const neg = ehNeg(m.tipo);
     const visual = m.tipoVisual || m.tipo;
     const rowCls = m.tipoVisual ? "cx-row-mov cx-row-cancelada"
@@ -4747,12 +4796,13 @@ function renderCaixaAberto(data) {
     const detalheReversao = m.valorCanceladoVisual > 0
       ? `<span class="cx-mov-detalhe">${m.tipoVisual === "venda_estornada" ? "Estornado" : "Cancelado"}: R$ ${fmtBRn(m.valorCanceladoVisual)}</span>`
       : "";
-    const cliente = clienteBase + detalheReversao;
     const valorLinha = m.valorVisual != null ? m.valorVisual : m.valor;
     const valorTxt = (neg ? "−R$ " : "R$ ") + fmtBRn(valorLinha);
-    // Pago (entregue) e Troco: só em recebimento COM rastreio (Fase 2+); senão "—".
-    const pagoTxt = (m.tipo === "recebimento" && m.valorPago != null) ? "R$ " + fmtBRn(m.valorPago) : "—";
-    const trocoTxt = (m.tipo === "recebimento" && m.troco != null && m.troco > 0) ? "R$ " + fmtBRn(m.troco) : "—";
+    // Pago e troco só existem no recebimento em dinheiro com troco: viram uma
+    // linha pequena embaixo do valor, no lugar das duas colunas quase sempre vazias.
+    const pagoTroco = (m.tipo === "recebimento" && m.troco != null && m.troco > 0 && m.valorPago != null)
+      ? `<span class="cx-mov-sub">Pago R$ ${fmtBRn(m.valorPago)} · troco R$ ${fmtBRn(m.troco)}</span>`
+      : "";
     const forma = m.forma ? escapar(m.forma) : "—";
     const idReimpressao = idReimpressaoCaixa(m);
     const acao = m.estornavel && !m.tipoVisual
@@ -4761,85 +4811,95 @@ function renderCaixaAberto(data) {
         ? `<button type="button" class="caixa-reimprimir" data-id="${idReimpressao}" aria-label="Reimprimir comprovante" title="Reimprimir comprovante">${SVG_REIMPRIMIR_CAIXA}</button>`
         : "");
     return `<tr class="${rowCls}">
-      <td class="cx-td-hora">${dataHoraCurta(m.quando)}</td>
-      <td>${num}</td>
-      <td>${tipoLabel[visual] || visual}</td>
-      <td>${cliente}</td>
-      <td class="caixa-tab-valor${neg ? " caixa-tab-neg" : ""}">${valorTxt}</td>
-      <td class="cx-td-num">${pagoTxt}</td>
-      <td class="cx-td-num">${trocoTxt}</td>
+      <td class="cx-td-hora">${horaCurta(m.quando)}</td>
+      <td class="cx-td-hora">${num}</td>
+      <td><span class="cx-mov-tipo">${tipoLabel[visual] || visual}</span><span class="cx-mov-cliente">${clienteBase}</span>${detalheReversao}</td>
       <td>${forma}</td>
+      <td class="caixa-tab-valor${neg ? " caixa-tab-neg" : ""}"><b>${valorTxt}</b>${pagoTroco}</td>
       <td class="caixa-tab-acao">${acao}</td>
     </tr>`;
   }).join("");
-  // Saldo inicial (abertura) entra como 1ª linha cronológica → no fim da lista (ordem decrescente).
   const linhaAbertura = fundo > 0 ? `<tr class="cx-row-mov cx-row-abertura">
-      <td class="cx-td-hora">${dataHoraCurta(data.caixa.abertoEm)}</td>
-      <td>—</td>
-      <td>Saldo inicial</td>
-      <td>Abertura do caixa</td>
-      <td class="caixa-tab-valor">R$ ${fmtBRn(fundo)}</td>
-      <td class="cx-td-num">—</td>
-      <td class="cx-td-num">—</td>
+      <td class="cx-td-hora">${horaCurta(data.caixa.abertoEm)}</td>
+      <td class="cx-td-hora">—</td>
+      <td><span class="cx-mov-tipo">Saldo inicial</span><span class="cx-mov-cliente">Abertura do caixa</span></td>
       <td>Dinheiro</td>
+      <td class="caixa-tab-valor"><b>R$ ${fmtBRn(fundo)}</b></td>
       <td class="caixa-tab-acao"></td>
     </tr>` : "";
   const tabelaMov = ((data.movimentos && data.movimentos.length) || fundo > 0)
-    ? `<table class="cx-tabela"><thead><tr><th>Hora</th><th>Nº</th><th>Tipo</th><th>Cliente</th><th class="cx-num">Valor</th><th class="cx-num">Pago</th><th class="cx-num">Troco</th><th>Forma</th><th></th></tr></thead><tbody>${linhasMov}${linhaAbertura}</tbody></table>`
-    : "<p class='sub'>Nenhuma movimentação ainda. Receba um pedido pela aba Pedidos e o lançamento aparece aqui.</p>";
+    ? `<div class="cx-tabela-rolagem"><table class="cx-tabela"><thead><tr><th>Hora</th><th>Nº</th><th>Tipo e cliente</th><th>Forma</th><th class="cx-num">Valor</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>${linhasMov}${linhaAbertura}</tbody></table></div>`
+    : `<div class="cx-vazio">
+        <span class="cx-vazio-icone" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10M7 17 17 7"/></svg></span>
+        <b>Nenhum movimento ainda</b>
+        <p>Receba um pedido pela aba Pedidos ou pelo PDV e a venda aparece aqui. Sangrias e suprimentos também.</p>
+      </div>`;
+
+  // As ações moram no cabeçalho fixo da aba (ao lado do título). Os outros
+  // estados do caixa (abertura, fechamento, histórico) limpam esse espaço.
+  $("caixaAcoes").innerHTML = `
+    <button class="secundario" id="btnSuprimento"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Suprimento</button>
+    <button class="secundario" id="btnSangria"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>Sangria</button>
+    <button class="secundario" id="btnHistCaixa"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>Caixas anteriores</button>
+    <button class="cx-acao-principal" id="btnFecharCaixa"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Fechar caixa</button>`;
 
   cont.innerHTML = `
-    <div class="cx-header">
-      <div>
-        <span class="cx-badge">Caixa aberto</span>
-        <h2 class="cx-total">Total para conferência: R$ ${fmtBRn(totalConferencia)}</h2>
-        <span class="cx-formula">Dinheiro em caixa + eletrônico líquido</span>
-      </div>
-      <div class="cx-header-meta">
-        <span>Operador: <b>${data.caixa.operador ? escapar(data.caixa.operador) : "—"}</b></span>
-        <span>Aberto em: ${dataHoraCurta(data.caixa.abertoEm)}</span>
-      </div>
-    </div>
-
     ${data.caixa.vencido ? `<div class="cx-aviso-vencido">
       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
       <div>Este caixa é de <b>${new Date(data.caixa.abertoEm).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</b>. Feche-o para iniciar o novo dia. O <b>PDV fica bloqueado</b> até o fechamento.</div>
     </div>` : ""}
 
-    <div class="cx-acoes">
-      <div class="cx-acoes-esq">
-        <button class="secundario" id="btnSuprimento">Suprimento</button>
-        <button class="secundario" id="btnSangria">Sangria</button>
-        <button class="secundario" id="btnHistCaixa">Caixas anteriores</button>
-      </div>
-      <button id="btnFecharCaixa">Fechar caixa</button>
-    </div>
+    <section class="cx-sessao" aria-label="Sessão do caixa">
+      <span class="cx-badge">Caixa aberto</span>
+      <div class="cx-sessao-item"><span>Aberto em</span><b>${dataHoraCurta(data.caixa.abertoEm)}</b></div>
+      <div class="cx-sessao-item"><span>Operador</span><b>${data.caixa.operador ? escapar(data.caixa.operador) : "—"}</b></div>
+      <div class="cx-sessao-item"><span>Fundo de troco</span><b>R$ ${fmtBRn(fundo)}</b></div>
+    </section>
 
-    <div class="cx-cards">
-      <div class="cx-card">
-        <h4 class="cx-card-titulo">${contasRecebidas ? "Entradas líquidas por forma" : "Vendas líquidas por forma"}</h4>
-        ${linhasElet}
-        <div class="caixa-linha caixa-total"><span>Total eletrônico</span><span>R$ ${fmtBRn(totalCartaoPixLiquido)}</span></div>
-        <div class="caixa-linha"><span>Dinheiro</span><span>R$ ${fmtBRn(dinheiroLiquido)}</span></div>
-        ${contasRecebidas ? `<div class="caixa-linha"><span>Recebimento de contas</span><span>R$ ${fmtBRn(contasRecebidas)}</span></div>` : ""}
-        ${aPrazo ? `<div class="caixa-linha"><span>Vendido A Prazo</span><span>R$ ${fmtBRn(aPrazo)}</span></div>` : ""}
-        <div class="caixa-linha caixa-total"><span>Total de vendas líquidas</span><span>R$ ${fmtBRn(vendasLiquidas)}</span></div>
+    <section class="cx-vendas" aria-labelledby="cxVendasTitulo">
+      <div class="cx-vendas-cab">
+        <h3 id="cxVendasTitulo">Vendas do dia</h3>
+        <div class="cx-vendas-total"><span>${rotuloQtd(qtdVendas)}</span><strong>R$ ${fmtBRn(vendasLiquidas)}</strong></div>
       </div>
-      <div class="cx-card">
-        <h4 class="cx-card-titulo">Movimentação do caixa</h4>
-        <div class="caixa-linha"><span>Valor inicial (troco)</span><span>R$ ${fmtBRn(fundo)}</span></div>
-        <div class="caixa-linha"><span>Suprimentos</span><span>R$ ${fmtBRn(suprimentos)}</span></div>
-        <div class="caixa-linha"><span>Sangrias</span><span>− R$ ${fmtBRn(sangrias)}</span></div>
-        ${cancelamentos > 0 ? `<div class="caixa-linha"><span>Cancelamentos</span><span>− R$ ${fmtBRn(cancelamentos)}</span></div>` : ""}
-        <div class="cx-box">
-          <span class="cx-box-rotulo">Dinheiro em caixa</span>
-          <span class="cx-box-formula">Inicial + suprimentos + dinheiro líquido − sangrias</span>
-          <span class="cx-box-valor">R$ ${fmtBRn(dinheiroEmCaixa)}</span>
+      <div class="cx-barra" role="img" aria-label="${escapar(barraLabel)}">${barraSegs}</div>
+      <div class="cx-formas">${cardsFormas}</div>
+      ${notasVendas}
+    </section>
+
+    <div class="cx-base">
+      <section class="cx-painel cx-painel-mov" aria-labelledby="cxMovTitulo">
+        <div class="cx-painel-cab">
+          <div>
+            <h3 id="cxMovTitulo">Movimentos do caixa</h3>
+            <p class="sub">Vendas recebidas, sangrias e suprimentos deste caixa.</p>
+          </div>
+          <div class="cx-pilulas">
+            <span class="cx-pilula">Suprimentos + R$ ${fmtBRn(suprimentos)}</span>
+            <span class="cx-pilula cx-pilula-neg">Sangrias − R$ ${fmtBRn(sangrias)}</span>
+          </div>
         </div>
-      </div>
-    </div>
+        <div class="cx-mov-corpo">${tabelaMov}</div>
+      </section>
 
-    <div class="cx-card cx-tabela-card">${tabelaMov}</div>`;
+      <section class="cx-painel cx-painel-gaveta" aria-labelledby="cxGavetaTitulo">
+        <div>
+          <h3 id="cxGavetaTitulo">Esperado na gaveta</h3>
+          <p class="sub">Só dinheiro. PIX e cartão entram na conferência abaixo.</p>
+        </div>
+        <dl class="cx-gaveta">
+          <div><dt>Fundo de troco</dt><dd>R$ ${fmtBRn(fundo)}</dd></div>
+          <div><dt>Vendas em dinheiro</dt><dd>${dinheiroLiquido < 0 ? "−" : "+"} R$ ${fmtBRn(Math.abs(dinheiroLiquido))}</dd></div>
+          <div><dt>Suprimentos</dt><dd>+ R$ ${fmtBRn(suprimentos)}</dd></div>
+          <div><dt>Sangrias</dt><dd class="cx-neg">− R$ ${fmtBRn(sangrias)}</dd></div>
+          <div class="cx-gaveta-total"><dt>Dinheiro na gaveta</dt><dd>R$ ${fmtBRn(dinheiroEmCaixa)}</dd></div>
+        </dl>
+        <div class="cx-conferencia">
+          <div><span>PIX e cartão (líquido)</span><span>+ R$ ${fmtBRn(totalCartaoPixLiquido)}</span></div>
+          ${cancelamentos > 0 ? `<div><span>Cancelamentos (já descontados)</span><span>R$ ${fmtBRn(cancelamentos)}</span></div>` : ""}
+          <div class="cx-conferencia-total"><b>Total para conferência</b><b>R$ ${fmtBRn(totalConferencia)}</b></div>
+        </div>
+      </section>
+    </div>`;
 
   cont.querySelectorAll(".caixa-estornar").forEach((b) =>
     b.addEventListener("click", () => estornarCaixa(b.dataset.id)));

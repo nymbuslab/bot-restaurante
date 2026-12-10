@@ -211,56 +211,97 @@ function blocoCaixaAberto() {
   return appCx.slice(i, fim === -1 ? undefined : fim);
 }
 
-test("o cabecalho mostra o total para conferencia (dinheiro + eletronico), honestamente rotulado", () => {
-  const b = blocoCaixaAberto();
-  // Título grande do cabeçalho: o valor combinado (dinheiro + eletrônico), com um
-  // rótulo que diz exatamente isso — ao contrário do bug antigo ("Total em Caixa"
-  // incluindo PIX/cartão), aqui o nome do título já avisa que é a conferência geral.
-  const i = b.indexOf("cx-total");
-  assert.ok(i > -1, "título do cabeçalho não encontrado");
-  const titulo = b.slice(i, i + 200);
-  assert.match(titulo, /Total para conferência:/i);
-  const j = b.indexOf("cx-formula");
-  assert.ok(j > -1, "legenda da fórmula não encontrada");
-  const legenda = b.slice(j, j + 120);
-  assert.match(legenda, /Dinheiro em caixa \+ eletrônico líquido/i);
+// Renderiza a tela de verdade (num contexto isolado) e confere o HTML gerado,
+// em vez de procurar texto no código-fonte: assim o teste vale para qualquer
+// layout, e quebra se a regra de negócio da tela quebrar.
+function renderCaixaAbertoHtml(data) {
+  const i = appCx.indexOf("function ehMovimentoReversaoCaixa(");
+  const fim = appCx.indexOf("\nasync function estornarCaixa", i);
+  assert.ok(i > -1 && fim > i, "trecho do caixa aberto nao encontrado");
+  const cont = { innerHTML: "", querySelectorAll: () => [] };
+  const acoes = { innerHTML: "" };
+  const outro = { addEventListener: () => {} };
+  const ctx = {
+    ComprovanteCaixa: require("../public/comprovante-caixa"),
+    SVG_REIMPRIMIR_CAIXA: "<svg></svg>",
+    ehFormaDinheiro: (f) => String(f || "").trim().toLowerCase() === "dinheiro",
+    escapar: (t) => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"),
+    fmtBRn: (n) => (Number(n) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+    carregarCaixa: () => {}, movimentoCaixa: () => {}, renderFechamentoCaixa: () => {}, verHistoricoCaixa: () => {},
+    $: (id) => (id === "caixaConteudo" ? cont : id === "caixaAcoes" ? acoes : outro),
+  };
+  vmCx.runInNewContext(appCx.slice(i, fim), ctx);
+  ctx.renderCaixaAberto(data);
+  return cont.innerHTML;
+}
+
+// Caso do sabor-d-casa: Débito R$ 110,00 bruto com R$ 12,00 cancelado = R$ 98,00
+// líquido. Fundo 100, Dinheiro 50, PIX 30, suprimento 10, sangria 25.
+function caixaComCancelamento(extraResumo) {
+  return {
+    formasPagamento: ["Dinheiro", "PIX", "Débito"],
+    caixa: { id: 1, fundoTroco: 100, operador: "Operador", abertoEm: "2026-08-30T12:00:00.000Z" },
+    resumo: Object.assign({
+      totalRecebido: 190, recebidoDinheiro: 50,
+      recebidoPorForma: { Dinheiro: 50, PIX: 30, "Débito": 110 },
+      canceladoPorForma: { "Débito": 12 }, canceladoDinheiro: 0,
+      suprimentos: 10, sangrias: 25, cancelamentos: 12,
+    }, extraResumo || {}),
+    movimentos: [],
+  };
+}
+const secao = (html, classe) => {
+  const i = html.indexOf(classe);
+  assert.ok(i > -1, "bloco " + classe + " nao encontrado");
+  const fim = html.indexOf("</section>", i);
+  return html.slice(i, fim);
+};
+const blocoDe = (html, abre, fecha) => {
+  const i = html.indexOf(abre);
+  assert.ok(i > -1, "bloco " + abre + " nao encontrado");
+  return html.slice(i, html.indexOf(fecha, i));
+};
+
+test("o total para conferencia soma dinheiro e eletronico, com rotulo que diz isso", () => {
+  const html = renderCaixaAbertoHtml(caixaComCancelamento());
+  const conf = blocoDe(html, 'class="cx-conferencia"', "</section>");
+  // gaveta 100 + 50 + 10 - 25 = 135; eletrônico líquido 30 + 98 = 128; total 263
+  assert.match(conf, /PIX e cartão \(líquido\)<\/span><span>\+ R\$ 128,00/);
+  assert.match(conf, /Total para conferência<\/b><b>R\$ 263,00/);
+  assert.equal((html.match(/Total para conferência/g) || []).length, 1,
+    "o total para conferencia aparece uma vez so na tela");
 });
 
-test("dinheiro fisico (Dinheiro em caixa) continua com formula propria, sem PIX/cartao misturado", () => {
-  const b = blocoCaixaAberto();
-  // O valor puramente físico (o que precisa bater na gaveta) segue existindo,
-  // rotulado à parte, com a fórmula que soma só dinheiro — essa é a garantia que
-  // o bug antigo quebrava (rótulo de dinheiro físico com valor que incluía PIX/cartão).
-  const i = b.indexOf("cx-box-rotulo\">Dinheiro em caixa<");
-  assert.ok(i > -1, "quadro de Dinheiro em caixa não encontrado");
-  const bloco = b.slice(i, i + 220);
-  assert.match(bloco, /Inicial \+ suprimentos \+ dinheiro líquido/i);
-  assert.doesNotMatch(bloco, /cart[aã]o\/Pix/i,
-    "dinheiro em caixa nao pode incluir recebimento eletronico");
+test("dinheiro na gaveta tem conta propria, so com dinheiro, sem PIX/cartao misturado", () => {
+  const html = renderCaixaAbertoHtml(caixaComCancelamento());
+  const gaveta = blocoDe(html, 'class="cx-gaveta"', "</dl>");
+  assert.match(gaveta, /Fundo de troco<\/dt><dd>R\$ 100,00/);
+  assert.match(gaveta, /Vendas em dinheiro<\/dt><dd>\+ R\$ 50,00/);
+  assert.match(gaveta, /Suprimentos<\/dt><dd>\+ R\$ 10,00/);
+  assert.match(gaveta, /Sangrias<\/dt><dd class="cx-neg">− R\$ 25,00/);
+  assert.match(gaveta, /Dinheiro na gaveta<\/dt><dd>R\$ 135,00/);
+  assert.doesNotMatch(gaveta, /PIX|cart[aã]o|Débito/i,
+    "a gaveta nao pode incluir recebimento eletronico");
 });
 
 test("vendas por forma usam valores liquidos, nao brutos", () => {
-  const b = blocoCaixaAberto();
-  assert.match(b, /Vendas líquidas por forma/i);
-  assert.match(b, /valorLiquidoForma\(f\)/,
-    "cada forma precisa subtrair cancelamento/estorno da propria forma");
-  assert.match(b, /Total de vendas líquidas/i);
+  const html = renderCaixaAbertoHtml(caixaComCancelamento());
+  const vendas = secao(html, 'class="cx-vendas"');
+  assert.match(vendas, /Débito<\/span>[\s\S]*?R\$ 98,00/, "Débito precisa sair liquido (110 - 12)");
+  assert.doesNotMatch(vendas, /R\$ 110,00/, "o bruto da forma nao pode aparecer");
+  // total do dia = 190 - 12 = 178
+  assert.match(vendas, /cx-vendas-total[\s\S]*?R\$ 178,00/);
 });
 
-test("o card de movimentacao mostra deducoes do turno", () => {
-  const b = blocoCaixaAberto();
-  const i = b.indexOf("Movimenta\u00e7\u00e3o do caixa");
-  assert.ok(i > -1);
-  const card = b.slice(i, i + 1300);
-  assert.match(card, /Cancelamentos/,
+test("a linha de cancelamentos so aparece quando ha deducao no turno", () => {
+  const comCancel = blocoDe(renderCaixaAbertoHtml(caixaComCancelamento()), 'class="cx-conferencia"', "</section>");
+  assert.match(comCancel, /Cancelamentos \(já descontados\)<\/span><span>R\$ 12,00/,
     "sem a linha, as deducoes existem so no extrato, misturadas com o resto");
-  assert.match(card, /cancelamentos\s*>\s*0/,
-    "a linha só aparece quando há deducao — zero fixo polui o dia normal");
-  assert.match(card, /Dinheiro em caixa/i);
-  // "Total para conferência" saiu deste card: já é o título do cabeçalho, e repetir
-  // aqui embaixo duplicava o mesmo número duas vezes na mesma tela.
-  assert.doesNotMatch(card, /Total para conferência/i,
-    "total para conferencia nao deve mais se repetir dentro deste card");
+  const semCancel = renderCaixaAbertoHtml(caixaComCancelamento({
+    canceladoPorForma: {}, cancelamentos: 0,
+  }));
+  assert.doesNotMatch(semCancel, /Cancelamentos/,
+    "a linha so aparece quando ha deducao: zero fixo polui o dia normal");
 });
 
 function helpersCaixaAberto() {

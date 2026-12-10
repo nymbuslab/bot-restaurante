@@ -238,7 +238,8 @@ html {
 .dash-td-numero, .dash-td-total, .dash-rank-qtd, .dash-whats-num, .dash-top-val,
 .dash-visao-linha strong,
 .caixa-tab-valor, .caixa-total, .caixa-linha, .col-total,
-.cx-box-valor, .cx-total, .cx-num, .cx-td-num,
+.cx-num, .cx-sessao-item b, .cx-vendas-total strong, .cx-forma-valor,
+.cx-forma-pct, .cx-gaveta dd, .cx-conferencia, .cx-pilula,
 .ped-total, .ped-num, .ped-item-preco, .ped-item-qtd,
 .ped-resumo-total, .ped-resumo-valor,
 .pedido-card-total, .pedido-card-num,
@@ -5290,44 +5291,106 @@ html.embed, html.embed body { background: var(--bg-primary); }
    fica um quadrado vazio. Mesmo `flex: none` que .toast-ico e .cx-aviso-vencido svg. */
 .caixa-reimprimir svg { flex: none; }
 
-/* ---- Caixa aberto — layout estilo PDV (dark) ---- */
-.cx-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 20px; margin-bottom: 12px; }
-.cx-badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--success); background: var(--success-subtle); padding: 3px 10px; border-radius: 999px; }
-.cx-total { margin: 8px 0 2px; font-size: 24px; }
-.cx-formula { font-size: 11px; color: var(--text-disabled); }
-.cx-header-meta { display: flex; flex-direction: column; gap: 4px; text-align: right; font-size: 13px; color: var(--text-secondary); }
-.cx-header-meta b { color: var(--text-primary); font-weight: 600; }
-.cx-aviso-vencido { display: flex; align-items: center; gap: 10px; background: var(--warning-subtle); border: 1px solid var(--warning); color: var(--text-primary); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 12px; font-size: 13px; }
+/* ---- Caixa aberto: cabeçalho com ações, faixa da sessão, vendas por forma,
+   extrato + esperado na gaveta. Protótipo aprovado em design/canvas/caixa/. ---- */
+.cx-topo { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4); flex-wrap: wrap; }
+.cx-topo-titulo { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.cx-topo-icone { width: 48px; height: 48px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius); background: var(--accent-subtle); color: var(--accent-fg); }
+.cx-acoes { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.cx-acoes:empty { display: none; }
+.cx-acoes button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 40px; }
+.cx-acoes svg { flex: none; }
+.cx-badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--success); background: var(--success-subtle); padding: 4px 10px; border-radius: 999px; }
+.cx-aviso-vencido { display: flex; align-items: center; gap: 10px; background: var(--warning-subtle); border: 1px solid var(--warning); color: var(--text-primary); border-radius: var(--radius); padding: 12px 16px; margin-bottom: var(--space-4); font-size: 13px; line-height: 1.5; }
 .cx-aviso-vencido[hidden] { display: none; } /* o display:flex acima vence o [hidden] do navegador (autor > UA); reafirma o esconder */
 .cx-aviso-vencido svg { flex: none; color: var(--warning); }
 .cx-aviso-vencido b { font-weight: 700; }
-.cx-acoes { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-.cx-acoes-esq { display: flex; gap: 8px; flex-wrap: wrap; }
-.cx-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px; align-items: start; }
-.cx-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; }
-.cx-card-titulo { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); }
-.cx-box { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-top: 10px; display: flex; flex-direction: column; gap: 1px; }
-.cx-box-rotulo { font-size: 13px; color: var(--text-secondary); }
-.cx-box-formula { font-size: 11px; color: var(--text-disabled); }
-.cx-box-valor { font-size: 18px; font-weight: 700; margin-top: 3px; }
-.cx-tabela-card { padding: 4px 18px 8px; overflow-x: auto; }
-.cx-tabela { width: 100%; border-collapse: collapse; min-width: 720px; }
-.cx-tabela th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); padding: 8px 12px 8px 0; font-weight: 600; }
-.cx-tabela td { padding: 9px 12px 9px 0; border-top: 1px solid var(--border-subtle); }
+.cx-sessao { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-8); background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 20px; margin-bottom: var(--space-5); }
+.cx-sessao-item { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.cx-sessao-item span { font-size: 12px; color: var(--text-secondary); }
+.cx-sessao-item b { font-weight: 600; }
+.cx-vendas { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-5); }
+.cx-vendas-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+/* O h3 global é rótulo de seção (11px, caixa alta, traço embaixo); aqui é título. */
+.cx-vendas-cab h3, .cx-painel h3 { margin: 0; padding: 0; border: none; font-size: 17px; font-weight: 700; text-transform: none; letter-spacing: -0.2px; color: var(--text-primary); }
+.cx-painel h3 { font-size: 15px; }
+.cx-vendas-total { display: flex; align-items: baseline; gap: 10px; }
+.cx-vendas-total span { color: var(--text-secondary); font-size: 13px; }
+.cx-vendas-total strong { font-size: 26px; font-weight: 700; letter-spacing: -0.4px; }
+.cx-barra { display: flex; gap: 3px; height: 8px; border-radius: 999px; overflow: hidden; background: var(--bg-elevated); }
+.cx-barra-seg { height: 100%; flex-basis: 0; flex-shrink: 1; }
+.cx-formas { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); }
+.cx-forma { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cx-forma-cab { display: flex; align-items: center; gap: var(--space-2); }
+.cx-forma-ponto { width: 10px; height: 10px; border-radius: 999px; flex: none; }
+.cx-forma-nome { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-forma-pct, .cx-forma-qtd { font-size: 12px; color: var(--text-secondary); }
+.cx-forma-valor { font-size: 20px; font-weight: 700; }
+.cx-vendas-nota { margin: 0; font-size: 12px; color: var(--text-secondary); }
+.cx-base { display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: stretch; }
+.cx-painel { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cx-painel .sub { margin: 4px 0 0; }
+.cx-painel-mov { flex: 999 1 560px; }
+.cx-painel-gaveta { flex: 1 1 320px; }
+.cx-painel-cab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+.cx-pilulas { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
+.cx-pilula { font-size: 12px; font-weight: 600; background: var(--bg-elevated); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.cx-pilula-neg { color: var(--error-fg); background: var(--error-subtle); border-color: transparent; }
+.cx-gaveta { margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.cx-gaveta > div { display: flex; justify-content: space-between; gap: var(--space-3); }
+.cx-gaveta dt { color: var(--text-secondary); }
+.cx-gaveta dd { margin: 0; white-space: nowrap; }
+.cx-gaveta .cx-neg { color: var(--error-fg); }
+.cx-gaveta .cx-gaveta-total { align-items: baseline; border-top: 2px solid var(--text-primary); padding-top: var(--space-3); }
+.cx-gaveta-total dt { color: var(--text-primary); font-weight: 700; }
+.cx-gaveta-total dd { font-size: 22px; font-weight: 700; }
+.cx-conferencia { background: var(--bg-elevated); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: var(--space-2); font-size: 13px; }
+.cx-conferencia > div { display: flex; justify-content: space-between; gap: var(--space-3); }
+.cx-conferencia > div > span:first-child { color: var(--text-secondary-fg); }
+.cx-conferencia span:last-child, .cx-conferencia b:last-child { white-space: nowrap; }
+.cx-conferencia-total { align-items: baseline; }
+.cx-conferencia-total b:last-child { font-size: 17px; color: var(--accent-fg); }
+/* O extrato não estica o bloco: a altura da linha vem do "Esperado na gaveta" e a
+   lista rola por dentro. O corpo ocupa o espaço que sobra (com um mínimo, para
+   quando os dois blocos quebram em linhas separadas) e o conteúdo fica absoluto
+   nele, então a quantidade de lançamentos não entra na altura do card. */
+.cx-mov-corpo { position: relative; flex: 1 1 auto; min-height: 280px; }
+.cx-mov-corpo > .cx-tabela-rolagem, .cx-mov-corpo > .cx-vazio { position: absolute; inset: 0; }
+.cx-tabela-rolagem { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.cx-tabela { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 13px; border: none; border-radius: 0; box-shadow: none; overflow: visible; } /* o overflow:hidden da tabela global impede o cabeçalho preso (sticky) */
+.cx-tabela th { position: sticky; top: 0; z-index: 1; background: var(--bg-surface); text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); padding: 0 12px 8px 0; font-weight: 700; box-shadow: inset 0 -1px 0 var(--border); }
+.cx-tabela td { padding: 10px 12px 10px 0; border-top: 1px solid var(--border-subtle); vertical-align: middle; }
+.cx-tabela tbody tr:first-child td { border-top: none; }
 .cx-tabela th:last-child, .cx-tabela td:last-child { padding-right: 0; }
-.cx-tabela th.cx-num, .cx-tabela .caixa-tab-valor, .cx-tabela .cx-td-num { text-align: right; }
-.cx-tabela .cx-td-num { white-space: nowrap; color: var(--text-secondary); }
+.cx-tabela th.cx-num, .cx-tabela .caixa-tab-valor { text-align: right; }
+.cx-tabela .caixa-tab-valor b { font-weight: 600; }
 .cx-td-hora { white-space: nowrap; color: var(--text-secondary); }
-.cx-row-sangria td { color: var(--accent-fg); }
+.cx-mov-tipo { display: block; font-weight: 600; }
+.cx-mov-cliente { display: block; color: var(--text-secondary); max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-mov-sub { display: block; margin-top: 2px; font-size: 11px; font-weight: 400; color: var(--text-secondary); white-space: nowrap; }
+.cx-row-sangria .caixa-tab-valor b { color: var(--error-fg); }
 .cx-row-cancelada td { color: var(--text-secondary); }
 .cx-row-cancelada .caixa-tab-valor { color: var(--text-primary); }
-.cx-mov-detalhe { display: block; margin-top: 2px; font-size: 12px; color: var(--error); }
+.cx-mov-detalhe { display: block; margin-top: 2px; font-size: 12px; color: var(--error-fg); }
 .cx-row-abertura td { color: var(--text-secondary); font-style: italic; }
+.cx-row-abertura .cx-mov-tipo { color: var(--text-secondary); }
+.cx-vazio { border: 1px dashed var(--border); border-radius: var(--radius); padding: 32px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); text-align: center; }
+.cx-vazio-icone { width: 44px; height: 44px; border-radius: 999px; background: var(--accent-subtle); color: var(--accent-fg); display: inline-flex; align-items: center; justify-content: center; }
+.cx-vazio b { font-size: 14px; }
+.cx-vazio p { margin: 0; max-width: 380px; color: var(--text-secondary); line-height: 1.5; }
 /* "Caixas anteriores": respiro do extrato + entrada suave (fade/slide). */
 .cx-hist { margin-top: 16px; animation: cxHistIn .22s ease both; }
 @keyframes cxHistIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .cx-hist { animation: none; } }
-@media (max-width: 760px) { .cx-cards { grid-template-columns: 1fr; } }
+/* Celular: ações em duas por linha com "Fechar caixa" na linha inteira, e o
+   extrato oculto (decisão do dono no protótipo: o celular mostra o resumo). */
+@media (max-width: 760px) {
+  .cx-acoes { width: 100%; }
+  .cx-acoes button { flex: 1 1 40%; }
+  .cx-acoes .cx-acao-principal { flex-basis: 100%; order: 9; }
+  .cx-painel-mov { display: none; }
+  .cx-vendas-total strong { font-size: 22px; }
+}
 .caixa-hist-item { display: flex; justify-content: space-between; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 10px 0; cursor: pointer; border-bottom: 1px solid var(--border-subtle); transition: color .15s; }
 .caixa-hist-item:last-child { border-bottom: none; }
 .caixa-hist-item:hover { color: var(--accent-fg); }
