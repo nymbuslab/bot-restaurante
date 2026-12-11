@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Equipe · modais e erros</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>body{margin:0;background:#0F1117}*{box-sizing:border-box}button,input{font-family:inherit}</style>
+</helmet>
+<div style="width: 1040px; min-height: 1060px; padding: 40px; background: #0F1117; color: #F0F2FA; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; font-size: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 40px; align-items: start">
+
+  <!-- 1. Editar funcionário -->
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .5px; color: #8B92B3">1. LÁPIS DO FUNCIONÁRIO</p>
+    <div role="dialog" aria-labelledby="t1" style="background: #2A2E3F; border: 1px solid #2E3247; border-radius: 18px; padding: 24px 24px 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.6)">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+        <div>
+          <h3 id="t1" style="margin: 0; font-size: 16px; font-weight: 700">Editar funcionário</h3>
+          <p style="margin: 6px 0 0; font-size: 13px; color: #9AA1BF">Trocar o PIN desbloqueia e encerra a sessão dele nos aparelhos.</p>
+        </div>
+        <button type="button" aria-label="Fechar" style="width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: #222533; color: #9AA1BF; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <label style="display: block; margin-top: 18px; font-size: 11px; font-weight: 700; letter-spacing: .5px; color: #9AA1BF">NOME</label>
+      <input type="text" value="Ana" style="margin-top: 5px; width: 100%; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #6344BC; box-shadow: 0 0 0 3px rgba(99,68,188,0.16); background: #222533; color: #F0F2FA; font-size: 14px">
+      <label style="display: block; margin-top: 14px; font-size: 11px; font-weight: 700; letter-spacing: .5px; color: #9AA1BF">NOVO PIN</label>
+      <div style="margin-top: 5px; position: relative">
+        <input type="password" inputmode="numeric" placeholder="Deixe vazio para manter" style="width: 100%; height: 40px; padding: 0 44px 0 12px; border-radius: 6px; border: 1px solid #2E3247; background: #222533; color: #F0F2FA; font-size: 14px">
+        <button type="button" aria-label="Mostrar PIN" style="position: absolute; right: 2px; top: 2px; width: 36px; height: 36px; border: 0; background: transparent; color: #9AA1BF; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <p style="margin: 6px 0 0; font-size: 12px; color: #9AA1BF">De 4 a 6 números.</p>
+      <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 8px">
+        <button type="button" style="height: 38px; padding: 0 16px; border-radius: 6px; border: 1px solid #2E3247; background: transparent; color: #F0F2FA; font-weight: 600">Cancelar</button>
+        <button type="button" style="height: 38px; padding: 0 18px; border-radius: 6px; border: 0; background: #6344BC; color: #FFFFFF; font-weight: 600">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Excluir funcionário -->
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .5px; color: #8B92B3">2. LIXEIRA DO FUNCIONÁRIO (confirmação que o painel já usa)</p>
+    <div role="alertdialog" aria-labelledby="t2" style="width: 360px; background: #2A2E3F; border: 1px solid #2E3247; border-radius: 18px; padding: 28px 28px 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.6)">
+      <h3 id="t2" style="margin: 0 0 8px; font-size: 15px; font-weight: 700">Excluir funcionário</h3>
+      <p style="margin: 0 0 24px; font-size: 13px; color: #9AA1BF; line-height: 1.5">Excluir Ana? Ela não consegue mais entrar no app do garçom. Os pedidos que ela lançou continuam no histórico.</p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px">
+        <button type="button" style="height: 36px; padding: 0 16px; border-radius: 6px; border: 1px solid #2E3247; background: transparent; color: #F0F2FA; font-weight: 600; font-size: 13px">Cancelar</button>
+        <button type="button" style="height: 36px; padding: 0 16px; border-radius: 6px; border: 0; background: #DC2626; color: #FFFFFF; font-weight: 600; font-size: 13px">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Renomear aparelho -->
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .5px; color: #8B92B3">3. LÁPIS DO APARELHO</p>
+    <div role="dialog" aria-labelledby="t3" style="background: #2A2E3F; border: 1px solid #2E3247; border-radius: 18px; padding: 24px 24px 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.6)">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+        <h3 id="t3" style="margin: 0; font-size: 16px; font-weight: 700">Renomear aparelho</h3>
+        <button type="button" aria-label="Fechar" style="width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: #222533; color: #9AA1BF; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <label style="display: block; margin-top: 16px; font-size: 11px; font-weight: 700; letter-spacing: .5px; color: #9AA1BF">NOME</label>
+      <input type="text" value="Android 34" style="margin-top: 5px; width: 100%; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #6344BC; box-shadow: 0 0 0 3px rgba(99,68,188,0.16); background: #222533; color: #F0F2FA; font-size: 14px">
+      <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 8px">
+        <button type="button" style="height: 38px; padding: 0 16px; border-radius: 6px; border: 1px solid #2E3247; background: transparent; color: #F0F2FA; font-weight: 600">Cancelar</button>
+        <button type="button" style="height: 38px; padding: 0 18px; border-radius: 6px; border: 0; background: #6344BC; color: #FFFFFF; font-weight: 600">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Desconectar aparelho -->
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .5px; color: #8B92B3">4. DESCONECTAR (confirmação que o painel já usa)</p>
+    <div role="alertdialog" aria-labelledby="t4" style="width: 360px; background: #2A2E3F; border: 1px solid #2E3247; border-radius: 18px; padding: 28px 28px 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.6)">
+      <h3 id="t4" style="margin: 0 0 8px; font-size: 15px; font-weight: 700">Desconectar aparelho</h3>
+      <p style="margin: 0 0 24px; font-size: 13px; color: #9AA1BF; line-height: 1.5">Desconectar "Android 34"? O app nele sai na hora e só volta com um novo QR code.</p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px">
+        <button type="button" style="height: 36px; padding: 0 16px; border-radius: 6px; border: 1px solid #2E3247; background: transparent; color: #F0F2FA; font-weight: 600; font-size: 13px">Cancelar</button>
+        <button type="button" style="height: 36px; padding: 0 16px; border-radius: 6px; border: 0; background: #DC2626; color: #FFFFFF; font-weight: 600; font-size: 13px">Desconectar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Formulário com erro -->
+  <div style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px">
+    <p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .5px; color: #8B92B3">5. ADICIONAR COM CAMPOS ERRADOS (o PIN só aceita números, até 6)</p>
+    <div style="width: 520px; background: #1A1D27; border: 1px solid #2E3247; border-radius: 10px; padding: 16px 22px 20px; display: flex; gap: 12px; align-items: flex-start">
+      <div style="flex: 1 1 180px">
+        <label style="display: block; font-size: 11px; font-weight: 700; letter-spacing: .5px; color: #8B92B3">NOME</label>
+        <input type="text" placeholder="Ex.: Ana" aria-invalid="true" style="margin-top: 5px; width: 100%; height: 38px; padding: 0 12px; border-radius: 6px; border: 1px solid #EF4444; background: #222533; color: #F0F2FA; font-size: 14px">
+        <p style="margin: 4px 0 0; font-size: 12px; color: #F87171">Informe o nome.</p>
+      </div>
+      <div style="flex: 0 1 160px">
+        <label style="display: block; font-size: 11px; font-weight: 700; letter-spacing: .5px; color: #8B92B3">PIN</label>
+        <input type="password" value="12" aria-invalid="true" style="margin-top: 5px; width: 100%; height: 38px; padding: 0 12px; border-radius: 6px; border: 1px solid #EF4444; background: #222533; color: #F0F2FA; font-size: 14px">
+        <p style="margin: 4px 0 0; font-size: 12px; color: #F87171">O PIN tem de 4 a 6 números.</p>
+      </div>
+      <button type="button" style="margin-top: 21px; height: 38px; padding: 0 16px; border: 0; border-radius: 6px; background: #6344BC; color: #FFFFFF; font-weight: 600">Adicionar</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1040,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

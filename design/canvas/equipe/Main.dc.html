@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Equipe · desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0F1117}
+*{box-sizing:border-box}
+button,input{font-family:inherit}
+a{color:#A589EA}a:hover{color:#F0F2FA}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-wrap: wrap; background: #0F1117; color: #F0F2FA; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; font-size: 14px">
+
+  <!-- Menu lateral (igual ao painel atual, com Equipe nova) -->
+  <nav aria-label="Menu" style="flex: 1 1 240px; max-width: 240px; background: #1A1D27; border-right: 1px solid #2E3247; padding: 20px 12px; display: flex; flex-direction: column; gap: 2px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; border-bottom: 1px solid #2E3247; margin-bottom: 12px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A589EA" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2V2"/><path d="M6 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>
+      <div><div style="font-weight: 700; font-size: 15px">Nymbus Pedidos</div><div style="font-size: 11px; color: #8B92B3; letter-spacing: .6px">PAINEL</div></div>
+    </div>
+    <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: #8B92B3; text-decoration: none">Dashboard</a>
+    <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: #8B92B3; text-decoration: none">Pedidos</a>
+    <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: #8B92B3; text-decoration: none">PDV</a>
+    <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: #8B92B3; text-decoration: none">Mesas / Comandas</a>
+    <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: #8B92B3; text-decoration: none">Caixa</a>
+    <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: #8B92B3; text-decoration: none">Produtos</a>
+    <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: #8B92B3; text-decoration: none">Clientes</a>
+    <a href="#" aria-current="page" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: #F0F2FA; background: rgba(99,68,188,0.16); box-shadow: inset 3px 0 0 #6344BC; text-decoration: none; font-weight: 600">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A589EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Equipe</a>
+    <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: #8B92B3; text-decoration: none">Financeiro</a>
+    <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: #8B92B3; text-decoration: none">Relatórios</a>
+    <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: #8B92B3; text-decoration: none">Configurações</a>
+    <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: #8B92B3; text-decoration: none">Assinatura</a>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 40px">
+    <!-- Topo no padrão da aba Caixa: ícone + título + subtítulo -->
+    <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px">
+      <span aria-hidden="true" style="width: 48px; height: 48px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(99,68,188,0.16); color: #A589EA">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </span>
+      <div>
+        <h1 style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.3px">Equipe</h1>
+        <p style="margin: 4px 0 0; color: #8B92B3">Cadastre quem atende no salão e conecte os celulares ao app do garçom para lançar pedidos na mesa.</p>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; align-items: start">
+
+      <!-- Funcionários -->
+      <section style="background: #1A1D27; border: 1px solid #2E3247; border-radius: 10px; padding: 20px 22px; box-shadow: 0 1px 2px rgba(0,0,0,0.4)">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">Funcionários</h2>
+          <sc-if value="{{cheio}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #8B92B3">2 cadastrados</span></sc-if>
+        </div>
+        <p style="margin: 4px 0 16px; color: #8B92B3">No app do garçom, cada funcionário entra escolhendo o nome e digitando o PIN.</p>
+
+        <sc-if value="{{cheio}}" hint-placeholder-val="{{ true }}"><ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{membros}}" as="m" hint-placeholder-count="3">
+            <li style="display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; background: #222533; border: 1px solid #2E3247; border-radius: 10px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B92B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span style="{{m.nomeEstilo}}">{{m.nome}}</span>
+              <button type="button" role="switch" aria-checked="{{m.ativoTxt}}" aria-label="{{m.nome}} ativo" onClick="{{m.alternar}}" style="display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: #F0F2FA; font-size: 13px; padding: 6px; cursor: pointer">
+                <span style="{{m.trilho}}"><span style="{{m.bolinha}}"></span></span>{{m.status}}
+              </button>
+              <button type="button" aria-label="Editar {{m.nome}}" style="width: 36px; height: 36px; border: 0; border-radius: 6px; background: transparent; color: #8B92B3; display: inline-flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></button>
+              <button type="button" aria-label="Excluir {{m.nome}}" style="width: 36px; height: 36px; border: 0; border-radius: 6px; background: transparent; color: #8B92B3; display: inline-flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+            </li>
+          </sc-for>
+        </ul></sc-if>
+        <sc-if value="{{vazio}}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 16px; border: 1px dashed #2E3247; border-radius: 10px; padding: 36px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px">
+            <span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 50%; background: rgba(99,68,188,0.16); color: #A589EA; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <h3 style="margin: 6px 0 0; font-size: 16px; font-weight: 700">Nenhum funcionário ainda</h3>
+            <p style="margin: 0; max-width: 380px; color: #8B92B3; line-height: 1.5">Cadastre abaixo quem vai usar o app do garçom, com um PIN de 4 a 6 números.</p>
+          </div>
+        </sc-if>
+
+        <div style="border-top: 1px solid #2E3247; margin-top: 18px; padding-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+          <label style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Nome
+            <input type="text" placeholder="Ex.: Ana" style="height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #2E3247; background: #222533; color: #F0F2FA; font-size: 14px">
+          </label>
+          <label style="flex: 0 1 150px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">PIN
+            <input type="password" inputmode="numeric" placeholder="4 a 6 números" style="height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #2E3247; background: #222533; color: #F0F2FA; font-size: 14px">
+          </label>
+          <button type="button" style="height: 40px; padding: 0 16px; border: 0; border-radius: 6px; background: #6344BC; color: #FFFFFF; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Adicionar</button>
+        </div>
+      </section>
+
+      <!-- Aparelhos -->
+      <section style="background: #1A1D27; border: 1px solid #2E3247; border-radius: 10px; padding: 20px 22px; box-shadow: 0 1px 2px rgba(0,0,0,0.4)">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+          <div style="flex: 1 1 240px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 700">Aparelhos do app do garçom</h2>
+            <p style="margin: 4px 0 0; color: #8B92B3">Os celulares conectados à sua loja. Qualquer funcionário ativo entra em qualquer aparelho.</p>
+          </div>
+          <a href="Conectar.dc.html" style="height: 40px; padding: 0 16px; border-radius: 6px; background: #6344BC; color: #FFFFFF; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 21h-4M21 14v.01"/></svg>Conectar aparelho</a>
+        </div>
+        <sc-if value="{{cheio}}" hint-placeholder-val="{{ true }}"><ul style="list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{aparelhos}}" as="a" hint-placeholder-count="2">
+            <li style="padding: 12px 14px; background: #222533; border: 1px solid #2E3247; border-radius: 10px; display: flex; flex-direction: column; gap: 6px">
+              <div style="display: flex; align-items: center; gap: 10px">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B92B3" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+                <span style="font-weight: 700; font-size: 15px">{{a.nome}}</span>
+                <span style="{{a.selo}}">{{a.estado}}</span>
+                <span style="flex: 1"></span>
+                <button type="button" aria-label="Renomear {{a.nome}}" style="width: 36px; height: 36px; border: 0; border-radius: 6px; background: transparent; color: #8B92B3; display: inline-flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></button>
+                <button type="button" aria-label="Desconectar {{a.nome}}" style="height: 36px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: #F87171; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 5 3-3"/><path d="m2 22 3-3"/><path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"/><path d="M7.5 13.5 10 11"/><path d="M10.5 16.5 13 14"/><path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z"/></svg>Desconectar</button>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; padding-left: 26px; font-size: 12px; color: #8B92B3">
+                <span>{{a.sistema}}</span>
+                <span style="display: inline-flex; align-items: center; gap: 4px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>{{a.notificacoes}}</span>
+                <span>{{a.visto}}</span>
+              </div>
+            </li>
+          </sc-for>
+        </ul></sc-if>
+        <sc-if value="{{vazio}}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 16px; border: 1px dashed #2E3247; border-radius: 10px; padding: 36px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px">
+            <span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 50%; background: rgba(99,68,188,0.16); color: #A589EA; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></span>
+            <h3 style="margin: 6px 0 0; font-size: 16px; font-weight: 700">Nenhum aparelho conectado</h3>
+            <p style="margin: 0; max-width: 380px; color: #8B92B3; line-height: 1.5">Toque em “Conectar aparelho” e aponte a câmera do celular, com o app aberto, para o QR code.</p>
+          </div>
+        </sc-if>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"vazio":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { ativos: { ana: true, bruno: false } }; }
+  renderVals() {
+    const vazio = this.props.vazio === true || this.props.vazio === 'true';
+    const ativos = this.state.ativos;
+    const linha = (id, nome) => {
+      const on = !!ativos[id];
+      return {
+        nome: nome,
+        ativoTxt: on ? 'true' : 'false',
+        status: on ? 'Ativo' : 'Inativo',
+        nomeEstilo: 'flex: 1; min-width: 0; font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: ' + (on ? '#F0F2FA' : '#8B92B3'),
+        trilho: 'position: relative; width: 40px; height: 22px; border-radius: 11px; display: inline-block; ' + (on ? 'background: #6344BC; border: 1.5px solid #6344BC' : 'background: #2A2E3F; border: 1.5px solid #2E3247'),
+        bolinha: 'position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%; transform: translateY(-50%); ' + (on ? 'left: 19px; background: #FFFFFF' : 'left: 2px; background: #4A5068'),
+        alternar: () => this.setState({ ativos: Object.assign({}, ativos, { [id]: !on }) })
+      };
+    };
+    const selo = 'font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; ';
+    return {
+      vazio: vazio,
+      cheio: !vazio,
+      membros: [linha('ana', 'Ana'), linha('bruno', 'Bruno')],
+      aparelhos: [
+        { nome: 'Android 34', estado: 'Online', selo: selo + 'background: rgba(34,197,94,0.12); color: #22C55E', sistema: 'Android · versão 1.1.0', notificacoes: 'Notificações desligadas', visto: 'Visto hoje às 23:15' },
+        { nome: 'Celular do salão 2', estado: 'Offline', selo: selo + 'background: #2A2E3F; color: #9AA1BF', sistema: 'Android · versão 1.1.0', notificacoes: 'Notificações desligadas', visto: 'Visto ontem às 22:40' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
