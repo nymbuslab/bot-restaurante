@@ -17,21 +17,22 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 - [ ] [Equipe] Lógica da tela Equipe (salvar de verdade). A próxima sessão começa por aqui.
 
-**Checkpoint salvo em 2026-12-11 (sessão de entrevista da Equipe e onboarding do expx)**
+**Checkpoint salvo em 2026-12-11 08:47**
 
 ### Feito nesta sessão
-- Entrevista com o dono sobre a Equipe: login pelo e-mail do dono seguido de modal com nome e PIN de 6 dígitos (painel desfocado até identificar), dono como Admin, papéis prontos e editáveis, permissão por tela e ação, autorização do supervisor por PIN em ações sensíveis, rastreio nos registros e no caixa, Equipe opcional nos dois planos. Tudo em [docs/equipe.md](docs/equipe.md).
-- Método Expx reinstalado neste projeto (`npx expxdev init`, plugin 0.9.0 em `.expx/marketplace`, lock em `.expx/expx-lock.json`) e onboarding rodado: `docs/stack/CONVENCOES.md` + `LACUNAS.md` (stackx, com 6 decisões do dono), `docs/design-system/DESIGN-SYSTEM.md` (designx, 14 categorias de drift) e índice do memox (11 trabalhos).
-- `python3` desta máquina apontado para o Python 3.15 instalado (cópia `python3.exe` na pasta do Python), porque o atalho da Microsoft Store fazia os hooks do memox falharem.
+- Branch `feature/equipe` criada a partir do `main` local (que está 5 commits à frente do `origin/main`). O sprintx abriu um worktree separado, que foi removido a pedido do dono: o trabalho segue na pasta normal do projeto.
+- sprintx F1 (ingestão): base da feature em `docs/sprintx/features/equipe/base/` (8 arquivos, índice e lacunas L-01 a L-06).
+- sprintx F2 (descoberta, densidade completo, por entrevista): 25 decisões em [00-DECISOES.md](docs/sprintx/features/equipe/00-DECISOES.md), sem pendência. Entre elas: bloqueio de 5 min após 5 PINs errados, sessão da pessoa no servidor com teto de 12 h, identificação pedida na próxima ação ao ligar a Equipe, sangria e estorno do Contas a Receber com autorização, desconto por papel e dias de conta vencida configuráveis.
+- [docs/equipe.md](docs/equipe.md) aponta os pontos em aberto para as decisões.
 
 ### Próximo passo
-- Abrir sessão nova (os agentes do expx só carregam nela) e rodar `/expx:sprintx` para a Equipe, partindo de [docs/equipe.md](docs/equipe.md). O sprintx faz a base, a descoberta dos pontos em aberto, o plano com critérios de aceite e a auditoria; protótipo no Claude Design antes de qualquer tela.
+- Na pasta normal do projeto, trocar para a branch `feature/equipe` (`git checkout feature/equipe`) e rodar `/expx:sprintx equipe`, que entra na F3 (plano em sprints, fases e tarefas com TDD; a sprint 1 só prepara a parte de testes).
 
 ### Decisões pendentes
-- As que o planejamento da Equipe precisa fechar estão na seção "Pontos para o planejamento resolver" de [docs/equipe.md](docs/equipe.md) (duração do bloqueio, permissões padrão por papel, onde o aparelho guarda a pessoa, a virada para quem já usa).
+- Ao abrir PR: a base é o `main` local, que ainda não foi enviado ao `origin`.
 
 ### Documentação possivelmente afetada
-- Quando a Equipe for implementada: `docs/arquitetura/modelo-dados.md` (tabelas novas), `docs/lgpd/ropa.md` (nome do funcionário), `CLAUDE.md` (multi-tenant e autenticação), `design/UI.md` (tela 14), `docs/equipe.md` (de premissas para referência viva).
+- Quando a Equipe for implementada: `docs/arquitetura/modelo-dados.md` (tabelas novas e ator em `pedidos`/`caixa_movimentos`), `docs/lgpd/ropa.md` (nome do funcionário), `CLAUDE.md` (multi-tenant e autenticação), `design/UI.md` (tela 14), `docs/equipe.md` (de premissas para referência viva).
 
 ## 📋 Próximos Passos
 

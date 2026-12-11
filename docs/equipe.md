@@ -85,6 +85,11 @@ Fechar caixa **não** pede autorização: quem tem a permissão fecha.
 
 ## Pontos para o planejamento resolver
 
+> Resolvidos na descoberta de 2026-12-11. As respostas estão em
+> [sprintx/features/equipe/00-DECISOES.md](sprintx/features/equipe/00-DECISOES.md)
+> (D-01 bloqueio de 5 min, D-02 virada, D-03 sessão no servidor, D-07 papéis, D-20 LGPD,
+> D-24 protótipo).
+
 - Duração do bloqueio depois de 5 PINs errados.
 - Permissões padrão de cada papel (a tabela tela × ação).
 - Onde o "aparelho" guarda a pessoa identificada (sessão do servidor ou token local) e
