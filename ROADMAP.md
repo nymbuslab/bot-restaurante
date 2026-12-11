@@ -31,6 +31,7 @@ restaurante.
 
 ## Agora (dezembro de 2026)
 
+- **Equipe:** usuários com PIN, papéis e permissões por tela e ação, autorização do supervisor em ações sensíveis e nome de quem fez nas operações. Modelo decidido em 2026-12-11, planejamento pelo sprintx. Ver [docs/equipe.md](docs/equipe.md).
 - **Compras e custos:** Sprint 05, compras com confirmação que atualiza estoque, custo e financeiro de uma vez. Depois, Insumos e ficha técnica (Split de Produtos 4/4). Ver [docs/estoque-e-custos/](docs/estoque-e-custos/README.md).
 - **Contas a Receber:** em produção no Plano Completo, acompanhar a primeira operação real.
 - **Segurança do master:** MFA obrigatório do super-admin.

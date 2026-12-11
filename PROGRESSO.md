@@ -4,7 +4,7 @@ titulo: Progresso do Projeto
 proposito: Onde o trabalho parou e onde continuar (etapas operacionais).
 secoes: ["🔄 Em Andamento", "📋 Próximos Passos", "📌 Decisões registradas", "✅ Concluído"]
 manutencao: Skills iniciar-sessao / salvar-contexto / concluir-tarefa. Arquitetura fica no CLAUDE.md.
-atualizado: 2026-12-09
+atualizado: 2026-12-11
 relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 ---
 
@@ -17,23 +17,21 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 - [ ] [Equipe] Lógica da tela Equipe (salvar de verdade). A próxima sessão começa por aqui.
 
-**Checkpoint salvo em 2026-12-10 23:45**
+**Checkpoint salvo em 2026-12-11 (sessão de entrevista da Equipe e onboarding do expx)**
 
 ### Feito nesta sessão
-- Tela Equipe no padrão elprato, só na tela e sem salvar: menu abaixo de Clientes, cartões Funcionários e Aparelhos, chave Ativo, modais Editar, Renomear e Conectar, confirmações de Excluir e Desconectar, validação do PIN. Commits `43e8d2f` e `3b2006e`, `test:ci` 861/861.
-- Lógica pura em `public/equipe.js` (pinSoDigitos, validarFuncionario, operações que devolvem estado novo), testada em `test/equipe.test.js`.
-- Protótipo no Claude Design (https://claude.ai/artifact/CtKopxDsv7hxUYpNnGQFbi) e referências do elprato em `design/canvas/equipe/`.
+- Entrevista com o dono sobre a Equipe: login pelo e-mail do dono seguido de modal com nome e PIN de 6 dígitos (painel desfocado até identificar), dono como Admin, papéis prontos e editáveis, permissão por tela e ação, autorização do supervisor por PIN em ações sensíveis, rastreio nos registros e no caixa, Equipe opcional nos dois planos. Tudo em [docs/equipe.md](docs/equipe.md).
+- Método Expx reinstalado neste projeto (`npx expxdev init`, plugin 0.9.0 em `.expx/marketplace`, lock em `.expx/expx-lock.json`) e onboarding rodado: `docs/stack/CONVENCOES.md` + `LACUNAS.md` (stackx, com 6 decisões do dono), `docs/design-system/DESIGN-SYSTEM.md` (designx, 14 categorias de drift) e índice do memox (11 trabalhos).
+- `python3` desta máquina apontado para o Python 3.15 instalado (cópia `python3.exe` na pasta do Python), porque o atalho da Microsoft Store fazia os hooks do memox falharem.
 
 ### Próximo passo
-- Planejar a lógica com o dono (feature grande: plano em etapas e critérios de aceite antes de codar): tabela de funcionários com RLS, rotas com `exigeAuth`, PIN com hash, e trocar o estado em memória do `equipe.js` por chamadas à API. Ler antes a skill `supabase-postgres-best-practices` e o bloco de equipe/autenticação da `seguranca-saas`.
+- Abrir sessão nova (os agentes do expx só carregam nela) e rodar `/expx:sprintx` para a Equipe, partindo de [docs/equipe.md](docs/equipe.md). O sprintx faz a base, a descoberta dos pontos em aberto, o plano com critérios de aceite e a auditoria; protótipo no Claude Design antes de qualquer tela.
 
 ### Decisões pendentes
-- O que é o "app do garçom". A Nymbus não tem esse app; o cartão de Aparelhos e o modal de QR dependem disso.
-- O funcionário entra com PIN no próprio painel? Com quais permissões (`pdv.operar`, `caixa.movimentar`, `pedidos.cancelar` já existem no código)?
-- Regra de PIN: pode repetir entre funcionários? Bloqueia após tentativas erradas (o elprato fala em "desbloqueia")?
+- As que o planejamento da Equipe precisa fechar estão na seção "Pontos para o planejamento resolver" de [docs/equipe.md](docs/equipe.md) (duração do bloqueio, permissões padrão por papel, onde o aparelho guarda a pessoa, a virada para quem já usa).
 
 ### Documentação possivelmente afetada
-- `docs/arquitetura/modelo-dados.md` (tabela nova), `docs/lgpd/ropa.md` (nome do funcionário é dado pessoal), `CLAUDE.md` (resumo de multi-tenant e autenticação, se o funcionário tiver login), `design/UI.md` (tela 14).
+- Quando a Equipe for implementada: `docs/arquitetura/modelo-dados.md` (tabelas novas), `docs/lgpd/ropa.md` (nome do funcionário), `CLAUDE.md` (multi-tenant e autenticação), `design/UI.md` (tela 14), `docs/equipe.md` (de premissas para referência viva).
 
 ## 📋 Próximos Passos
 
@@ -42,7 +40,8 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 | PDV                         | 4       | P1               | deploy e conferência em produção                |
 | Estoque e custos            | 4       | P1               | conferência autenticada em produção             |
 | Clientes e Contas a Receber | 4       | P1               | conferência autenticada em produção             |
-| Equipe                      | 1       | P2               | decisões do dono; não publicar sem o servidor   |
+| Equipe                      | 1       | P1               | planejamento pelo sprintx; não publicar a tela antes do servidor |
+| Método Expx                 | 3       | P2               | decisões do dono                                |
 | Usabilidade                 | 2       | P2               | falta conferência autenticada em produção       |
 | WhatsApp                    | 1       | P2               | conferência pela tela do Monitoramento          |
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
@@ -112,15 +111,16 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
   - Parado: o evento de ajuste guarda só a data nova. Precisa de decisão do dono sobre gravar a anterior.
 
 ### Equipe
-> Contexto: [design/UI.md](design/UI.md) (tela 14) · protótipo em [design/canvas/equipe/](design/canvas/equipe/). A tela existe só como layout desde 2026-12-10.
+> Contexto: [docs/equipe.md](docs/equipe.md) (premissas decididas em 2026-12-11) · [design/UI.md](design/UI.md) (tela 14) · protótipo da tela em [design/canvas/equipe/](design/canvas/equipe/). A tela existe só como layout desde 2026-12-10.
 
-- [ ] **(P2) Dar vida à tela Equipe**
-  - [ ] Decidir com o dono o que é o "app do garçom": a Nymbus não tem esse app. O cartão "Aparelhos do app do garçom" e o modal de QR do protótipo dependem disso.
-  - [ ] Decidir se o funcionário entra com PIN no próprio painel (o código já prevê `painelAtor` com permissões como `pdv.operar` e `caixa.movimentar`) e quais permissões cada um recebe.
-  - [ ] Ligar a tela ao servidor: tabela nova com RLS, rotas com `exigeAuth`, PIN guardado com hash. A tela já faz adicionar, editar, ativo/inativo, excluir, renomear e desconectar, mas só na memória (`public/equipe.js`): trocar o estado local por chamadas à API.
-  - [ ] Conectar aparelho de verdade (QR e código gerados no servidor, lista real de aparelhos), se o app for adiante. Hoje o QR é ilustrativo e o "Android 34" é exemplo.
-  - [ ] Não publicar a tela em produção antes disso: o restaurante cadastraria alguém achando que salvou.
-  - Parado: aguardando as decisões do dono.
+- [ ] **(P1) Usuários, papéis e permissões com PIN (a Equipe de verdade)** → [docs/equipe.md](docs/equipe.md)
+  - [x] Decidir o modelo com o dono: e-mail do dono abre a loja e modal com nome e PIN de 6 dígitos identifica a pessoa; dono é Admin; papéis prontos e editáveis; permissão por tela e ação; autorização do supervisor por PIN em ações sensíveis; Equipe opcional nos dois planos.
+  - [ ] Planejar pelo `/expx:sprintx` (base, descoberta dos pontos em aberto, plano com critérios de aceite, auditoria).
+  - [ ] Protótipo no Claude Design: modal de identificação, papéis e permissões, rodapé do menu com Trocar usuário e modal de autorização.
+  - [ ] Banco e servidor: tabelas com RLS e hardening, PIN só com hash, `req.ator` vindo da pessoa identificada, `exigePermissao` nas rotas que faltam.
+  - [ ] Ligar a tela `public/equipe.js` ao servidor no lugar do estado em memória.
+  - [ ] Cartão Aparelhos com selo "Em breve", sem aparelho de exemplo e com os botões travados. O app do garçom fica para depois do login no painel.
+  - [ ] Não publicar a tela em produção antes do servidor: o restaurante cadastraria alguém achando que salvou.
 
 ### Usabilidade
 
@@ -163,6 +163,23 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
   - O `RECEBER.md` (Contas a Receber) e o `ORQUESTRADOR.md` (comandas abertas) ficam em `docs/sprintx/`, que as regras do ciclo tratam como pasta histórica. Mesmo assim, o `CLAUDE.md` aponta para eles como referência e as entregas seguem atualizando os dois. A varredura de fechamento pode pular esses arquivos.
   - [ ] Escolher: mover os dois para `docs/` (ex.: `docs/contas-receber.md`) e corrigir os links, ou registrar em 📌 Decisões que são exceção viva dentro da pasta histórica.
   - Parado: decisão do dono. Levantado na revisão de contexto de 2026-12-09.
+
+### Método Expx
+> Contexto: [docs/stack/CONVENCOES.md](docs/stack/CONVENCOES.md), [docs/stack/LACUNAS.md](docs/stack/LACUNAS.md) e [docs/design-system/DESIGN-SYSTEM.md](docs/design-system/DESIGN-SYSTEM.md), gerados no onboarding de 2026-12-11.
+
+- [ ] **(P2) Fechar as duas lacunas ALTAS do stackx**
+  - [ ] L-01: comando seguro de aplicar migração. Hoje só o README cita `npx supabase db push`, que a partir da raiz aplica no projeto do `.env` (produção).
+  - [ ] L-07: log sem redaction. Decidir entre manter a disciplina documentada no §6 do CONVENCOES ou adotar logger com máscara. Pesa na Equipe, que lida com PIN.
+  - Parado: decisão do dono.
+- [ ] **(P2) Decidir as quatro regras do designx que o painel não segue**
+  - [ ] Gaveta lateral para mesa, comanda e complementos (regra B2 pede modal).
+  - [ ] Abas segmentadas em Configurações, Receber e editor (regra B3 pede rail).
+  - [ ] "Carregar mais" com 30 + 20 fixos em Pedidos (regra B1 pede adaptativa).
+  - [ ] Confirmação destrutiva sem o nome do item (regra B5).
+  - Parado: decisão do dono. Sem ela, o auditor do designx reprova telas que seguem o padrão atual do projeto. Detalhe na seção "Divergências" do DESIGN-SYSTEM.md.
+- [ ] **(P2) Atualizar o perfil de legado e os artefatos antigos do sprintx**
+  - [ ] `docs/legado/PERFIL.md` é de 2026-09-05 e está atrasado (versões, 162 rotas, transações à mão já migradas, script `migrar-convenios` removido). O legadox não está instalado; atualizar à mão ou reinstalar.
+  - [ ] 8 arquivos antigos (`00-DECISOES.md` e `ORQUESTRADOR.md` de features passadas em `docs/sprintx/` e `docs/estoque-e-custos/`) ficaram fora do índice do memox por não terem o frontmatter `expx-schema v1`. Só vale se o histórico deles fizer falta nas consultas.
 
 ## 📌 Decisões registradas
 
@@ -625,3 +642,5 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [x] [PDV] **Item do carrinho em uma linha, como no protótipo**. O nome, os complementos e a observação ficam à esquerda, com "unitário · total" embaixo. Na mesma linha, à direita, ficam −, a quantidade, + e a lixeira, sem quebrar para baixo. No celular os botões ficam maiores, com 40 px. Os botões agora dizem o nome do item para leitor de tela ("Aumentar Coca"). `npm run check` OK e `test:ci` 851/851. Conferido no navegador em 1440 e 390 px: o + soma 1, o − para em 1 e o nome comprido quebra sem empurrar os botões. — 2026-12-10
 - [x] [Equipe] **Tela Equipe no padrão elprato, só layout**. Item "Equipe" no menu abaixo de Clientes, com topo com ícone como a aba Caixa e dois cartões: Funcionários (estado vazio e formulário Nome e PIN com Adicionar) e Aparelhos do app do garçom (Conectar aparelho e estado vazio). Os botões ainda não fazem nada, como o dono pediu. Protótipo aprovado no Claude Design com lista preenchida, estado vazio, modal de QR e celular ([pranchetas e prints](design/canvas/equipe/)). `npm run check` OK e `test:ci` 851/851. Conferido no navegador visível em 1440 e 390 px na homologação, sem rolagem lateral. — 2026-12-10 (só layout, sem teste de funcionalidade porque não há lógica)
 - [x] [Equipe] **Comportamentos da tela Equipe iguais ao elprato, só na tela (sem salvar)**. Chave Ativo/Inativo, "Editar funcionário" (PIN vazio mantém o atual), Excluir e Desconectar com confirmação, "Renomear aparelho", validação do formulário (nome, PIN de 4 a 6 números, nome repetido) com PIN só numérico e olho, e Conectar aparelho com código e contagem de 10:00. A lista vive na memória (`public/equipe.js`) e some ao recarregar. Mapeado no elprato com as gravações bloqueadas no navegador (dados do dono conferidos intactos). Protótipo aprovado no Claude Design. Testes: `test/equipe.test.js` com 10 casos (filtro do PIN e chave quebrados de propósito antes); `npm run check` OK, `test:ci` 861/861. Percurso completo no navegador visível em 1440 e 390 px; corrigido na hora o olho do PIN esticado no celular. [Prints](design/canvas/equipe/implementado/). — 2026-12-10
+- [x] [Equipe] **Modelo da Equipe decidido com o dono, por entrevista**. Login pelo e-mail do dono e modal com nome e PIN de 6 dígitos (painel desfocado até identificar), dono como Admin, papéis prontos e editáveis com permissão por tela e ação, autorização do supervisor por PIN em seis ações sensíveis, nome de quem fez nos registros e caixa por operador, Equipe opcional nos dois planos. Premissas em [docs/equipe.md](docs/equipe.md). Nenhum código alterado. — 2026-12-11
+- [x] [Método Expx] **Expx reinstalado no projeto e onboarding feito**. `npx expxdev init` (plugin 0.9.0 travado em `.expx/expx-lock.json`, pacote em `.expx/marketplace`, hooks em `.claude/hooks/`). stackx gerou `docs/stack/CONVENCOES.md` e `LACUNAS.md` (12 lacunas, 2 ALTAS; 6 decisões do dono: erro com `.status`, módulo sem sufixo `-db`, dinheiro em `numeric` reais, título de teste `função: frase`, dado literal, apoio em `test/integracao/ajuda/`). designx gerou `docs/design-system/DESIGN-SYSTEM.md` (tom denso-operacional, 14 categorias de drift, 6 pares sem contraste AA). memox indexou 11 trabalhos (índice fora do git). O `python3` da máquina passou a apontar para o Python instalado, para os hooks do memox funcionarem. — 2026-12-11
