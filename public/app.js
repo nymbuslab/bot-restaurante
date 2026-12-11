@@ -7838,10 +7838,12 @@ function abrirPdvEntrega() {
     '<h3 class="pdv-modal-titulo">Dados da entrega</h3>' +
     '<p class="pdv-modal-sub">Para quem e para onde levar o pedido.</p>' +
     '<div class="pdv-ent-grid">' +
+      '<label class="pdv-campo pdv-ent-tel"><span>Telefone *</span><input id="pdvEntTelefone" type="tel" inputmode="numeric" placeholder="(00) 00000-0000" autocomplete="off" aria-describedby="pdvEntTelHint" value="' + pdvEsc(e.telefone ? cliFmtTelefone(e.telefone) : "") + '" /></label>' +
       '<label class="pdv-campo pdv-ent-nome"><span>Nome do cliente *</span><input id="pdvEntNome" type="text" autocomplete="off" maxlength="120" value="' + pdvEsc(e.nome || "") + '" /></label>' +
-      '<label class="pdv-campo pdv-ent-tel"><span>Telefone *</span><input id="pdvEntTelefone" type="tel" inputmode="numeric" placeholder="(00) 00000-0000" autocomplete="off" value="' + pdvEsc(e.telefone ? cliFmtTelefone(e.telefone) : "") + '" /></label>' +
-      '<label class="pdv-campo pdv-ent-cep"><span>CEP</span><input id="pdvEntCep" type="text" inputmode="numeric" placeholder="00000-000" autocomplete="off" value="' + v("cep") + '" /></label>' +
+      '<p class="cep-hint pdv-ent-hint" id="pdvEntTelHint" aria-live="polite"></p>' +
+      '<label class="pdv-campo pdv-ent-cep"><span>CEP</span><input id="pdvEntCep" type="text" inputmode="numeric" placeholder="00000-000" autocomplete="off" aria-describedby="pdvEntCepHint" value="' + v("cep") + '" /></label>' +
       '<label class="pdv-campo pdv-ent-logr"><span>Rua ou avenida *</span><input id="pdvEntLogradouro" type="text" autocomplete="off" maxlength="160" value="' + v("logradouro") + '" /></label>' +
+      '<p class="cep-hint pdv-ent-hint" id="pdvEntCepHint" aria-live="polite"></p>' +
       '<label class="pdv-campo pdv-ent-num"><span>Número *</span><input id="pdvEntNumero" type="text" autocomplete="off" maxlength="20" value="' + v("numero") + '" /></label>' +
       '<label class="pdv-campo pdv-ent-compl"><span>Complemento</span><input id="pdvEntComplemento" type="text" placeholder="Apto, bloco" autocomplete="off" maxlength="80" value="' + v("complemento") + '" /></label>' +
       '<label class="pdv-campo pdv-ent-bairro"><span>Bairro *</span><input id="pdvEntBairro" type="text" autocomplete="off" maxlength="80" value="' + v("bairro") + '" /></label>' +
@@ -7856,14 +7858,66 @@ function abrirPdvEntrega() {
     "</div>";
   $("pdvEntregaCaixa").innerHTML = html;
   if (window.EnderecoCep) {
-    window.EnderecoCep.ligarBuscaCep({ cep: "pdvEntCep", logradouro: "pdvEntLogradouro", numero: "pdvEntNumero", bairro: "pdvEntBairro", cidade: "pdvEntCidade", uf: "pdvEntUf" });
+    window.EnderecoCep.ligarBuscaCep({ cep: "pdvEntCep", hint: "pdvEntCepHint", hintClass: "cep-hint pdv-ent-hint", logradouro: "pdvEntLogradouro", numero: "pdvEntNumero", bairro: "pdvEntBairro", cidade: "pdvEntCidade", uf: "pdvEntUf" });
   }
   const tel = $("pdvEntTelefone");
-  tel.addEventListener("input", () => { tel.value = cliMascaraTelefone(tel.value); });
+  let timerBusca = null;
+  tel.addEventListener("input", () => {
+    tel.value = cliMascaraTelefone(tel.value);
+    clearTimeout(timerBusca);
+    pdvEntHint("pdvEntTelHint", "");
+    const dig = tel.value.replace(/\D/g, "");
+    // Espera o operador parar de digitar: 10 dígitos podem ser o começo de um celular.
+    if (dig.length === 10 || dig.length === 11) timerBusca = setTimeout(() => pdvBuscarClienteEntrega(dig), 400);
+  });
   $("pdvEntConfirmar").addEventListener("click", pdvConfirmarEntrega);
   $("pdvEntregaCaixa").querySelectorAll("input").forEach((i) => i.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); pdvConfirmarEntrega(); } }));
   $("pdvEntregaCaixa").querySelectorAll('[data-pdv-close="entrega"]').forEach((b) => b.addEventListener("click", () => fecharPdvEntrega()));
-  $("pdvEntregaOverlay").hidden = false; // a11y.js foca o modal ao abrir
+  $("pdvEntregaOverlay").hidden = false; // a11y.js foca o 1º campo (o telefone) ao abrir
+}
+
+function pdvEntHint(id, txt, cls) {
+  const el = $(id); if (!el) return;
+  el.textContent = txt;
+  el.className = "cep-hint pdv-ent-hint" + (cls ? " " + cls : "");
+}
+
+// Telefone completo → traz nome e último endereço do cliente já cadastrado.
+// Só preenche campo vazio ou que a própria busca preencheu antes (trocar o
+// telefone troca os dados), nunca o que o operador digitou.
+let pdvEntBuscaSeq = 0;
+async function pdvBuscarClienteEntrega(telefone) {
+  const seq = ++pdvEntBuscaSeq;
+  pdvEntHint("pdvEntTelHint", "Buscando cliente…");
+  const r = await api("POST", "/api/pdv/cliente", { telefone }).catch(() => null);
+  const d = r ? await r.json().catch(() => ({})) : {};
+  if (seq !== pdvEntBuscaSeq || $("pdvEntregaOverlay").hidden) return; // resposta velha ou modal fechado
+  if (!r || !r.ok) { pdvEntHint("pdvEntTelHint", "Não foi possível buscar o cliente. Preencha os dados à mão.", "erro-hint"); return; }
+  const preencher = (id, valor) => {
+    const el = $(id); if (!el) return;
+    if (el.value && el.value !== el.dataset.auto) return;
+    el.value = valor || ""; el.dataset.auto = el.value;
+    el.removeAttribute("aria-invalid");
+  };
+  const cli = d.cliente;
+  if (!cli) {
+    ["pdvEntNome", "pdvEntCep", "pdvEntLogradouro", "pdvEntNumero", "pdvEntComplemento", "pdvEntBairro", "pdvEntCidade", "pdvEntUf"].forEach((id) => preencher(id, ""));
+    pdvEntHint("pdvEntTelHint", "Cliente novo. Complete os dados e ele fica cadastrado.");
+    $("pdvEntNome").focus();
+    return;
+  }
+  const en = cli.endereco || {};
+  preencher("pdvEntNome", cli.nome);
+  preencher("pdvEntCep", en.cep ? (en.cep.length === 8 ? en.cep.slice(0, 5) + "-" + en.cep.slice(5) : en.cep) : "");
+  preencher("pdvEntLogradouro", en.logradouro);
+  preencher("pdvEntNumero", en.numero);
+  preencher("pdvEntComplemento", en.complemento);
+  preencher("pdvEntBairro", en.bairro);
+  preencher("pdvEntCidade", en.cidade);
+  preencher("pdvEntUf", en.uf);
+  pdvEntHint("pdvEntTelHint", cli.endereco ? "Cliente cadastrado. Confira o endereço." : "Cliente cadastrado. Informe o endereço.", "ok-hint");
+  const vazio = ["pdvEntNome", "pdvEntLogradouro", "pdvEntNumero", "pdvEntBairro"].find((id) => !$(id).value.trim());
+  (vazio ? $(vazio) : $("pdvEntConfirmar")).focus();
 }
 // Fechar sem dados salvos desfaz a escolha de Entrega (volta ao tipo anterior).
 function fecharPdvEntrega() {

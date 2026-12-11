@@ -196,6 +196,45 @@ async function buscarCliente(dir, { chatId, telefone } = {}) {
   }
 }
 
+// Ficha que o PDV usa para preencher a entrega: nome + endereço. O endereço vem
+// do último salvo por pedido (`enderecos`); sem ele, do cadastro feito no painel.
+// Pura (recebe a linha do SELECT de `buscarParaPdv`) para dar para testar sem banco.
+function fichaPdv(row) {
+  if (!row) return null;
+  const campos = (p) => ({
+    cep: texto(row[p + "cep"]), logradouro: texto(row[p + "logradouro"]), numero: texto(row[p + "numero"]),
+    complemento: texto(row[p + "complemento"]), bairro: texto(row[p + "bairro"]),
+    cidade: texto(row[p + "cidade"]), uf: texto(row[p + "uf"]).toUpperCase(),
+  });
+  const doPedido = campos("e_");
+  const doCadastro = campos("");
+  const endereco = doPedido.logradouro ? doPedido : (doCadastro.logradouro ? doCadastro : null);
+  return { nome: texto(row.nome), telefone: texto(row.telefone), endereco };
+}
+
+async function buscarParaPdv(dir, telefone) {
+  const tel = telefoneDigitos(telefone);
+  if (tel.length < 10) return null;
+  const empId = await empresaId(dir);
+  const r = await db.query(
+    `SELECT c.nome, c.telefone, c.cep, c.logradouro, c.numero, c.complemento, c.bairro, c.cidade, c.uf,
+            e.cep AS e_cep, e.logradouro AS e_logradouro, e.numero AS e_numero,
+            e.complemento AS e_complemento, e.bairro AS e_bairro, e.cidade AS e_cidade, e.uf AS e_uf
+       FROM clientes c
+       LEFT JOIN LATERAL (
+         SELECT cep, logradouro, numero, complemento, bairro, cidade, uf
+           FROM enderecos
+          WHERE cliente_id = c.id AND empresa_id = c.empresa_id
+          ORDER BY criado_em DESC
+          LIMIT 1
+       ) e ON true
+      WHERE c.empresa_id = $1 AND c.telefone = $2 AND c.nome <> 'anonimizado'
+      LIMIT 1`,
+    [empId, tel]
+  );
+  return fichaPdv(r.rows[0]);
+}
+
 function mapClienteLista(row) {
   const base = mapCliente(row);
   return {
@@ -409,6 +448,8 @@ function esquecer(slug) { delete idCache[slug]; }
 module.exports = {
   registrarDoPedido,
   buscarCliente,
+  buscarParaPdv,
+  fichaPdv,
   exportar,
   removerInativos,
   esquecer,

@@ -3418,6 +3418,20 @@ app.post("/api/pdv/frete", exigeAuth, exigePermissao("pdv.operar"), async (req, 
   }
 });
 
+// Busca do cliente pelo telefone no modal de entrega do PDV. POST para o telefone
+// (dado pessoal) não ir parar em URL e log de acesso. Isolado pela empresa da sessão.
+app.post("/api/pdv/cliente", exigeAuth, exigePermissao("pdv.operar"), async (req, res) => {
+  if (!(await exigePdv(req, res))) return;
+  const telefone = String((req.body || {}).telefone || "").replace(/\D/g, "");
+  if (telefone.length !== 10 && telefone.length !== 11) return res.status(400).json({ erro: "Informe o telefone com DDD." });
+  try {
+    res.json({ cliente: await clientes.buscarParaPdv(req.tenantDir, telefone) });
+  } catch (e) {
+    console.error("POST /api/pdv/cliente:", e.message);
+    res.status(500).json({ erro: "Falha ao buscar o cliente." });
+  }
+});
+
 // Filtra os itens (já recalculados) cujo item de cardápio está marcado p/ imprimir
 // na cozinha (`it.cozinha === true`) — só esses entram na via da cozinha.
 function itensDeCozinha(cardapio, itens) {
@@ -3535,6 +3549,17 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
     }
 
     if (pedido.repetido) return res.json({ ok: true, pedido });
+    // Cadastro do cliente da entrega (best-effort, como no cardápio web: a venda já
+    // está gravada). O próximo pedido com o mesmo telefone já vem preenchido.
+    if (tipoEntrega === "Entrega" && telefone) {
+      try {
+        await clientes.registrarDoPedido(req.tenantDir, {
+          telefone, nome: cliente, tipoEntrega, endereco: sanitizarEnderecoCampos(b.enderecoCampos),
+        });
+      } catch (e) {
+        console.error("registrar cliente pdv:", e.message);
+      }
+    }
     // Impressão automática pelo agente (best-effort: nunca derruba a venda já gravada).
     // A via da COZINHA só quando há itens marcados "Imprime na cozinha". O CUPOM da
     // venda sai para Balcão e Entrega. Comanda imprime só a cozinha.
