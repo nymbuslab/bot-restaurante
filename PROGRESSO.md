@@ -15,7 +15,25 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 ## 🔄 Em Andamento
 
-_(nada no momento)_
+- [ ] [Equipe] Lógica da tela Equipe (salvar de verdade). A próxima sessão começa por aqui.
+
+**Checkpoint salvo em 2026-12-10 23:45**
+
+### Feito nesta sessão
+- Tela Equipe no padrão elprato, só na tela e sem salvar: menu abaixo de Clientes, cartões Funcionários e Aparelhos, chave Ativo, modais Editar, Renomear e Conectar, confirmações de Excluir e Desconectar, validação do PIN. Commits `43e8d2f` e `3b2006e`, `test:ci` 861/861.
+- Lógica pura em `public/equipe.js` (pinSoDigitos, validarFuncionario, operações que devolvem estado novo), testada em `test/equipe.test.js`.
+- Protótipo no Claude Design (https://claude.ai/artifact/CtKopxDsv7hxUYpNnGQFbi) e referências do elprato em `design/canvas/equipe/`.
+
+### Próximo passo
+- Planejar a lógica com o dono (feature grande: plano em etapas e critérios de aceite antes de codar): tabela de funcionários com RLS, rotas com `exigeAuth`, PIN com hash, e trocar o estado em memória do `equipe.js` por chamadas à API. Ler antes a skill `supabase-postgres-best-practices` e o bloco de equipe/autenticação da `seguranca-saas`.
+
+### Decisões pendentes
+- O que é o "app do garçom". A Nymbus não tem esse app; o cartão de Aparelhos e o modal de QR dependem disso.
+- O funcionário entra com PIN no próprio painel? Com quais permissões (`pdv.operar`, `caixa.movimentar`, `pedidos.cancelar` já existem no código)?
+- Regra de PIN: pode repetir entre funcionários? Bloqueia após tentativas erradas (o elprato fala em "desbloqueia")?
+
+### Documentação possivelmente afetada
+- `docs/arquitetura/modelo-dados.md` (tabela nova), `docs/lgpd/ropa.md` (nome do funcionário é dado pessoal), `CLAUDE.md` (resumo de multi-tenant e autenticação, se o funcionário tiver login), `design/UI.md` (tela 14).
 
 ## 📋 Próximos Passos
 
