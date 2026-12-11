@@ -6,3 +6,4 @@ data/pedidos.db
 *.log
 .env
 .git
+.env.*
