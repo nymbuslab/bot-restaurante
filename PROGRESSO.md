@@ -24,6 +24,7 @@ _(nada no momento)_
 | PDV                         | 4       | P1               | deploy e conferência em produção                |
 | Estoque e custos            | 4       | P1               | conferência autenticada em produção             |
 | Clientes e Contas a Receber | 4       | P1               | conferência autenticada em produção             |
+| Equipe                      | 1       | P2               | decisões do dono; não publicar sem o servidor   |
 | Usabilidade                 | 2       | P2               | falta conferência autenticada em produção       |
 | WhatsApp                    | 1       | P2               | conferência pela tela do Monitoramento          |
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
@@ -91,6 +92,17 @@ _(nada no momento)_
 
 - [ ] **(P2) Mostrar o vencimento anterior no ajuste do Histórico ("de 15/12 para 20/01")**
   - Parado: o evento de ajuste guarda só a data nova. Precisa de decisão do dono sobre gravar a anterior.
+
+### Equipe
+> Contexto: [design/UI.md](design/UI.md) (tela 14) · protótipo em [design/canvas/equipe/](design/canvas/equipe/). A tela existe só como layout desde 2026-12-10.
+
+- [ ] **(P2) Dar vida à tela Equipe**
+  - [ ] Decidir com o dono o que é o "app do garçom": a Nymbus não tem esse app. O cartão "Aparelhos do app do garçom" e o modal de QR do protótipo dependem disso.
+  - [ ] Decidir se o funcionário entra com PIN no próprio painel (o código já prevê `painelAtor` com permissões como `pdv.operar` e `caixa.movimentar`) e quais permissões cada um recebe.
+  - [ ] Ligar a tela ao servidor: tabela nova com RLS, rotas com `exigeAuth`, PIN guardado com hash. A tela já faz adicionar, editar, ativo/inativo, excluir, renomear e desconectar, mas só na memória (`public/equipe.js`): trocar o estado local por chamadas à API.
+  - [ ] Conectar aparelho de verdade (QR e código gerados no servidor, lista real de aparelhos), se o app for adiante. Hoje o QR é ilustrativo e o "Android 34" é exemplo.
+  - [ ] Não publicar a tela em produção antes disso: o restaurante cadastraria alguém achando que salvou.
+  - Parado: aguardando as decisões do dono.
 
 ### Usabilidade
 
@@ -593,3 +605,5 @@ _(nada no momento)_
 - [x] [PDV] **Item com escolha obrigatória pendente responde no botão**. O botão do modal do item diz "Escolha os obrigatórios" e leva ao primeiro grupo que falta, como no elprato. Teste novo `test/pdv-item-obrigatorio.test.js`, quebrado de propósito antes. — 2026-12-09
 - [x] [PDV] **Fechamento da venda no carrinho, no padrão elprato**. Tipo de venda em tiles, pagamento em tiles, valor recebido com troco, dividir pagamento, desconto e CPF no próprio carrinho, sem o modal "Finalizar venda". Entrega abre "Dados da entrega" num clique e escolhe "Pagar agora" (entra no caixa, `pagarAgora: true`) ou "Pagar na entrega" (a receber, com forma prevista e troco, `pdv.pagamentoPrevisto`). A Prazo abre o modal "Venda A Prazo". No celular o carrinho passou a cobrir a barra inferior, que escondia o botão de registrar. Testes: 21 unitários novos (fechamento quebrado de propósito antes) e 3 de integração da Entrega; `npm run check` OK, `test:ci` 851/851, `test:integracao` 178/178. Navegador visível em 1440 e 390 px com caixa, frete e cliente A Prazo simulados. Usabilidade: corrigidos na hora o botão escondido no celular (alto), os tiles estourando a largura (médio) e o nome da forma cortado (baixo). [Protótipo e prints](design/canvas/pdv-elprato/). — 2026-12-09
 - [x] [PDV] **Item do carrinho em uma linha, como no protótipo**. O nome, os complementos e a observação ficam à esquerda, com "unitário · total" embaixo. Na mesma linha, à direita, ficam −, a quantidade, + e a lixeira, sem quebrar para baixo. No celular os botões ficam maiores, com 40 px. Os botões agora dizem o nome do item para leitor de tela ("Aumentar Coca"). `npm run check` OK e `test:ci` 851/851. Conferido no navegador em 1440 e 390 px: o + soma 1, o − para em 1 e o nome comprido quebra sem empurrar os botões. — 2026-12-10
+- [x] [Equipe] **Tela Equipe no padrão elprato, só layout**. Item "Equipe" no menu abaixo de Clientes, com topo com ícone como a aba Caixa e dois cartões: Funcionários (estado vazio e formulário Nome e PIN com Adicionar) e Aparelhos do app do garçom (Conectar aparelho e estado vazio). Os botões ainda não fazem nada, como o dono pediu. Protótipo aprovado no Claude Design com lista preenchida, estado vazio, modal de QR e celular ([pranchetas e prints](design/canvas/equipe/)). `npm run check` OK e `test:ci` 851/851. Conferido no navegador visível em 1440 e 390 px na homologação, sem rolagem lateral. — 2026-12-10 (só layout, sem teste de funcionalidade porque não há lógica)
+- [x] [Equipe] **Comportamentos da tela Equipe iguais ao elprato, só na tela (sem salvar)**. Chave Ativo/Inativo, "Editar funcionário" (PIN vazio mantém o atual), Excluir e Desconectar com confirmação, "Renomear aparelho", validação do formulário (nome, PIN de 4 a 6 números, nome repetido) com PIN só numérico e olho, e Conectar aparelho com código e contagem de 10:00. A lista vive na memória (`public/equipe.js`) e some ao recarregar. Mapeado no elprato com as gravações bloqueadas no navegador (dados do dono conferidos intactos). Protótipo aprovado no Claude Design. Testes: `test/equipe.test.js` com 10 casos (filtro do PIN e chave quebrados de propósito antes); `npm run check` OK, `test:ci` 861/861. Percurso completo no navegador visível em 1440 e 390 px; corrigido na hora o olho do PIN esticado no celular. [Prints](design/canvas/equipe/implementado/). — 2026-12-10

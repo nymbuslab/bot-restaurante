@@ -269,6 +269,25 @@ desabilitados até existirem de verdade.
 
 ---
 
+### 14. Equipe — SÓ NA TELA, SEM SALVAR (padrão elprato)
+- **Feito (2026-12-10):** item **Equipe** no menu, abaixo de Clientes (`data-aba="equipe"`, seção
+  `#aba-equipe`). Topo com ícone, como a aba Caixa. Dois cartões: **Funcionários** e **Aparelhos
+  do app do garçom**. Classes `eq-*` no `style.css`; comportamento em `public/equipe.js`.
+- **Comportamentos copiados do elprato:** funcionário com chave Ativo/Inativo (alterna na hora,
+  sem confirmação), lápis abre "Editar funcionário" (nome selecionado, "Novo PIN" vazio mantém o
+  atual) e lixeira pede confirmação (modal `confirmar` do painel, botão vermelho). Formulário:
+  PIN só com números e até 6, olho para mostrar, erros "Informe o nome." e "O PIN tem de 4 a 6
+  números." embaixo do campo, nome repetido recusado. Aparelho em duas linhas (nome, selo
+  Online/Offline, sistema, notificações, visto), lápis abre "Renomear aparelho" e Desconectar
+  pede confirmação. Conectar aparelho abre o QR com código de 8 caracteres e contagem de 10:00.
+- **Sem servidor ainda:** a lista vive na memória e some ao recarregar; o aparelho "Android 34" é
+  exemplo e o QR é ilustrativo. Não publicar em produção antes da frente Equipe do PROGRESSO.
+  Protótipo e referências em [design/canvas/equipe/](canvas/equipe/).
+- **No celular:** abaixo de 1100px os cartões empilham; abaixo de 580px o formulário vira coluna e
+  os botões ocupam a largura, com 44px.
+
+---
+
 ## Status e ordem
 
 **Redesign base concluido; referência viva para telas novas:** shell, Login, Cadastro, Pedidos,
