@@ -38,7 +38,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 | Frente                      | Abertas | Maior prioridade | Bloqueio                                        |
 |-----------------------------|---------|------------------|-------------------------------------------------|
-| PDV                         | 4       | P1               | deploy e conferência em produção                |
+| PDV                         | 5       | P1               | conferência em produção e push da hotfix        |
 | Estoque e custos            | 4       | P1               | conferência autenticada em produção             |
 | Clientes e Contas a Receber | 4       | P1               | conferência autenticada em produção             |
 | Equipe                      | 1       | P1               | planejamento pelo sprintx; não publicar a tela antes do servidor |
@@ -46,17 +46,22 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 | Usabilidade                 | 2       | P2               | falta conferência autenticada em produção       |
 | WhatsApp                    | 1       | P2               | conferência pela tela do Monitoramento          |
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
-| Segurança e conta           | 1       | P2               | validar os autenticadores do super-admin        |
+| Segurança e conta           | 2       | P2               | validar os autenticadores do super-admin        |
 | Documentação                | 1       | P2               | decisão do dono                                 |
 
 ### PDV
 > Contexto: [docs/planos-e-frete.md](docs/planos-e-frete.md) (seção PDV) · fechamento no carrinho no padrão elprato desde 2026-12-09, prints em [design/canvas/pdv-elprato/](design/canvas/pdv-elprato/).
 
 - [ ] **(P1) Publicar o PDV novo e conferir em produção**
-  - [ ] Deploy do commit, anotando o digest atual para rollback. Sem migração.
+  - [x] Deploy do commit. O PDV novo já estava na v183; a linha do item do carrinho (`b15dd27`) entrou na v184, em 2026-12-11. Sem migração.
   - [ ] Conferir no painel de produção, com a conta de teste: Balcão com troco, Entrega com "Pagar agora" (entra no caixa) e "Pagar na entrega" (fica a receber com forma e troco), Comanda e A Prazo.
   - [ ] Na conferência em produção, ver a linha do item do carrinho com −/+ na mesma linha.
-  - Parado: falta o deploy. Na homologação o caixa estava vencido e a loja sem entrega configurada, então caixa, frete e cliente A Prazo foram simulados no navegador.
+  - [ ] Conferir no painel de produção a Entrega começando pelo telefone: cliente que já pediu vem com nome e endereço, cliente novo fica cadastrado ao registrar e o CEP mostra o aviso.
+  - Parado: falta abrir o painel de produção com a conta de teste. Na homologação o caixa estava vencido e a loja sem entrega configurada, então caixa, frete e cliente A Prazo foram simulados no navegador.
+- [ ] **(P1) Levar a hotfix da entrega por telefone para o GitHub**
+  - [ ] Enviar a branch `hotfix/pdv-cliente-telefone` (`5f845e9` e `46eb82f`) e integrá-la na `main`.
+  - Por quê: a v184 roda esses dois commits, que não estão na `origin/main`. Um deploy feito a partir da `origin/main` tiraria a busca por telefone do ar e devolveria os `.env.*` à imagem. A `feature/equipe` já tem os dois (`141f6d2` e `5c5e386`).
+  - Parado: aguarda o OK do dono para o push.
 - [ ] **(P2) Provar que os testes de integração novos da Entrega falham com a regra quebrada**
   - [ ] Trocar a condição `pagaAgora` em `src/servidor.js`, rodar `test/integracao/pdv.test.js` e ver os 3 casos novos falharem.
   - Parado: o comando direto com `PERMITIR_BANCO_EM_TESTE=1` foi bloqueado pela permissão automática. Pelo `npm run test:integracao` roda a bateria inteira (cerca de 6 minutos).
@@ -157,6 +162,10 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
   - [ ] Cadastrar e validar os autenticadores da conta master.
   - [ ] Ativar a obrigatoriedade e conferir o login conforme o [DEPLOY.md](DEPLOY.md#ativar-mfa-do-super-admin-e-reaceite-dos-termos).
   - Parado: a conta master ainda precisa de autenticadores validados.
+- [ ] **(P2) Trocar as chaves dos dois projetos Supabase descartáveis**
+  - As imagens do Fly até a v183 guardam o `.env.test` e o `.env.restore` (banco, service role e anon dos projetos de teste e de ensaio de restauração). A produção não está nesses arquivos.
+  - [ ] Gerar chaves novas nos dois projetos e atualizar os arquivos locais.
+  - Parado: decisão do dono. Risco baixo: só quem acessa a conta do Fly vê as imagens.
 
 ### Documentação
 
@@ -645,3 +654,5 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [x] [Equipe] **Comportamentos da tela Equipe iguais ao elprato, só na tela (sem salvar)**. Chave Ativo/Inativo, "Editar funcionário" (PIN vazio mantém o atual), Excluir e Desconectar com confirmação, "Renomear aparelho", validação do formulário (nome, PIN de 4 a 6 números, nome repetido) com PIN só numérico e olho, e Conectar aparelho com código e contagem de 10:00. A lista vive na memória (`public/equipe.js`) e some ao recarregar. Mapeado no elprato com as gravações bloqueadas no navegador (dados do dono conferidos intactos). Protótipo aprovado no Claude Design. Testes: `test/equipe.test.js` com 10 casos (filtro do PIN e chave quebrados de propósito antes); `npm run check` OK, `test:ci` 861/861. Percurso completo no navegador visível em 1440 e 390 px; corrigido na hora o olho do PIN esticado no celular. [Prints](design/canvas/equipe/implementado/). — 2026-12-10
 - [x] [Equipe] **Modelo da Equipe decidido com o dono, por entrevista**. Login pelo e-mail do dono e modal com nome e PIN de 6 dígitos (painel desfocado até identificar), dono como Admin, papéis prontos e editáveis com permissão por tela e ação, autorização do supervisor por PIN em seis ações sensíveis, nome de quem fez nos registros e caixa por operador, Equipe opcional nos dois planos. Premissas em [docs/equipe.md](docs/equipe.md). Nenhum código alterado. — 2026-12-11
 - [x] [Método Expx] **Expx reinstalado no projeto e onboarding feito**. `npx expxdev init` (plugin 0.9.0 travado em `.expx/expx-lock.json`, pacote em `.expx/marketplace`, hooks em `.claude/hooks/`). stackx gerou `docs/stack/CONVENCOES.md` e `LACUNAS.md` (12 lacunas, 2 ALTAS; 6 decisões do dono: erro com `.status`, módulo sem sufixo `-db`, dinheiro em `numeric` reais, título de teste `função: frase`, dado literal, apoio em `test/integracao/ajuda/`). designx gerou `docs/design-system/DESIGN-SYSTEM.md` (tom denso-operacional, 14 categorias de drift, 6 pares sem contraste AA). memox indexou 11 trabalhos (índice fora do git). O `python3` da máquina passou a apontar para o Python instalado, para os hooks do memox funcionarem. — 2026-12-11
+- [x] [PDV] **Entrega do PDV busca o cliente pelo telefone e cadastra o novo, publicada na v184**. No modal Dados da entrega o Telefone vem primeiro. Com o telefone completo, a busca (`POST /api/pdv/cliente`, permissão `pdv.operar`, presa à empresa da sessão) traz o nome e o último endereço. Cliente novo fica cadastrado ao registrar a venda de Entrega (`registrarDoPedido`, best-effort, como no cardápio web). A busca de CEP passa a mostrar o aviso na tela (buscando, preenchido, não encontrado). Testes: 2 unitários (`fichaPdv`) e 4 de integração, entre eles o de isolamento entre empresas; o de cadastro foi quebrado de propósito antes. `npm run check` OK, `test:ci` 853/853 na base publicada e 863/863 na `feature/equipe`, `test:integracao` 182/182. Navegador visível em 1440 e 390 px: cliente cadastrado, cliente novo, venda registrada, recadastro reconhecido e CEP inexistente. Deploy pela branch `hotfix/pdv-cliente-telefone` (`5f845e9`), feita a partir da `origin/main` para a tela Equipe não ir junto. A v184 levou também o `b15dd27` (item do carrinho em uma linha), que ainda não tinha ido ao ar. Uma máquina em gru, `/health` OK. — 2026-12-11
+- [x] [Segurança e conta] **Arquivos `.env.*` fora da imagem de produção**. O Dockerfile copia a pasta inteira e o `.dockerignore` só barrava o `.env`, então `.env.test` e `.env.restore` (chaves de dois projetos Supabase descartáveis) entravam na imagem. Linha `.env.*` no `.dockerignore` (`46eb82f`), valendo desde a v184; produção não lê nenhum deles. — 2026-12-11

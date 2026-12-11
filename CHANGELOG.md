@@ -1297,3 +1297,10 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - O caixa não deixa mais tentar fechar com pedido antigo a receber, e o erro do fechamento aparece em vermelho.
 - No item com escolha obrigatória, o botão avisa o que falta.
 - No carrinho, os botões de quantidade e a lixeira ficam na mesma linha do item.
+
+## [1.2.33] - Entrega no PDV começa pelo telefone - 2026-12-11
+
+- Ao digitar o telefone, o cliente que já pediu antes vem com nome e endereço preenchidos.
+- Cliente novo fica cadastrado na primeira entrega.
+- A busca pelo CEP mostra na tela se achou o endereço ou se é preciso preencher à mão.
+- Disponível em produção desde 11/12/2026.

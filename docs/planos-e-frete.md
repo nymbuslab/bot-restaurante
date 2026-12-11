@@ -357,9 +357,13 @@ valor abaixo do total passa a venda para o modo dividir com o restante em outra 
 **Retirada não existe no PDV** (segue como opção do cardápio web e no histórico); nos modos Mesa e
 Acrescentar à Comanda o seletor e o fechamento somem (o tipo é fixo e a cobrança é depois).
 
-**Entrega no PDV:** o tile **Entrega** abre o modal **Dados da entrega** no mesmo clique (nome e
-telefone obrigatórios, CEP que autopreenche via `window.EnderecoCep`, rua, número, complemento,
-bairro e ponto de referência, que vai no fim do endereço). Cancelar sem dados volta ao tipo anterior.
+**Entrega no PDV:** o tile **Entrega** abre o modal **Dados da entrega** no mesmo clique (telefone e
+nome obrigatórios, CEP que autopreenche via `window.EnderecoCep` com aviso na tela, rua, número,
+complemento, bairro e ponto de referência, que vai no fim do endereço). O **telefone vem primeiro**:
+completo, busca o cliente da empresa (`POST /api/pdv/cliente`, `pdv.operar`, `clientes.buscarParaPdv`)
+e preenche nome e último endereço (o de `enderecos`; sem ele, o do cadastro do painel), sem apagar o
+que o operador digitou. Cliente novo é cadastrado quando a venda de Entrega é registrada
+(`clientes.registrarDoPedido`, best-effort, igual ao cardápio web). Cancelar sem dados volta ao tipo anterior.
 Salvo, o carrinho mostra o cartão do endereço (lápis para editar) e a escolha **Pagar agora** /
 **Pagar na entrega**. O **frete** é
 **calculado pelo servidor** (`POST /api/pdv/frete`, autenticada: fixo = `taxaFixa` da config; raio =
