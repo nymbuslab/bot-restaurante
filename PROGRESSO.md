@@ -17,28 +17,33 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 - [ ] [Equipe] Lógica da tela Equipe (salvar de verdade). A próxima sessão começa por aqui.
 
-**Checkpoint salvo em 2026-12-11 08:47**
+**Checkpoint salvo em 2026-12-14 (fim da sessão)**
 
 ### Feito nesta sessão
-- Branch `feature/equipe` criada a partir do `main` local (que está 5 commits à frente do `origin/main`). O sprintx abriu um worktree separado, que foi removido a pedido do dono: o trabalho segue na pasta normal do projeto.
-- sprintx F1 (ingestão): base da feature em `docs/sprintx/features/equipe/base/` (8 arquivos, índice e lacunas L-01 a L-06).
-- sprintx F2 (descoberta, densidade completo, por entrevista): 25 decisões em [00-DECISOES.md](docs/sprintx/features/equipe/00-DECISOES.md), sem pendência. Entre elas: bloqueio de 5 min após 5 PINs errados, sessão da pessoa no servidor com teto de 12 h, identificação pedida na próxima ação ao ligar a Equipe, sangria e estorno do Contas a Receber com autorização, desconto por papel e dias de conta vencida configuráveis.
-- [docs/equipe.md](docs/equipe.md) aponta os pontos em aberto para as decisões.
+- [PDV] PR #31 (hotfix da entrega por telefone) integrado na `main` do GitHub com merge commit `fff343a`. CI e GitGuardian passaram.
+- [PDV] PDV v184 conferido em produção, com a conta de teste `nymbus-teste`: Balcão, Entrega (pagar agora e pagar na entrega), Comanda, A Prazo, busca por telefone e celular. Os dados de teste foram limpos e conferidos contra a foto de antes. Ficaram, de propósito, a #37 cancelada e o caixa de 09/12 fechado. Os prints estão em `design/canvas/pdv-elprato/producao/`, e o resultado foi registrado no Concluído.
+- [PDV] Os achados viraram itens na frente PDV: (P1) comanda aberta com caixa de outro dia trava a loja; e 4 de P2 (botão "Ver pedido a receber" abre o filtro Hoje, telefone sem máscara em Pedidos, "Vendas do dia" soma o A Prazo sem contar a venda, endereço vindo pela busca não conferido).
+
+### Em meio de edição
+- Nada foi commitado. Estão sem commit: o `PROGRESSO.md` (com o checkpoint da Equipe de 11/12 e esta sessão), `00-DECISOES.md`, os arquivos novos do plano da Equipe (`00-AUDITORIA.md`, `ORQUESTRADOR.md`, `sprint-01/` a `sprint-06/`) e os prints de produção.
+- [Equipe] Os 7 achados de gravidade MÉDIA da reauditoria F5 continuam sem correção no plano. A lista está no [00-AUDITORIA.md](docs/sprintx/features/equipe/00-AUDITORIA.md): D-32 (`PATCH /api/pedidos/:id/pagamento` e `caixa.movimentar` das comandas), autorização em editar e cancelar título, onde gravar quem autorizou o estorno do Receber, limitador de autorizar, religar sem criar outro Admin, critério da T-03.02, semente com os 4 papéis.
 
 ### Próximo passo
-- Na pasta normal do projeto, trocar para a branch `feature/equipe` (`git checkout feature/equipe`) e rodar `/expx:sprintx equipe`, que entra na F3 (plano em sprints, fases e tarefas com TDD; a sprint 1 só prepara a parte de testes).
+- Commitar o PROGRESSO, os prints e os artefatos do plano na `feature/equipe`. Depois, voltar à F3 do sprintx para corrigir os 7 achados MÉDIA, reauditar e desenhar as 5 pranchetas da Equipe no Claude Design. Só então entra a F6.
 
 ### Decisões pendentes
-- Ao abrir PR: a base é o `main` local, que ainda não foi enviado ao `origin`.
+- [PDV] Saída para a comanda que trava o caixa vencido: receber no caixa antigo, ou fechar o caixa e a comanda passar para o dia seguinte. A correção vem depois, pelo `/expx:runx`.
+- Sincronizar a `main` local com a `origin/main` antes do PR da Equipe. A local tem 5 commits que a remota não tem, e a remota tem o merge do PR #31.
 
 ### Documentação possivelmente afetada
-- Quando a Equipe for implementada: `docs/arquitetura/modelo-dados.md` (tabelas novas e ator em `pedidos`/`caixa_movimentos`), `docs/lgpd/ropa.md` (nome do funcionário), `CLAUDE.md` (multi-tenant e autenticação), `design/UI.md` (tela 14), `docs/equipe.md` (de premissas para referência viva).
+- Quando a Equipe for implementada: `docs/arquitetura/modelo-dados.md`, `docs/lgpd/ropa.md`, `CLAUDE.md`, `design/UI.md`, `docs/equipe.md`. Essas atualizações já estão previstas nas tasks T-06.02 e T-06.03.
+- Correção da comanda no caixa vencido: `docs/planos-e-frete.md` (regras do caixa vencido) e o ORQUESTRADOR das comandas abertas.
 
 ## 📋 Próximos Passos
 
 | Frente                      | Abertas | Maior prioridade | Bloqueio                                        |
 |-----------------------------|---------|------------------|-------------------------------------------------|
-| PDV                         | 5       | P1               | conferência em produção e push da hotfix        |
+| PDV                         | 8       | P1               | decisão do dono sobre a comanda no caixa vencido |
 | Estoque e custos            | 4       | P1               | conferência autenticada em produção             |
 | Clientes e Contas a Receber | 4       | P1               | conferência autenticada em produção             |
 | Equipe                      | 1       | P1               | planejamento pelo sprintx; não publicar a tela antes do servidor |
@@ -52,16 +57,18 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 ### PDV
 > Contexto: [docs/planos-e-frete.md](docs/planos-e-frete.md) (seção PDV) · fechamento no carrinho no padrão elprato desde 2026-12-09, prints em [design/canvas/pdv-elprato/](design/canvas/pdv-elprato/).
 
-- [ ] **(P1) Publicar o PDV novo e conferir em produção**
-  - [x] Deploy do commit. O PDV novo já estava na v183; a linha do item do carrinho (`b15dd27`) entrou na v184, em 2026-12-11. Sem migração.
-  - [ ] Conferir no painel de produção, com a conta de teste: Balcão com troco, Entrega com "Pagar agora" (entra no caixa) e "Pagar na entrega" (fica a receber com forma e troco), Comanda e A Prazo.
-  - [ ] Na conferência em produção, ver a linha do item do carrinho com −/+ na mesma linha.
-  - [ ] Conferir no painel de produção a Entrega começando pelo telefone: cliente que já pediu vem com nome e endereço, cliente novo fica cadastrado ao registrar e o CEP mostra o aviso.
-  - Parado: falta abrir o painel de produção com a conta de teste. Na homologação o caixa estava vencido e a loja sem entrega configurada, então caixa, frete e cliente A Prazo foram simulados no navegador.
-- [ ] **(P1) Levar a hotfix da entrega por telefone para o GitHub**
-  - [ ] Enviar a branch `hotfix/pdv-cliente-telefone` (`5f845e9` e `46eb82f`) e integrá-la na `main`.
-  - Por quê: a v184 roda esses dois commits, que não estão na `origin/main`. Um deploy feito a partir da `origin/main` tiraria a busca por telefone do ar e devolveria os `.env.*` à imagem. A `feature/equipe` já tem os dois (`141f6d2` e `5c5e386`).
-  - Parado: aguarda o OK do dono para o push.
+- [ ] **(P1) Caixa de outro dia com comanda aberta trava a loja**
+  - Com o caixa vencido e uma comanda aberta, o fechamento recusa ("1 pedido com pagamento a receber") e a comanda não deixa receber ("Feche o caixa para adicionar produtos ou receber esta comanda"). A única saída é cancelar a venda. O aviso em Mesas diz que dá para "fechar e receber" as mesas em aberto. Visto em produção em 2026-12-14 ([print](design/canvas/pdv-elprato/producao/00-comanda-travada-caixa-vencido.png)).
+  - [ ] Decidir com o dono a saída: receber a comanda no caixa vencido (como as mesas) ou deixar fechar o caixa com a comanda passando para o dia seguinte.
+  - [ ] Corrigir pelo `/expx:runx`, com teste de integração do caso.
+- [ ] **(P2) "Ver pedido a receber" do fechamento abre Pedidos em Hoje**
+  - O pedido pendente costuma ser de outro dia, então a lista aparece vazia. Deveria abrir no período do caixa ou direto no pedido.
+- [ ] **(P2) Telefone do cliente do PDV sem máscara em Pedidos**
+  - O pedido de Entrega do PDV mostra `11988887777` na lista e no detalhe; os do cardápio web saem como `(11) 99999-0000`.
+- [ ] **(P2) "Vendas do dia" conta as vendas sem o A Prazo, mas soma o valor dele**
+  - Em 2026-12-14: "2 vendas · R$ 21,00", com R$ 3,00 de A Prazo no total e fora da contagem.
+- [ ] **(P2) Conferir em produção o endereço que vem pela busca por telefone**
+  - A conta de teste não tinha cliente com entrega anterior, então só o nome foi conferido. Conferir numa segunda entrega do mesmo telefone.
 - [ ] **(P2) Provar que os testes de integração novos da Entrega falham com a regra quebrada**
   - [ ] Trocar a condição `pagaAgora` em `src/servidor.js`, rodar `test/integracao/pdv.test.js` e ver os 3 casos novos falharem.
   - Parado: o comando direto com `PERMITIR_BANCO_EM_TESTE=1` foi bloqueado pela permissão automática. Pelo `npm run test:integracao` roda a bateria inteira (cerca de 6 minutos).
@@ -204,6 +211,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - **Item fora do cardápio segue respondendo 409, não 400** — a rota `POST /api/c/:slug/pedido` trata o que `recalcularItens` lança (item inexistente, opcional inválido, variação inválida) como um único conflito de disponibilidade. Dá para argumentar que item inexistente é corpo malformado (400), mas o dono decidiu manter o comportamento atual: zero risco de quebrar quem já integrou com o cardápio web. O teste de integração continua travando o 409 nos três casos, de propósito. Decidido em 02/09/2026.
 
 - **No celular, a aba Caixa não mostra o extrato de movimentos** — decisão do dono no protótipo, em 09/12/2026: o celular mostra o resumo (sessão, vendas por forma, esperado na gaveta e total para conferência). Consequência aceita: reimprimir comprovante do caixa fica só no desktop.
+- **A senha da conta de teste `nymbus-teste` não será trocada** — ela ficou escrita no chat da sessão de 14/12/2026, e o dono decidiu manter assim (risco aceito, conta só de teste). Decidido em 14/12/2026.
 
 ### Revisões de tela encerradas
 
@@ -656,3 +664,5 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [x] [Método Expx] **Expx reinstalado no projeto e onboarding feito**. `npx expxdev init` (plugin 0.9.0 travado em `.expx/expx-lock.json`, pacote em `.expx/marketplace`, hooks em `.claude/hooks/`). stackx gerou `docs/stack/CONVENCOES.md` e `LACUNAS.md` (12 lacunas, 2 ALTAS; 6 decisões do dono: erro com `.status`, módulo sem sufixo `-db`, dinheiro em `numeric` reais, título de teste `função: frase`, dado literal, apoio em `test/integracao/ajuda/`). designx gerou `docs/design-system/DESIGN-SYSTEM.md` (tom denso-operacional, 14 categorias de drift, 6 pares sem contraste AA). memox indexou 11 trabalhos (índice fora do git). O `python3` da máquina passou a apontar para o Python instalado, para os hooks do memox funcionarem. — 2026-12-11
 - [x] [PDV] **Entrega do PDV busca o cliente pelo telefone e cadastra o novo, publicada na v184**. No modal Dados da entrega o Telefone vem primeiro. Com o telefone completo, a busca (`POST /api/pdv/cliente`, permissão `pdv.operar`, presa à empresa da sessão) traz o nome e o último endereço. Cliente novo fica cadastrado ao registrar a venda de Entrega (`registrarDoPedido`, best-effort, como no cardápio web). A busca de CEP passa a mostrar o aviso na tela (buscando, preenchido, não encontrado). Testes: 2 unitários (`fichaPdv`) e 4 de integração, entre eles o de isolamento entre empresas; o de cadastro foi quebrado de propósito antes. `npm run check` OK, `test:ci` 853/853 na base publicada e 863/863 na `feature/equipe`, `test:integracao` 182/182. Navegador visível em 1440 e 390 px: cliente cadastrado, cliente novo, venda registrada, recadastro reconhecido e CEP inexistente. Deploy pela branch `hotfix/pdv-cliente-telefone` (`5f845e9`), feita a partir da `origin/main` para a tela Equipe não ir junto. A v184 levou também o `b15dd27` (item do carrinho em uma linha), que ainda não tinha ido ao ar. Uma máquina em gru, `/health` OK. — 2026-12-11
 - [x] [Segurança e conta] **Arquivos `.env.*` fora da imagem de produção**. O Dockerfile copia a pasta inteira e o `.dockerignore` só barrava o `.env`, então `.env.test` e `.env.restore` (chaves de dois projetos Supabase descartáveis) entravam na imagem. Linha `.env.*` no `.dockerignore` (`46eb82f`), valendo desde a v184; produção não lê nenhum deles. — 2026-12-11
+- [x] [PDV] **Hotfix da entrega por telefone integrada na `main` do GitHub**. PR #31 (`hotfix/pdv-cliente-telefone`, commits `5f845e9` e `46eb82f`) integrado por merge commit (`fff343a`), com os testes do GitHub e o GitGuardian verdes. A `origin/main` agora tem o mesmo código da v184: um deploy feito a partir dela mantém a busca por telefone e deixa os `.env.*` fora da imagem. Sem deploy, porque a produção já rodava esse código. — 2026-12-14
+- [x] [PDV] **PDV novo conferido em produção (v184) com a conta de teste**. Balcão com troco (R$ 10,00 por R$ 3,00, troco R$ 7,00); Entrega "Pagar agora" no PIX entrou no caixa com a taxa do bairro (R$ 12,00); Entrega "Pagar na entrega" ficou a receber com Dinheiro e "Troco para R$ 50,00 · levar R$ 35,00"; Comanda abriu e voltou para Mesas com o card; A Prazo lançou o título com vencimento no próximo dia 10 e ficou fora das formas no caixa (gaveta R$ 53,00 e conferência R$ 68,00 bateram). A busca por telefone trouxe o nome do cliente cadastrado, cadastrou o cliente novo com endereço, e o CEP mostrou os três avisos (não encontrado, preenchido, fora da área). Linha do item do carrinho com −, + e lixeira na mesma linha no desktop e no celular. Para liberar o PDV foi preciso cancelar a comanda de teste #37 e fechar o caixa de 09/12, que ficaram assim; os dados da conferência (5 pedidos, cliente novo, título, movimentos e estoque) foram apagados depois, conferidos contra uma foto do banco tirada antes. Achados viraram itens na frente PDV, o maior deles a comanda que trava o caixa vencido. [Prints](design/canvas/pdv-elprato/producao/). — 2026-12-14
