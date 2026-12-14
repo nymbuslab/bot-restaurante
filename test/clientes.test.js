@@ -29,6 +29,26 @@ test("normalizarClienteEntrada: PF padrao, mascara removida e limites aplicados"
   assert.equal(c.vencimento_valor, 31);
 });
 
+test("fichaPdv: prefere o ultimo endereco de pedido ao do cadastro", () => {
+  const f = clientes.fichaPdv({
+    nome: "Ana", telefone: "11988887777",
+    logradouro: "Rua do Cadastro", numero: "1", bairro: "Velho",
+    e_cep: "01001000", e_logradouro: "Rua do Pedido", e_numero: "45", e_bairro: "Centro", e_uf: "sp",
+  });
+  assert.equal(f.nome, "Ana");
+  assert.equal(f.endereco.logradouro, "Rua do Pedido");
+  assert.equal(f.endereco.numero, "45");
+  assert.equal(f.endereco.uf, "SP");
+});
+
+test("fichaPdv: sem endereco de pedido usa o do cadastro; sem nenhum devolve null", () => {
+  const cad = clientes.fichaPdv({ nome: "Bia", telefone: "1133334444", logradouro: "Rua do Cadastro", numero: "1", e_logradouro: null });
+  assert.equal(cad.endereco.logradouro, "Rua do Cadastro");
+  const nada = clientes.fichaPdv({ nome: "Caio", telefone: "1133334444" });
+  assert.equal(nada.endereco, null);
+  assert.equal(clientes.fichaPdv(undefined), null);
+});
+
 test("normalizarClienteEntrada: PJ dias apos compra com teto 365", () => {
   const c = clientes.normalizarClienteEntrada({
     tipo: "PJ",

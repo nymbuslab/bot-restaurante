@@ -5868,6 +5868,10 @@ html.embed, html.embed body { background: var(--bg-primary); }
 .pdv-ent-grid .pdv-ent-compl { grid-column: span 4; }
 .pdv-ent-grid .pdv-ent-bairro { grid-column: span 5; }
 .pdv-ent-grid [aria-invalid="true"] { border-color: var(--error); }
+/* Aviso da busca (cliente pelo telefone, endereço pelo CEP): linha inteira, colada no campo de cima */
+.pdv-ent-grid .pdv-ent-hint { grid-column: span 12; margin: -8px 0 12px; }
+.pdv-ent-grid .pdv-ent-hint:empty { display: none; }
+.pdv-ent-grid .pdv-ent-hint.erro-hint { color: var(--error-fg); }
 .pdv-ent-taxa { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elevated); font-size: 13px; color: var(--text-secondary); }
 .pdv-ent-taxa strong { color: var(--text-primary); }
 .pdv-entrega-caixa > .pdv-ck-info { margin-top: 6px; }

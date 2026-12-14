@@ -240,6 +240,50 @@ test("Entrega com Pagar na entrega guarda a forma prevista e o troco, sem tocar 
   assert.equal(depois.corpo.pedidosAReceber, antes.corpo.pedidosAReceber + 1, "a entrega tinha que ficar a receber");
 });
 
+// Cliente da entrega (2026-12-11): o operador digita o telefone primeiro; cliente
+// conhecido vem com nome e endereço, cliente novo fica cadastrado na venda.
+const TEL_NOVO = "11988887777";
+
+test("telefone sem cadastro: a busca do PDV não acha ninguém", async () => {
+  const r = await app.pedir("/api/pdv/cliente", { token: loja.token, corpo: { telefone: TEL_NOVO } });
+  assert.equal(r.status, 200, JSON.stringify(r.corpo));
+  assert.equal(r.corpo.cliente, null);
+});
+
+test("telefone incompleto é recusado na busca", async () => {
+  const r = await app.pedir("/api/pdv/cliente", { token: loja.token, corpo: { telefone: "1199" } });
+  assert.equal(r.status, 400);
+});
+
+test("a venda de entrega cadastra o cliente e a busca seguinte traz nome e endereço", async () => {
+  const r = await app.pedir("/api/pdv/vender", {
+    token: loja.token,
+    corpo: vendaEntrega({
+      cliente: "Cliente Novo PDV",
+      telefone: TEL_NOVO,
+      endereco: "Rua Nova, 45",
+      enderecoCampos: { cep: "01001000", logradouro: "Rua Nova", numero: "45", complemento: "Apto 2", bairro: "Centro", cidade: "São Paulo", uf: "sp" },
+    }),
+  });
+  assert.equal(r.status, 200, "falha na venda de entrega: " + JSON.stringify(r.corpo));
+
+  const b = await app.pedir("/api/pdv/cliente", { token: loja.token, corpo: { telefone: "(11) 98888-7777" } });
+  assert.equal(b.status, 200);
+  assert.ok(b.corpo.cliente, "o cliente da venda de entrega tinha que ficar cadastrado");
+  assert.equal(b.corpo.cliente.nome, "Cliente Novo PDV");
+  assert.equal(b.corpo.cliente.endereco.logradouro, "Rua Nova");
+  assert.equal(b.corpo.cliente.endereco.numero, "45");
+  assert.equal(b.corpo.cliente.endereco.bairro, "Centro");
+  assert.equal(b.corpo.cliente.endereco.uf, "SP");
+});
+
+test("outra empresa não enxerga o cliente pela busca do PDV", async () => {
+  const outra = await tenant.criarEmpresa("pdv-outra", { plano: "completo" });
+  const r = await app.pedir("/api/pdv/cliente", { token: outra.token, corpo: { telefone: TEL_NOVO } });
+  assert.equal(r.status, 200, JSON.stringify(r.corpo));
+  assert.equal(r.corpo.cliente, null, "vazamento: o cliente de uma loja apareceu na outra");
+});
+
 test("os pedidos do PDV são marcados com origem pdv", async () => {
   const lista = await pedidosDaLoja();
   assert.ok(lista.length >= 2, "esperava ao menos as duas vendas do PDV");
