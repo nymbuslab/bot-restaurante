@@ -25,15 +25,14 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [PDV] Os achados viraram itens na frente PDV: (P1) comanda aberta com caixa de outro dia trava a loja; e 4 de P2 (botão "Ver pedido a receber" abre o filtro Hoje, telefone sem máscara em Pedidos, "Vendas do dia" soma o A Prazo sem contar a venda, endereço vindo pela busca não conferido).
 
 ### Em meio de edição
-- Nada foi commitado. Estão sem commit: o `PROGRESSO.md` (com o checkpoint da Equipe de 11/12 e esta sessão), `00-DECISOES.md`, os arquivos novos do plano da Equipe (`00-AUDITORIA.md`, `ORQUESTRADOR.md`, `sprint-01/` a `sprint-06/`) e os prints de produção.
+- Em 2026-12-14 o plano da Equipe, os prints de produção e este checkpoint foram commitados na `feature/equipe` (`c8c21ae`, `0ad7f8b`). A `main` local passou a ser igual à `origin/main` (`fff343a`), e a `origin/main` foi juntada na `feature/equipe` (`93cc8ed`), sem conflito e sem mudar arquivo. Nada foi enviado ao GitHub. Os 5 commits da tela Equipe vivem só na `feature/equipe`, então a tela não entra na `main` antes do servidor.
 - [Equipe] Os 7 achados de gravidade MÉDIA da reauditoria F5 continuam sem correção no plano. A lista está no [00-AUDITORIA.md](docs/sprintx/features/equipe/00-AUDITORIA.md): D-32 (`PATCH /api/pedidos/:id/pagamento` e `caixa.movimentar` das comandas), autorização em editar e cancelar título, onde gravar quem autorizou o estorno do Receber, limitador de autorizar, religar sem criar outro Admin, critério da T-03.02, semente com os 4 papéis.
 
 ### Próximo passo
-- Commitar o PROGRESSO, os prints e os artefatos do plano na `feature/equipe`. Depois, voltar à F3 do sprintx para corrigir os 7 achados MÉDIA, reauditar e desenhar as 5 pranchetas da Equipe no Claude Design. Só então entra a F6.
+- Voltar à F3 do sprintx para corrigir os 7 achados MÉDIA, reauditar e desenhar as 5 pranchetas da Equipe no Claude Design. Só então entra a F6.
 
 ### Decisões pendentes
 - [PDV] Saída para a comanda que trava o caixa vencido: receber no caixa antigo, ou fechar o caixa e a comanda passar para o dia seguinte. A correção vem depois, pelo `/expx:runx`.
-- Sincronizar a `main` local com a `origin/main` antes do PR da Equipe. A local tem 5 commits que a remota não tem, e a remota tem o merge do PR #31.
 
 ### Documentação possivelmente afetada
 - Quando a Equipe for implementada: `docs/arquitetura/modelo-dados.md`, `docs/lgpd/ropa.md`, `CLAUDE.md`, `design/UI.md`, `docs/equipe.md`. Essas atualizações já estão previstas nas tasks T-06.02 e T-06.03.
