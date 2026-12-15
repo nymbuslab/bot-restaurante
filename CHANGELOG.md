@@ -1317,5 +1317,6 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 
 - Na lista de Pedidos, a comanda aparece como Comanda, e não mais como Balcão e consumo no local.
 - Quando a loja não configurou a entrega, o PDV avisa que falta configurar e indica Configurações > Entrega, em vez de dizer que o endereço está fora da área.
+- Na lista de Pedidos, a coluna Tipo mostra Comanda e Retirada inteiros, sem cortar a palavra.
 - Na venda A Prazo, o crédito do cliente aparece em três números: Limite, Em aberto e Disponível. O Disponível fica vermelho quando a venda passa do limite.
 - Disponível em produção desde 15/12/2026.
