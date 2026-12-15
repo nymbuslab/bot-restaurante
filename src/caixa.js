@@ -197,11 +197,9 @@ async function receberPedido(dir, pedidoId, opts) {
     if (ped.rows[0].origem === "mesa") throw new Error("Pedido de mesa é recebido na aba Mesas.");
     if (ped.rows[0].recebido_em) throw new Error("Pedido já recebido.");
     if (ped.rows[0].status === "cancelado") throw new Error("Pedido cancelado.");
-    // Comanda (D-09): caixa vencido bloqueia recebimento, não só acréscimo — a UI já
-    // desabilita o botão, mas a trava precisa valer também fora dela (requisição direta).
-    if (ped.rows[0].origem === "pdv" && ped.rows[0].tipo_entrega === "Comanda" && caixa.vencido) {
-      throw new Error("Feche o caixa do dia anterior para receber esta comanda.");
-    }
+    // Comanda com caixa vencido (D-09 revista em 2026-12-14): o recebimento entra no
+    // caixa antigo, como a mesa. Bloquear aqui travava a loja, porque o fechamento
+    // recusa enquanto houver pedido a receber. O acréscimo segue bloqueado.
     const total = Math.round((Number(ped.rows[0].total) || 0) * 100) / 100;
     const aPrazo = pagamentos.some((p) => p.forma === receber.A_PRAZO);
     if (aPrazo ? soma !== total : Math.abs(soma - total) > 0.01) {

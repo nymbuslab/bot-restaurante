@@ -256,3 +256,34 @@ test("T-02.01: empresa sem Plano Completo recebe 403 na lista (gate do plano)", 
   const r = await app.pedir("/api/comandas/abertas", { token: simples.token });
   assert.equal(r.status, 403, "sem PDV/Plano Completo a lista não abre");
 });
+
+test("caixa vencido com comanda aberta: recebe no caixa antigo e o caixa fecha (loja não trava)", async () => {
+  // Incidente visto em produção em 2026-12-14: o fechamento recusava por haver
+  // comanda a receber, e a comanda recusava receber por causa do caixa vencido.
+  const vencido = await db.query(
+    "SELECT id FROM caixas WHERE empresa_id = $1 AND status = 'aberto' AND (aberto_em AT TIME ZONE 'America/Sao_Paulo')::date < (now() AT TIME ZONE 'America/Sao_Paulo')::date",
+    [empId]
+  );
+  assert.equal(vencido.rows.length, 1, "o cenário precisa de um caixa de outro dia aberto");
+
+  const bloqueado = await app.pedir("/api/caixa/fechar", { token: loja.token, corpo: { contado: { Dinheiro: 0 } } });
+  assert.equal(bloqueado.status, 400, "com a comanda a receber, o fechamento segue recusado");
+
+  const detalhe = await app.pedir("/api/comandas/" + comandaAntiga.id, { token: loja.token });
+  const total = Number(detalhe.corpo.comanda.total);
+  const receber = await app.pedir("/api/caixa/receber/" + comandaAntiga.id, {
+    token: loja.token,
+    corpo: { pagamentos: [{ forma: "Dinheiro", valor: total }] },
+  });
+  assert.equal(receber.status, 200, "comanda precisa receber no caixa vencido: " + JSON.stringify(receber.corpo));
+
+  const mov = await db.query(
+    "SELECT caixa_id FROM caixa_movimentos WHERE empresa_id = $1 AND pedido_id = $2 AND tipo = 'recebimento'",
+    [empId, comandaAntiga.id]
+  );
+  assert.equal(mov.rows.length, 1);
+  assert.equal(String(mov.rows[0].caixa_id), String(vencido.rows[0].id), "o dinheiro entra no caixa antigo");
+
+  const fechar = await app.pedir("/api/caixa/fechar", { token: loja.token, corpo: { contado: { Dinheiro: total } } });
+  assert.equal(fechar.status, 200, "sem pendência, o caixa vencido fecha: " + JSON.stringify(fechar.corpo));
+});

@@ -229,22 +229,35 @@ test("T-01.05 lista vazia e falha de abertura têm estado próprio", () => {
 });
 
 test("D-08 caixa fechado bloqueia acrescentar e receber, mas não imprimir nem cancelar", () => {
-  for (const vencido of [false, true]) {
-    const h = montarHarness();
-    h.ctx.comandaState.selecionada = comanda();
-    h.ctx.comandaState.operacao = operacao({ caixaAberto: false, caixaVencido: vencido });
-    h.ctx.renderComandaPainel();
+  const h = montarHarness();
+  h.ctx.comandaState.selecionada = comanda();
+  h.ctx.comandaState.operacao = operacao({ caixaAberto: false, caixaVencido: false });
+  h.ctx.renderComandaPainel();
 
-    assert.equal(h.$("btnComandaAdicionar").disabled, true);
-    assert.equal(h.$("btnComandaReceber").disabled, true);
-    assert.equal(h.$("btnComandaPreConta").hidden, false, "pré-conta continua disponível");
-    assert.equal(h.$("btnComandaPreConta").disabled, false);
-    assert.equal(h.$("btnComandaCancelar").hidden, false, "cancelar continua disponível");
-    assert.equal(h.$("comandaCaixaAviso").hidden, false);
-    const texto = h.$("comandaCaixaAviso").querySelector("span").textContent;
-    if (vencido) assert.match(texto, /caixa de outro dia aberto.*Feche o caixa/i);
-    else assert.match(texto, /^Abra o caixa/);
-  }
+  assert.equal(h.$("btnComandaAdicionar").disabled, true);
+  assert.equal(h.$("btnComandaReceber").disabled, true);
+  assert.equal(h.$("btnComandaPreConta").hidden, false, "pré-conta continua disponível");
+  assert.equal(h.$("btnComandaPreConta").disabled, false);
+  assert.equal(h.$("btnComandaCancelar").hidden, false, "cancelar continua disponível");
+  assert.equal(h.$("comandaCaixaAviso").hidden, false);
+  assert.match(h.$("comandaCaixaAviso").querySelector("span").textContent, /^Abra o caixa/);
+});
+
+test("D-09 revista: caixa de outro dia deixa receber a comanda e só bloqueia acrescentar", () => {
+  // Sem isso a loja travava: o caixa não fechava por haver comanda a receber e a
+  // comanda não recebia por causa do caixa vencido. Mesmo comportamento da mesa.
+  const h = montarHarness();
+  h.ctx.comandaState.selecionada = comanda();
+  h.ctx.comandaState.operacao = operacao({ caixaAberto: false, caixaVencido: true });
+  h.ctx.renderComandaPainel();
+
+  assert.equal(h.$("btnComandaAdicionar").disabled, true, "acréscimo segue bloqueado no caixa vencido");
+  assert.equal(h.$("btnComandaReceber").disabled, false, "receber precisa ficar liberado para destravar o fechamento");
+  assert.equal(h.$("comandaCaixaAviso").hidden, false);
+  const texto = h.$("comandaCaixaAviso").querySelector("span").textContent;
+  assert.match(texto, /caixa de outro dia aberto/i);
+  assert.match(texto, /Receba esta comanda/);
+  assert.doesNotMatch(texto, /Feche o caixa para adicionar produtos ou receber/);
 });
 
 test("D-08 com caixa do dia aberto o aviso some e as ações ficam liberadas", () => {

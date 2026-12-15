@@ -4737,7 +4737,24 @@ function renderCaixaAberto(data) {
   const somaFormas = cards.reduce((s, c) => s + Math.max(0, c.valor), 0);
   const pctForma = (v) => somaFormas > 0 ? (Math.max(0, v) / somaFormas) * 100 : 0;
   const fmtPct = (p) => p.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
-  const qtdVendas = cards.reduce((s, c) => s + c.qtd, 0);
+  // Venda A Prazo não gera recebimento, mas o valor dela entra em "Vendas do dia":
+  // conta também a venda (a cancelada por inteiro sai), sem repetir pedido que já
+  // teve parte recebida numa forma.
+  const pedidosRecebidos = new Set();
+  movsVisiveis.forEach((m) => {
+    if (m && m.tipo === "recebimento" && m.pedidoId != null
+      && m.tipoVisual !== "venda_cancelada" && m.tipoVisual !== "venda_estornada") pedidosRecebidos.add(String(m.pedidoId));
+  });
+  const prazoPorPedido = new Map();
+  (data.movimentos || []).forEach((m, idx) => {
+    if (!m || (m.tipo !== "venda_prazo" && m.tipo !== "cancelamento_prazo")) return;
+    const chave = m.pedidoId != null ? String(m.pedidoId) : "mov" + idx;
+    const sinal = m.tipo === "venda_prazo" ? 1 : -1;
+    prazoPorPedido.set(chave, arredCaixa((prazoPorPedido.get(chave) || 0) + sinal * (Number(m.valor) || 0)));
+  });
+  let qtdPrazo = 0;
+  prazoPorPedido.forEach((v, chave) => { if (v > 0 && !pedidosRecebidos.has(chave)) qtdPrazo += 1; });
+  const qtdVendas = cards.reduce((s, c) => s + c.qtd, 0) + qtdPrazo;
   const rotuloQtd = (n) => n === 1 ? "1 venda" : n + " vendas";
 
   const barraSegs = cards
@@ -5206,7 +5223,7 @@ function renderFechamentoCaixa(data) {
     if (res.relatorio) verRelatorio("Relatório de fechamento", res.relatorio);
     carregarCaixa();
   });
-  if (pendentes > 0 && $("fcVerPedidos")) $("fcVerPedidos").addEventListener("click", () => { destruirModal(); irParaPedidosAReceber(); });
+  if (pendentes > 0 && $("fcVerPedidos")) $("fcVerPedidos").addEventListener("click", () => { destruirModal(); irParaPedidosAReceber({ desde: data.caixa && data.caixa.abertoEm }); });
   if (pendentesAntigos > 0 && $("fcVerPedidosAntigos")) $("fcVerPedidosAntigos").addEventListener("click", () => { destruirModal(); irParaPedidosAReceber({ desde: antigos.maisAntigoEm }); });
   if (mesasAbertas > 0 && $("fcVerMesas")) $("fcVerMesas").addEventListener("click", () => {
     destruirModal();
@@ -5772,6 +5789,9 @@ function telefoneFmt(p) {
     if (resto.length === 9) return `(${ddd}) ${resto.slice(0, 5)}-${resto.slice(5)}`;
     if (resto.length === 8) return `(${ddd}) ${resto.slice(0, 4)}-${resto.slice(4)}`;
   }
+  // Sem o 55: é como o PDV grava o telefone digitado no caixa.
+  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
   return d;
 }
 
@@ -8739,20 +8759,23 @@ function renderComandaPainel() {
   var op = comandaState.operacao || {};
   var permissoes = op.permissoes || {};
   var caixaOk = !!op.caixaAberto && !op.caixaVencido;
+  // Caixa de outro dia: receber entra no caixa antigo (como a mesa), para ele poder
+  // fechar; só o acréscimo espera o caixa novo.
+  var podeReceber = caixaOk || !!op.caixaVencido;
   var avisoCaixa = $("comandaCaixaAviso");
   if (avisoCaixa) {
     avisoCaixa.hidden = caixaOk;
     var avisoTxt = avisoCaixa.querySelector("span");
     if (avisoTxt) {
       avisoTxt.textContent = op.caixaVencido
-        ? "Há um caixa de outro dia aberto. Feche o caixa para adicionar produtos ou receber esta comanda."
+        ? "Há um caixa de outro dia aberto. Receba esta comanda para poder fechar o caixa. Para adicionar produtos, feche o caixa e abra um novo."
         : "Abra o caixa para adicionar produtos ou receber esta comanda.";
     }
   }
   $("btnComandaAdicionar").hidden = !permissoes.acrescentar;
   $("btnComandaAdicionar").disabled = !caixaOk;
   $("btnComandaReceber").hidden = !permissoes.receber;
-  $("btnComandaReceber").disabled = !caixaOk;
+  $("btnComandaReceber").disabled = !podeReceber;
   $("btnComandaPreConta").hidden = !permissoes.imprimir;
   $("btnComandaCancelar").hidden = !permissoes.cancelar;
 }

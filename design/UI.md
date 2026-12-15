@@ -218,7 +218,8 @@ desabilitados até existirem de verdade.
 - **Fluxo:** reabrir pelo pedido na aba Pedidos (botao **Acrescentar item**, vale para qualquer pedido
   a receber, nao so Comanda) ou pela secao de comandas abertas da aba Mesas (tela 13), montar a
   rodada e acrescentar; a cozinha recebe so a via nova. Fechamento pelo **Receber pagamento** de
-  sempre (caixa vencido bloqueia o recebimento so para Comanda).
+  sempre (com caixa vencido a Comanda recebe no caixa antigo, como a mesa; so o acrescimo espera o
+  caixa novo).
 - **Dados/rotas:** `POST /api/pedidos/:id/itens` (`acrescentarItens` em `src/pedidos.js`, UPDATE com
   `FOR UPDATE`); tipo gravado em `tipo_entrega`; sem cupom na abertura (via so de cozinha).
 - **Limites:** a comanda abre e reabre pelo fluxo existente (modal do pedido) ou pela secao de
@@ -248,9 +249,10 @@ desabilitados até existirem de verdade.
   secao. Cada card mostra numero, tempo aberto, quantidade de itens e total; ordem da mais antiga
   para a mais nova, **sem filtro de data** (comanda esquecida nao some na virada do dia).
 - **Gates separados:** com `pdv.operar` e sem `mesas.operar` o operador ve so a secao de comandas e
-  nao a grade de mesas. Com caixa fechado ou vencido, as comandas seguem visiveis e so
+  nao a grade de mesas. Com caixa fechado, as comandas seguem visiveis e so
   "Adicionar produtos" e "Receber" ficam desabilitados, com aviso proprio; pre-conta e cancelar
-  continuam.
+  continuam. Com caixa vencido (de outro dia), so "Adicionar produtos" fica desabilitado: "Receber"
+  entra no caixa antigo para ele poder fechar (desde 2026-12-14).
 - **Detalhe:** gaveta no desktop e sheet de tela cheia no celular (mesma estrutura do painel de
   mesa, sem oferecer recurso exclusivo de mesa). Acoes por contrato: acrescentar usa
   `POST /api/comandas/:id/itens` (permissao `pdv.operar` + caixa), receber usa
