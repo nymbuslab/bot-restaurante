@@ -1039,11 +1039,15 @@ async function calcularFretePdv(dir, tipoEntrega, enderecoCampos) {
   if (f.modo === "bairro") {
     const ec = sanitizarEnderecoCampos(enderecoCampos);
     const r = await resolverBairroDoFrete(f, ec);
-    if (!r.entrega_disponivel) return { taxa: 0, entrega_disponivel: false, foraDaArea: true };
+    if (!r.entrega_disponivel) {
+      const naoConfigurado = !Array.isArray(f.bairro.faixas) || f.bairro.faixas.length === 0;
+      return { taxa: 0, entrega_disponivel: false, foraDaArea: true, naoConfigurado };
+    }
     return { taxa: Number(r.valor_frete) || 0, entrega_disponivel: true };
   }
   if (f.modo !== "raio") return { taxa: Number(f.taxaFixa) || 0, entrega_disponivel: true };
-  if (!f.raio.coordEmpresa || !f.raio.faixas.length) return { taxa: 0, entrega_disponivel: false, foraDaArea: true };
+  const naoConfigurado = !f.raio.coordEmpresa || !Array.isArray(f.raio.faixas) || !f.raio.faixas.length;
+  if (naoConfigurado) return { taxa: 0, entrega_disponivel: false, foraDaArea: true, naoConfigurado: true };
   const ec = sanitizarEnderecoCampos(enderecoCampos);
   if (ec.cep.length !== 8 || !ec.numero) return { taxa: 0, entrega_disponivel: false, incompleto: true };
   const endCep = await cep.buscarCep(ec.cep);
@@ -3411,6 +3415,7 @@ app.post("/api/pdv/frete", exigeAuth, exigePermissao("pdv.operar"), async (req, 
       distancia_km: r.distancia != null ? r.distancia : null,
       foraDaArea: !!r.foraDaArea,
       incompleto: !!r.incompleto,
+      naoConfigurado: !!r.naoConfigurado,
     });
   } catch (e) {
     console.error("POST /api/pdv/frete:", e.message);
@@ -3480,7 +3485,7 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
       // Não aceita entrega que o frete não cobre (em vez de cobrar 0 em silêncio):
       // endereço incompleto ou fora da área de entrega → erro claro p/ o operador.
       if (fr.incompleto) return res.status(400).json({ erro: "Para o frete por raio, informe o CEP e o número do endereço." });
-      if (fr.foraDaArea) return res.status(400).json({ erro: "Endereço fora da área de entrega. Ajuste o endereço ou selecione Balcão." });
+      if (fr.foraDaArea) return res.status(400).json({ erro: fr.naoConfigurado ? "Entrega não configurada. Configure em Configurações > Entrega." : "Endereço fora da área de entrega. Ajuste o endereço ou selecione Balcão." });
       taxaEntrega = pdv.freteEfetivo(b.taxaEntrega, fr.taxa); // aceita só 0 (cortesia) ou o calculado
     }
     if (tipoEntrega !== "Balcão") telefone = String(b.telefone || "").replace(/[^\d]/g, "").slice(0, 20);

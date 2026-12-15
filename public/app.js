@@ -7984,6 +7984,7 @@ async function pdvConfirmarEntrega() {
   if (d.incompleto) { toast("Para o frete por raio, informe CEP e número.", "erro"); $("pdvEntCep").focus(); return; }
   // Fora da área: não prossegue com frete grátis em silêncio. O operador decide
   // (outro endereço ou Balcão) e o modal continua aberto.
+  if (d.naoConfigurado) { toast("Entrega não configurada. Configure em Configurações > Entrega.", "erro"); return; }
   if (d.foraDaArea) { toast("Endereço fora da área de entrega. Ajuste o endereço ou use Balcão.", "erro"); return; }
   const base = window.EnderecoCep ? window.EnderecoCep.comporEndereco(campos) : (campos.logradouro + ", " + campos.numero);
   const endereco = referencia ? base + " · Ref.: " + referencia : base;
