@@ -2357,7 +2357,7 @@ tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--accent-fg); }
 .pedidos-tabela th:nth-child(2), .pedidos-tabela td:nth-child(2) { width: 112px; }  /* Data/hora */
 .pedidos-tabela th:nth-child(4), .pedidos-tabela td:nth-child(4) { width: 150px; }  /* Telefone (nº completo) */
 .pedidos-tabela th:nth-child(5), .pedidos-tabela td:nth-child(5) { width: 126px; }  /* Canal (pill) */
-.pedidos-tabela th:nth-child(6), .pedidos-tabela td:nth-child(6) { width: 98px; }   /* Tipo (pill) */
+.pedidos-tabela th:nth-child(6), .pedidos-tabela td:nth-child(6) { width: 126px; }  /* Tipo (pill) — mesma do Canal: "Comanda"/"Retirada" cabem inteiros */
 .pedidos-tabela .col-total, .pedidos-tabela .ped-total { width: 110px; }            /* Total — não trunca */
 .pedidos-tabela .ped-acoes-th, .pedidos-tabela .ped-acoes-cel { width: 80px; }
 .pedidos-tabela .pedido-linha { transition: background 0.12s; }
