@@ -196,6 +196,13 @@ button.receber-venda:hover { background: none; color: var(--text-primary); }
 .receber-prazo-identidade .campo-nota:empty { display: none; }
 .receber-prazo .campo-nota { font-size: 12px; color: var(--text-secondary-fg); }
 .receber-prazo .erro-hint { color: var(--error-fg); }
+.receber-prazo-resumo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: var(--space-3) 0 var(--space-1); }
+.receber-prazo-resumo[hidden] { display: none; }
+.receber-prazo-resumo > div { min-width: 0; padding: var(--space-3); border-radius: var(--radius-sm); background: var(--bg-elevated); }
+.receber-prazo-resumo dt { font-size: 12px; color: var(--text-secondary-fg); }
+.receber-prazo-resumo dd { margin: 2px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.receber-prazo-resumo div:last-child dd { color: var(--success); }
+.receber-prazo-resumo div:last-child dd.acima { color: var(--error-fg); }
 @container (max-width: 390px) {
   .receber-prazo-grade { grid-template-columns: minmax(0, 1fr); }
   .receber-prazo-grade .campo { max-width: 12rem; }
@@ -2346,7 +2353,7 @@ tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--accent-fg); }
 .pedidos-tabela th:nth-child(2), .pedidos-tabela td:nth-child(2) { width: 112px; }  /* Data/hora */
 .pedidos-tabela th:nth-child(4), .pedidos-tabela td:nth-child(4) { width: 150px; }  /* Telefone (nº completo) */
 .pedidos-tabela th:nth-child(5), .pedidos-tabela td:nth-child(5) { width: 126px; }  /* Canal (pill) */
-.pedidos-tabela th:nth-child(6), .pedidos-tabela td:nth-child(6) { width: 98px; }   /* Tipo (pill) */
+.pedidos-tabela th:nth-child(6), .pedidos-tabela td:nth-child(6) { width: 126px; }  /* Tipo (pill) — mesma do Canal: "Comanda"/"Retirada" cabem inteiros */
 .pedidos-tabela .col-total, .pedidos-tabela .ped-total { width: 110px; }            /* Total — não trunca */
 .pedidos-tabela .ped-acoes-th, .pedidos-tabela .ped-acoes-cel { width: 80px; }
 .pedidos-tabela .pedido-linha { transition: background 0.12s; }
