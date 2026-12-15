@@ -330,7 +330,9 @@ que vêm do WhatsApp.
   vencido, o **PDV fica bloqueado em todos os tipos de venda** (no servidor, `caixa.conferirCaixaParaVender` +
   `travarCaixaParaVender` dentro da transação, desde 2026-12-01; a tela do PDV mostra "Feche o caixa de DD/MM");
   a tela do Caixa exibe um **aviso âmbar** com o botão Fechar. Receber pagamento de pedido **não** é
-  bloqueado (pra não travar a conciliação do dia anterior).
+  bloqueado (pra não travar a conciliação do dia anterior), e isso vale também para a **Comanda** desde
+  2026-12-14: ela recebe no caixa antigo, como a mesa, para o caixa poder fechar. Acrescentar item na
+  comanda segue bloqueado até abrir o caixa novo.
 - **Gate:** `empresas.temCaixa(emp)` (= acesso liberado + plano completo) no front (cadeado/upsell) e no
   backend (403); o gate do front decide pela **resposta da API** (evita cadeado falso na navegação inicial).
 - **Dados:** tabelas `caixas` (+ `operador`, `obs_abertura`, `contado_eletronico`, `detalhe_fechamento`
@@ -402,9 +404,10 @@ depende do **tipo de venda** (todos com `origem='pdv'` e **baixa de estoque ATÔ
   Comanda #NN" e chama `POST /api/pedidos/:id/itens` (via Pedidos) ou `POST /api/comandas/:id/itens`
   (via Mesas/Comandas, mesmo serviço `acrescentarItens` em `src/pedidos.js`: UPDATE incremental com
   `FOR UPDATE`, 409 de estoque); a cozinha recebe **só a via da rodada nova**. Fechamento pelo botão
-  **"Receber pagamento"**, mesmo endpoint de Entrega/Retirada, mas com uma trava extra: caixa vencido
-  (de outro dia) bloqueia o recebimento de Comanda, o que não vale para Entrega/Retirada
-  (`receberPedido` em `src/caixa.js`). Cancelar item já enviado à cozinha pede o segundo aviso.
+  **"Receber pagamento"**, mesmo endpoint de Entrega/Retirada (`receberPedido` em `src/caixa.js`). Com
+  caixa vencido (de outro dia) a Comanda recebe no caixa antigo, como a mesa; só o acréscimo fica
+  bloqueado. Até 2026-12-14 o recebimento também era bloqueado, e a loja travava: o fechamento recusa
+  enquanto houver pedido a receber. Cancelar item já enviado à cozinha pede o segundo aviso.
 
 As vias vão para `impressao_fila` (tipo `pdv`, ordem cozinha→cupom) e saem pelo **agente**. O PDV
 **nunca** abre o modal de "novo pedido" — esse alerta é escopado **no servidor** aos pedidos de
