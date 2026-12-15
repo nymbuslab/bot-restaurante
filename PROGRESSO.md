@@ -35,7 +35,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 ### Decisões pendentes
 - Nenhuma de produto. Pontos práticos para a próxima sessão:
   - um painel de homologação antigo (aberto em 09/12, código anterior) ocupa a porta 3001, então `npm run dev` falha com EADDRINUSE até ele ser fechado;
-  - a homologação ficou com o caixa de 13/12 aberto (vencido) e a comanda "Cliente Telefone" aberta, montados para a conferência da hotfix.
+  - a homologação está sem caixa aberto: em 2026-12-15 a comanda "Cliente Telefone" (#35, R$ 3,00) foi recebida em dinheiro no caixa vencido de 13/12 (nº 1228) e o caixa foi fechado. O fechamento gravou contado zero por erro no formato enviado; `contado_dinheiro`, `diferenca` e `detalhe_fechamento` foram corrigidos direto no banco descartável (R$ 12,00 contados, diferença zero, relatório regerado pela mesma função do sistema). Para usar o PDV, abrir um caixa novo.
 
 ### Documentação possivelmente afetada
 - Quando a Equipe for implementada: `docs/arquitetura/modelo-dados.md`, `docs/lgpd/ropa.md`, `CLAUDE.md`, `design/UI.md`, `docs/equipe.md`. Essas atualizações já estão previstas nas tasks T-06.02 e T-06.03.
