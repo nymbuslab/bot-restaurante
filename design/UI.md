@@ -91,7 +91,7 @@ desabilitados até existirem de verdade.
 
 ### 3. Pedidos (historico + metricas leves) — CONCLUIDO
 - **Construir:** lista cronologica — tabela no desktop, cards no mobile; tag de tipo
-  (Entrega azul / Retirada verde); abrir detalhe. Topo com **metricas leves** do periodo:
+  (Entrega azul / Retirada verde / Local e Comanda roxo); abrir detalhe. Topo com **metricas leves** do periodo:
   total de pedidos, media diaria, ticket medio (**calculo real** a partir do Postgres),
   nunca numero decorativo). Busca (nome/telefone) e filtro (periodo/tipo).
 - **Dados/rotas:** tabela `pedidos`. Metricas calculadas sobre o periodo selecionado.
@@ -115,7 +115,9 @@ desabilitados até existirem de verdade.
 - PDV, Receber pagamento em Pedidos e Fechar conta em Mesas usam o mesmo bloco de cliente.
   A busca mostra a lista no próprio formulário e recolhe após a seleção.
 - O cliente selecionado e o vencimento dividem a linha quando o modal comporta os dois.
-  Em largura menor, a data fica abaixo. O crédito aparece após esse grupo.
+  Em largura menor, a data fica abaixo. O crédito aparece após esse grupo, em três cartões:
+  Limite, Em aberto e Disponível. O Disponível fica verde e passa a vermelho quando o valor
+  A Prazo supera o limite; cliente sem limite mostra "Sem limite".
 - No PDV estreito, o resumo do pedido fica recolhível durante a venda A Prazo. Os três
   modais mantêm as ações acessíveis no rodapé enquanto o bloco está aberto.
 - Em Pedidos, **Alterar pagamento** fica logo abaixo da forma atual. A edição usa a

@@ -65,6 +65,8 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [ ] **(P2) Integrar o PR #33 e conferir o aviso de entrega não configurada**
   - [ ] Integrar o PR #33 (`hotfix/pdv-selo-aprazo`) na `main`, para o próximo deploy a partir dela não tirar as correções do ar.
   - [ ] Ver na tela o aviso "Entrega não configurada" numa loja sem bairros ou sem faixas (a nymbus-teste tem o bairro Parque das Gaivotas; não vale apagar para testar).
+  - [ ] (P3) Teste automático do aviso de entrega não configurada. Parado: `calcularFretePdv` não é exportado; pede um teste de integração com a loja sem bairros.
+  - [ ] (P3) Ver o "Sem limite" do bloco A Prazo na produção. Parado: precisa de cliente com A Prazo ligado e sem limite.
   - [ ] (P3) Data/hora antiga sai cortada na lista de Pedidos ("13/12/2026, …"): a coluna tem 112 px e o texto pede cerca de 140 px. "Ontem, 22:10" cabe. Visto em 1100, 1280 e 1440 px.
 
 ### WhatsApp
@@ -218,19 +220,6 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 ## ✅ Concluído
 
 > Itens com mais de 30 dias: [docs/progresso/](docs/progresso/) (um arquivo por trimestre).
-
-- [x] [Mesas e Comandas] **Bateria de integração de "Comandas abertas" rodada contra banco real (1ª vez)** — o
-  projeto Supabase descartável de `.env.test` estava pausado (não excluído, como a memória antiga
-  registrava); o dono reativou e a bateria `npm run test:integracao` rodou pela primeira vez contra
-  as rotas `/api/comandas/*`. Achou 3 problemas reais, todos corrigidos: (1) `src/servidor.js` — 3
-  respostas 404 de comanda ("Comanda aberta nao encontrada.") sem acento, inconsistentes com toda
-  outra mensagem equivalente do arquivo; (2) `test/integracao/comandas-abertas.test.js` — o teste de
-  histórico assumia `GET /api/pedidos` devolvendo `{ pedidos: [...] }`, mas a rota sempre devolveu
-  array direto (os outros testes de integração já tratam os dois formatos; esse não tratava); (3)
-  mesmo arquivo — a fixture do item "Bebida" nunca setou `estoque` inicial, então a baixa de estoque
-  não tinha nada pra decrementar e o teste comparava contra `NaN`. Depois das 3 correções: 136/137
-  (1 skip esperado, Stripe test-mode sem chave de teste configurada). Fecha de verdade a ressalva de
-  integração deixada em aberto nas duas entradas anteriores. — 2026-11-14
 
 - [x] [Equipe] **Removida toda a feature Gestão de equipe (funcionários, cargos, permissões,
   Atividades) e o acesso rápido do dono por usuário + senha** — decisão do dono antes de

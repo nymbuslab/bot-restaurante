@@ -373,7 +373,9 @@ geocode + Haversine + faixa) e entra como linha **Frete** no RESUMO (`Total = Su
 Frete`), na linha **Entrega** do rodapé do carrinho, com **lixeira** para zerar (cortesia) em endereço **dentro** da área. **"Fora da área"
 bloqueia** (front mantém o overlay aberto + aviso; servidor responde 400) — o operador decide
 Balcão ou ajusta o endereço, em vez de cobrar 0 em silêncio; `incompleto` (CEP/número)
-também avisa. O servidor é a fonte de verdade
+também avisa. Raio sem endereço da loja ou sem faixas, e bairro sem bairros, voltam com
+`naoConfigurado`: o aviso é "Entrega não configurada. Configure em Configurações > Entrega.",
+e não "fora da área". O servidor é a fonte de verdade
 do frete: aceita do cliente **apenas** 0 (cortesia) ou o valor calculado (`pdv.freteEfetivo`).
 
 Ao finalizar (`POST /api/pdv/vender`): o servidor **recalcula** a venda pelo cardápio (`src/pdv.js`,

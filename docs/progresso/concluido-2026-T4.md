@@ -60,3 +60,16 @@
   piscando um banner de falha falsa no caminho normal. Suíte 808/808, `npm run check` OK em 205
   arquivos. **Ressalva à época:** os 12 casos de integração de `/api/comandas/*` ainda não tinham
   rodado por falta de `.env.test` — resolvido em 2026-11-14 (ver entrada abaixo). — 2026-11-12
+
+- [x] [Mesas e Comandas] **Bateria de integração de "Comandas abertas" rodada contra banco real (1ª vez)** — o
+  projeto Supabase descartável de `.env.test` estava pausado (não excluído, como a memória antiga
+  registrava); o dono reativou e a bateria `npm run test:integracao` rodou pela primeira vez contra
+  as rotas `/api/comandas/*`. Achou 3 problemas reais, todos corrigidos: (1) `src/servidor.js` — 3
+  respostas 404 de comanda ("Comanda aberta nao encontrada.") sem acento, inconsistentes com toda
+  outra mensagem equivalente do arquivo; (2) `test/integracao/comandas-abertas.test.js` — o teste de
+  histórico assumia `GET /api/pedidos` devolvendo `{ pedidos: [...] }`, mas a rota sempre devolveu
+  array direto (os outros testes de integração já tratam os dois formatos; esse não tratava); (3)
+  mesmo arquivo — a fixture do item "Bebida" nunca setou `estoque` inicial, então a baixa de estoque
+  não tinha nada pra decrementar e o teste comparava contra `NaN`. Depois das 3 correções: 136/137
+  (1 skip esperado, Stripe test-mode sem chave de teste configurada). Fecha de verdade a ressalva de
+  integração deixada em aberto nas duas entradas anteriores. — 2026-11-14
