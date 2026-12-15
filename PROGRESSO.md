@@ -4,7 +4,7 @@ titulo: Progresso do Projeto
 proposito: Onde o trabalho parou e onde continuar (etapas operacionais).
 secoes: ["🔄 Em Andamento", "📋 Próximos Passos", "📌 Decisões registradas", "✅ Concluído"]
 manutencao: Skills iniciar-sessao / salvar-contexto / concluir-tarefa. Arquitetura fica no CLAUDE.md.
-atualizado: 2026-12-11
+atualizado: 2026-12-14
 relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 ---
 
@@ -23,6 +23,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [PDV] Hotfix do caixa vencido publicada na v185 (PR #32): a comanda recebe no caixa antigo, "Ver pedido a receber" abre desde a abertura do caixa, o telefone do PDV sai mascarado e "Vendas do dia" conta o A Prazo. Detalhe no Concluído.
 - Divergências do início da sessão resolvidas: `__pycache__/` no `.gitignore`, decisão sobre a senha da conta de teste em 📌, `main` local igual à `origin/main` e a `origin/main` juntada na `feature/equipe` (`93cc8ed` e, depois da hotfix, `49859e0`).
 - Plano da Equipe (F3 a F5 do sprintx) e prints de produção do PDV commitados na `feature/equipe` (`c8c21ae`, `0ad7f8b`).
+- [PDV] Selo da Comanda, aviso de entrega não configurada e bloco A Prazo com três cartões (`ddf9719`, `3015375`, `48a856e`), só na `feature/equipe` e sem deploy. Detalhe no Concluído.
 
 ### Em meio de edição
 - [Equipe] Os 7 achados de gravidade MÉDIA da reauditoria F5 continuam sem correção no plano. A lista está no [00-AUDITORIA.md](docs/sprintx/features/equipe/00-AUDITORIA.md): D-32 (`PATCH /api/pedidos/:id/pagamento` e `caixa.movimentar` das comandas), autorização em editar e cancelar título, onde gravar quem autorizou o estorno do Receber, limitador de autorizar, religar sem criar outro Admin, critério da T-03.02, semente com os 4 papéis.
@@ -43,7 +44,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 | Frente                      | Abertas | Maior prioridade | Bloqueio                                        |
 |-----------------------------|---------|------------------|-------------------------------------------------|
-| PDV                         | 6       | P2               | conferência em produção com a conta de teste     |
+| PDV                         | 3       | P2               | conferência em produção com a conta de teste     |
 | Estoque e custos            | 4       | P1               | conferência autenticada em produção             |
 | Clientes e Contas a Receber | 4       | P1               | conferência autenticada em produção             |
 | Equipe                      | 1       | P1               | planejamento pelo sprintx; não publicar a tela antes do servidor |
@@ -59,18 +60,14 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 - [ ] **(P2) Conferir em produção a hotfix do caixa vencido (v185)**
   - [ ] Com a conta de teste: comanda aberta com caixa de outro dia recebe e o caixa fecha; "Ver pedido a receber" abre desde a abertura do caixa; telefone do PDV mascarado em Pedidos; "Vendas do dia" contando o A Prazo.
-  - Por quê: na produção só foi conferido que o `/health` responde e que o `app.js` servido tem as correções. O fluxo foi visto rodando na homologação.
-- [ ] **(P2) Comanda aparece como "Balcão · Local" na lista de Pedidos**
-  - Visto em 2026-12-14 na homologação: a Comanda #35 aparece com os selos Balcão e Local, em vez de Comanda. `tipoPedido` em `public/app.js` trata o que não é Entrega nem Retirada como consumo no local.
+  - Por quê: na produção só foi conferido que o `/health` responde e que o `app.js` servido tem as correções. O fluxo foi visto rodando na homologação. Em 2026-12-14 o `/health` foi conferido de novo, mas a conta não tinha comanda aberta em caixa de outro dia, e nada foi criado em produção para montar o cenário.
 - [ ] **(P2) Conferir em produção o endereço que vem pela busca por telefone**
-  - A conta de teste não tinha cliente com entrega anterior, então só o nome foi conferido. Conferir numa segunda entrega do mesmo telefone.
-- [ ] **(P2) Provar que os testes de integração novos da Entrega falham com a regra quebrada**
-  - [ ] Trocar a condição `pagaAgora` em `src/servidor.js`, rodar `test/integracao/pdv.test.js` e ver os 3 casos novos falharem.
-  - Parado: o comando direto com `PERMITIR_BANCO_EM_TESTE=1` foi bloqueado pela permissão automática. Pelo `npm run test:integracao` roda a bateria inteira (cerca de 6 minutos).
-- [ ] **(P2) Modal Venda A Prazo com Limite, Em aberto e Disponível, como no protótipo**
-  - Hoje mostra só "Crédito disponível", que vem do bloco do `contas-receber.js`.
-- [ ] **(P2) Aviso claro quando a loja não tem entrega configurada**
-  - O servidor responde "fora da área" (`entrega_disponivel: false`) e o PDV diz "Endereço fora da área de entrega". Deveria dizer que a entrega não está configurada e apontar para Configurações.
+  - A conta de teste não tinha cliente com entrega anterior, então só o nome foi conferido. Conferir numa segunda entrega do mesmo telefone. Em 2026-12-14 a busca voltou a responder, mas com `endereco: null` pelo mesmo motivo.
+- [ ] **(P2) Levar ao ar o selo da Comanda, o aviso de entrega e o bloco A Prazo, e conferir o que faltou**
+  - [ ] Deploy de `ddf9719`, `3015375` e `48a856e` sem levar a tela Equipe (mesmo caminho da v185: cópia isolada da `origin/main` com os commits).
+  - [ ] Conferir no PDV, e não só no modal de Pedidos: os três cartões do A Prazo, a caixa "Confirmo a venda acima do limite" com cliente em modo avisar e o "Sem limite" de cliente sem limite.
+  - [ ] Ver na tela o aviso "Entrega não configurada" numa loja sem bairros ou sem faixas, e a lista de Pedidos com uma Entrega ao lado da Comanda.
+  - Por quê: na homologação o PDV estava travado pelo caixa vencido de 13/12, e a loja de teste tem um bairro cadastrado. O vermelho do Disponível acima do limite foi corrigido depois da validação e não foi revisto na tela.
 
 ### WhatsApp
 
@@ -612,3 +609,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [x] [PDV] **Hotfix da entrega por telefone integrada na `main` do GitHub**. PR #31 (`hotfix/pdv-cliente-telefone`, commits `5f845e9` e `46eb82f`) integrado por merge commit (`fff343a`), com os testes do GitHub e o GitGuardian verdes. A `origin/main` agora tem o mesmo código da v184: um deploy feito a partir dela mantém a busca por telefone e deixa os `.env.*` fora da imagem. Sem deploy, porque a produção já rodava esse código. — 2026-12-14
 - [x] [PDV] **PDV novo conferido em produção (v184) com a conta de teste**. Balcão com troco (R$ 10,00 por R$ 3,00, troco R$ 7,00); Entrega "Pagar agora" no PIX entrou no caixa com a taxa do bairro (R$ 12,00); Entrega "Pagar na entrega" ficou a receber com Dinheiro e "Troco para R$ 50,00 · levar R$ 35,00"; Comanda abriu e voltou para Mesas com o card; A Prazo lançou o título com vencimento no próximo dia 10 e ficou fora das formas no caixa (gaveta R$ 53,00 e conferência R$ 68,00 bateram). A busca por telefone trouxe o nome do cliente cadastrado, cadastrou o cliente novo com endereço, e o CEP mostrou os três avisos (não encontrado, preenchido, fora da área). Linha do item do carrinho com −, + e lixeira na mesma linha no desktop e no celular. Para liberar o PDV foi preciso cancelar a comanda de teste #37 e fechar o caixa de 09/12, que ficaram assim; os dados da conferência (5 pedidos, cliente novo, título, movimentos e estoque) foram apagados depois, conferidos contra uma foto do banco tirada antes. Achados viraram itens na frente PDV, o maior deles a comanda que trava o caixa vencido. [Prints](design/canvas/pdv-elprato/producao/). — 2026-12-14
 - [x] [PDV] **Caixa de outro dia com comanda aberta não trava mais a loja, publicado na v185**. A comanda recebe no caixa antigo, como a mesa, e o caixa então fecha; adicionar produtos segue bloqueado até abrir o caixa novo (D-09 revista, ver 📌). No mesmo PR #32 (`cb4fb8b`, merge `7c1e709`): "Ver pedido a receber" do fechamento abre Pedidos desde a abertura do caixa, e não em Hoje; o telefone gravado pelo PDV (sem 55) sai mascarado em Pedidos; "Vendas do dia" conta a venda A Prazo, cujo valor já entrava no total. Um teste para cada correção, visto falhando antes; `npm run check` OK, `test:ci` 860/860, `test:integracao` 183/183 com o caso do incidente de ponta a ponta (recebe no caixa vencido, o dinheiro entra nele e o caixa fecha). Navegador visível na homologação, 1440 e 390 px: comanda recebida no caixa de 13/12, Pedidos aberto desde 13/12, `(11) 98888-7777` e "2 vendas · R$ 6,00". Regra atualizada em `docs/planos-e-frete.md` e `design/UI.md`. Deploy pela cópia isolada da `origin/main`; uma máquina em gru, `/health` 200, `app.js` servido com as correções. Conferência do fluxo em produção ficou em Próximos Passos. — 2026-12-14
+- [x] [PDV] **Testes de integração da Entrega provados contra a regra quebrada**. Com a condição `pagaAgora` invertida em `src/servidor.js`, `test/integracao/pdv.test.js` reprovou os 3 casos novos (recebido ficou falso, venda sem pagamento passou com 200, forma prevista sumiu) e mais 1 em cascata; com a regra de volta, 20/20. Rodado pelo opencode contra o `.env.test`; a alteração foi revertida, e o `git diff` de `src/servidor.js` foi conferido depois. — 2026-12-14
+- [x] [PDV] **Comanda com selo próprio na lista de Pedidos** (`ddf9719`). `tipoPedido` e `canalPedido` em `public/app.js` reconhecem `tipoEntrega` "Comanda", em vez de cair em "Balcão · Local". Navegador visível na homologação, 1440 e 390 px: Comanda #35 com os selos Comanda, #32 e #33 seguem "Balcão · Local". Sem deploy. — 2026-12-14
+- [x] [PDV] **Aviso de entrega não configurada** (`3015375`). `calcularFretePdv` devolve `naoConfigurado` para frete por raio sem endereço da loja ou sem faixas e para frete por bairro sem bairros; `/api/pdv/frete` repassa, e o modal da entrega e `/api/pdv/vender` dizem "Entrega não configurada. Configure em Configurações > Entrega." no lugar de "fora da área". Conferido por HTTP no servidor novo: bairro cadastrado cobra R$ 12,00, bairro desconhecido segue "fora da área" com `naoConfigurado: false`. O caso sem configuração não foi visto na tela (a loja de teste tem um bairro) e não ganhou teste automático, porque `calcularFretePdv` não é exportado. Sem deploy. — 2026-12-14
+- [x] [Clientes e Contas a Receber] **Bloco A Prazo com Limite, Em aberto e Disponível** (`48a856e`). Três cartões no lugar da linha "Crédito disponível", como na prancheta `design/canvas/pdv-elprato/Main.dc.html`, com os tokens de `public/style.css`; Disponível em verde, vermelho acima do limite, "Sem limite" quando o cliente não tem limite. A primeira versão, feita pelo opencode, salvou o `contas-receber.js` com acentos em dupla codificação e BOM ("NÃ£o", "Â·"), o que também quebrava a comparação da mensagem de limite na conta avulsa; o arquivo voltou do git e a mudança foi refeita. `npm run check` OK, `test:ci` 870/870. Navegador visível na homologação pelo modal Receber pagamento de Pedidos (mesmo bloco do PDV, que estava travado pelo caixa vencido): R$ 500,00 / R$ 3,00 / R$ 497,00, cabe em 390 px, acentos certos em Contas a Receber e no extrato. A validação achou o Disponível verde acima do limite; a especificidade do CSS foi corrigida depois, sem nova passada na tela. Sem deploy. — 2026-12-14
