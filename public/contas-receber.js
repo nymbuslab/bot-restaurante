@@ -809,6 +809,11 @@
           </div>
           ${campo("Vencimento", id + "Vence", `<input type="date" id="${id}Vence">`)}
         </div>
+        <dl class="receber-prazo-resumo" id="${id}Resumo" hidden>
+          <div><dt>Limite</dt><dd id="${id}Limite"></dd></div>
+          <div><dt>Em aberto</dt><dd id="${id}EmAberto"></dd></div>
+          <div><dt>Disponível</dt><dd id="${id}Disponivel"></dd></div>
+        </dl>
         <p class="campo-nota" id="${id}Credito" role="status"></p>
         <label class="caixa-alternar" id="${id}Confirma" hidden><input type="checkbox" id="${id}ConfirmaLimite"> Confirmo a venda acima do limite</label>
       </div>`;
@@ -885,8 +890,17 @@
     const c = estadoPrazo.credito;
     const acima = c?.disponivel != null && estadoPrazo.valor > c.disponivel;
     const credito = $(id + "Credito");
-    credito.textContent = c ? "Crédito disponível: " +
-      (c.disponivel == null ? "sem limite" : m(c.disponivel)) + (acima ? ". O valor A Prazo supera o limite." : "") : estadoPrazo.aviso || "";
+    // Limite, Em aberto e Disponível em três cartões; a linha de status fica para aviso e erro.
+    $(id + "Resumo").hidden = !c;
+    if (c) {
+      const semLimite = c.disponivel == null;
+      $(id + "Limite").textContent = semLimite ? "Sem limite" : m(c.limite);
+      $(id + "EmAberto").textContent = m(c.saldo || 0);
+      const disponivel = $(id + "Disponivel");
+      disponivel.textContent = semLimite ? "Sem limite" : m(c.disponivel);
+      disponivel.classList.toggle("acima", acima || (!semLimite && c.disponivel === 0));
+    }
+    credito.textContent = c ? (acima ? "O valor A Prazo supera o crédito disponível." : "") : estadoPrazo.aviso || "";
     credito.classList.toggle("erro-hint", acima || (!!estadoPrazo.aviso && estadoPrazo.aviso !== "Consultando crédito…"));
     $(id + "Confirma").hidden = !(acima && c.excesso === "avisar");
   }
