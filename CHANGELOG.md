@@ -1312,3 +1312,10 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - O telefone digitado no PDV aparece formatado na lista de Pedidos.
 - "Vendas do dia" passa a contar também as vendas A Prazo.
 - Disponível em produção desde 14/12/2026.
+
+## [1.2.35] - Comanda com selo próprio, aviso de entrega e crédito A Prazo em três números - 2026-12-15
+
+- Na lista de Pedidos, a comanda aparece como Comanda, e não mais como Balcão e consumo no local.
+- Quando a loja não configurou a entrega, o PDV avisa que falta configurar e indica Configurações > Entrega, em vez de dizer que o endereço está fora da área.
+- Na venda A Prazo, o crédito do cliente aparece em três números: Limite, Em aberto e Disponível. O Disponível fica vermelho quando a venda passa do limite.
+- Disponível em produção desde 15/12/2026.
