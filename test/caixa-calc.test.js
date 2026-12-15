@@ -293,6 +293,31 @@ test("vendas por forma usam valores liquidos, nao brutos", () => {
   assert.match(vendas, /cx-vendas-total[\s\S]*?R\$ 178,00/);
 });
 
+test("Vendas do dia conta a venda A Prazo junto com o valor dela", () => {
+  // Caso visto em produção em 2026-12-14: "2 vendas · R$ 21,00", com R$ 3,00 de A Prazo
+  // somados no total e fora da contagem.
+  const data = {
+    formasPagamento: ["Dinheiro", "PIX"],
+    caixa: { id: 1, fundoTroco: 0, operador: "Ana", abertoEm: "2026-12-14T12:00:00.000Z" },
+    resumo: {
+      totalRecebido: 18, recebidoDinheiro: 10,
+      recebidoPorForma: { Dinheiro: 10, PIX: 8 },
+      canceladoPorForma: {}, canceladoDinheiro: 0, suprimentos: 0, sangrias: 0, cancelamentos: 0,
+      vendidoPrazo: 3,
+    },
+    movimentos: [
+      { id: 1, tipo: "recebimento", forma: "Dinheiro", valor: 10, pedidoId: 101 },
+      { id: 2, tipo: "recebimento", forma: "PIX", valor: 8, pedidoId: 102 },
+      { id: 3, tipo: "venda_prazo", forma: "A Prazo", valor: 3, pedidoId: 103 },
+      { id: 4, tipo: "venda_prazo", forma: "A Prazo", valor: 5, pedidoId: 104 },
+      { id: 5, tipo: "cancelamento_prazo", forma: "A Prazo", valor: 5, pedidoId: 104 },
+    ],
+  };
+  const vendas = secao(renderCaixaAbertoHtml(data), 'class="cx-vendas"');
+  assert.match(vendas, /cx-vendas-total"><span>3 vendas<\/span><strong>R\$ 21,00/,
+    "a venda A Prazo valida entra na contagem; a cancelada, nao");
+});
+
 test("a linha de cancelamentos so aparece quando ha deducao no turno", () => {
   const comCancel = blocoDe(renderCaixaAbertoHtml(caixaComCancelamento()), 'class="cx-conferencia"', "</section>");
   assert.match(comCancel, /Cancelamentos \(já descontados\)<\/span><span>R\$ 12,00/,

@@ -78,18 +78,19 @@ test("receberPedido: caixa fechado no meio do caminho aborta o recebimento", asy
   assert.equal(calls.filter((q) => /INSERT INTO caixa_movimentos/i.test(q.sql)).length, 0);
 });
 
-test("receberPedido: Comanda (origem pdv + tipo_entrega Comanda) com caixa vencido é bloqueada (D-09)", async () => {
+test("receberPedido: Comanda com caixa vencido é recebida no caixa antigo, como a mesa (D-09 revista em 2026-12-14)", async () => {
+  // Antes a Comanda era bloqueada aqui e o fechamento recusava por haver pedido a
+  // receber: a loja travava. Agora o recebimento entra no caixa vencido, que fecha depois.
   const { calls, client } = montar({
     caixaSob: { id: 9, aberto_em: new Date(), fundo_troco: 0, vencido: true },
     pedido: { id: 42, recebido_em: null, total: 30, origem: "pdv", tipo_entrega: "Comanda" },
   });
-  await comDb(client, async () => {
-    await assert.rejects(
-      () => caixa.receberPedido("/x/tenant-cx", 42, { pagamentos: [{ forma: "PIX", valor: 30 }] }),
-      /feche o caixa do dia anterior/i
-    );
-  });
-  assert.equal(calls.filter((q) => /INSERT INTO caixa_movimentos/i.test(q.sql)).length, 0, "a trava no servidor impede o recebimento mesmo sem passar pela UI");
+  await comDb(client, () =>
+    caixa.receberPedido("/x/tenant-cx", 42, { pagamentos: [{ forma: "PIX", valor: 30 }] })
+  );
+  const ins = calls.filter((q) => /INSERT INTO caixa_movimentos/i.test(q.sql));
+  assert.equal(ins.length, 1, "o recebimento da comanda precisa entrar no caixa vencido");
+  assert.ok(ins[0].params.includes(9), "o movimento vai para o caixa travado (id 9)");
 });
 
 test("receberPedido: venda de PDV que não é Comanda (Entrega/Retirada) continua recebível com caixa vencido", async () => {
@@ -100,7 +101,7 @@ test("receberPedido: venda de PDV que não é Comanda (Entrega/Retirada) continu
   await comDb(client, () =>
     caixa.receberPedido("/x/tenant-cx", 43, { pagamentos: [{ forma: "PIX", valor: 30 }] })
   );
-  assert.equal(calls.filter((q) => /INSERT INTO caixa_movimentos/i.test(q.sql)).length, 1, "D-09 é específica de Comanda, não bloqueia o fluxo normal de a-receber do PDV");
+  assert.equal(calls.filter((q) => /INSERT INTO caixa_movimentos/i.test(q.sql)).length, 1, "caixa vencido não bloqueia o a-receber do PDV");
 });
 
 test("registrarMovimento: sangria roda em transação e trava o caixa", async () => {

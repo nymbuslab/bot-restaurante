@@ -77,3 +77,41 @@ test("erro do servidor ao fechar aparece como erro, nao como sucesso", async () 
   assert.equal(res, null);
   assert.deepEqual(avisos, [["Há 1 pedido(s) com pagamento a receber.", "erro"]]);
 });
+
+test("Ver pedido a receber abre Pedidos desde a abertura do caixa, nao em Hoje", () => {
+  // Caixa de outro dia: o pedido pendente do turno costuma ser de ontem, e o filtro
+  // Hoje mostrava a lista vazia.
+  const elementos = new Map();
+  const chamadas = [];
+  const ctx = {
+    ehFormaDinheiro: (f) => String(f || "").toLowerCase() === "dinheiro",
+    escapar: (s) => String(s == null ? "" : s),
+    fmtBRn: (n) => (Number(n) || 0).toFixed(2).replace(".", ","),
+    SVG_OPERADOR: "",
+    window: {},
+    toast() {}, confirmar: async () => false, fecharCaixaFinal: async () => null,
+    irParaPedidosAReceber: (opts) => chamadas.push(opts),
+    carregarCaixa() {}, verRelatorio() {},
+    $: (id) => {
+      if (!elementos.has(id)) {
+        const el = { ...elementoFalso(), listeners: {} };
+        el.addEventListener = (evt, fn) => { el.listeners[evt] = fn; };
+        elementos.set(id, el);
+      }
+      return elementos.get(id);
+    },
+    document: {
+      activeElement: null,
+      getElementById: () => null,
+      createElement: () => ({ ...elementoFalso(), innerHTML: "", querySelectorAll: () => [], remove() {} }),
+      body: { appendChild() {} },
+      addEventListener() {}, removeEventListener() {},
+      querySelector: () => null,
+    },
+  };
+  vm.runInNewContext(trecho("function renderFechamentoCaixa", "\n// Visualização read-only"), ctx);
+  ctx.renderFechamentoCaixa({ ...base, caixa: { operador: "Ana", abertoEm: "2026-12-09T11:00:00Z" }, pedidosAReceber: 1 });
+  elementos.get("fcVerPedidos").listeners.click();
+  assert.equal(chamadas.length, 1);
+  assert.equal(chamadas[0] && chamadas[0].desde, "2026-12-09T11:00:00Z");
+});
