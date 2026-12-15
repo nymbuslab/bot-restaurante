@@ -23,6 +23,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [PDV] PR #31 (hotfix da entrega por telefone) integrado na `main` do GitHub com merge commit `fff343a`. CI e GitGuardian passaram.
 - [PDV] PDV v184 conferido em produção, com a conta de teste `nymbus-teste`: Balcão, Entrega (pagar agora e pagar na entrega), Comanda, A Prazo, busca por telefone e celular. Os dados de teste foram limpos e conferidos contra a foto de antes. Ficaram, de propósito, a #37 cancelada e o caixa de 09/12 fechado. Os prints estão em `design/canvas/pdv-elprato/producao/`, e o resultado foi registrado no Concluído.
 - [PDV] Os achados viraram itens na frente PDV: (P1) comanda aberta com caixa de outro dia trava a loja; e 4 de P2 (botão "Ver pedido a receber" abre o filtro Hoje, telefone sem máscara em Pedidos, "Vendas do dia" soma o A Prazo sem contar a venda, endereço vindo pela busca não conferido).
+- [PDV] O P1 e três dos P2 foram corrigidos, integrados pelo PR #32 e publicados na v185 (ver Concluído). A `origin/main` foi juntada de novo na `feature/equipe` (`49859e0`), sem conflito; `test:ci` 870/870.
 
 ### Em meio de edição
 - Em 2026-12-14 o plano da Equipe, os prints de produção e este checkpoint foram commitados na `feature/equipe` (`c8c21ae`, `0ad7f8b`). A `main` local passou a ser igual à `origin/main` (`fff343a`), e a `origin/main` foi juntada na `feature/equipe` (`93cc8ed`), sem conflito e sem mudar arquivo. Nada foi enviado ao GitHub. Os 5 commits da tela Equipe vivem só na `feature/equipe`, então a tela não entra na `main` antes do servidor.
@@ -32,17 +33,16 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - Voltar à F3 do sprintx para corrigir os 7 achados MÉDIA, reauditar e desenhar as 5 pranchetas da Equipe no Claude Design. Só então entra a F6.
 
 ### Decisões pendentes
-- [PDV] Saída para a comanda que trava o caixa vencido: receber no caixa antigo, ou fechar o caixa e a comanda passar para o dia seguinte. A correção vem depois, pelo `/expx:runx`.
+- Nenhuma. A saída da comanda no caixa vencido foi decidida (receber no caixa antigo) e está em 📌 Decisões registradas.
 
 ### Documentação possivelmente afetada
 - Quando a Equipe for implementada: `docs/arquitetura/modelo-dados.md`, `docs/lgpd/ropa.md`, `CLAUDE.md`, `design/UI.md`, `docs/equipe.md`. Essas atualizações já estão previstas nas tasks T-06.02 e T-06.03.
-- Correção da comanda no caixa vencido: `docs/planos-e-frete.md` (regras do caixa vencido) e o ORQUESTRADOR das comandas abertas.
 
 ## 📋 Próximos Passos
 
 | Frente                      | Abertas | Maior prioridade | Bloqueio                                        |
 |-----------------------------|---------|------------------|-------------------------------------------------|
-| PDV                         | 8       | P1               | decisão do dono sobre a comanda no caixa vencido |
+| PDV                         | 6       | P2               | conferência em produção com a conta de teste     |
 | Estoque e custos            | 4       | P1               | conferência autenticada em produção             |
 | Clientes e Contas a Receber | 4       | P1               | conferência autenticada em produção             |
 | Equipe                      | 1       | P1               | planejamento pelo sprintx; não publicar a tela antes do servidor |
@@ -56,16 +56,11 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 ### PDV
 > Contexto: [docs/planos-e-frete.md](docs/planos-e-frete.md) (seção PDV) · fechamento no carrinho no padrão elprato desde 2026-12-09, prints em [design/canvas/pdv-elprato/](design/canvas/pdv-elprato/).
 
-- [ ] **(P1) Caixa de outro dia com comanda aberta trava a loja**
-  - Com o caixa vencido e uma comanda aberta, o fechamento recusa ("1 pedido com pagamento a receber") e a comanda não deixa receber ("Feche o caixa para adicionar produtos ou receber esta comanda"). A única saída é cancelar a venda. O aviso em Mesas diz que dá para "fechar e receber" as mesas em aberto. Visto em produção em 2026-12-14 ([print](design/canvas/pdv-elprato/producao/00-comanda-travada-caixa-vencido.png)).
-  - [ ] Decidir com o dono a saída: receber a comanda no caixa vencido (como as mesas) ou deixar fechar o caixa com a comanda passando para o dia seguinte.
-  - [ ] Corrigir pelo `/expx:runx`, com teste de integração do caso.
-- [ ] **(P2) "Ver pedido a receber" do fechamento abre Pedidos em Hoje**
-  - O pedido pendente costuma ser de outro dia, então a lista aparece vazia. Deveria abrir no período do caixa ou direto no pedido.
-- [ ] **(P2) Telefone do cliente do PDV sem máscara em Pedidos**
-  - O pedido de Entrega do PDV mostra `11988887777` na lista e no detalhe; os do cardápio web saem como `(11) 99999-0000`.
-- [ ] **(P2) "Vendas do dia" conta as vendas sem o A Prazo, mas soma o valor dele**
-  - Em 2026-12-14: "2 vendas · R$ 21,00", com R$ 3,00 de A Prazo no total e fora da contagem.
+- [ ] **(P2) Conferir em produção a hotfix do caixa vencido (v185)**
+  - [ ] Com a conta de teste: comanda aberta com caixa de outro dia recebe e o caixa fecha; "Ver pedido a receber" abre desde a abertura do caixa; telefone do PDV mascarado em Pedidos; "Vendas do dia" contando o A Prazo.
+  - Por quê: na produção só foi conferido que o `/health` responde e que o `app.js` servido tem as correções. O fluxo foi visto rodando na homologação.
+- [ ] **(P2) Comanda aparece como "Balcão · Local" na lista de Pedidos**
+  - Visto em 2026-12-14 na homologação: a Comanda #35 aparece com os selos Balcão e Local, em vez de Comanda. `tipoPedido` em `public/app.js` trata o que não é Entrega nem Retirada como consumo no local.
 - [ ] **(P2) Conferir em produção o endereço que vem pela busca por telefone**
   - A conta de teste não tinha cliente com entrega anterior, então só o nome foi conferido. Conferir numa segunda entrega do mesmo telefone.
 - [ ] **(P2) Provar que os testes de integração novos da Entrega falham com a regra quebrada**
@@ -210,6 +205,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - **Item fora do cardápio segue respondendo 409, não 400** — a rota `POST /api/c/:slug/pedido` trata o que `recalcularItens` lança (item inexistente, opcional inválido, variação inválida) como um único conflito de disponibilidade. Dá para argumentar que item inexistente é corpo malformado (400), mas o dono decidiu manter o comportamento atual: zero risco de quebrar quem já integrou com o cardápio web. O teste de integração continua travando o 409 nos três casos, de propósito. Decidido em 02/09/2026.
 
 - **No celular, a aba Caixa não mostra o extrato de movimentos** — decisão do dono no protótipo, em 09/12/2026: o celular mostra o resumo (sessão, vendas por forma, esperado na gaveta e total para conferência). Consequência aceita: reimprimir comprovante do caixa fica só no desktop.
+- **Comanda com caixa de outro dia recebe no caixa antigo, como a mesa** — revisão da D-09 das comandas abertas, decidida pelo dono em 14/12/2026. Só o acréscimo de produtos espera o caixa novo. A alternativa descartada foi deixar o caixa fechar com a comanda passando para o dia seguinte, porque mexeria na trava do fechamento que corrigiu o incidente de 12/09 (OC-2026-0001).
 - **A senha da conta de teste `nymbus-teste` não será trocada** — ela ficou escrita no chat da sessão de 14/12/2026, e o dono decidiu manter assim (risco aceito, conta só de teste). Decidido em 14/12/2026.
 
 ### Revisões de tela encerradas
@@ -665,3 +661,4 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [x] [Segurança e conta] **Arquivos `.env.*` fora da imagem de produção**. O Dockerfile copia a pasta inteira e o `.dockerignore` só barrava o `.env`, então `.env.test` e `.env.restore` (chaves de dois projetos Supabase descartáveis) entravam na imagem. Linha `.env.*` no `.dockerignore` (`46eb82f`), valendo desde a v184; produção não lê nenhum deles. — 2026-12-11
 - [x] [PDV] **Hotfix da entrega por telefone integrada na `main` do GitHub**. PR #31 (`hotfix/pdv-cliente-telefone`, commits `5f845e9` e `46eb82f`) integrado por merge commit (`fff343a`), com os testes do GitHub e o GitGuardian verdes. A `origin/main` agora tem o mesmo código da v184: um deploy feito a partir dela mantém a busca por telefone e deixa os `.env.*` fora da imagem. Sem deploy, porque a produção já rodava esse código. — 2026-12-14
 - [x] [PDV] **PDV novo conferido em produção (v184) com a conta de teste**. Balcão com troco (R$ 10,00 por R$ 3,00, troco R$ 7,00); Entrega "Pagar agora" no PIX entrou no caixa com a taxa do bairro (R$ 12,00); Entrega "Pagar na entrega" ficou a receber com Dinheiro e "Troco para R$ 50,00 · levar R$ 35,00"; Comanda abriu e voltou para Mesas com o card; A Prazo lançou o título com vencimento no próximo dia 10 e ficou fora das formas no caixa (gaveta R$ 53,00 e conferência R$ 68,00 bateram). A busca por telefone trouxe o nome do cliente cadastrado, cadastrou o cliente novo com endereço, e o CEP mostrou os três avisos (não encontrado, preenchido, fora da área). Linha do item do carrinho com −, + e lixeira na mesma linha no desktop e no celular. Para liberar o PDV foi preciso cancelar a comanda de teste #37 e fechar o caixa de 09/12, que ficaram assim; os dados da conferência (5 pedidos, cliente novo, título, movimentos e estoque) foram apagados depois, conferidos contra uma foto do banco tirada antes. Achados viraram itens na frente PDV, o maior deles a comanda que trava o caixa vencido. [Prints](design/canvas/pdv-elprato/producao/). — 2026-12-14
+- [x] [PDV] **Caixa de outro dia com comanda aberta não trava mais a loja, publicado na v185**. A comanda recebe no caixa antigo, como a mesa, e o caixa então fecha; adicionar produtos segue bloqueado até abrir o caixa novo (D-09 revista, ver 📌). No mesmo PR #32 (`cb4fb8b`, merge `7c1e709`): "Ver pedido a receber" do fechamento abre Pedidos desde a abertura do caixa, e não em Hoje; o telefone gravado pelo PDV (sem 55) sai mascarado em Pedidos; "Vendas do dia" conta a venda A Prazo, cujo valor já entrava no total. Um teste para cada correção, visto falhando antes; `npm run check` OK, `test:ci` 860/860, `test:integracao` 183/183 com o caso do incidente de ponta a ponta (recebe no caixa vencido, o dinheiro entra nele e o caixa fecha). Navegador visível na homologação, 1440 e 390 px: comanda recebida no caixa de 13/12, Pedidos aberto desde 13/12, `(11) 98888-7777` e "2 vendas · R$ 6,00". Regra atualizada em `docs/planos-e-frete.md` e `design/UI.md`. Deploy pela cópia isolada da `origin/main`; uma máquina em gru, `/health` 200, `app.js` servido com as correções. Conferência do fluxo em produção ficou em Próximos Passos. — 2026-12-14
