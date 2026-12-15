@@ -1,8 +1,9 @@
 # Equipe: usuários, papéis e permissões
 
 > Premissas decididas pelo dono em 2026-12-11, por entrevista. Ponto de partida do
-> planejamento pelo `/expx:sprintx`. O plano em etapas, os critérios de aceite e o
-> protótipo ainda não existem.
+> planejamento pelo `/expx:sprintx`. O plano do sprintx (decisões, 6 sprints com
+> critérios de aceite e auditoria) está em `docs/sprintx/features/equipe/`. A tela existe
+> só no navegador, sem servidor (`public/equipe.js`, protótipo em `design/canvas/equipe/`).
 
 ## Problema
 

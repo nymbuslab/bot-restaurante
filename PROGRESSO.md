@@ -17,23 +17,24 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 - [ ] [Equipe] Lógica da tela Equipe (salvar de verdade). A próxima sessão começa por aqui.
 
-**Checkpoint salvo em 2026-12-14 (fim da sessão)**
+**Checkpoint salvo em 2026-12-14 22:22**
 
 ### Feito nesta sessão
-- [PDV] PR #31 (hotfix da entrega por telefone) integrado na `main` do GitHub com merge commit `fff343a`. CI e GitGuardian passaram.
-- [PDV] PDV v184 conferido em produção, com a conta de teste `nymbus-teste`: Balcão, Entrega (pagar agora e pagar na entrega), Comanda, A Prazo, busca por telefone e celular. Os dados de teste foram limpos e conferidos contra a foto de antes. Ficaram, de propósito, a #37 cancelada e o caixa de 09/12 fechado. Os prints estão em `design/canvas/pdv-elprato/producao/`, e o resultado foi registrado no Concluído.
-- [PDV] Os achados viraram itens na frente PDV: (P1) comanda aberta com caixa de outro dia trava a loja; e 4 de P2 (botão "Ver pedido a receber" abre o filtro Hoje, telefone sem máscara em Pedidos, "Vendas do dia" soma o A Prazo sem contar a venda, endereço vindo pela busca não conferido).
-- [PDV] O P1 e três dos P2 foram corrigidos, integrados pelo PR #32 e publicados na v185 (ver Concluído). A `origin/main` foi juntada de novo na `feature/equipe` (`49859e0`), sem conflito; `test:ci` 870/870.
+- [PDV] Hotfix do caixa vencido publicada na v185 (PR #32): a comanda recebe no caixa antigo, "Ver pedido a receber" abre desde a abertura do caixa, o telefone do PDV sai mascarado e "Vendas do dia" conta o A Prazo. Detalhe no Concluído.
+- Divergências do início da sessão resolvidas: `__pycache__/` no `.gitignore`, decisão sobre a senha da conta de teste em 📌, `main` local igual à `origin/main` e a `origin/main` juntada na `feature/equipe` (`93cc8ed` e, depois da hotfix, `49859e0`).
+- Plano da Equipe (F3 a F5 do sprintx) e prints de produção do PDV commitados na `feature/equipe` (`c8c21ae`, `0ad7f8b`).
 
 ### Em meio de edição
-- Em 2026-12-14 o plano da Equipe, os prints de produção e este checkpoint foram commitados na `feature/equipe` (`c8c21ae`, `0ad7f8b`). A `main` local passou a ser igual à `origin/main` (`fff343a`), e a `origin/main` foi juntada na `feature/equipe` (`93cc8ed`), sem conflito e sem mudar arquivo. Nada foi enviado ao GitHub. Os 5 commits da tela Equipe vivem só na `feature/equipe`, então a tela não entra na `main` antes do servidor.
 - [Equipe] Os 7 achados de gravidade MÉDIA da reauditoria F5 continuam sem correção no plano. A lista está no [00-AUDITORIA.md](docs/sprintx/features/equipe/00-AUDITORIA.md): D-32 (`PATCH /api/pedidos/:id/pagamento` e `caixa.movimentar` das comandas), autorização em editar e cancelar título, onde gravar quem autorizou o estorno do Receber, limitador de autorizar, religar sem criar outro Admin, critério da T-03.02, semente com os 4 papéis.
+- A `feature/equipe` tem commits só locais (até `01dea3e`), não enviados ao GitHub. A `main` não pode receber a tela Equipe antes do servidor.
 
 ### Próximo passo
-- Voltar à F3 do sprintx para corrigir os 7 achados MÉDIA, reauditar e desenhar as 5 pranchetas da Equipe no Claude Design. Só então entra a F6.
+- Rodar `/expx:sprintx equipe` para voltar à F3, corrigir os 7 achados MÉDIA, reauditar e desenhar as 5 pranchetas da Equipe no Claude Design. Só então entra a F6.
 
 ### Decisões pendentes
-- Nenhuma. A saída da comanda no caixa vencido foi decidida (receber no caixa antigo) e está em 📌 Decisões registradas.
+- Nenhuma de produto. Pontos práticos para a próxima sessão:
+  - um painel de homologação antigo (aberto em 09/12, código anterior) ocupa a porta 3001, então `npm run dev` falha com EADDRINUSE até ele ser fechado;
+  - a homologação ficou com o caixa de 13/12 aberto (vencido) e a comanda "Cliente Telefone" aberta, montados para a conferência da hotfix.
 
 ### Documentação possivelmente afetada
 - Quando a Equipe for implementada: `docs/arquitetura/modelo-dados.md`, `docs/lgpd/ropa.md`, `CLAUDE.md`, `design/UI.md`, `docs/equipe.md`. Essas atualizações já estão previstas nas tasks T-06.02 e T-06.03.
@@ -222,57 +223,6 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 ## ✅ Concluído
 
 > Itens com mais de 30 dias: [docs/progresso/](docs/progresso/) (um arquivo por trimestre).
-
-- [x] [Segurança e conta] **Correção de escalonamento de privilégio na delegação de perfil em Equipe** — `PUT /api/equipe/:id`
-  sem o campo `perfil` pulava a validação de delegação; um gerente podia restaurar uma permissão de
-  administrador que ele mesmo não possui. Validação movida pra dentro da transação de
-  `atualizarFuncionario`, sob o lock de linha, comparando o conjunto efetivo real de permissões
-  (perfil + regras de perfil da empresa + ajustes persistidos) do estado atual e do resultante, não só
-  o perfil isolado; `ajustes` normalizado uma única vez, usado tanto na validação quanto na gravação.
-  CI 784/784, sintaxe OK. Suíte de integração não rodou (projeto Supabase de teste excluído — não é
-  pendência). — 2026-11-11
-
-- [x] [Design] **Padronização visual: tokens, contraste e redesign da seção Vantagens da landing** — criados
-  `PRODUCT.md`/`DESIGN.md` (contexto do Impeccable); consolidados 20 valores de `border-radius` soltos
-  e 1 cor duplicada pros tokens reais no `style.css`; corrigido contraste quase invisível no hover de
-  botões/aba ativa e texto abaixo do piso de 11px no `admin.html`; removidos kickers e faixa lateral
-  decorativa (achados de "AI slop"); seção "Vantagens" da landing redesenhada — "Sem taxa por pedido"
-  virou destaque isolado ecoando a faixa de estatísticas do hero, ícones foram de empilhados pra lado
-  a lado nos demais cards. Validado ao vivo em produção via Playwright pra landing. — 2026-11-11
-  (admin.html sem validação visual ao vivo — extensão do Chrome não alcança localhost neste ambiente)
-
-- [x] [Documentação] **Correções de documentação achadas na revisão ampla do projeto** — `package.json` tinha
-  `engines.node: >=20`, desatualizado desde que o Node 22 virou requisito real (WebSocket nativo
-  do `supabase-js`, documentado só no `README.md` desde o commit 609ba14); corrigido pra `>=22`.
-  `PRD.md` ainda abria com o posicionamento antigo ("SaaS de pedidos no WhatsApp"); reescrito pro
-  posicionamento atual (ERP de gestão, WhatsApp é canal), alinhado com `CLAUDE.md`/`PRODUCT.md`.
-  Buscando o valor antigo em todos os `.md` do projeto, achou-se mais um ponto com a mesma
-  defasagem: `docs/legado/PERFIL.md` também citava `>=20`; corrigido. `npm run check` 199 arquivos
-  sem erro, `npm test` 784/784. — 2026-11-11
-
-- [x] [Mesas e Comandas] **Comandas abertas em Mesas / Comandas (entrega parcial)** — as comandas criadas no PDV
-  passaram a aparecer na tela Mesas / Comandas, em seção própria acima das mesas físicas, com
-  número, duração, quantidade de itens e total, sem filtro de data e com as mais antigas primeiro.
-  O detalhe permite acrescentar produtos, imprimir a pré-conta, receber e cancelar conforme a
-  permissão de cada ação (`pdv.operar`, `caixa.movimentar`, `pedidos.cancelar`) e continua visível
-  com o caixa fechado ou vencido: nesse estado só o acréscimo e o recebimento ficam bloqueados. Ao
-  finalizar uma venda de tipo Comanda, o painel vai para a tela, destaca o card e abre o detalhe do
-  registro criado, sem repetir o POST se a navegação falhar. Suíte 806/806 e `npm run check` OK.
-  **Ressalva:** a interface não foi validada em navegador real desktop e mobile (ver Próximos
-  Passos). — 2026-11-12
-
-- [x] [Mesas e Comandas] **Code review da entrega "Comandas abertas em Mesas / Comandas"** — revisão pós-entrega
-  (convergência com D-01 a D-15 + revisão de bugs) achou 1 lacuna de risco financeiro e 3 bugs de
-  UI, todos corrigidos: (1) D-09 — `receberPedido` (`src/caixa.js`) não checava caixa vencido, só a
-  UI desabilitava o botão "Receber"; uma chamada direta à rota recebia a Comanda normalmente com
-  caixa de outro dia aberto. Corrigido com a trava no servidor (bloqueia só Comanda, não o
-  a-receber comum de Entrega/Retirada). (2) Cancelar "Adicionar produtos" numa Comanda jogava o
-  operador pra aba Pedidos em vez de voltar pro detalhe da Comanda. (3) Erro de rede em Mesas/
-  Comandas não mostrava mais o painel de "não deu para carregar" (`mesasErroRede`), só um toast que
-  passava. (4) `abrirComandaNaTela` antecipava o aviso de "não abriu aqui" antes de tentar abrir,
-  piscando um banner de falha falsa no caminho normal. Suíte 808/808, `npm run check` OK em 205
-  arquivos. **Ressalva à época:** os 12 casos de integração de `/api/comandas/*` ainda não tinham
-  rodado por falta de `.env.test` — resolvido em 2026-11-14 (ver entrada abaixo). — 2026-11-12
 
 - [x] [Mesas e Comandas] **Bateria de integração de "Comandas abertas" rodada contra banco real (1ª vez)** — o
   projeto Supabase descartável de `.env.test` estava pausado (não excluído, como a memória antiga

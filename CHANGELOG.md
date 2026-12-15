@@ -4,7 +4,7 @@ titulo: Changelog
 proposito: Marcos entregues com efeito observável (mais recente por último).
 formato: '"## [versão] — título" + bullets em linguagem do usuário. Sem hashes/migrations/arquivos.'
 manutencao: Uma entrada por marco. Registro via skill concluir-tarefa.
-atualizado: 2026-12-09
+atualizado: 2026-12-14
 relacionados: [PROGRESSO.md, ROADMAP.md]
 ---
 
@@ -1304,3 +1304,11 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - Cliente novo fica cadastrado na primeira entrega.
 - A busca pelo CEP mostra na tela se achou o endereço ou se é preciso preencher à mão.
 - Disponível em produção desde 11/12/2026.
+
+## [1.2.34] - Caixa de outro dia não trava mais a comanda - 2026-12-14
+
+- Com o caixa de um dia anterior ainda aberto, a comanda pode ser recebida nele, como já acontecia com a mesa. Depois disso o caixa fecha normalmente.
+- No fechamento do caixa, "Ver pedido a receber" mostra os pedidos desde a abertura do caixa, e não só os de hoje.
+- O telefone digitado no PDV aparece formatado na lista de Pedidos.
+- "Vendas do dia" passa a contar também as vendas A Prazo.
+- Disponível em produção desde 14/12/2026.
