@@ -15,7 +15,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 ## 🔄 Em Andamento
 
-- [ ] [Identidade visual] Implementar e validar as páginas de Termos, Privacidade e redefinição de senha aprovadas.
+_(nada no momento)_
 
 ## 📋 Próximos Passos
 
@@ -608,3 +608,4 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [x] [Site] [Login](design/canvas/login-nymbus/implementado-1440.png) publicado no Fly v189. Commit d4e407d, isolado como ef64281 sobre a v188 na branch local feat/login-nymbus. Estilos compartilhados, erros por campo e prevenção de envio duplicado. Suíte local 876/876, base publicada 866/866. Sessão, cadastro, master, limites e recuperação simulados. Domínio validado em 390 e 1440 px, foto e fonte carregadas, navegação de ida e volta, senha visível e saúde HTTP 200. — 2026-12-15
 - [x] [Site] [Padrão da página inicial e do login](docs/arquitetura/site-e-login.md) documentado com telas de referência, regras de marca, condições do teste, comportamento no celular e validação. — 2026-12-15
 - [x] [Identidade visual] [Onboarding do estabelecimento](docs/arquitetura/site-e-login.md) publicado no Fly v190, commit 4faeea8 em feat/onboarding-nymbus. Sintaxe de 228 arquivos, CI 866/866 e [percurso local](scripts/test-onboarding.js) em 320, 360, 390, 540, 768, 901, 1024, 1280 e 1440 px. Conferidos erros por campo, aceite, retomada, CEP, horários, entrega de R$ 7,50, PIX, planos, cartão recusado, nova tentativa, ativação e acesso pendente. Domínio público em 390 e 1440 px com APIs e Stripe simulados. Saúde HTTP 200. — 2026-12-16
+- [x] [Identidade visual] [Termos, Privacidade e redefinição de senha](docs/arquitetura/site-e-login.md) publicados no Fly v191, commit 044d6e0 em feat/documentos-acesso. Conteúdo jurídico preservado, índice com 14 e 11 seções, leitura e troca de documento no cadastro. Sintaxe de 230 arquivos, CI 866/866, 15 testes focados em limites e revogação. [Percurso](scripts/test-documentos-acesso.js) e onboarding em nove larguras de 320 a 1440 px. Domínio conferido em 390 e 1440 px com APIs simuladas, inclusive link inválido, falha de rede, reenvio, limite de tentativas e sucesso com retorno ao login. Saúde e páginas HTTP 200. Sem troca de senha real. — 2026-12-16
