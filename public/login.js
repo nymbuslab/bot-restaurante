@@ -1,5 +1,30 @@
 const btn  = document.getElementById("btnEntrar");
 const erro = document.getElementById("erro");
+const campoEmail = document.getElementById("email");
+const campoSenha = document.getElementById("senha");
+const recuperar = document.getElementById("linkEsqueci");
+const aviso = document.getElementById("avisoEsqueci");
+const rotulo = btn.querySelector("span");
+
+function erroCampo(campo, mensagem) {
+  campo.setAttribute("aria-invalid", String(!!mensagem));
+  document.getElementById("erro-" + campo.id).textContent = mensagem;
+}
+
+function validarEmail() {
+  const valido = campoEmail.validity.valid && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(campoEmail.value.trim());
+  erroCampo(campoEmail, valido ? "" : "Informe um e-mail válido.");
+  if (!valido) campoEmail.focus();
+  return valido;
+}
+
+for (const campo of [campoEmail, campoSenha]) {
+  campo.addEventListener("input", () => {
+    erroCampo(campo, "");
+    erro.textContent = "";
+    aviso.hidden = true;
+  });
+}
 
 // Já logado? O cookie de presença "sess" (legível pelo JS) sinaliza uma sessão
 // ativa. Se houver, tenta retomar via /api/refresh e cai direto no painel — sem
@@ -23,24 +48,31 @@ function toggleSenha(inputId, btnId) {
   const inp = document.getElementById(inputId);
   const isHidden = inp.type === "password";
   inp.type = isHidden ? "text" : "password";
+  document.getElementById(btnId).setAttribute("aria-label", isHidden ? "Ocultar senha" : "Mostrar senha");
   document.getElementById(btnId + "-icon").innerHTML = isHidden
     ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
     : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
 }
 
 async function entrar() {
+  if (btn.disabled) return;
   erro.textContent = "";
-  const email = document.getElementById("email").value.trim();
-  const senha = document.getElementById("senha").value;
-  if (!email || !senha) { erro.textContent = "Preencha e-mail e senha."; return; }
+  aviso.hidden = true;
+  const email = campoEmail.value.trim();
+  const senha = campoSenha.value;
+  erroCampo(campoSenha, senha ? "" : "Digite sua senha.");
+  if (!validarEmail()) return;
+  if (!senha) { campoSenha.focus(); return; }
 
   btn.disabled = true;
-  btn.textContent = "Entrando...";
+  recuperar.disabled = true;
+  rotulo.textContent = "Entrando…";
 
   function falhar(msg) {
     erro.textContent = msg || "E-mail ou senha incorretos.";
     btn.disabled = false;
-    btn.textContent = "Entrar";
+    recuperar.disabled = false;
+    rotulo.textContent = "Entrar";
   }
 
   const lembrar = !!document.getElementById("lembrar")?.checked;
@@ -94,24 +126,40 @@ async function entrar() {
   }
 }
 
-btn.addEventListener("click", entrar);
-// Form sem onsubmit inline (CSP): previne o reload aqui no JS.
+// Clique e tecla Enter seguem o mesmo caminho, com um único envio.
 document.getElementById("formLogin").addEventListener("submit", (e) => { e.preventDefault(); entrar(); });
 // Botão de mostrar/ocultar senha (sem onclick inline, por CSP).
 document.getElementById("olhoSenha").addEventListener("click", () => toggleSenha("senha", "olhoSenha"));
 
 // "Esqueci minha senha": usa o e-mail do campo; pede o link de redefinição.
 // Resposta sempre genérica (anti-enumeração) — vale p/ cliente e master.
-document.getElementById("linkEsqueci").addEventListener("click", async (e) => {
-  e.preventDefault();
+recuperar.addEventListener("click", async () => {
   erro.textContent = "";
-  const aviso = document.getElementById("avisoEsqueci");
   aviso.hidden = true;
-  const email = document.getElementById("email").value.trim();
-  if (!email) { erro.textContent = "Digite seu e-mail acima para receber o link."; document.getElementById("email").focus(); return; }
+  erroCampo(campoSenha, "");
+  if (!validarEmail()) return;
+  const email = campoEmail.value.trim();
+  recuperar.disabled = true;
+  recuperar.textContent = "Enviando…";
+  btn.disabled = true;
   try {
-    await fetch("/api/esqueci-senha", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
-  } catch (_) { /* resposta é genérica de qualquer forma */ }
-  aviso.textContent = "Se houver uma conta com esse e-mail, enviamos um link para redefinir a senha. Confira sua caixa de entrada.";
-  aviso.hidden = false;
+    const resposta = await fetch("/api/esqueci-senha", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }),
+    });
+    if (campoEmail.value.trim() !== email) return;
+    if (!resposta.ok) {
+      erro.textContent = resposta.status === 429
+        ? "Muitas solicitações. Aguarde antes de tentar novamente."
+        : "Não foi possível solicitar o link. Tente novamente.";
+      return;
+    }
+    aviso.textContent = "Se houver uma conta com esse e-mail, enviamos um link para redefinir a senha. Confira sua caixa de entrada.";
+    aviso.hidden = false;
+  } catch {
+    erro.textContent = "Não foi possível conectar ao servidor. Confira sua conexão e tente novamente.";
+  } finally {
+    recuperar.disabled = false;
+    recuperar.textContent = "Esqueci minha senha";
+    btn.disabled = false;
+  }
 });
