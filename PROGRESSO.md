@@ -52,7 +52,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 | Usabilidade                 | 2       | P2               | falta conferência autenticada em produção       |
 | WhatsApp                    | 1       | P2               | conferência pela tela do Monitoramento          |
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
-| Segurança e conta           | 2       | P2               | validar os autenticadores do super-admin        |
+| Segurança e conta           | 3       | P2               | validar os autenticadores do super-admin        |
 | Documentação                | 1       | P2               | decisão do dono                                 |
 
 ### PDV
@@ -160,6 +160,9 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
   - [ ] Cadastrar e validar os autenticadores da conta master.
   - [ ] Ativar a obrigatoriedade e conferir o login conforme o [DEPLOY.md](DEPLOY.md#ativar-mfa-do-super-admin-e-reaceite-dos-termos).
   - Parado: a conta master ainda precisa de autenticadores validados.
+- [ ] **(P2) Validar o login com conta de teste após a v189**
+  - [ ] Conferir entrada e sessão com conta de homologação e testar a entrega do link de recuperação em caixa de teste autorizada.
+  - Parado: o painel local desativa e-mails. As respostas foram simuladas e nenhuma conta real foi usada.
 - [ ] **(P2) Trocar as chaves dos dois projetos Supabase descartáveis**
   - As imagens do Fly até a v183 guardam o `.env.test` e o `.env.restore` (banco, service role e anon dos projetos de teste e de ensaio de restauração). A produção não está nesses arquivos.
   - [ ] Gerar chaves novas nos dois projetos e atualizar os arquivos locais.
@@ -605,3 +608,4 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [x] [PDV] **Coluna Tipo da lista de Pedidos sem selo cortado**. Em `public/style.css` a coluna passou de 98 px para 126 px, a mesma largura do Canal; o espaço sai da coluna Cliente, que é a flexível. Navegador visível na homologação em 1440, 1280 e 1100 px: "Comanda", "Retirada" e "Local" inteiros, Nº e Total sem corte; em 1280 px a coluna Cliente fica com 189 px e nomes longos seguem com reticências, como antes. Entrega não foi vista (sem pedido no período). Publicado na v187 (`261bbe2`, no PR #33): uma máquina em gru, `/health` 200 e `style.css` servido com a coluna nova; não foi vista na tela da produção, porque a lista da nymbus-teste mostra dado pessoal de um pedido real. — 2026-12-15
 - [x] [PDV] **PR #33 integrado na `main`**. Merge commit `3295bd4`, com os testes do GitHub e o GitGuardian verdes; a `origin/main` tem o mesmo código da v187 que está no ar, então um deploy a partir dela mantém as correções. `main` local avançada para o mesmo commit e a `origin/main` juntada na `feature/equipe` (`9a783ad`, sem mudança de conteúdo); `test:ci` 870/870. — 2026-12-15
 - [x] [Site] [Página inicial V2](design/canvas/inicio-nymbus-v2/index.html) publicada no Fly v188. Commit ce61bae, isolado como 48e01aa sobre 3295bd4 na branch local feat/inicio-nymbus. Cardápio, mesas, balcão, condição do cartão e preços do checkout. Testes locais 873/873 e base publicada 863/863. Domínio conferido em 390 e 1440 px com seis fotos, fonte, simulação, login, cadastro e saúde HTTP 200. — 2026-12-15
+- [x] [Site] [Login](design/canvas/login-nymbus/implementado-1440.png) publicado no Fly v189. Commit d4e407d, isolado como ef64281 sobre a v188 na branch local feat/login-nymbus. Estilos compartilhados, erros por campo e prevenção de envio duplicado. Suíte local 876/876, base publicada 866/866. Sessão, cadastro, master, limites e recuperação simulados. Domínio validado em 390 e 1440 px, foto e fonte carregadas, navegação de ida e volta, senha visível e saúde HTTP 200. — 2026-12-15
