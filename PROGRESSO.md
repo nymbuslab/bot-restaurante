@@ -15,7 +15,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 ## 🔄 Em Andamento
 
-- [ ] [Identidade visual] Publicar e conferir o onboarding aprovado. Cadastro, plano, cartão e painel validados localmente em nove larguras com servidor e Stripe simulados.
+_(nada no momento)_
 
 ## 📋 Próximos Passos
 
@@ -24,11 +24,18 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 | PDV                         | 4       | P1               | deploy e conferência em produção                |
 | Estoque e custos            | 4       | P1               | conferência autenticada em produção             |
 | Clientes e Contas a Receber | 4       | P1               | conferência autenticada em produção             |
+| Identidade visual           | 1       | P1               | ambiente de teste integrado com Stripe          |
 | Usabilidade                 | 2       | P2               | falta conferência autenticada em produção       |
 | WhatsApp                    | 1       | P2               | conferência pela tela do Monitoramento          |
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
 | Segurança e conta           | 2       | P2               | validar os autenticadores do super-admin        |
 | Documentação                | 1       | P2               | decisão do dono                                 |
+
+### Identidade visual
+
+- [ ] **(P1) Conferir a integração do onboarding com Stripe em ambiente de teste**
+  - [ ] Validar cadastro descartável, confirmação de cartão com autenticação, recusa e acesso ao painel com o servidor de teste.
+  - Depende de: ambiente isolado com Stripe em modo de teste. As conferências da v190 simularam as APIs no navegador.
 
 ### PDV
 > Contexto: [docs/planos-e-frete.md](docs/planos-e-frete.md) (seção PDV) · fechamento no carrinho no padrão elprato desde 2026-12-09, prints em [design/canvas/pdv-elprato/](design/canvas/pdv-elprato/).
@@ -600,3 +607,4 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [x] [Site] [Página inicial V2](design/canvas/inicio-nymbus-v2/index.html) publicada no Fly v188. Commit ce61bae, isolado como 48e01aa sobre 3295bd4 na branch local feat/inicio-nymbus. Cardápio, mesas, balcão, condição do cartão e preços do checkout. Testes locais 873/873 e base publicada 863/863. Domínio conferido em 390 e 1440 px com seis fotos, fonte, simulação, login, cadastro e saúde HTTP 200. — 2026-12-15
 - [x] [Site] [Login](design/canvas/login-nymbus/implementado-1440.png) publicado no Fly v189. Commit d4e407d, isolado como ef64281 sobre a v188 na branch local feat/login-nymbus. Estilos compartilhados, erros por campo e prevenção de envio duplicado. Suíte local 876/876, base publicada 866/866. Sessão, cadastro, master, limites e recuperação simulados. Domínio validado em 390 e 1440 px, foto e fonte carregadas, navegação de ida e volta, senha visível e saúde HTTP 200. — 2026-12-15
 - [x] [Site] [Padrão da página inicial e do login](docs/arquitetura/site-e-login.md) documentado com telas de referência, regras de marca, condições do teste, comportamento no celular e validação. — 2026-12-15
+- [x] [Identidade visual] [Onboarding do estabelecimento](docs/arquitetura/site-e-login.md) publicado no Fly v190, commit 4faeea8 em feat/onboarding-nymbus. Sintaxe de 228 arquivos, CI 866/866 e [percurso local](scripts/test-onboarding.js) em 320, 360, 390, 540, 768, 901, 1024, 1280 e 1440 px. Conferidos erros por campo, aceite, retomada, CEP, horários, entrega de R$ 7,50, PIX, planos, cartão recusado, nova tentativa, ativação e acesso pendente. Domínio público em 390 e 1440 px com APIs e Stripe simulados. Saúde HTTP 200. — 2026-12-16
