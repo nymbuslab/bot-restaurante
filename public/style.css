@@ -4593,6 +4593,76 @@ tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--accent-fg); }
 .gate-btn { width: 100%; margin-bottom: 12px; padding: 12px; font-size: 15px; }
 .gate-caixa .secundario { width: auto; }
 
+/* Entrada no painel. Os demais bloqueios de cobrança mantêm o layout anterior. */
+.acesso-marca { display: none; }
+#gate-overlay.primeiro-acesso, #termosReaceite {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  overflow: auto;
+  gap: 6vw;
+}
+#termosReaceite {
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 20px;
+}
+#termosReaceite[open] { display: flex; align-items: center; justify-content: center; }
+.primeiro-acesso .gate-caixa, .aceite-painel {
+  width: min(100%, 500px);
+  max-width: none;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  text-align: left;
+  padding: clamp(20px, 3vw, 36px);
+  margin-block: auto;
+  box-shadow: none;
+}
+.primeiro-acesso .gate-icone { margin-left: 0; }
+.primeiro-acesso h2, #termosReaceite h3 {
+  font-size: clamp(26px, 2.32vw, 34px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -.055em;
+  margin-bottom: 14px;
+}
+.primeiro-acesso .sub, #termosReaceite p:not(.erro) {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-secondary-fg);
+}
+#termosReaceite .modal-acoes { flex-wrap: wrap-reverse; margin-top: 20px; }
+#termosReaceite button, .primeiro-acesso button { min-height: 44px; }
+#termosReaceiteEnviar, .primeiro-acesso .gate-btn { min-height: 52px; flex: 1 0 auto; }
+@media (min-width: 901px) and (min-height: 540px) {
+  .primeiro-acesso .acesso-marca, #termosReaceite .acesso-marca {
+    display: block;
+    width: min(39vw, 500px);
+    flex: none;
+    font-size: min(5.4vw, 72px);
+    font-weight: 700;
+    line-height: 1.09;
+    letter-spacing: -.065em;
+  }
+  .acesso-marca span { color: var(--accent-fg); }
+  .acesso-marca::after {
+    content: "";
+    display: block;
+    margin: 42px auto 0;
+    width: 56%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: url(assets/onboarding/restaurante.webp) left center / cover;
+    box-shadow: 16px 12px var(--accent);
+  }
+  .primeiro-acesso .acesso-marca::after { background-position: right center; }
+}
+
 /* ============================================================
    LANDING PAGE (index.html — público) · classes .lp-*
    Reusa os tokens Nymbus; tema escuro, gradiente roxo→ciano.

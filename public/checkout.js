@@ -40,6 +40,7 @@ function planoSelecionado() {
   return r && r.value === "completo" ? "completo" : "essencial";
 }
 function syncPlanoAtivo() {
+  document.getElementById("planoAtual").textContent = planoSelecionado() === "completo" ? "Completo" : "Essencial";
   document.querySelectorAll(".co-plano-opt").forEach((l) => {
     const input = l.querySelector('input[name="coPlano"]');
     l.classList.toggle("ativo", !!(input && input.checked));
@@ -55,10 +56,24 @@ document.querySelectorAll('input[name="coPlano"]').forEach((r) => r.addEventList
   syncPlanoAtivo();
 })();
 
+function travarPlano(travado) {
+  document.querySelectorAll('input[name="coPlano"]').forEach(r => r.disabled = travado);
+}
+
 function falhar(msg) {
+  travarPlano(false);
   erro.textContent = msg || "Algo deu errado. Tente novamente.";
   btn.disabled = false;
   btn.textContent = LABEL_BTN;
+}
+
+const recarregar = document.getElementById("recarregar");
+recarregar.addEventListener("click", () => location.replace("checkout.html?plano=" + planoSelecionado()));
+
+function falhaAoCarregar(mensagem) {
+  erro.textContent = mensagem;
+  btn.hidden = true;
+  recarregar.hidden = false;
 }
 
 async function init() {
@@ -70,7 +85,7 @@ async function init() {
     if (r.status === 401) { location.href = "login.html"; return; }
     if (!r.ok) {
       const d = await r.json().catch(() => ({}));
-      erro.textContent = d.erro || "Não foi possível iniciar o checkout.";
+      falhaAoCarregar(d.erro || "Não foi possível iniciar o checkout.");
       return;
     }
     const { clientSecret, publishableKey } = await r.json();
@@ -98,22 +113,31 @@ async function init() {
       btn.textContent = LABEL_BTN;
     });
   } catch (e) {
-    erro.textContent = "Erro ao conectar ao servidor.";
+    falhaAoCarregar("Não foi possível carregar o formulário de cartão.");
   }
 }
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!stripe || !elements) return;
+  if (btn.disabled || !stripe || !elements) return;
+  const plano = planoSelecionado();
+  travarPlano(true);
   erro.textContent = "";
   btn.disabled = true;
   btn.textContent = "Processando…";
 
-  const { error, setupIntent } = await stripe.confirmSetup({
-    elements,
-    confirmParams: { return_url: window.location.origin + "/admin.html?assinatura=ok" },
-    redirect: "if_required",
-  });
+  let resultado;
+  try {
+    resultado = await stripe.confirmSetup({
+      elements,
+      confirmParams: { return_url: window.location.origin + "/admin.html?assinatura=ok" },
+      redirect: "if_required",
+    });
+  } catch {
+    falhar("Não foi possível verificar o cartão. Tente novamente.");
+    return;
+  }
+  const { error, setupIntent } = resultado;
 
   if (error) { falhar(error.message); return; }
   if (!setupIntent || setupIntent.status !== "succeeded") {
@@ -126,14 +150,23 @@ form.addEventListener("submit", async (e) => {
     const r = await fetch("/api/assinatura/confirmar", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify({ setupIntentId: setupIntent.id, plano: planoSelecionado() }),
+      body: JSON.stringify({ setupIntentId: setupIntent.id, plano }),
     });
     if (!r.ok) {
       const d = await r.json().catch(() => ({}));
       falhar(d.erro || "Falha ao ativar a assinatura.");
       return;
     }
-    location.href = "admin.html?assinatura=ok";
+    const resposta = await r.json();
+    if (resposta.ok !== true) return falhar("Não foi possível confirmar a ativação.");
+    document.querySelector("main").hidden = true;
+    const sucesso = document.getElementById("ativado");
+    sucesso.hidden = false;
+    document.getElementById("itens").textContent = "Plano " + document.getElementById("planoAtual").textContent +
+      "\n" + Planos.precoPlano(Planos.infoDoPlano(plano).valorMes) + "/mês";
+    document.title = "Teste ativado · Nymbus Pedidos";
+    sucesso.querySelector("h1").focus();
+    window.scrollTo(0, 0);
   } catch (e2) {
     falhar("Erro ao ativar a assinatura.");
   }

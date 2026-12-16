@@ -4,7 +4,7 @@ titulo: Progresso do Projeto
 proposito: Onde o trabalho parou e onde continuar (etapas operacionais).
 secoes: ["🔄 Em Andamento", "📋 Próximos Passos", "📌 Decisões registradas", "✅ Concluído"]
 manutencao: Skills iniciar-sessao / salvar-contexto / concluir-tarefa. Arquitetura fica no CLAUDE.md.
-atualizado: 2026-12-15
+atualizado: 2026-12-16
 relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 ---
 
@@ -15,7 +15,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 ## 🔄 Em Andamento
 
-_(nada no momento)_
+- [ ] [Identidade visual] Publicar e conferir o onboarding aprovado. Cadastro, plano, cartão e painel validados localmente em nove larguras com servidor e Stripe simulados.
 
 ## 📋 Próximos Passos
 

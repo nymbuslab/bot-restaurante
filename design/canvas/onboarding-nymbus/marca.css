@@ -1,0 +1,222 @@
+/* Tokens de public/style.css usados na página inicial e no login, sem os estilos do painel. */
+:root {
+  --bg-primary: #0f1117;
+  --bg-surface: #1a1d27;
+  --bg-elevated: #222533;
+  --bg-overlay: #2a2e3f;
+  --border: #2e3247;
+  --border-subtle: #242738;
+  --text-primary: #f0f2fa;
+  --text-secondary: #8b92b3;
+  --text-disabled: #4a5068;
+  --text-secondary-fg: #9aa1bf;
+  --error-fg: #f87171;
+  --accent: #6344bc;
+  --accent-hover: #7150d0;
+  --accent-fg: #a589ea;
+  --accent-subtle: rgba(99, 68, 188, 0.16);
+  --secondary: #73d2e6;
+  --secondary-subtle: rgba(115, 210, 230, 0.14);
+  --fonte-mono: ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Code", Consolas, Menlo, monospace;
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.6);
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --space-3: 12px;
+}
+@font-face {
+  font-family: Jakarta;
+  src: url(../../../public/assets/inicio/jakarta.woff2);
+  font-weight: 400 800;
+  font-display: swap;
+}
+.marca-visual {
+  container-type: inline-size;
+}
+.slogan {
+  font-size: min(13.5cqw, 76px);
+  letter-spacing: -0.065em;
+  font-weight: 800;
+  line-height: 1.09;
+  white-space: nowrap;
+}
+.slogan span {
+  color: var(--accent-fg);
+  position: relative;
+}
+.slogan svg {
+  position: absolute;
+  top: 99%;
+  left: 1%;
+  width: 98%;
+  height: 0.32em;
+  stroke-width: 5;
+  stroke-dasharray: 700;
+  animation: desenhar 0.8s 0.15s both;
+}
+.arte {
+  position: relative;
+  aspect-ratio: 560/360;
+  margin-top: 9%;
+  font-size: 1cqw;
+  isolation: isolate;
+}
+.disco,
+.arte img {
+  position: absolute;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  width: 56%;
+  height: auto;
+  top: 6%;
+  left: 21%;
+}
+.disco {
+  background: var(--accent);
+  left: 25%;
+  top: 10%;
+}
+.disco:before,
+.disco:after {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  z-index: -1;
+}
+.disco:after {
+  inset: -15%;
+  border-color: var(--border-subtle);
+}
+.arte img {
+  object-fit: cover;
+  animation: servir 0.8s both;
+}
+.tracos {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke-width: 4;
+  color: var(--secondary);
+}
+.rota {
+  stroke-dasharray: 5 8;
+  stroke-width: 2;
+}
+.aviso,
+.papel {
+  position: absolute;
+  box-shadow: var(--shadow-lg);
+  animation: entrar 0.5s 0.45s both;
+}
+.aviso {
+  right: 1%;
+  top: 14%;
+  padding: 0.85em 1.1em;
+  gap: 0.75em;
+  font-weight: 700;
+  font-size: 2.65em;
+  border: 1px solid var(--text-disabled);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+}
+.aviso small {
+  display: block;
+  color: var(--text-secondary-fg);
+  font-weight: 500;
+}
+.aviso i {
+  display: grid;
+  place-items: center;
+  width: 2.5em;
+  height: 2.5em;
+  background: var(--secondary-subtle);
+  color: var(--secondary);
+  border-radius: 50%;
+}
+.aviso svg {
+  width: 1.4em;
+  height: 1.4em;
+}
+.papel {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  font: 600 2.4em/1.5 var(--fonte-mono);
+  left: 1%;
+  bottom: 11%;
+  padding: 1.2em;
+  width: 16em;
+  border-radius: 0.5em 0.5em 0 0;
+  rotate: -7deg;
+  animation-delay: 0.7s;
+}
+.papel p {
+  padding: 0.6em 0;
+  margin: 0.6em 0;
+  border-block: 1px dashed var(--text-secondary);
+}
+.papel b {
+  font-size: 1.18em;
+}
+.papel:after {
+  content: "";
+  position: absolute;
+  inset: 99% 0 auto;
+  background: inherit;
+  height: 0.7em;
+  clip-path: polygon(
+    0% 0%,
+    3.125% 100%,
+    6.25% 0%,
+    9.375% 100%,
+    12.5% 0%,
+    15.625% 100%,
+    18.75% 0%,
+    21.875% 100%,
+    25% 0%,
+    28.125% 100%,
+    31.25% 0%,
+    34.375% 100%,
+    37.5% 0%,
+    40.625% 100%,
+    43.75% 0%,
+    46.875% 100%,
+    50% 0%,
+    53.125% 100%,
+    56.25% 0%,
+    59.375% 100%,
+    62.5% 0%,
+    65.625% 100%,
+    68.75% 0%,
+    71.875% 100%,
+    75% 0%,
+    78.125% 100%,
+    81.25% 0%,
+    84.375% 100%,
+    87.5% 0%,
+    90.625% 100%,
+    93.75% 0%,
+    96.875% 100%,
+    100% 0%
+  );
+}
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes servir {
+  from {
+    opacity: 0;
+    transform: rotate(-15deg) scale(0.94);
+  }
+}
+@keyframes desenhar {
+  from {
+    stroke-dashoffset: 700;
+  }
+}
