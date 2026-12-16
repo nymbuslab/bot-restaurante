@@ -5,7 +5,7 @@ kind: decisoes
 trabalho_id: equipe
 densidade: completo
 modo_construcao: entrevista
-atualizado_em: 2026-12-11
+atualizado_em: 2026-12-15
 decisoes:
   - id: D-00
     decisao: densidade completo, construcao entrevista
@@ -247,6 +247,48 @@ decisoes:
     motivo: "(HIPOTESE) achado ALTA da F5"
     status: fechada
     bloqueante: false
+  - id: D-40
+    decisao: religar a Equipe com Admin ativo nao cria Admin nem pede nome e PIN; so a primeira ligacao cria o Admin
+    alternativa_descartada: criar um Admin novo a cada ligar
+    motivo: "(HIPOTESE) achado MEDIA da reauditoria F5; cumpre D-12 (religar restaura)"
+    status: fechada
+    bloqueante: false
+  - id: D-41
+    decisao: receber_eventos ganha ator_nome, autorizado_por_id e autorizado_por_nome, no padrao de caixa_movimentos, para estorno, ajuste e cancelamento de titulo
+    alternativa_descartada: gravar o autorizador so na auditoria_operacional
+    motivo: "(HIPOTESE) achado MEDIA da reauditoria F5; mantem acao e rastro na mesma linha (D-14, D-17)"
+    status: fechada
+    bloqueante: false
+  - id: D-42
+    decisao: a semente da homologacao usa a empresa da conta PAINEL_LOJA_EMAIL do .env.test no plano completo, com os 4 papeis e um usuario por papel; os PINs ficam em EQUIPE_PIN_ADMIN, EQUIPE_PIN_SUPERVISOR, EQUIPE_PIN_ATENDENTE e EQUIPE_PIN_GARCOM do .env.test
+    alternativa_descartada: PINs fixos no script ou impressos na saida
+    motivo: "(HIPOTESE) achado MEDIA da reauditoria F5; segredo so no .env.test, nunca no repositorio"
+    status: fechada
+    bloqueante: false
+  - id: D-43
+    decisao: "as 5 pranchetas do APROVADO.md tem os identificadores fixos identificacao, rodape-menu, autorizacao, papeis-permissoes e dias-vencido"
+    alternativa_descartada: nomes descritivos livres
+    motivo: "(HIPOTESE) achado BAIXA da reauditoria F5; a T-05.00 confere texto literal"
+    status: fechada
+    bloqueante: false
+  - id: D-44
+    decisao: com a Equipe ligada, o botao de acao sensivel aparece para quem ve a tela mesmo sem a permissao propria, e o clique sem permissao abre o modal de autorizacao; com a Equipe desligada os botoes seguem como hoje
+    alternativa_descartada: esconder o botao de quem nao tem a permissao propria
+    motivo: "(HIPOTESE) achado MEDIA da 3a auditoria F5; sem o botao, a autorizacao na hora de D-26 nao tem por onde comecar"
+    status: fechada
+    bloqueante: false
+  - id: D-45
+    decisao: nas rotas isentas de identificacao o ator e o dono do e-mail, com ou sem cookie de pessoa; o aceite dos Termos e do dono da conta e nao trava quem estiver identificado
+    alternativa_descartada: exigir conta.credenciais da pessoa identificada para aceitar os Termos
+    motivo: "(HIPOTESE) achado BAIXA da 3a auditoria F5; evita painel travado com Atendente identificado"
+    status: fechada
+    bloqueante: false
+  - id: D-46
+    decisao: a migracao da Equipe so e aplicada nos testes por aplicarMigracaoEquipe, sob pg_advisory_lock, pulando quando o schema ja esta presente; forcar existe so para o teste de idempotencia
+    alternativa_descartada: cada arquivo de teste aplicar o DDL por conta propria
+    motivo: "(HIPOTESE) achado MEDIA da 3a auditoria F5; o runner usa --test-concurrency=2 e ja registrou timeout 57014 por lock"
+    status: fechada
+    bloqueante: false
 ---
 
 # Decisões — equipe
@@ -305,6 +347,13 @@ D-36 | limitador 15 min / 30 por IP; apoio cria sessao direto | sem limite | (HI
 D-37 | recuperar PIN com usuarioId de um Admin | qualquer Admin | (HIPOTESE) F5
 D-38 | coluna equipe_ligada ausente = false; migrar antes do deploy | so ordem do deploy | (HIPOTESE) regressao anterior
 D-39 | schema da tabela abaixo, add column if not exists, advisory lock | prosa livre | (HIPOTESE) F5
+D-40 | religar com Admin ativo nao cria Admin nem pede PIN | criar Admin a cada ligar | (HIPOTESE) reauditoria F5, D-12
+D-41 | receber_eventos com ator_nome e autorizado_por_id/nome | so auditoria_operacional | (HIPOTESE) reauditoria F5, D-14
+D-42 | semente na conta PAINEL_LOJA_EMAIL, plano completo, 4 papeis; PINs em EQUIPE_PIN_* do .env.test | PIN no script | (HIPOTESE) reauditoria F5
+D-43 | pranchetas: identificacao, rodape-menu, autorizacao, papeis-permissoes, dias-vencido | nomes livres | (HIPOTESE) reauditoria F5
+D-44 | Equipe ligada: botao sensivel visivel a quem ve a tela; sem permissao abre a autorizacao | esconder botao | (HIPOTESE) 3a auditoria F5, D-26
+D-45 | rotas isentas usam o dono como ator; Termos nao travam pessoa identificada | exigir conta.credenciais da pessoa | (HIPOTESE) 3a auditoria F5
+D-46 | migracao nos testes so por aplicarMigracaoEquipe com advisory lock | DDL por arquivo | (HIPOTESE) 3a auditoria F5
 ```
 
 ## Tabela de permissões padrão (D-25) e catálogo (D-29)
@@ -351,6 +400,11 @@ Exclusivas do Admin, fora da edição de papéis: `equipe.gerenciar`, `assinatur
 | `POST /api/receber/baixas`, `POST /api/receber/baixas/:id/imprimir`, `POST /api/receber/avulsas`, `POST /api/receber/avulsas/pedidos/:id` | `receber.receber` |
 | `POST /api/receber/baixas/:id/estornar`, `PATCH /api/receber/titulos/:id`, `POST /api/receber/titulos/:id/cancelar` | `receber.estornar` (sensível) |
 | `POST /api/mesas/:id/pagar`, `POST /api/mesas/:id/receber-parcial` | `mesas.operar` + `caixa.receber` |
+| `PATCH /api/pedidos/:id/pagamento` | `pedidos.editar` + `caixa.receber` |
+| `atorPode(req, ...)` de receber nas permissões da comanda (`src/servidor.js`) | `caixa.receber` |
+| `painelPode(...)` de vincular pagamento no front (`public/app.js`, `public/contas-receber.js`) | `pedidos.editar` + `caixa.receber` |
+| `podeClientes()` no front (`public/app.js`, `public/contas-receber.js`), hoje preso a `configuracoes.editar` | aba Clientes: `clientes.ver` ou `receber.ver`; Editar cliente: `clientes.editar`; Estornar, Editar conta e Cancelar conta: `receber.estornar` ou pedido de autorização (D-44) |
+| `permissoes.cancelar` da comanda (`src/servidor.js`) | `pedidos.cancelar`, ou `pdv.operar` com a Equipe ligada (D-44) |
 | `GET /api/caixa`, `POST /api/caixa/movimento/:id/reimprimir` | `caixa.ver` |
 | `POST /api/caixa/receber/:pedidoId` | `caixa.receber` |
 | `POST /api/caixa/movimento` | `caixa.sangria` (sangria com autorização, D-05) |
@@ -362,7 +416,7 @@ Exclusivas do Admin, fora da edição de papéis: `equipe.gerenciar`, `assinatur
 | `PUT /api/config`, `/api/bot/conectar`, `/api/bot/desconectar`, `/api/bot/resetar`, `/api/simulador/*` | `configuracoes.editar` |
 | `GET /api/status`, `GET /api/config`, `GET /api/cardapio`, `GET /api/cardapio/link`, `GET /api/cardapio/item/:id/vendas` | qualquer pessoa identificada |
 | `/api/agente/*` | só o e-mail do dono, sem pessoa (D-04) |
-| Demais rotas | mantêm a string atual, que já existe no catálogo |
+| Demais rotas | mantêm a string atual, que já existe no catálogo; nenhuma rota nem checagem continua com `caixa.movimentar` |
 
 ## Schema da migração `20261211120000_equipe.sql` (D-39)
 
@@ -375,6 +429,7 @@ Exclusivas do Admin, fora da edição de papéis: `equipe.gerenciar`, `assinatur
 | `pedidos` | `criado_por_id uuid`, `criado_por_nome text`, `cancelado_por_id uuid`, `cancelado_por_nome text`, `cancelamento_autorizado_por_id uuid`, `cancelamento_autorizado_por_nome text`, `desconto_autorizado_por_id uuid`, `desconto_autorizado_por_nome text` |
 | `caixa_movimentos` | `ator_id uuid`, `ator_nome text`, `autorizado_por_id uuid`, `autorizado_por_nome text` |
 | `caixas` | `aberto_por_id uuid`, `aberto_por_nome text`, `fechado_por_id uuid`, `fechado_por_nome text` |
+| `receber_eventos` (D-41) | `ator_nome text`, `autorizado_por_id uuid`, `autorizado_por_nome text` (o `ator_id` já existe) |
 
 As três tabelas novas levam o bloco de hardening: `enable row level security` e `revoke all ... from anon, authenticated`. Colunas de ator não têm FK, para o nome sobreviver à exclusão (D-17, D-11). Cancelar item, liberar crédito e desbloquear vão para `auditoria_operacional`, com as chaves novas na whitelist `CAMPOS` (`autorizadoPorId`, `itemIndice`, `clienteId`, `usuarioAlvoId`).
 

@@ -4,7 +4,7 @@ expx_tool: sprintx
 kind: tasks
 trabalho_id: equipe
 sprint_id: sprint-02
-atualizado_em: 2026-12-11
+atualizado_em: 2026-12-15
 tasks:
   - id: T-02.01
     titulo: Catalogo de permissoes e papeis padrao
@@ -134,7 +134,7 @@ tasks:
     arquivos:
       cria: [test/integracao/equipe-usuarios-remover.test.js]
       altera: [src/equipe.js, test/equipe-usuarios.test.js]
-    teste_integracao: "No banco de teste, excluir usuario com historico devolve 409 em cada uma das quatro origens (pedidos, caixa_movimentos, caixas e auditoria_operacional) e desativar grava ativo = false"
+    teste_integracao: "No banco de teste, excluir usuario com historico devolve 409 em cada uma das cinco origens (pedidos, caixa_movimentos, caixas, auditoria_operacional e receber_eventos, que guarda as baixas do Receber) e desativar grava ativo = false"
     teste_funcional: "Desativar ou trocar de papel o unico Admin ativo devolve 409 com 'A loja precisa de um Admin ativo.'"
     criterio_aceite: Os casos de 409 passam e a exclusao sem historico apaga a linha
     depende_de: [T-02.08]
@@ -175,13 +175,13 @@ tasks:
     titulo: Ligar desligar e desbloquear
     fase: F-02.2
     status: pendente
-    objetivo: "Ligar a Equipe criando o Admin com PIN e encerrando sessoes vigentes, desligar guardando tudo e desbloquear usuario (D-02, D-12, D-35)"
+    objetivo: "Ligar a Equipe criando o Admin com PIN so na primeira vez, religar sem criar Admin quando ja existe Admin ativo, encerrar sessoes vigentes, desligar guardando tudo e desbloquear usuario (D-02, D-12, D-35, D-40)"
     arquivos:
       cria: [test/integracao/equipe-ligar.test.js]
       altera: [src/equipe.js, test/equipe-usuarios.test.js]
     teste_integracao: "Ligar, desligar e ligar de novo a empresa A no banco de teste mantem os mesmos usuarios e papeis, alterna equipe_ligada e deixa encerrada_em preenchido em toda sessao criada antes de religar"
-    teste_funcional: ligar sem PIN de 6 digitos devolve 400 e desbloquear zera tentativas_pin e bloqueado_ate
-    criterio_aceite: "Depois de religar, o Admin criado na primeira vez identifica com o mesmo PIN"
+    teste_funcional: "Ao religar com Admin ativo, ligar sem nome e sem PIN passa e equipe_usuarios continua com um unico Admin, e na primeira vez ligar sem PIN de 6 digitos devolve 400"
+    criterio_aceite: "Depois de religar, o Admin criado na primeira vez identifica com o mesmo PIN, e desbloquear zera tentativas_pin e bloqueado_ate"
     depende_de: [T-02.11]
     paralelizavel: false
     concluida_em: null
@@ -337,7 +337,7 @@ objetivo: "Excluir so quem nao tem historico, desativar quem tem, e nunca deixar
 arquivos:
   cria: [test/integracao/equipe-usuarios-remover.test.js]
   altera: [src/equipe.js, test/equipe-usuarios.test.js]
-teste_integracao: "No banco de teste, excluir usuario com historico devolve 409 em cada uma das quatro origens (pedidos, caixa_movimentos, caixas e auditoria_operacional) e desativar grava ativo = false"
+teste_integracao: "No banco de teste, excluir usuario com historico devolve 409 em cada uma das cinco origens (pedidos, caixa_movimentos, caixas, auditoria_operacional e receber_eventos, que guarda as baixas do Receber) e desativar grava ativo = false"
 teste_funcional: "Desativar ou trocar de papel o unico Admin ativo devolve 409 com 'A loja precisa de um Admin ativo.'"
 criterio_aceite: Os casos de 409 passam e a exclusao sem historico apaga a linha
 depende_de: [T-02.08]
@@ -384,13 +384,13 @@ status: pendente
 ```yaml
 id: T-02.12
 titulo: Ligar desligar e desbloquear
-objetivo: "Ligar a Equipe criando o Admin com PIN e encerrando sessoes vigentes, desligar guardando tudo e desbloquear usuario (D-02, D-12, D-35)"
+objetivo: "Ligar a Equipe criando o Admin com PIN so na primeira vez, religar sem criar Admin quando ja existe Admin ativo, encerrar sessoes vigentes, desligar guardando tudo e desbloquear usuario (D-02, D-12, D-35, D-40)"
 arquivos:
   cria: [test/integracao/equipe-ligar.test.js]
   altera: [src/equipe.js, test/equipe-usuarios.test.js]
 teste_integracao: "Ligar, desligar e ligar de novo a empresa A no banco de teste mantem os mesmos usuarios e papeis, alterna equipe_ligada e deixa encerrada_em preenchido em toda sessao criada antes de religar"
-teste_funcional: ligar sem PIN de 6 digitos devolve 400 e desbloquear zera tentativas_pin e bloqueado_ate
-criterio_aceite: "Depois de religar, o Admin criado na primeira vez identifica com o mesmo PIN"
+teste_funcional: "Ao religar com Admin ativo, ligar sem nome e sem PIN passa e equipe_usuarios continua com um unico Admin, e na primeira vez ligar sem PIN de 6 digitos devolve 400"
+criterio_aceite: "Depois de religar, o Admin criado na primeira vez identifica com o mesmo PIN, e desbloquear zera tentativas_pin e bloqueado_ate"
 depende_de: [T-02.11]
 paralelizavel: false
 status: pendente

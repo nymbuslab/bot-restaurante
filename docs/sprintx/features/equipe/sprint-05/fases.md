@@ -4,7 +4,7 @@ expx_tool: sprintx
 kind: fases
 trabalho_id: equipe
 sprint_id: sprint-05
-atualizado_em: 2026-12-11
+atualizado_em: 2026-12-15
 fases:
   - id: F-05.1
     titulo: Identificacao e autorizacao no painel
@@ -12,7 +12,7 @@ fases:
     criterio_saida: "Com Equipe ligada o painel pede identificacao, mostra so as abas permitidas e reenvia a acao autorizada"
     paralelizavel: false
     paralela_com: []
-    tasks: [T-05.00, T-05.01, T-05.02, T-05.03]
+    tasks: [T-05.00, T-05.01, T-05.02, T-05.03, T-05.11]
   - id: F-05.2
     titulo: Tela Equipe e rastro visivel
     status: nao_iniciado
@@ -32,6 +32,7 @@ flowchart LR
     T_05_01["T-05.01<br/>Modal de identificacao"]
     T_05_02["T-05.02<br/>Rodape do menu e abas…"]
     T_05_03["T-05.03<br/>Modal de autorizacao"]
+    T_05_11["T-05.11<br/>Botoes sensiveis seguem a…"]
   end
   subgraph fase_05_2["F-05.2 — Tela Equipe e rastro visivel"]
     T_05_04["T-05.04<br/>Ligar e desligar a Equipe…"]
@@ -45,7 +46,8 @@ flowchart LR
   T_05_00 --> T_05_01
   T_05_01 --> T_05_02
   T_05_02 --> T_05_03
-  T_05_03 --> T_05_04
+  T_05_03 --> T_05_11
+  T_05_11 --> T_05_04
   T_05_04 --> T_05_05
   T_05_05 --> T_05_06
   T_05_06 --> T_05_07
@@ -59,8 +61,8 @@ flowchart LR
   classDef pendente  fill:#eceff1,stroke:#78909c,color:#263238
   classDef critico   stroke-width:3px
 
-  class T_05_00,T_05_01,T_05_02,T_05_03,T_05_04,T_05_05,T_05_06,T_05_07,T_05_08,T_05_09,T_05_10 pendente
-  class T_05_00,T_05_01,T_05_02,T_05_03,T_05_04,T_05_05,T_05_06,T_05_07,T_05_08,T_05_09,T_05_10 critico
+  class T_05_00,T_05_01,T_05_02,T_05_03,T_05_04,T_05_05,T_05_06,T_05_07,T_05_08,T_05_09,T_05_10,T_05_11 pendente
+  class T_05_00,T_05_01,T_05_02,T_05_03,T_05_04,T_05_05,T_05_06,T_05_07,T_05_08,T_05_09,T_05_10,T_05_11 critico
 ```
 
 > O paralelismo declarado aqui é definitivo: a execução nunca decide paralelismo sozinha.
@@ -71,7 +73,7 @@ flowchart LR
 
 **Objetivo:** Modal de identificação, rodapé do menu e modal de autorização ligados ao `api()`.
 
-**Tasks que a compõem:** T-05.00, T-05.01, T-05.02, T-05.03
+**Tasks que a compõem:** T-05.00, T-05.01, T-05.02, T-05.03, T-05.11
 
 **Critério de saída:** Com Equipe ligada o painel pede identificacao, mostra so as abas permitidas e reenvia a acao autorizada
 

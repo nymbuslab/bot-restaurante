@@ -4,7 +4,7 @@ expx_tool: sprintx
 kind: plano
 trabalho_id: equipe
 sprint_id: sprint-06
-atualizado_em: 2026-12-11
+atualizado_em: 2026-12-15
 sprint:
   titulo: Fechamento da Equipe
   status: nao_iniciado
@@ -59,7 +59,7 @@ tasks:
       cria: []
       altera: [docs/arquitetura/modelo-dados.md, CLAUDE.md, docs/equipe.md, design/UI.md]
     teste_integracao: "Cada tabela, coluna e rota nova citada nos docs existe no codigo, conferido por grep dos nomes"
-    teste_funcional: "docs/equipe.md deixa de dizer 'ainda sem codigo' e aponta as rotas /api/equipe reais"
+    teste_funcional: "docs/equipe.md deixa de conter a frase 'existe só como layout' e cita POST /api/equipe/identificar e POST /api/equipe/ligar"
     criterio_aceite: Nenhum doc vivo afirma que a Equipe nao existe
     depende_de: []
     paralelizavel: true
@@ -74,7 +74,7 @@ tasks:
       cria: [docs/sprintx/features/equipe/RELATORIO-TESTES.md, docs/sprintx/features/equipe/FECHAMENTO.md]
       altera: []
     teste_integracao: "npm run test:integracao inteiro passa com 0 failed antes do percurso"
-    teste_funcional: "Percurso com playwright-cli em navegador visivel: ligar, criar Ana Atendente, identificar, cancelar com autorizacao do Supervisor, fechar caixa e ver o total por operador, com prints salvos"
+    teste_funcional: "Percurso com playwright-cli em navegador visivel: ligar, criar Carla Atendente, identificar, cancelar com autorizacao do Supervisor, fechar caixa e ver o total por operador, com prints salvos"
     criterio_aceite: "Relatorio com heuristicas de Nielsen e percurso de tarefa, sem problema critico ou alto aberto"
     depende_de: [T-06.01, T-06.02, T-06.03]
     paralelizavel: false
@@ -183,7 +183,7 @@ arquivos:
   cria: []
   altera: [docs/arquitetura/modelo-dados.md, CLAUDE.md, docs/equipe.md, design/UI.md]
 teste_integracao: "Cada tabela, coluna e rota nova citada nos docs existe no codigo, conferido por grep dos nomes"
-teste_funcional: "docs/equipe.md deixa de dizer 'ainda sem codigo' e aponta as rotas /api/equipe reais"
+teste_funcional: "docs/equipe.md deixa de conter a frase 'existe só como layout' e cita POST /api/equipe/identificar e POST /api/equipe/ligar"
 criterio_aceite: Nenhum doc vivo afirma que a Equipe nao existe
 depende_de: []
 paralelizavel: true
@@ -200,7 +200,7 @@ arquivos:
   cria: [docs/sprintx/features/equipe/RELATORIO-TESTES.md, docs/sprintx/features/equipe/FECHAMENTO.md]
   altera: []
 teste_integracao: "npm run test:integracao inteiro passa com 0 failed antes do percurso"
-teste_funcional: "Percurso com playwright-cli em navegador visivel: ligar, criar Ana Atendente, identificar, cancelar com autorizacao do Supervisor, fechar caixa e ver o total por operador, com prints salvos"
+teste_funcional: "Percurso com playwright-cli em navegador visivel: ligar, criar Carla Atendente, identificar, cancelar com autorizacao do Supervisor, fechar caixa e ver o total por operador, com prints salvos"
 criterio_aceite: "Relatorio com heuristicas de Nielsen e percurso de tarefa, sem problema critico ou alto aberto"
 depende_de: [T-06.01, T-06.02, T-06.03]
 paralelizavel: false

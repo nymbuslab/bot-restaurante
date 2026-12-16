@@ -9,7 +9,7 @@ tipo_ocorrencia: null
 estagio: f4
 status: em_andamento
 criado_em: 2026-12-11
-atualizado_em: 2026-12-11
+atualizado_em: 2026-12-15
 concluido_em: null
 sprints: [sprint-01, sprint-02, sprint-03, sprint-04, sprint-05, sprint-06]
 caminho_critico: [F-01.1, F-02.1, F-02.2, F-03.1, F-03.2, F-04.1, F-04.2, F-04.3, F-05.1, F-05.2, F-06.1]
@@ -30,7 +30,7 @@ Hoje todo mundo entra no painel com o e-mail do dono e nada registra quem fez o 
 ## 2. Mapa e ordem de leitura
 
 1. Este arquivo (`ORQUESTRADOR.md`).
-2. `00-DECISOES.md`: são 40 decisões (D-00 a D-39), mais a tabela de permissões padrão e o catálogo de 30 permissões (D-25 e D-29), o mapa rota→permissão (D-32) e o schema da migração (D-39).
+2. `00-DECISOES.md`: são 47 decisões (D-00 a D-46), mais a tabela de permissões padrão e o catálogo de 30 permissões (D-25 e D-29), o mapa rota→permissão (D-32) e o schema da migração (D-39).
 3. `base/00-INDICE.md` e os arquivos da base que ele lista. `base/00-LACUNAS.md` lista o que não foi encontrado.
 4. `sprint-01/tasks.md`. É uma sprint de fase única, então vai condensada num arquivo só.
 5. `sprint-02/` a `sprint-05/`, cada uma em `sprint.md`, `fases.md` e `tasks.md`.
@@ -45,15 +45,15 @@ Nenhuma fase do plano foi declarada paralela a outra. As fases rodam em sequênc
 
 - **Sprint 01**, capacidade de testar: F-01.1. T-01.01, T-01.02 e T-01.03 rodam em paralelo e T-01.04 espera T-01.02 e T-01.03.
 - **Sprint 02**, domínio: F-02.1 → F-02.2. Na F-02.1, T-02.01, T-02.02, T-02.04 e T-02.05 rodam em paralelo, e a T-02.03 espera a T-02.01 (catálogo). A F-02.2 é uma cadeia de T-02.06 a T-02.12, que depende de T-02.01, e T-02.10 também depende de T-02.04.
-- **Sprint 03**, servidor: F-03.1 → F-03.2. É uma cadeia de T-03.01 a T-03.09, que mexem em `src/servidor.js`. A T-03.10, só de teste, depende da T-03.08 e não depende da T-03.09.
-- **Sprint 04**, autorização e rastreio: F-04.1 → F-04.2 → F-04.3. É uma cadeia de T-04.01 a T-04.11.
-- **Portão antes da sprint 05 (D-27, D-34):** o arquivo `design/canvas/equipe/APROVADO.md` precisa existir, com a data da aprovação do dono e os nomes das 5 pranchetas: modal de identificação, rodapé do menu, modal de autorização, papéis e permissões com desconto, e dias de vencido. As pranchetas antigas da pasta não contam. A T-05.00 confere isso. Sem o arquivo, ela vai para `00-BLOQUEIOS.md` e a sprint não começa. Isso é um bloqueio, não uma pergunta ao dono.
-- **Sprint 05**, telas: F-05.1 → F-05.2. É uma cadeia de T-05.00 (portão e semente da homologação) até T-05.10. As tarefas dividem `public/admin.html`, `public/app.js` e `public/style.css`.
+- **Sprint 03**, servidor: F-03.1 → F-03.2. É uma cadeia T-03.01 → T-03.05 → T-03.11 → T-03.06 → T-03.09, que mexem em `src/servidor.js`. A T-03.10, só de teste, depende da T-03.08 e não depende da T-03.09.
+- **Sprint 04**, autorização e rastreio: F-04.1 → F-04.2 → F-04.3. É uma cadeia T-04.01 → T-04.04 → T-04.12 → T-04.05 → T-04.11.
+- **Portão antes da sprint 05 (D-27, D-34):** o arquivo `design/canvas/equipe/APROVADO.md` precisa existir, com a data da aprovação do dono e os 5 identificadores fixos de D-43: `identificacao` (modal de identificação), `rodape-menu` (rodapé do menu), `autorizacao` (modal de autorização), `papeis-permissoes` (papéis e permissões com desconto) e `dias-vencido` (dias de vencido). As pranchetas antigas da pasta não contam. A T-05.00 confere isso. Sem o arquivo, ela vai para `00-BLOQUEIOS.md` e a sprint não começa. Isso é um bloqueio, não uma pergunta ao dono.
+- **Sprint 05**, telas: F-05.1 → F-05.2. É uma cadeia T-05.00 (portão e semente da homologação) → T-05.03 → T-05.11 → T-05.04 → T-05.10. As tarefas dividem `public/admin.html`, `public/app.js` e `public/style.css`; a T-05.11 também altera `src/servidor.js` e `public/contas-receber.js`.
 - **Sprint 06**, fechamento: F-06.1. T-06.01, T-06.02 e T-06.03 rodam em paralelo, e T-06.04 espera as três.
 
 **Caminho crítico (fases):** F-01.1 → F-02.1 → F-02.2 → F-03.1 → F-03.2 → F-04.1 → F-04.2 → F-04.3 → F-05.1 → F-05.2 → F-06.1.
 
-**Caminho crítico (tasks):** T-01.02 → T-01.04 → T-02.01 → T-02.06 → T-02.07 → T-02.08 → T-02.09 → T-02.10 → T-02.11 → T-02.12 → T-03.01 → … → T-03.08 → T-03.09 → T-04.01 → … → T-04.11 → T-05.00 → T-05.01 → … → T-05.10 → T-06.01 → T-06.04.
+**Caminho crítico (tasks):** T-01.02 → T-01.04 → T-02.01 → T-02.06 → T-02.07 → T-02.08 → T-02.09 → T-02.10 → T-02.11 → T-02.12 → T-03.01 → … → T-03.05 → T-03.11 → T-03.06 → … → T-03.09 → T-04.01 → … → T-04.04 → T-04.12 → T-04.05 → … → T-04.11 → T-05.00 → … → T-05.03 → T-05.11 → T-05.04 → … → T-05.10 → T-06.01 → T-06.04.
 
 ## 4. Ferramentas
 
@@ -65,7 +65,7 @@ Nenhuma fase do plano foi declarada paralela a outra. As fases rodam em sequênc
 - **Typecheck:** NÃO EXISTE NO PROJETO. O papel de "build passa" fica com `npm run check`, uma varredura de sintaxe.
 - **Painel de homologação:** `node scripts/semear-homologacao-equipe.js` (T-05.00) prepara a empresa de teste, e depois `npm run dev`, que sobe em 127.0.0.1:3001 com o `.env.test`. A validação visual usa a skill `playwright-cli` com o navegador visível, em 1440 e 390 px.
 - **Migração:** `supabase/migrations/20261211120000_equipe.sql`, com o schema da D-39, é aplicada **só no banco de teste**, pelo apoio `test/integracao/ajuda/equipe.js` com `pg_advisory_lock`. Em produção ela roda antes do deploy do código (D-38). Nunca rodar `npx supabase db push` a partir da raiz, porque o `.env` aponta para produção (D-23). A produção é um passo separado depois do merge e precisa de aprovação do dono (D-13).
-- **Segredos:** `BANCO_DE_TESTE`, `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` ficam no `.env.test` da raiz, que é local e fica fora do git (modelo em `.env.test.example`). O `.env` é de produção e não é usado nesta feature. Nunca escreva valores.
+- **Segredos:** `BANCO_DE_TESTE`, `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `PAINEL_LOJA_EMAIL`, `PAINEL_LOJA_SENHA`, `EQUIPE_PIN_ADMIN`, `EQUIPE_PIN_SUPERVISOR`, `EQUIPE_PIN_ATENDENTE` e `EQUIPE_PIN_GARCOM` ficam no `.env.test` da raiz (todas presentes desde 2026-12-15; os PINs foram gerados ao acaso, D-42), que é local e fica fora do git (modelo em `.env.test.example`). O `.env` é de produção e não é usado nesta feature. Nunca escreva valores.
 
 ## 5. Agentes
 
@@ -94,7 +94,7 @@ Nenhuma fase do plano foi declarada paralela a outra. As fases rodam em sequênc
 
 ## 7. Definição de pronto global
 
-- As 52 tasks das 6 sprints estão `concluida`, e `00-BLOQUEIOS.md` não tem bloqueio aberto.
+- As 55 tasks das 6 sprints estão `concluida`, e `00-BLOQUEIOS.md` não tem bloqueio aberto.
 - `npm run check` roda sem erro, `npm run test:ci` termina com 0 failed e `npm run test:integracao` (a bateria inteira) também, no banco de teste (D-13).
 - A Equipe foi validada no painel de homologação em 1440 e 390 px, com prints em `design/canvas/equipe/implementado/` e o relatório de testes em `docs/sprintx/features/equipe/RELATORIO-TESTES.md`, sem problema crítico ou alto aberto (D-13).
 - O teste de vazamento entre empresas (`test/integracao/equipe-isolamento.test.js`) e o de Equipe desligada (`test/integracao/equipe-desligada.test.js`) passam.

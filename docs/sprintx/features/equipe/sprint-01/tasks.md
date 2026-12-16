@@ -4,7 +4,7 @@ expx_tool: sprintx
 kind: plano
 trabalho_id: equipe
 sprint_id: sprint-01
-atualizado_em: 2026-12-11
+atualizado_em: 2026-12-15
 sprint:
   titulo: Capacidade de testar a Equipe
   status: nao_iniciado
@@ -41,11 +41,11 @@ tasks:
     status: pendente
     objetivo: "Criar as tabelas da Equipe e as colunas de ator com hardening, aplicavel mais de uma vez"
     arquivos:
-      cria: [supabase/migrations/20261211120000_equipe.sql, test/equipe-migracao.test.js, test/integracao/equipe-schema.test.js]
+      cria: [supabase/migrations/20261211120000_equipe.sql, test/integracao/ajuda/migracao-equipe.js, test/equipe-migracao.test.js, test/integracao/equipe-schema.test.js]
       altera: []
-    teste_integracao: "Aplicado duas vezes seguidas no banco de teste, information_schema.columns devolve exatamente as tabelas e colunas da tabela de D-39 e has_table_privilege devolve false para anon e para authenticated nas tres tabelas novas"
+    teste_integracao: "Aplicado duas vezes seguidas no banco de teste por aplicarMigracaoEquipe({ forcar: true }), information_schema.columns devolve exatamente as colunas de D-39 nas tres tabelas novas e contem as colunas novas de D-39 nas tabelas existentes, e has_table_privilege devolve false para anon e para authenticated nas tres tabelas novas"
     teste_funcional: "Lido como texto, cada create table tem enable row level security e revoke all from anon, authenticated, e toda coluna em tabela existente usa add column if not exists"
-    criterio_aceite: A lista de colunas lida do banco bate item a item com a tabela de D-39 depois de duas aplicacoes
+    criterio_aceite: "Depois de duas aplicacoes, as tres tabelas novas tem exatamente as colunas de D-39 e empresas, pedidos, caixa_movimentos, caixas e receber_eventos contem cada coluna nova de D-39; aplicarMigracaoEquipe roda dentro de pg_advisory_lock e, sem forcar e com o schema ja presente, devolve { aplicada: false } sem executar DDL, com um caso de teste (D-46)"
     depende_de: []
     paralelizavel: true
     concluida_em: null
@@ -69,7 +69,7 @@ tasks:
     titulo: Apoio de teste com equipe pronta
     fase: F-01.1
     status: pendente
-    objetivo: "Criar empresa descartavel com equipe ligada, papeis, usuarios com PIN conhecido e sessao criada direto no banco (D-36), aplicando a migracao sob pg_advisory_lock (D-39)"
+    objetivo: "Criar empresa descartavel com equipe ligada, papeis, usuarios com PIN conhecido e sessao criada direto no banco (D-36), aplicando a migracao so por aplicarMigracaoEquipe da T-01.02, nunca por DDL proprio (D-39, D-46)"
     arquivos:
       cria: [test/integracao/ajuda/equipe.js, test/integracao/equipe-harness.test.js]
       altera: []
@@ -162,11 +162,11 @@ id: T-01.02
 titulo: Migracao idempotente da Equipe
 objetivo: "Criar as tabelas da Equipe e as colunas de ator com hardening, aplicavel mais de uma vez"
 arquivos:
-  cria: [supabase/migrations/20261211120000_equipe.sql, test/equipe-migracao.test.js, test/integracao/equipe-schema.test.js]
+  cria: [supabase/migrations/20261211120000_equipe.sql, test/integracao/ajuda/migracao-equipe.js, test/equipe-migracao.test.js, test/integracao/equipe-schema.test.js]
   altera: []
-teste_integracao: "Aplicado duas vezes seguidas no banco de teste, information_schema.columns devolve exatamente as tabelas e colunas da tabela de D-39 e has_table_privilege devolve false para anon e para authenticated nas tres tabelas novas"
+teste_integracao: "Aplicado duas vezes seguidas no banco de teste por aplicarMigracaoEquipe({ forcar: true }), information_schema.columns devolve exatamente as colunas de D-39 nas tres tabelas novas e contem as colunas novas de D-39 nas tabelas existentes, e has_table_privilege devolve false para anon e para authenticated nas tres tabelas novas"
 teste_funcional: "Lido como texto, cada create table tem enable row level security e revoke all from anon, authenticated, e toda coluna em tabela existente usa add column if not exists"
-criterio_aceite: A lista de colunas lida do banco bate item a item com a tabela de D-39 depois de duas aplicacoes
+criterio_aceite: "Depois de duas aplicacoes, as tres tabelas novas tem exatamente as colunas de D-39 e empresas, pedidos, caixa_movimentos, caixas e receber_eventos contem cada coluna nova de D-39; aplicarMigracaoEquipe roda dentro de pg_advisory_lock e, sem forcar e com o schema ja presente, devolve { aplicada: false } sem executar DDL, com um caso de teste (D-46)"
 depende_de: []
 paralelizavel: true
 status: pendente
@@ -194,7 +194,7 @@ status: pendente
 ```yaml
 id: T-01.04
 titulo: Apoio de teste com equipe pronta
-objetivo: "Criar empresa descartavel com equipe ligada, papeis, usuarios com PIN conhecido e sessao criada direto no banco (D-36), aplicando a migracao sob pg_advisory_lock (D-39)"
+objetivo: "Criar empresa descartavel com equipe ligada, papeis, usuarios com PIN conhecido e sessao criada direto no banco (D-36), aplicando a migracao so por aplicarMigracaoEquipe da T-01.02, nunca por DDL proprio (D-39, D-46)"
 arquivos:
   cria: [test/integracao/ajuda/equipe.js, test/integracao/equipe-harness.test.js]
   altera: []

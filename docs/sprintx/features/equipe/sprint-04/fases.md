@@ -4,7 +4,7 @@ expx_tool: sprintx
 kind: fases
 trabalho_id: equipe
 sprint_id: sprint-04
-atualizado_em: 2026-12-11
+atualizado_em: 2026-12-15
 fases:
   - id: F-04.1
     titulo: Mecanismo de autorizacao
@@ -19,7 +19,7 @@ fases:
     criterio_saida: "Cada acao sensivel tem caso sem permissao, com autorizacao e com permissao propria passando no banco de teste"
     paralelizavel: false
     paralela_com: []
-    tasks: [T-04.03, T-04.04, T-04.05, T-04.06, T-04.07]
+    tasks: [T-04.03, T-04.04, T-04.12, T-04.05, T-04.06, T-04.07]
   - id: F-04.3
     titulo: Rastreio e caixa por operador
     status: nao_iniciado
@@ -41,6 +41,7 @@ flowchart LR
   subgraph fase_04_2["F-04.2 — Acoes sensiveis"]
     T_04_03["T-04.03<br/>Cancelar pedido e item com…"]
     T_04_04["T-04.04<br/>Estornos do caixa e do…"]
+    T_04_12["T-04.12<br/>Editar e cancelar titulo…"]
     T_04_05["T-04.05<br/>Sangria com autorizacao e…"]
     T_04_06["T-04.06<br/>Desconto acima do limite do…"]
     T_04_07["T-04.07<br/>A Prazo vencido e acima do…"]
@@ -54,7 +55,8 @@ flowchart LR
   T_04_01 --> T_04_02
   T_04_02 --> T_04_03
   T_04_03 --> T_04_04
-  T_04_04 --> T_04_05
+  T_04_04 --> T_04_12
+  T_04_12 --> T_04_05
   T_04_05 --> T_04_06
   T_04_06 --> T_04_07
   T_04_07 --> T_04_08
@@ -68,8 +70,8 @@ flowchart LR
   classDef pendente  fill:#eceff1,stroke:#78909c,color:#263238
   classDef critico   stroke-width:3px
 
-  class T_04_01,T_04_02,T_04_03,T_04_04,T_04_05,T_04_06,T_04_07,T_04_08,T_04_09,T_04_10,T_04_11 pendente
-  class T_04_01,T_04_02,T_04_03,T_04_04,T_04_05,T_04_06,T_04_07,T_04_08,T_04_09,T_04_10,T_04_11 critico
+  class T_04_01,T_04_02,T_04_03,T_04_04,T_04_05,T_04_06,T_04_07,T_04_08,T_04_09,T_04_10,T_04_11,T_04_12 pendente
+  class T_04_01,T_04_02,T_04_03,T_04_04,T_04_05,T_04_06,T_04_07,T_04_08,T_04_09,T_04_10,T_04_11,T_04_12 critico
 ```
 
 > O paralelismo declarado aqui é definitivo: a execução nunca decide paralelismo sozinha.
@@ -92,7 +94,7 @@ flowchart LR
 
 **Objetivo:** As seis ações da premissa usam o mecanismo e gravam quem pediu e quem autorizou.
 
-**Tasks que a compõem:** T-04.03, T-04.04, T-04.05, T-04.06, T-04.07
+**Tasks que a compõem:** T-04.03, T-04.04, T-04.12, T-04.05, T-04.06, T-04.07
 
 **Critério de saída:** Cada acao sensivel tem caso sem permissao, com autorizacao e com permissao propria passando no banco de teste
 

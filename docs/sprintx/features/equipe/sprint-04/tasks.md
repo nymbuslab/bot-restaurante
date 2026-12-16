@@ -4,7 +4,7 @@ expx_tool: sprintx
 kind: tasks
 trabalho_id: equipe
 sprint_id: sprint-04
-atualizado_em: 2026-12-11
+atualizado_em: 2026-12-15
 tasks:
   - id: T-04.01
     titulo: Validar quem autoriza
@@ -16,7 +16,7 @@ tasks:
       altera: [src/equipe.js, src/auditoria-operacional.js]
     teste_integracao: "autorizar com usuario e PIN de um Supervisor no banco de teste devolve { id, nome } para caixa.sangria e erra a tentativa contando no bloqueio"
     teste_funcional: "autorizar com PIN certo de quem nao tem a permissao devolve 403 'Essa pessoa nao pode autorizar.'"
-    criterio_aceite: autorizadoPorId entra na whitelist CAMPOS e o detalhe nao tem PIN
+    criterio_aceite: "autorizadoPorId, itemIndice, clienteId e usuarioAlvoId entram na whitelist CAMPOS e o detalhe nao tem PIN"
     depende_de: []
     paralelizavel: false
     concluida_em: null
@@ -31,7 +31,7 @@ tasks:
       altera: [src/servidor.js]
     teste_integracao: "Atendente em POST /api/pedidos/:id/cancelar sem autorizacao recebe 403 { codigo: 'autorizacao_necessaria', permissao: 'pedidos.cancelar' } e com o PIN do Supervisor no corpo passa"
     teste_funcional: Com Equipe desligada a rota passa sem autorizacao como hoje
-    criterio_aceite: "req.autorizador fica { id, nome } so quando a autorizacao foi usada"
+    criterio_aceite: "req.autorizador fica { id, nome } so quando a autorizacao foi usada, e a 31a tentativa de autorizar do mesmo Fly-Client-IP em 15 minutos devolve 429 pelo limitador(15, 30) (D-36)"
     depende_de: [T-04.01]
     paralelizavel: false
     concluida_em: null
@@ -61,7 +61,7 @@ tasks:
       altera: [src/servidor.js, src/caixa.js, src/contas-receber.js]
     teste_integracao: Estorno no caixa por quem nao tem caixa.estornar sem autorizacao devolve 403 e com autorizacao grava o movimento com ator e autorizador
     teste_funcional: "Estorno de baixa do Receber por Atendente sem autorizacao devolve 403 autorizacao_necessaria, com autorizacao do Supervisor passa, e por quem tem receber.estornar passa direto"
-    criterio_aceite: Os dois estornos gravam autorizador na mesma transacao do movimento
+    criterio_aceite: "Os dois estornos gravam o autorizador na mesma transacao do movimento, e o estorno da baixa grava ator_nome, autorizado_por_id e autorizado_por_nome no evento estorno de receber_eventos (D-41)"
     depende_de: [T-04.03]
     paralelizavel: false
     concluida_em: null
@@ -77,7 +77,7 @@ tasks:
     teste_integracao: Sangria de quem nao tem caixa.sangria sem autorizacao devolve 403 e com autorizacao grava caixa_movimentos com ator_nome e autorizado_por_nome
     teste_funcional: Suprimento de quem nao tem caixa.sangria devolve 403 sem oferecer autorizacao e suprimento de quem tem grava o ator
     criterio_aceite: Todo movimento criado com Equipe ligada tem ator_id preenchido
-    depende_de: [T-04.04]
+    depende_de: [T-04.12]
     paralelizavel: false
     concluida_em: null
     suite: nao_executada
@@ -171,6 +171,21 @@ tasks:
     paralelizavel: false
     concluida_em: null
     suite: nao_executada
+  - id: T-04.12
+    titulo: Editar e cancelar titulo com autorizacao
+    fase: F-04.2
+    status: pendente
+    objetivo: "Pedir autorizacao em editar e cancelar titulo do Contas a Receber e gravar quem autorizou no evento (D-32, D-41)"
+    arquivos:
+      cria: [test/integracao/equipe-titulos-autorizacao.test.js]
+      altera: [src/servidor.js, src/contas-receber.js]
+    teste_integracao: "PATCH /api/receber/titulos/:id por Atendente com a autorizacao do Supervisor grava o evento ajuste com autorizado_por_nome Bruno no banco de teste"
+    teste_funcional: "POST /api/receber/titulos/:id/cancelar por Atendente sem autorizacao devolve 403 autorizacao_necessaria e por quem tem receber.estornar passa direto"
+    criterio_aceite: "As duas rotas usam exigePermissaoOuAutorizacao com receber.estornar e, com Equipe desligada, seguem passando como hoje"
+    depende_de: [T-04.04]
+    paralelizavel: false
+    concluida_em: null
+    suite: nao_executada
 ---
 
 # Tasks — Sprint 04
@@ -188,7 +203,7 @@ arquivos:
   altera: [src/equipe.js, src/auditoria-operacional.js]
 teste_integracao: "autorizar com usuario e PIN de um Supervisor no banco de teste devolve { id, nome } para caixa.sangria e erra a tentativa contando no bloqueio"
 teste_funcional: "autorizar com PIN certo de quem nao tem a permissao devolve 403 'Essa pessoa nao pode autorizar.'"
-criterio_aceite: autorizadoPorId entra na whitelist CAMPOS e o detalhe nao tem PIN
+criterio_aceite: "autorizadoPorId, itemIndice, clienteId e usuarioAlvoId entram na whitelist CAMPOS e o detalhe nao tem PIN"
 depende_de: []
 paralelizavel: false
 status: pendente
@@ -205,7 +220,7 @@ arquivos:
   altera: [src/servidor.js]
 teste_integracao: "Atendente em POST /api/pedidos/:id/cancelar sem autorizacao recebe 403 { codigo: 'autorizacao_necessaria', permissao: 'pedidos.cancelar' } e com o PIN do Supervisor no corpo passa"
 teste_funcional: Com Equipe desligada a rota passa sem autorizacao como hoje
-criterio_aceite: "req.autorizador fica { id, nome } so quando a autorizacao foi usada"
+criterio_aceite: "req.autorizador fica { id, nome } so quando a autorizacao foi usada, e a 31a tentativa de autorizar do mesmo Fly-Client-IP em 15 minutos devolve 429 pelo limitador(15, 30) (D-36)"
 depende_de: [T-04.01]
 paralelizavel: false
 status: pendente
@@ -239,7 +254,7 @@ arquivos:
   altera: [src/servidor.js, src/caixa.js, src/contas-receber.js]
 teste_integracao: Estorno no caixa por quem nao tem caixa.estornar sem autorizacao devolve 403 e com autorizacao grava o movimento com ator e autorizador
 teste_funcional: "Estorno de baixa do Receber por Atendente sem autorizacao devolve 403 autorizacao_necessaria, com autorizacao do Supervisor passa, e por quem tem receber.estornar passa direto"
-criterio_aceite: Os dois estornos gravam autorizador na mesma transacao do movimento
+criterio_aceite: "Os dois estornos gravam o autorizador na mesma transacao do movimento, e o estorno da baixa grava ator_nome, autorizado_por_id e autorizado_por_nome no evento estorno de receber_eventos (D-41)"
 depende_de: [T-04.03]
 paralelizavel: false
 status: pendente
@@ -257,7 +272,7 @@ arquivos:
 teste_integracao: Sangria de quem nao tem caixa.sangria sem autorizacao devolve 403 e com autorizacao grava caixa_movimentos com ator_nome e autorizado_por_nome
 teste_funcional: Suprimento de quem nao tem caixa.sangria devolve 403 sem oferecer autorizacao e suprimento de quem tem grava o ator
 criterio_aceite: Todo movimento criado com Equipe ligada tem ator_id preenchido
-depende_de: [T-04.04]
+depende_de: [T-04.12]
 paralelizavel: false
 status: pendente
 ```
@@ -360,6 +375,23 @@ teste_integracao: "Com Equipe desligada, o dono cancela, estorna, faz sangria, d
 teste_funcional: As colunas de ator dos registros criados com Equipe desligada ficam null
 criterio_aceite: "Os cinco casos passam sem nenhum cookie da Equipe e, forcando de proposito equipeLigada true no teste, o caso de cancelar falha com 428"
 depende_de: [T-04.10]
+paralelizavel: false
+status: pendente
+```
+
+---
+
+```yaml
+id: T-04.12
+titulo: Editar e cancelar titulo com autorizacao
+objetivo: "Pedir autorizacao em editar e cancelar titulo do Contas a Receber e gravar quem autorizou no evento (D-32, D-41)"
+arquivos:
+  cria: [test/integracao/equipe-titulos-autorizacao.test.js]
+  altera: [src/servidor.js, src/contas-receber.js]
+teste_integracao: "PATCH /api/receber/titulos/:id por Atendente com a autorizacao do Supervisor grava o evento ajuste com autorizado_por_nome Bruno no banco de teste"
+teste_funcional: "POST /api/receber/titulos/:id/cancelar por Atendente sem autorizacao devolve 403 autorizacao_necessaria e por quem tem receber.estornar passa direto"
+criterio_aceite: "As duas rotas usam exigePermissaoOuAutorizacao com receber.estornar e, com Equipe desligada, seguem passando como hoje"
+depende_de: [T-04.04]
 paralelizavel: false
 status: pendente
 ```

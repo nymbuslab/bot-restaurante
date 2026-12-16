@@ -4,7 +4,7 @@ expx_tool: sprintx
 kind: tasks
 trabalho_id: equipe
 sprint_id: sprint-03
-atualizado_em: 2026-12-11
+atualizado_em: 2026-12-15
 tasks:
   - id: T-03.01
     titulo: Empresa expoe se a Equipe esta ligada
@@ -31,7 +31,7 @@ tasks:
       altera: [src/servidor.js]
     teste_integracao: "Com Equipe ligada, GET /api/pedidos sem o cookie devolve 428 codigo identificacao_necessaria, com cookie valido devolve 200 e GET /api/agente/pendentes sem cookie devolve 200"
     teste_funcional: "Com Equipe desligada, GET /api/pedidos sem cookie devolve 200 e req.ator segue tipo dono"
-    criterio_aceite: "Sem cookie, recebem 200 so as isentas (/api/equipe/pessoas, /api/equipe/identificar, /api/equipe/estado, /api/equipe/recuperar-pin, /api/agente/*, /api/conta/termos), cada uma com um caso; termos pendentes devolve o 428 de termos antes do de identificacao; cookie expirado devolve 428"
+    criterio_aceite: "Sem cookie, as isentas (/api/equipe/pessoas, /api/equipe/identificar, /api/equipe/estado, /api/equipe/recuperar-pin, /api/agente/*, /api/conta/termos) nunca devolvem 428, cada uma com um caso, valendo 404 para a rota que so nasce nas tasks seguintes; termos pendentes devolve o 428 de termos antes do de identificacao; nas isentas o ator e o dono do e-mail mesmo com cookie de pessoa, e com cookie de Atendente POST /api/conta/termos aceita sem 403 (D-45); cookie expirado devolve 428"
     depende_de: [T-03.01]
     paralelizavel: false
     concluida_em: null
@@ -59,9 +59,9 @@ tasks:
     arquivos:
       cria: [test/permissoes-rotas.test.js]
       altera: [src/servidor.js, public/app.js, public/contas-receber.js]
-    teste_integracao: "Atendente identificado recebe 200 em GET /api/caixa, 403 em POST /api/caixa/estornar e 403 em PATCH /api/receber/titulos/:id no banco de teste"
+    teste_integracao: "Atendente identificado recebe 200 em GET /api/caixa, 403 em POST /api/caixa/estornar e 403 em PATCH /api/receber/titulos/:id, e Garcom identificado recebe 403 em PATCH /api/pedidos/:id/pagamento no banco de teste"
     teste_funcional: "Para cada linha da tabela de D-32, a rota lida como texto em src/servidor.js tem exatamente as permissoes da tabela, e toda string usada existe no catalogo"
-    criterio_aceite: "Nenhuma rota usa caixa.movimentar e as baterias de caixa, pdv, mesas, comandas e contas-receber seguem com 0 failed"
+    criterio_aceite: "Nenhuma rota, atorPode ou painelPode usa caixa.movimentar em src/servidor.js, public/app.js e public/contas-receber.js, e as baterias de caixa, pdv, mesas, comandas e contas-receber seguem com 0 failed"
     depende_de: [T-03.03]
     paralelizavel: false
     concluida_em: null
@@ -70,13 +70,13 @@ tasks:
     titulo: Rotas de identificar e trocar usuario
     fase: F-03.2
     status: pendente
-    objetivo: "Expor a lista do modal, a identificacao por PIN com limitador, a troca de usuario e encerrar a pessoa no Sair (D-16, D-19, D-28, D-33, D-36)"
+    objetivo: "Expor a lista do modal, a identificacao por PIN com limitador e a troca de usuario (D-16, D-19, D-28, D-36)"
     arquivos:
       cria: [test/integracao/equipe-rotas-identificar.test.js]
       altera: [src/servidor.js]
-    teste_integracao: "POST /api/equipe/identificar com PIN certo grava cookie httpOnly, Path=/api, SameSite=Lax com valor de 43 caracteres; POST /api/equipe/trocar e POST /api/logout encerram a sessao no banco"
+    teste_integracao: "POST /api/equipe/identificar com PIN certo grava cookie httpOnly, Path=/api, SameSite=Lax com valor de 43 caracteres e POST /api/equipe/trocar encerra a sessao no banco"
     teste_funcional: "GET /api/equipe/pessoas devolve so os ativos com { id, nome, bloqueado } e sem pin_hash"
-    criterio_aceite: "trocar mantem o JWT do e-mail valido, logout encerra a sessao da pessoa, e o limitador de identificar e limitador(15, 30)"
+    criterio_aceite: "trocar mantem o JWT do e-mail valido e o limitador de identificar e limitador(15, 30)"
     depende_de: [T-03.04]
     paralelizavel: false
     concluida_em: null
@@ -92,7 +92,7 @@ tasks:
     teste_integracao: "Admin cria e desativa usuario por HTTP no banco de teste, o desativado recebe 428 na requisicao seguinte e GET /api/equipe/usuarios lista ativos e inativos com { id, nome, papelId, ativo, bloqueado, temHistorico }"
     teste_funcional: POST /api/equipe/usuarios com PIN de 5 digitos devolve 400 e a resposta de sucesso nao tem pin nem pin_hash
     criterio_aceite: Atendente recebe 403 em todas as rotas de usuarios
-    depende_de: [T-03.05]
+    depende_de: [T-03.11]
     paralelizavel: false
     concluida_em: null
     suite: nao_executada
@@ -121,7 +121,7 @@ tasks:
       altera: [src/servidor.js]
     teste_integracao: "POST /api/equipe/ligar com { nome, pin } pelo dono liga e a proxima requisicao sem cookie devolve 428; POST /api/equipe/desligar volta ao comportamento de hoje"
     teste_funcional: "GET /api/equipe/estado devolve { ligada, eu: { nome, papel, permissoes, descontoMaxPct } } e com Equipe desligada eu e null"
-    criterio_aceite: "Depois de religar, o cookie de antes recebe 428 (D-35), e ligar numa empresa do plano Essencial tambem funciona"
+    criterio_aceite: "Depois de religar, o cookie de antes recebe 428 (D-35), religar com Admin ativo aceita corpo vazio sem criar outro Admin (D-40), e ligar numa empresa do plano Essencial tambem funciona"
     depende_de: [T-03.07]
     paralelizavel: false
     concluida_em: null
@@ -153,6 +153,21 @@ tasks:
     teste_funcional: GET /api/equipe/pessoas da A nao lista nenhum nome da B
     criterio_aceite: "Os casos de ler, editar e apagar dado da outra empresa falham com 404 ou 428, e removido de proposito o filtro de empresa_id em resolverSessao, o caso do cookie cruzado falha"
     depende_de: [T-03.08]
+    paralelizavel: false
+    concluida_em: null
+    suite: nao_executada
+  - id: T-03.11
+    titulo: Sair encerra a pessoa
+    fase: F-03.2
+    status: pendente
+    objetivo: "Fazer POST /api/logout encerrar tambem a sessao da pessoa e expirar o cookie da Equipe (D-33)"
+    arquivos:
+      cria: [test/integracao/equipe-logout.test.js]
+      altera: [src/servidor.js]
+    teste_integracao: POST /api/logout com o cookie da Equipe grava encerrada_em na sessao da pessoa no banco de teste
+    teste_funcional: "POST /api/logout devolve Set-Cookie que expira o cookie da Equipe, e sem esse cookie o logout segue como hoje"
+    criterio_aceite: "Depois do logout, o mesmo cookie recebe 428 em GET /api/pedidos"
+    depende_de: [T-03.05]
     paralelizavel: false
     concluida_em: null
     suite: nao_executada
@@ -190,7 +205,7 @@ arquivos:
   altera: [src/servidor.js]
 teste_integracao: "Com Equipe ligada, GET /api/pedidos sem o cookie devolve 428 codigo identificacao_necessaria, com cookie valido devolve 200 e GET /api/agente/pendentes sem cookie devolve 200"
 teste_funcional: "Com Equipe desligada, GET /api/pedidos sem cookie devolve 200 e req.ator segue tipo dono"
-criterio_aceite: "Sem cookie, recebem 200 so as isentas (/api/equipe/pessoas, /api/equipe/identificar, /api/equipe/estado, /api/equipe/recuperar-pin, /api/agente/*, /api/conta/termos), cada uma com um caso; termos pendentes devolve o 428 de termos antes do de identificacao; cookie expirado devolve 428"
+criterio_aceite: "Sem cookie, as isentas (/api/equipe/pessoas, /api/equipe/identificar, /api/equipe/estado, /api/equipe/recuperar-pin, /api/agente/*, /api/conta/termos) nunca devolvem 428, cada uma com um caso, valendo 404 para a rota que so nasce nas tasks seguintes; termos pendentes devolve o 428 de termos antes do de identificacao; nas isentas o ator e o dono do e-mail mesmo com cookie de pessoa, e com cookie de Atendente POST /api/conta/termos aceita sem 403 (D-45); cookie expirado devolve 428"
 depende_de: [T-03.01]
 paralelizavel: false
 status: pendente
@@ -222,9 +237,9 @@ objetivo: Aplicar o mapa rota para permissao de D-32 nas rotas e nas checagens d
 arquivos:
   cria: [test/permissoes-rotas.test.js]
   altera: [src/servidor.js, public/app.js, public/contas-receber.js]
-teste_integracao: "Atendente identificado recebe 200 em GET /api/caixa, 403 em POST /api/caixa/estornar e 403 em PATCH /api/receber/titulos/:id no banco de teste"
+teste_integracao: "Atendente identificado recebe 200 em GET /api/caixa, 403 em POST /api/caixa/estornar e 403 em PATCH /api/receber/titulos/:id, e Garcom identificado recebe 403 em PATCH /api/pedidos/:id/pagamento no banco de teste"
 teste_funcional: "Para cada linha da tabela de D-32, a rota lida como texto em src/servidor.js tem exatamente as permissoes da tabela, e toda string usada existe no catalogo"
-criterio_aceite: "Nenhuma rota usa caixa.movimentar e as baterias de caixa, pdv, mesas, comandas e contas-receber seguem com 0 failed"
+criterio_aceite: "Nenhuma rota, atorPode ou painelPode usa caixa.movimentar em src/servidor.js, public/app.js e public/contas-receber.js, e as baterias de caixa, pdv, mesas, comandas e contas-receber seguem com 0 failed"
 depende_de: [T-03.03]
 paralelizavel: false
 status: pendente
@@ -235,13 +250,13 @@ status: pendente
 ```yaml
 id: T-03.05
 titulo: Rotas de identificar e trocar usuario
-objetivo: "Expor a lista do modal, a identificacao por PIN com limitador, a troca de usuario e encerrar a pessoa no Sair (D-16, D-19, D-28, D-33, D-36)"
+objetivo: "Expor a lista do modal, a identificacao por PIN com limitador e a troca de usuario (D-16, D-19, D-28, D-36)"
 arquivos:
   cria: [test/integracao/equipe-rotas-identificar.test.js]
   altera: [src/servidor.js]
-teste_integracao: "POST /api/equipe/identificar com PIN certo grava cookie httpOnly, Path=/api, SameSite=Lax com valor de 43 caracteres; POST /api/equipe/trocar e POST /api/logout encerram a sessao no banco"
+teste_integracao: "POST /api/equipe/identificar com PIN certo grava cookie httpOnly, Path=/api, SameSite=Lax com valor de 43 caracteres e POST /api/equipe/trocar encerra a sessao no banco"
 teste_funcional: "GET /api/equipe/pessoas devolve so os ativos com { id, nome, bloqueado } e sem pin_hash"
-criterio_aceite: "trocar mantem o JWT do e-mail valido, logout encerra a sessao da pessoa, e o limitador de identificar e limitador(15, 30)"
+criterio_aceite: "trocar mantem o JWT do e-mail valido e o limitador de identificar e limitador(15, 30)"
 depende_de: [T-03.04]
 paralelizavel: false
 status: pendente
@@ -259,7 +274,7 @@ arquivos:
 teste_integracao: "Admin cria e desativa usuario por HTTP no banco de teste, o desativado recebe 428 na requisicao seguinte e GET /api/equipe/usuarios lista ativos e inativos com { id, nome, papelId, ativo, bloqueado, temHistorico }"
 teste_funcional: POST /api/equipe/usuarios com PIN de 5 digitos devolve 400 e a resposta de sucesso nao tem pin nem pin_hash
 criterio_aceite: Atendente recebe 403 em todas as rotas de usuarios
-depende_de: [T-03.05]
+depende_de: [T-03.11]
 paralelizavel: false
 status: pendente
 ```
@@ -292,7 +307,7 @@ arquivos:
   altera: [src/servidor.js]
 teste_integracao: "POST /api/equipe/ligar com { nome, pin } pelo dono liga e a proxima requisicao sem cookie devolve 428; POST /api/equipe/desligar volta ao comportamento de hoje"
 teste_funcional: "GET /api/equipe/estado devolve { ligada, eu: { nome, papel, permissoes, descontoMaxPct } } e com Equipe desligada eu e null"
-criterio_aceite: "Depois de religar, o cookie de antes recebe 428 (D-35), e ligar numa empresa do plano Essencial tambem funciona"
+criterio_aceite: "Depois de religar, o cookie de antes recebe 428 (D-35), religar com Admin ativo aceita corpo vazio sem criar outro Admin (D-40), e ligar numa empresa do plano Essencial tambem funciona"
 depende_de: [T-03.07]
 paralelizavel: false
 status: pendente
@@ -328,6 +343,23 @@ teste_integracao: Cookie de sessao da empresa A enviado com o JWT da empresa B d
 teste_funcional: GET /api/equipe/pessoas da A nao lista nenhum nome da B
 criterio_aceite: "Os casos de ler, editar e apagar dado da outra empresa falham com 404 ou 428, e removido de proposito o filtro de empresa_id em resolverSessao, o caso do cookie cruzado falha"
 depende_de: [T-03.08]
+paralelizavel: false
+status: pendente
+```
+
+---
+
+```yaml
+id: T-03.11
+titulo: Sair encerra a pessoa
+objetivo: "Fazer POST /api/logout encerrar tambem a sessao da pessoa e expirar o cookie da Equipe (D-33)"
+arquivos:
+  cria: [test/integracao/equipe-logout.test.js]
+  altera: [src/servidor.js]
+teste_integracao: POST /api/logout com o cookie da Equipe grava encerrada_em na sessao da pessoa no banco de teste
+teste_funcional: "POST /api/logout devolve Set-Cookie que expira o cookie da Equipe, e sem esse cookie o logout segue como hoje"
+criterio_aceite: "Depois do logout, o mesmo cookie recebe 428 em GET /api/pedidos"
+depende_de: [T-03.05]
 paralelizavel: false
 status: pendente
 ```

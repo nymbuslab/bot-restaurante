@@ -4,19 +4,19 @@ expx_tool: sprintx
 kind: tasks
 trabalho_id: equipe
 sprint_id: sprint-05
-atualizado_em: 2026-12-11
+atualizado_em: 2026-12-15
 tasks:
   - id: T-05.00
     titulo: Semente da homologacao e portao do prototipo
     fase: F-05.1
     status: pendente
-    objetivo: "Conferir o APROVADO.md das pranchetas (D-34) e semear no banco de teste a empresa de homologacao com Equipe ligada, Ana Atendente, Bruno Supervisor e caixa aberto"
+    objetivo: "Conferir o APROVADO.md das pranchetas (D-34, D-43) e semear no banco de teste a empresa da conta PAINEL_LOJA_EMAIL no plano completo, com Equipe ligada, os 4 papeis padrao, Dora Admin, Bruno Supervisor, Ana Atendente, Gil Garcom e caixa aberto (D-42)"
     arquivos:
       cria: [scripts/semear-homologacao-equipe.js, test/semear-homologacao-equipe.test.js]
-      altera: []
-    teste_integracao: "node scripts/semear-homologacao-equipe.js contra o .env.test cria a empresa, e rodar de novo nao duplica pessoas nem caixa"
-    teste_funcional: "Com DATABASE_URL igual ao do .env, o script aborta antes de qualquer escrita, e sem design/canvas/equipe/APROVADO.md listando as 5 pranchetas ele sai com erro"
-    criterio_aceite: "O script imprime e-mail e slug da empresa, nunca senha nem PIN, e recusa o banco de producao"
+      altera: [.env.test.example]
+    teste_integracao: "node scripts/semear-homologacao-equipe.js contra o .env.test deixa a empresa no plano completo com os 4 papeis e os 4 usuarios, e rodar de novo nao duplica papel, pessoa nem caixa"
+    teste_funcional: "Com DATABASE_URL igual ao do .env, o script aborta antes de qualquer escrita, e sem design/canvas/equipe/APROVADO.md listando os 5 identificadores de D-43 ele sai com erro"
+    criterio_aceite: "O script le EQUIPE_PIN_ADMIN, EQUIPE_PIN_SUPERVISOR, EQUIPE_PIN_ATENDENTE e EQUIPE_PIN_GARCOM do .env.test e sai com erro se faltar um (os valores ja foram gerados no .env.test local em 2026-12-15, D-42), as 4 chaves constam vazias no .env.test.example, imprime so e-mail e slug, nunca senha nem PIN, e recusa o banco de producao"
     depende_de: []
     paralelizavel: false
     concluida_em: null
@@ -40,13 +40,13 @@ tasks:
     titulo: Rodape do menu e abas permitidas
     fase: F-05.1
     status: pendente
-    objetivo: "Mostrar nome, papel e Trocar usuario no rodape e esconder as abas sem permissao"
+    objetivo: "Mostrar nome, papel e Trocar usuario no rodape e esconder as abas sem permissao, com a aba Clientes por clientes.ver ou receber.ver no lugar de podeClientes (D-32)"
     arquivos:
       cria: [test/equipe-menu.test.js]
       altera: [public/app.js, public/admin.html, public/style.css, public/equipe-sessao.js]
     teste_integracao: "No painel de homologacao, Garcom identificado ve so Pedidos, PDV e Mesas no menu e Trocar usuario abre o modal sem sair do e-mail"
-    teste_funcional: "abasPermitidas(['pedidos.ver','pdv.operar','mesas.operar']) devolve ['pedidos','pdv','mesas']"
-    criterio_aceite: Com Equipe desligada o rodape mostra so Ajuda e Sair como hoje
+    teste_funcional: "abasPermitidas(['pedidos.ver','pdv.operar','mesas.operar']) devolve ['pedidos','pdv','mesas'], e abasPermitidas(['clientes.ver']) e abasPermitidas(['receber.ver']) incluem 'clientes'"
+    criterio_aceite: "Com Equipe desligada o rodape mostra so Ajuda e Sair como hoje, e a aba Clientes nao depende mais de configuracoes.editar"
     depende_de: [T-05.01]
     paralelizavel: false
     concluida_em: null
@@ -77,7 +77,7 @@ tasks:
     teste_integracao: "No painel de homologacao, ligar com nome e PIN pede identificacao na proxima acao e desligar volta ao painel sem modal"
     teste_funcional: "estadoLigar({ nome: 'Ana', pin: '12345' }) devolve o erro do PIN e com '123456' devolve pronto"
     criterio_aceite: "Depois de desligar e religar, a lista de funcionarios e a mesma"
-    depende_de: [T-05.03]
+    depende_de: [T-05.11]
     paralelizavel: false
     concluida_em: null
     suite: nao_executada
@@ -171,6 +171,21 @@ tasks:
     paralelizavel: false
     concluida_em: null
     suite: nao_executada
+  - id: T-05.11
+    titulo: Botoes sensiveis seguem a permissao
+    fase: F-05.1
+    status: pendente
+    objetivo: "Mostrar os botoes das acoes sensiveis a quem tem a permissao ou pode pedir autorizacao, no Receber e na comanda (D-26, D-44)"
+    arquivos:
+      cria: [test/equipe-botoes-sensiveis.test.js, test/integracao/equipe-comanda-permissoes.test.js]
+      altera: [public/contas-receber.js, public/app.js, src/servidor.js]
+    teste_integracao: "Com Equipe ligada, GET /api/comandas/:id para Atendente identificado devolve permissoes.cancelar true e, com Equipe desligada, segue atorPode(req, 'pedidos.cancelar') no banco de teste"
+    teste_funcional: "botoesReceber({ permissoes: ['receber.ver'], equipeLigada: true }) mostra Estornar, Editar conta e Cancelar conta, e com equipeLigada false sem receber.estornar esconde os tres"
+    criterio_aceite: "Nenhum podeClientes sobra em public/contas-receber.js, Editar cliente segue clientes.editar, e no painel de homologacao Bruno Supervisor ve a aba Clientes e o botao Estornar"
+    depende_de: [T-05.03]
+    paralelizavel: false
+    concluida_em: null
+    suite: nao_executada
 ---
 
 # Tasks — Sprint 05
@@ -182,13 +197,13 @@ tasks:
 ```yaml
 id: T-05.00
 titulo: Semente da homologacao e portao do prototipo
-objetivo: "Conferir o APROVADO.md das pranchetas (D-34) e semear no banco de teste a empresa de homologacao com Equipe ligada, Ana Atendente, Bruno Supervisor e caixa aberto"
+objetivo: "Conferir o APROVADO.md das pranchetas (D-34, D-43) e semear no banco de teste a empresa da conta PAINEL_LOJA_EMAIL no plano completo, com Equipe ligada, os 4 papeis padrao, Dora Admin, Bruno Supervisor, Ana Atendente, Gil Garcom e caixa aberto (D-42)"
 arquivos:
   cria: [scripts/semear-homologacao-equipe.js, test/semear-homologacao-equipe.test.js]
-  altera: []
-teste_integracao: "node scripts/semear-homologacao-equipe.js contra o .env.test cria a empresa, e rodar de novo nao duplica pessoas nem caixa"
-teste_funcional: "Com DATABASE_URL igual ao do .env, o script aborta antes de qualquer escrita, e sem design/canvas/equipe/APROVADO.md listando as 5 pranchetas ele sai com erro"
-criterio_aceite: "O script imprime e-mail e slug da empresa, nunca senha nem PIN, e recusa o banco de producao"
+  altera: [.env.test.example]
+teste_integracao: "node scripts/semear-homologacao-equipe.js contra o .env.test deixa a empresa no plano completo com os 4 papeis e os 4 usuarios, e rodar de novo nao duplica papel, pessoa nem caixa"
+teste_funcional: "Com DATABASE_URL igual ao do .env, o script aborta antes de qualquer escrita, e sem design/canvas/equipe/APROVADO.md listando os 5 identificadores de D-43 ele sai com erro"
+criterio_aceite: "O script le EQUIPE_PIN_ADMIN, EQUIPE_PIN_SUPERVISOR, EQUIPE_PIN_ATENDENTE e EQUIPE_PIN_GARCOM do .env.test e sai com erro se faltar um (os valores ja foram gerados no .env.test local em 2026-12-15, D-42), as 4 chaves constam vazias no .env.test.example, imprime so e-mail e slug, nunca senha nem PIN, e recusa o banco de producao"
 depende_de: []
 paralelizavel: false
 status: pendente
@@ -216,13 +231,13 @@ status: pendente
 ```yaml
 id: T-05.02
 titulo: Rodape do menu e abas permitidas
-objetivo: "Mostrar nome, papel e Trocar usuario no rodape e esconder as abas sem permissao"
+objetivo: "Mostrar nome, papel e Trocar usuario no rodape e esconder as abas sem permissao, com a aba Clientes por clientes.ver ou receber.ver no lugar de podeClientes (D-32)"
 arquivos:
   cria: [test/equipe-menu.test.js]
   altera: [public/app.js, public/admin.html, public/style.css, public/equipe-sessao.js]
 teste_integracao: "No painel de homologacao, Garcom identificado ve so Pedidos, PDV e Mesas no menu e Trocar usuario abre o modal sem sair do e-mail"
-teste_funcional: "abasPermitidas(['pedidos.ver','pdv.operar','mesas.operar']) devolve ['pedidos','pdv','mesas']"
-criterio_aceite: Com Equipe desligada o rodape mostra so Ajuda e Sair como hoje
+teste_funcional: "abasPermitidas(['pedidos.ver','pdv.operar','mesas.operar']) devolve ['pedidos','pdv','mesas'], e abasPermitidas(['clientes.ver']) e abasPermitidas(['receber.ver']) incluem 'clientes'"
+criterio_aceite: "Com Equipe desligada o rodape mostra so Ajuda e Sair como hoje, e a aba Clientes nao depende mais de configuracoes.editar"
 depende_de: [T-05.01]
 paralelizavel: false
 status: pendente
@@ -257,7 +272,7 @@ arquivos:
 teste_integracao: "No painel de homologacao, ligar com nome e PIN pede identificacao na proxima acao e desligar volta ao painel sem modal"
 teste_funcional: "estadoLigar({ nome: 'Ana', pin: '12345' }) devolve o erro do PIN e com '123456' devolve pronto"
 criterio_aceite: "Depois de desligar e religar, a lista de funcionarios e a mesma"
-depende_de: [T-05.03]
+depende_de: [T-05.11]
 paralelizavel: false
 status: pendente
 ```
@@ -360,6 +375,23 @@ teste_integracao: "No painel de homologacao, o pedido cancelado mostra 'Cancelad
 teste_funcional: "textoRastro({ canceladoPor: 'Ana', em: '2026-12-11T00:14:00Z', autorizadoPor: 'Bruno' }) devolve 'Cancelado por Ana as 21:14, autorizado por Bruno'"
 criterio_aceite: "textoRastro formata a hora no fuso America/Sao_Paulo independente do fuso da maquina, e com Equipe desligada nenhum texto de rastro aparece"
 depende_de: [T-05.09]
+paralelizavel: false
+status: pendente
+```
+
+---
+
+```yaml
+id: T-05.11
+titulo: Botoes sensiveis seguem a permissao
+objetivo: "Mostrar os botoes das acoes sensiveis a quem tem a permissao ou pode pedir autorizacao, no Receber e na comanda (D-26, D-44)"
+arquivos:
+  cria: [test/equipe-botoes-sensiveis.test.js, test/integracao/equipe-comanda-permissoes.test.js]
+  altera: [public/contas-receber.js, public/app.js, src/servidor.js]
+teste_integracao: "Com Equipe ligada, GET /api/comandas/:id para Atendente identificado devolve permissoes.cancelar true e, com Equipe desligada, segue atorPode(req, 'pedidos.cancelar') no banco de teste"
+teste_funcional: "botoesReceber({ permissoes: ['receber.ver'], equipeLigada: true }) mostra Estornar, Editar conta e Cancelar conta, e com equipeLigada false sem receber.estornar esconde os tres"
+criterio_aceite: "Nenhum podeClientes sobra em public/contas-receber.js, Editar cliente segue clientes.editar, e no painel de homologacao Bruno Supervisor ve a aba Clientes e o botao Estornar"
+depende_de: [T-05.03]
 paralelizavel: false
 status: pendente
 ```

@@ -1,36 +1,22 @@
 # Auditoria — equipe
 
-Data: 2026-12-11. Esta é a reauditoria do plano regerado, com 52 tasks. Quem auditou foi o mesmo agente separado, só de leitura, da 1ª auditoria. A 1ª auditoria deu VEREDITO NÃO, com 4 ALTA, 13 MÉDIA e 10 BAIXA; o plano voltou à F3 e ganhou as decisões D-32 a D-39.
+Data: 2026-12-15. Esta é a 4ª auditoria do plano, feita por um agente separado que só leu os arquivos. O plano tem 55 tasks, e a contagem bate entre o ORQUESTRADOR (§7) e a soma dos tasks.md (4, 12, 11, 12, 12 e 4). Uma comparação automática confirmou quatro coisas: o frontmatter de cada tasks.md espelha os blocos da prosa campo a campo; os fases.md (e as fases das sprints 01 e 06, que vão condensadas) listam exatamente as mesmas tasks; as arestas dos grafos Mermaid são iguais aos `depende_de` dentro de cada sprint; e todo `depende_de` aponta para uma task que existe, sem ciclo. As 6 chaves de segredo citadas no §4 (`PAINEL_LOJA_EMAIL`, `PAINEL_LOJA_SENHA` e os 4 `EQUIPE_PIN_*`) estão presentes no `.env.test` local. Só a presença das chaves foi conferida, sem ler nenhum valor.
 
-Situação dos achados anteriores:
-- **ALTA:** os 4 foram resolvidos. O mapa rota→permissão e o schema ainda deixam as lacunas listadas na tabela abaixo.
-- **MÉDIA:** 10 foram resolvidos e 3 só em parte (rotas isentas, limitador de autorizar e semente da homologação).
-- **BAIXA:** 9 foram resolvidos, e a L-02 da base continua aberta.
+A 3ª auditoria deixou 3 achados MÉDIA e 2 BAIXA:
+- **MÉDIA, botões sensíveis e `podeClientes`:** resolvido, pela D-44, pelas duas linhas novas da D-32, pela T-05.11 e pela T-05.02 reescrita. A rota `GET /api/comandas/:id`, que a T-05.11 testa, existe em `src/servidor.js:2849`.
+- **MÉDIA, segredos da semente:** resolvido. As chaves aparecem no §4 e existem no `.env.test`.
+- **MÉDIA, DDL concorrente nos testes:** resolvido, pela D-46, pelo `aplicarMigracaoEquipe` com advisory lock e pelo caso `{ aplicada: false }` na T-01.02, e pela T-01.04 sem DDL próprio.
+- **BAIXA, Termos nas rotas isentas:** resolvido, pela D-45 e pelo caso novo na T-03.02.
+- **BAIXA, ORQUESTRADOR desatualizado:** resolvido em parte. As decisões (47), as cadeias das sprints 03 e 04 e o caminho crítico estão corretos, mas o resumo da sprint 05 no §3 ainda omite a T-05.11.
 
-A tabela traz só o que continua aberto e o que a regeração criou. Os caminhos são relativos a `docs/sprintx/features/equipe/`.
+A task T-05.02, que tinha teste fraco, agora testa `clientes.ver` e `receber.ver`.
 
 | severidade | arquivo | problema | correção sugerida |
 |---|---|---|---|
-| MÉDIA | 00-DECISOES.md (D-32), sprint-03 T-03.04 | Ficam fora da tabela `PATCH /api/pedidos/:id/pagamento` (`pedidos.editar` + `caixa.movimentar`), o `atorPode(req, "caixa.movimentar")` das comandas e o `painelPode("caixa.movimentar")` no front (app.js e contas-receber.js). A frase "demais rotas mantêm a string atual" é falsa para eles | Acrescentar as três linhas à D-32, provavelmente com `caixa.receber` |
-| MÉDIA | sprint-03 T-03.02 | O critério exige 200 nas rotas isentas, que só nascem da T-03.05 à T-03.09. Na T-03.02 elas dão 404 | Trocar por "não devolve 428", ou levar cada caso para a task que cria a rota |
-| MÉDIA | 00-DECISOES.md (D-32), sprint-04 | Editar e cancelar título estão marcados como sensíveis, mas nenhuma task liga a autorização na hora nessas rotas | Incluir as duas rotas na T-04.04, com teste |
-| MÉDIA | 00-DECISOES.md (D-39), sprint-04 T-04.04 | Não há lugar para o autorizador e o nome do momento no estorno do Receber, e `receber_eventos` só tem `ator_id` | Definir colunas em `receber_eventos` ou chave na auditoria |
-| MÉDIA | 00-DECISOES.md (D-36), sprint-04 T-04.02 | O limitador de autorizar foi decidido, mas nenhuma task o aplica nem testa | Pôr `limitador(15, 30)` no critério da T-04.02 |
-| MÉDIA | sprint-02 T-02.12, sprint-03 T-03.08 | `ligar` sempre cria um Admin. Ao religar, duplica o Admin ou bate no nome único, o que contraria a D-12 | Religar não cria Admin nem pede PIN quando já existe um Admin ativo, com teste |
-| MÉDIA | sprint-05 T-05.00 | A semente não cria Garçom nem Admin, não fixa o plano completo e não diz onde ficam a senha e os PINs de homologação | Semear os 4 papéis com plano completo e fixar onde ficam as credenciais |
-| BAIXA | sprint-04 T-04.01 | O critério cita só `autorizadoPorId` das 4 chaves novas da whitelist | Pôr as 4 chaves no critério |
-| BAIXA | sprint-02 T-02.09 | O histórico não inclui `receber_eventos` nem as baixas | Acrescentar a origem e o caso de teste |
-| BAIXA | sprint-06 T-06.04 | Criar "Ana" no percurso colide com a Ana da semente | Usar outro nome |
-| BAIXA | sprint-06 T-06.03 | O teste procura a frase "ainda sem codigo", que não existe em `docs/equipe.md` | Conferir uma frase real ou as rotas reais |
-| BAIXA | sprint-01 T-01.02 | "Exatamente as colunas" é ambíguo nas tabelas que já existem | "Contém" nas tabelas existentes, "exatamente" só nas 3 novas |
-| BAIXA | sprint-03 T-03.05 | A task ficou grande e o teste de integração tem duas frases | Separar o logout (D-33) |
-| BAIXA | 00-DECISOES.md (D-34), T-05.00 | Os nomes das 5 pranchetas no `APROVADO.md` não são identificadores fixos | Fixar os 5 identificadores literais |
-| BAIXA | base/00-LACUNAS.md | A L-02 tem resposta em `src/servidor.js:138-148` | Atualizar a base |
+| BAIXA | ORQUESTRADOR.md §3 | O resumo da sprint 05 diz "uma cadeia de T-05.00 até T-05.10" e não cita a T-05.11, que fica entre a T-05.03 e a T-05.04 e também altera `src/servidor.js` e `public/contas-receber.js`. O caminho crítico das tasks já está certo | Escrever a cadeia real: T-05.00 → T-05.03 → T-05.11 → T-05.04 → T-05.10, e citar os arquivos a mais |
 
-Tasks que continuam com teste fraco:
-- **T-04.04:** não confere se o autorizador do estorno do Receber fica gravado.
-- **T-02.09:** o histórico não cobre `receber_eventos`.
-- **T-06.03:** o teste procura uma frase que não existe.
-- **T-01.02:** com "exatamente" nas tabelas existentes, o teste falha sempre.
+Tasks com teste fraco: nenhuma.
 
 VEREDITO: SIM — o plano está pronto para execução autônoma.
+
+> Nota do autor, depois da auditoria: o achado BAIXA acima foi corrigido no §3 do ORQUESTRADOR.md em 2026-12-15 (só a frase de resumo; nenhuma task mudou).
