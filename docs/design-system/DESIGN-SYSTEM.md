@@ -11,7 +11,7 @@ auditavel: true
 consistente: false
 drift_detectado: 14
 criado_em: 2026-12-11
-atualizado_em: 2026-12-11
+atualizado_em: 2026-12-15
 ---
 
 # Design system — Nymbus Pedidos
@@ -27,11 +27,12 @@ Regras de marca que prevalecem sobre qualquer sugestão do designx (skill
 
 ## Stack visual
 
-- CSS puro, sem framework nem pré-processador. Duas folhas:
-  - `public/style.css` (painel, login, cadastro, checkout, landing, termos, admin-master).
+- CSS puro, sem framework nem pré-processador. Folhas por contexto:
+  - `public/style.css` (painel, cadastro, checkout, termos, privacidade e admin-master).
+  - [Site e login](../arquitetura/site-e-login.md) usam `public/site-base.css`, Plus Jakarta Sans local (400 a 800) e `landing.css` ou `login.css` conforme a página.
   - `public/cardapio.css` (cardápio web público `/c/:slug`), **independente de propósito**
     (`cardapio.css:2-4`), com cópia do `:root`.
-- Fonte única: **Plus Jakarta Sans** 400/500/600/700 do Google Fonts
+- No painel e no cardápio, **Plus Jakarta Sans** 400/500/600/700 do Google Fonts
   (`style.css:1`, `cardapio.css:7`), pilha `'Plus Jakarta Sans', -apple-system, sans-serif`
   (`style.css:261`). Mono por `--fonte-mono` (`style.css:44`).
 - Ícones: SVG inline no desenho Lucide (viewBox 24, `stroke="currentColor"`,
@@ -104,7 +105,7 @@ controle, tamanho de ícone, z-index, duração e curva de movimento, raio pill.
 
 **`denso-operacional`** no painel: controles de 36-40px, corpo 14px com 13px
 dominante, linha de tabela de ~40px, sidebar fixa, borda 1px e só sombra `-sm` nos
-cards. A landing (`.lp-*`) e o cardápio público são exceções de marketing.
+cards. O site e o login usam a composição pública aprovada. O cardápio do restaurante tem identidade própria.
 
 ## Contraste (WCAG, calculado dos tokens)
 
@@ -132,7 +133,7 @@ cards. A landing (`.lp-*`) e o cardápio público são exceções de marketing.
 8. **z-index sem escala:** 29 valores distintos (1 a 9999).
 9. **Escala de fonte sem token.**
 10. **`outline: none` sem substituto claro:** `style.css:1390` (busca do cardápio) e `5642` (quantidade do PDV); no cardápio o substituto é borda de 2.47:1.
-11. **Gradiente** (proibido pela marca): 10 declarações (`style.css:314` `.auth-marca`, glows da landing `4639`, `4781`, `4816`; `cardapio.css:74`, `195`, `305`).
+11. **Gradiente** (proibido pela marca): 10 declarações (`style.css:314` `.auth-marca`, glows da antiga landing `4639`, `4781`, `4816`; `cardapio.css:74`, `195`, `305`).
 12. **Glifo como ícone:** `✕` em 6 botões de fechar (`admin.html:2252`, `2293`, `2314`, `2437`; `admin-master.html:320`; `style.css:4764`).
 13. **Movimento:** `transition: all` 2× (`cardapio.css:159`, `333`); durações sem token; `prefers-reduced-motion` parcial, sem cobrir `modalIn` (`2689`), `toastIn` (`2603`) e a `.gaveta` (`6391`).
 14. **Ícone inconsistente e fonte duplicada:** 9 valores de `stroke-width`; Plus Jakarta carregada duas vezes em 4 páginas (`@import` + `<link>`, ex. `admin.html:10`).

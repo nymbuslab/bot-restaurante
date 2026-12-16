@@ -4,7 +4,7 @@ titulo: Changelog
 proposito: Marcos entregues com efeito observável (mais recente por último).
 formato: '"## [versão] — título" + bullets em linguagem do usuário. Sem hashes/migrations/arquivos.'
 manutencao: Uma entrada por marco. Registro via skill concluir-tarefa.
-atualizado: 2026-12-14
+atualizado: 2026-12-15
 relacionados: [PROGRESSO.md, ROADMAP.md]
 ---
 
@@ -1320,3 +1320,9 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - Na lista de Pedidos, a coluna Tipo mostra Comanda e Retirada inteiros, sem cortar a palavra.
 - Na venda A Prazo, o crédito do cliente aparece em três números: Limite, Em aberto e Disponível. O Disponível fica vermelho quando a venda passa do limite.
 - Disponível em produção desde 15/12/2026.
+
+## [1.2.36] - Nova página inicial e novo login - 2026-12-15
+
+- Experimente o cardápio digital e veja como funcionam o atendimento no balcão, as mesas e o fechamento do caixa.
+- Compare os planos e simule o custo mensal das vendas diretas. A página explica quando cadastrar o cartão e quando começa a cobrança.
+- No celular, o login dá prioridade aos campos de acesso. A tela indica onde corrigir o preenchimento e evita enviar a mesma solicitação duas vezes.

@@ -2,6 +2,8 @@
 
 Documento que o Claude Code consulta **antes de redesenhar qualquer tela**.
 
+Para a página inicial e o login, consulte as [referências aprovadas e os critérios de revisão](../docs/arquitetura/site-e-login.md).
+
 ## Princípio
 
 Redesign **fiel aos protótipos** (`design/prototipos/`), em **modo feature** — pode construir
@@ -33,7 +35,7 @@ Fonte única dos tokens: [docs/arquitetura/design-system.md](../docs/arquitetura
 Regras que valem em TODAS as telas:
 
 - **Sem laranja.** Marca = roxo `--accent #6344BC` (preenchimento, texto branco em cima) +
-  ciano `--secondary #73D2E6` (acento, links, gradiente).
+  ciano `--secondary #73D2E6` (acento, links e traços sobre fundo escuro).
 - **Roxo claro** `--accent-fg #A589EA` para texto/ícone roxo sobre fundo escuro — nunca usar
   `#6344BC` como texto no escuro (perde contraste).
 - **Tags de status são semânticas:** Entrega = azul `--info`, Retirada = verde `--success`.
@@ -62,8 +64,7 @@ desabilitados até existirem de verdade.
 
 - **pt-BR** em tudo (sem "DELIVERY", "All rights reserved", etc.).
 - **Horário em 24h** (`18:00`, `23:30`) — não AM/PM.
-- **Um único logo/marca** em todas as telas e um único avatar. **Decisão aberta:** hexágono
-  OU garfo-e-faca (trava Login/Cadastro — ver "Decisões abertas").
+- Use o símbolo de garfo e faca junto ao nome Nymbus Pedidos na marca da plataforma.
 - Ano correto no rodapé; sem "versão" inventada.
 - Avatar de cliente = ícone neutro, nunca foto realista de rosto.
 - Conteúdo de exemplo do público real (restaurante popular/marmita), não alta gastronomia.
@@ -75,16 +76,18 @@ desabilitados até existirem de verdade.
 > Formato: **Construir** (visual fiel ao protótipo) · **Dados/rotas** (a que se liga) ·
 > **Limites de escopo** (o que o protótipo inventou e NÃO entra, ou vira decisão).
 
+### Página inicial
+
+- Use a [V2](canvas/inicio-nymbus-v2/index.html). Abra com a operação presencial e o cardápio digital. Mantenha demonstrações locais, comparação de custos, planos, dúvidas e rodapé institucional.
+- Mostre a exigência de cartão perto da oferta dos 7 dias grátis. A mensalidade vem de `public/planos.js`.
+
 ### 1. Login
-- **Construir:** painel de marca com gradiente roxo->ciano + logo; formulário e-mail/senha,
-  "Entrar", links. Responsivo (painel ao lado no desktop, topo no mobile).
-- **Dados/rotas:** `POST /api/login { email, senha }` cria sessão Supabase, devolve access token
-  Bearer e usa refresh cookie `httpOnly`.
-- **Limites:** texto honesto — sem "analytics/performance/IA". Titulo consistente entre
-  desktop e mobile. Usar o logo definido.
+
+- Use a [versão com hambúrguer](canvas/login-nymbus/index.html). No desktop, cena de marca à esquerda e formulário à direita. No celular, priorize o formulário.
+- `public/login.js` trata o envio por clique ou Enter, a retomada de sessão, o acesso do restaurante e do master, o cadastro pendente e a recuperação de senha. Preserve o preenchimento automático, o foco e os erros junto aos campos.
 
 ### 2. Cadastro
-- **Construir:** mesmo painel de marca; campos nome do restaurante, e-mail, senha; "Criar conta".
+- **Construir:** painel de marca próprio do cadastro em `public/style.css`; campos nome do restaurante, e-mail, senha; "Criar conta".
 - **Dados/rotas:** onboarding atual (cria empresa + login automatico).
 - **Limites:** sem "IA especializada/inteligencia artificial" — nao ha IA. Valor honesto:
   receber pedidos pelo WhatsApp, editar cardapio sozinho, sem programador.
