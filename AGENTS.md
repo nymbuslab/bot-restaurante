@@ -2,6 +2,10 @@
 
 > Framework de Engenharia Reversa instalado neste projeto.
 
+## Interface da Nymbus Pedidos
+
+Antes de alterar o site ou o acesso, leia o [padrão do site e do login](docs/arquitetura/site-e-login.md). Use as pranchetas aprovadas e os tokens de `public/site-base.css`. Preserve a identidade de cada restaurante no cardápio público.
+
 ## Como usar
 
 Use o fluxo adequado no chat:

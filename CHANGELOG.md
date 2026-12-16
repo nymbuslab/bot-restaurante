@@ -4,7 +4,7 @@ titulo: Changelog
 proposito: Marcos entregues com efeito observável (mais recente por último).
 formato: '"## [versão] — título" + bullets em linguagem do usuário. Sem hashes/migrations/arquivos.'
 manutencao: Uma entrada por marco. Registro via skill concluir-tarefa.
-atualizado: 2026-12-09
+atualizado: 2026-12-15
 relacionados: [PROGRESSO.md, ROADMAP.md]
 ---
 
@@ -1297,3 +1297,32 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - O caixa não deixa mais tentar fechar com pedido antigo a receber, e o erro do fechamento aparece em vermelho.
 - No item com escolha obrigatória, o botão avisa o que falta.
 - No carrinho, os botões de quantidade e a lixeira ficam na mesma linha do item.
+
+## [1.2.33] - Entrega no PDV começa pelo telefone - 2026-12-11
+
+- Ao digitar o telefone, o cliente que já pediu antes vem com nome e endereço preenchidos.
+- Cliente novo fica cadastrado na primeira entrega.
+- A busca pelo CEP mostra na tela se achou o endereço ou se é preciso preencher à mão.
+- Disponível em produção desde 11/12/2026.
+
+## [1.2.34] - Caixa de outro dia não trava mais a comanda - 2026-12-14
+
+- Com o caixa de um dia anterior ainda aberto, a comanda pode ser recebida nele, como já acontecia com a mesa. Depois disso o caixa fecha normalmente.
+- No fechamento do caixa, "Ver pedido a receber" mostra os pedidos desde a abertura do caixa, e não só os de hoje.
+- O telefone digitado no PDV aparece formatado na lista de Pedidos.
+- "Vendas do dia" passa a contar também as vendas A Prazo.
+- Disponível em produção desde 14/12/2026.
+
+## [1.2.35] - Comanda com selo próprio, aviso de entrega e crédito A Prazo em três números - 2026-12-15
+
+- Na lista de Pedidos, a comanda aparece como Comanda, e não mais como Balcão e consumo no local.
+- Quando a loja não configurou a entrega, o PDV avisa que falta configurar e indica Configurações > Entrega, em vez de dizer que o endereço está fora da área.
+- Na lista de Pedidos, a coluna Tipo mostra Comanda e Retirada inteiros, sem cortar a palavra.
+- Na venda A Prazo, o crédito do cliente aparece em três números: Limite, Em aberto e Disponível. O Disponível fica vermelho quando a venda passa do limite.
+- Disponível em produção desde 15/12/2026.
+
+## [1.2.36] - Nova página inicial e novo login - 2026-12-15
+
+- Experimente o cardápio digital e veja como funcionam o atendimento no balcão, as mesas e o fechamento do caixa.
+- Compare os planos e simule o custo mensal das vendas diretas. A página explica quando cadastrar o cartão e quando começa a cobrança.
+- No celular, o login dá prioridade aos campos de acesso. A tela indica onde corrigir o preenchimento e evita enviar a mesma solicitação duas vezes.

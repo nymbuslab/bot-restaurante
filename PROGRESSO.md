@@ -4,7 +4,7 @@ titulo: Progresso do Projeto
 proposito: Onde o trabalho parou e onde continuar (etapas operacionais).
 secoes: ["🔄 Em Andamento", "📋 Próximos Passos", "📌 Decisões registradas", "✅ Concluído"]
 manutencao: Skills iniciar-sessao / salvar-contexto / concluir-tarefa. Arquitetura fica no CLAUDE.md.
-atualizado: 2026-12-09
+atualizado: 2026-12-15
 relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 ---
 
@@ -27,7 +27,7 @@ _(nada no momento)_
 | Usabilidade                 | 2       | P2               | falta conferência autenticada em produção       |
 | WhatsApp                    | 1       | P2               | conferência pela tela do Monitoramento          |
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
-| Segurança e conta           | 1       | P2               | validar os autenticadores do super-admin        |
+| Segurança e conta           | 2       | P2               | validar os autenticadores do super-admin        |
 | Documentação                | 1       | P2               | decisão do dono                                 |
 
 ### PDV
@@ -126,6 +126,10 @@ _(nada no momento)_
   - [ ] Cadastrar e validar os autenticadores da conta master.
   - [ ] Ativar a obrigatoriedade e conferir o login conforme o [DEPLOY.md](DEPLOY.md#ativar-mfa-do-super-admin-e-reaceite-dos-termos).
   - Parado: a conta master ainda precisa de autenticadores validados.
+
+- [ ] **(P2) Validar o login com conta de teste após a v189**
+  - [ ] Conferir entrada e sessão com conta de homologação e testar a entrega do link de recuperação em caixa de teste autorizada.
+  - Parado: o painel local desativa e-mails. As respostas foram simuladas e nenhuma conta real foi usada.
 
 ### Documentação
 
@@ -593,3 +597,6 @@ _(nada no momento)_
 - [x] [PDV] **Item com escolha obrigatória pendente responde no botão**. O botão do modal do item diz "Escolha os obrigatórios" e leva ao primeiro grupo que falta, como no elprato. Teste novo `test/pdv-item-obrigatorio.test.js`, quebrado de propósito antes. — 2026-12-09
 - [x] [PDV] **Fechamento da venda no carrinho, no padrão elprato**. Tipo de venda em tiles, pagamento em tiles, valor recebido com troco, dividir pagamento, desconto e CPF no próprio carrinho, sem o modal "Finalizar venda". Entrega abre "Dados da entrega" num clique e escolhe "Pagar agora" (entra no caixa, `pagarAgora: true`) ou "Pagar na entrega" (a receber, com forma prevista e troco, `pdv.pagamentoPrevisto`). A Prazo abre o modal "Venda A Prazo". No celular o carrinho passou a cobrir a barra inferior, que escondia o botão de registrar. Testes: 21 unitários novos (fechamento quebrado de propósito antes) e 3 de integração da Entrega; `npm run check` OK, `test:ci` 851/851, `test:integracao` 178/178. Navegador visível em 1440 e 390 px com caixa, frete e cliente A Prazo simulados. Usabilidade: corrigidos na hora o botão escondido no celular (alto), os tiles estourando a largura (médio) e o nome da forma cortado (baixo). [Protótipo e prints](design/canvas/pdv-elprato/). — 2026-12-09
 - [x] [PDV] **Item do carrinho em uma linha, como no protótipo**. O nome, os complementos e a observação ficam à esquerda, com "unitário · total" embaixo. Na mesma linha, à direita, ficam −, a quantidade, + e a lixeira, sem quebrar para baixo. No celular os botões ficam maiores, com 40 px. Os botões agora dizem o nome do item para leitor de tela ("Aumentar Coca"). `npm run check` OK e `test:ci` 851/851. Conferido no navegador em 1440 e 390 px: o + soma 1, o − para em 1 e o nome comprido quebra sem empurrar os botões. — 2026-12-10
+- [x] [Site] [Página inicial V2](design/canvas/inicio-nymbus-v2/index.html) publicada no Fly v188. Commit ce61bae, isolado como 48e01aa sobre 3295bd4 na branch local feat/inicio-nymbus. Cardápio, mesas, balcão, condição do cartão e preços do checkout. Testes locais 873/873 e base publicada 863/863. Domínio conferido em 390 e 1440 px com seis fotos, fonte, simulação, login, cadastro e saúde HTTP 200. — 2026-12-15
+- [x] [Site] [Login](design/canvas/login-nymbus/implementado-1440.png) publicado no Fly v189. Commit d4e407d, isolado como ef64281 sobre a v188 na branch local feat/login-nymbus. Estilos compartilhados, erros por campo e prevenção de envio duplicado. Suíte local 876/876, base publicada 866/866. Sessão, cadastro, master, limites e recuperação simulados. Domínio validado em 390 e 1440 px, foto e fonte carregadas, navegação de ida e volta, senha visível e saúde HTTP 200. — 2026-12-15
+- [x] [Site] [Padrão da página inicial e do login](docs/arquitetura/site-e-login.md) documentado com telas de referência, regras de marca, condições do teste, comportamento no celular e validação. — 2026-12-15

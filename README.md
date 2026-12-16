@@ -12,6 +12,8 @@ raio** por km). Sem pagar / em atraso, o painel trava na aba **Assinatura** e o 
 desconecta (o login segue funcionando para reativar). A gestão de todos os tenants é feita pelo
 super-admin (`/admin-master`).
 
+Para trabalhar na página inicial ou no login, consulte o [padrão do site e do login](docs/arquitetura/site-e-login.md). As duas telas usam `public/site-base.css` e os arquivos locais de `public/assets/inicio/`.
+
 > Documentos do projeto: **PRD.md** (requisitos), **CLAUDE.md** (guia técnico),
 > **DEPLOY.md** (produção) e **ROADMAP.md** (direção).
 
@@ -342,7 +344,9 @@ bot-restaurante/
 │   ├── check-syntax.js       → varredura de sintaxe (npm run check)
 │   └── test-ci.js            → a suite na condicao do runner, sem .env (npm run test:ci)
 ├── public/                   → painel web (HTML/CSS/JS puro, sem framework)
-│   ├── index.html            → landing pública (apresentação + preço)
+│   ├── index.html            → página inicial, demonstrações e planos
+│   ├── site-base.css         → cores e fonte da página inicial e do login
+│   ├── landing.css / login.css → estilos específicos de cada tela
 │   ├── login.html / cadastro.html → login e wizard de onboarding (4 etapas)
 │   ├── checkout.html         → checkout próprio (Stripe Elements) do trial
 │   ├── admin.html / app.js   → painel do restaurante (inclui aba Assinatura)

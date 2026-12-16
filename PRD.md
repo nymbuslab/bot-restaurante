@@ -3,7 +3,7 @@ doc: prd
 titulo: PRD — Nymbus Pedidos
 proposito: Requisitos do produto: visão, público, escopo atual e o que fica de fora.
 manutencao: Revisar quando um módulo entrar ou sair do produto. Escopo detalhado por área fica em docs/; o que está em curso fica no PROGRESSO.md.
-atualizado: 2026-12-06
+atualizado: 2026-12-15
 relacionados: [CLAUDE.md, ROADMAP.md, PROGRESSO.md, CHANGELOG.md]
 ---
 
@@ -16,13 +16,9 @@ Versão do sistema: ver `CHANGELOG.md`.
 
 ## 1. Visão
 
-O restaurante recebe pedido pelo WhatsApp sem ninguém digitar cardápio: o bot manda o link do
-cardápio web, o cliente monta o pedido sozinho ali e o pedido cai no painel. O dono muda cardápio,
-preço e horário na hora, sem depender de programador.
+Bares, restaurantes e lanchonetes recebem pedidos pelo cardápio digital, acessível por link ou QR Code. O WhatsApp pode enviar o link e confirmar o pedido. O próprio estabelecimento mantém produtos, preços e horários. No Completo, a equipe também vende no balcão, atende mesas, imprime comandas e fecha o caixa.
 
-A cobrança é **valor fixo por mês, sem comissão por pedido** — o mecanismo central de
-posicionamento do produto. No Plano Completo, o restaurante também opera o salão de ponta a ponta:
-PDV, mesas, caixa do dia e comanda impressa na térmica, no mesmo sistema que recebe o pedido.
+A assinatura tem preço fixo por mês, sem comissão por pedido. A página inicial apresenta primeiro as formas de atendimento e mostra o custo no simulador e nos planos. Consulte o [padrão do site e do login](docs/arquitetura/site-e-login.md).
 
 Qualquer restaurante se cadastra sozinho e começa no mesmo dia. Não instala nada para vender pelo
 WhatsApp. O app de impressão é opcional e só existe no Completo.
@@ -65,7 +61,7 @@ Sistema de PDV tradicional é caro e engessado para restaurante pequeno.
 
 ### 5.2 Planos e cobrança
 
-- **Essencial R$ 79/mês** e **Completo R$ 99/mês**. **7 dias grátis**, sem cartão para criar a conta.
+- **Essencial R$ 79/mês** e **Completo R$ 99/mês**. A criação da conta dispensa cartão. **A ativação dos 7 dias grátis exige cartão.** A primeira cobrança ocorre a partir do 8º dia se o cliente não cancelar durante o teste.
 - Checkout próprio (Stripe Elements) para ativar o trial com cartão. Portal de faturas e troca de
   cartão pelo painel.
 - Upgrade e downgrade de plano com proration.

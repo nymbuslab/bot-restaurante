@@ -195,6 +195,7 @@ relevante ao mexer na área):
 - [docs/arquitetura/arquitetura.md](docs/arquitetura/arquitetura.md) — árvore completa de `src/` e `public/`, papel de cada arquivo, um por um.
 - [docs/gotchas.md](docs/gotchas.md) — pontos de atenção: anti-massa, conexão manual, sessão `wa_auth`, avisar cliente, segurança, backup, pooler.
 - [docs/testar-bot.md](docs/testar-bot.md) — simulador de conversa (terminal + painel).
+- [padrão do site e do login](docs/arquitetura/site-e-login.md) com pranchetas, estilos compartilhados, conteúdo comercial e testes.
 - [docs/arquitetura/design-system.md](docs/arquitetura/design-system.md) — tokens de cor/forma, componentes, tipografia, padrões de layout. (Referência visual por tela: `design/UI.md`.)
 
 ## Reversa
