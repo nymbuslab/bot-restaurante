@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nymbus Pedidos | Gestão para bares, restaurantes e lanchonetes</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="inicio.css">
+<script defer src="inicio.js"></script>
+</head>
+<body id="inicio">
+<svg style="display:none" aria-hidden="true"><symbol id="ico-utensils" viewBox="0 0 24 24">
+  <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+  <path d="M7 2v20" />
+  <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+</symbol>
+<symbol id="ico-arrow-right" viewBox="0 0 24 24">
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</symbol>
+<symbol id="ico-play" viewBox="0 0 24 24">
+  <polygon points="6 3 20 12 6 21 6 3" />
+</symbol>
+<symbol id="ico-check" viewBox="0 0 24 24">
+  <path d="M20 6 9 17l-5-5" />
+</symbol>
+<symbol id="ico-bell-ring" viewBox="0 0 24 24">
+  <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+  <path d="M22 8c0-2.3-.8-4.3-2-6" />
+  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+  <path d="M4 2C2.8 3.7 2 5.7 2 8" />
+</symbol>
+<symbol id="ico-shopping-bag" viewBox="0 0 24 24">
+  <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+  <path d="M3 6h18" />
+  <path d="M16 10a4 4 0 0 1-8 0" />
+</symbol>
+<symbol id="ico-plus" viewBox="0 0 24 24">
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</symbol>
+<symbol id="ico-minus" viewBox="0 0 24 24">
+  <path d="M5 12h14" />
+</symbol>
+<symbol id="ico-menu" viewBox="0 0 24 24">
+  <line x1="4" x2="20" y1="12" y2="12" />
+  <line x1="4" x2="20" y1="6" y2="6" />
+  <line x1="4" x2="20" y1="18" y2="18" />
+</symbol>
+<symbol id="ico-x" viewBox="0 0 24 24">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</symbol>
+<symbol id="ico-arrow-down" viewBox="0 0 24 24">
+  <path d="M12 5v14" />
+  <path d="m19 12-7 7-7-7" />
+</symbol>
+<symbol id="ico-chef-hat" viewBox="0 0 24 24">
+  <path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z" />
+  <path d="M6 17h12" />
+</symbol>
+<symbol id="ico-printer" viewBox="0 0 24 24">
+  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+  <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+  <rect x="6" y="14" width="12" height="8" rx="1" />
+</symbol>
+<symbol id="ico-store" viewBox="0 0 24 24">
+  <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+  <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+  <path d="M2 7h20" />
+  <path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7" />
+</symbol>
+<symbol id="ico-bike" viewBox="0 0 24 24">
+  <circle cx="18.5" cy="17.5" r="3.5" />
+  <circle cx="5.5" cy="17.5" r="3.5" />
+  <circle cx="15" cy="5" r="1" />
+  <path d="M12 17.5V14l-3-3 4-3 2 3h2" />
+</symbol>
+<symbol id="ico-armchair" viewBox="0 0 24 24">
+  <path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3" />
+  <path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z" />
+  <path d="M5 18v2" />
+  <path d="M19 18v2" />
+</symbol>
+<symbol id="ico-receipt-text" viewBox="0 0 24 24">
+  <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+  <path d="M14 8H8" />
+  <path d="M16 12H8" />
+  <path d="M13 16H8" />
+</symbol>
+<symbol id="ico-message-circle" viewBox="0 0 24 24">
+  <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+</symbol>
+<symbol id="ico-smartphone" viewBox="0 0 24 24">
+  <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+  <path d="M12 18h.01" />
+</symbol>
+<symbol id="ico-monitor-check" viewBox="0 0 24 24">
+  <path d="m9 10 2 2 4-4" />
+  <rect width="20" height="14" x="2" y="3" rx="2" />
+  <path d="M12 17v4" />
+  <path d="M8 21h8" />
+</symbol></svg>
+<header><div class="largura linha"><a class="marca" href="#inicio"><svg aria-hidden="true"><use href="#ico-utensils"/></svg>Nymbus Pedidos</a>
+<nav id="links"><a href="#como">Cardápio digital</a><a href="#recursos">Atendimento</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a></nav>
+<div class="linha acessos"><a href="https://pedidos.nymbuslab.com.br/login.html">Entrar</a><a class="acao" href="https://pedidos.nymbuslab.com.br/cadastro.html">Testar grátis <svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></a><button id="menu" aria-label="Menu" aria-controls="links" aria-expanded="false"><svg aria-hidden="true"><use href="#ico-menu"/></svg></button></div>
+</div></header>
+<main>
+<section class="largura hero">
+<div class="texto">
+<h1>Casa cheia.<br><span>Pedidos em dia.<svg viewBox="0 0 500 28" preserveAspectRatio="none" aria-hidden="true"><path d="M5 22 Q215 -5 493 12 Q393 8 330 19"/></svg></span></h1>
+<p>Atenda nas mesas e no balcão, receba pedidos pelo <strong>cardápio digital</strong> e gerencie o caixa do seu bar, restaurante ou lanchonete.</p>
+<div class="botoes"><a class="acao" href="https://pedidos.nymbuslab.com.br/cadastro.html">Testar grátis por 7 dias <svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></a><a class="ver" href="#como"><svg aria-hidden="true"><use href="#ico-play"/></svg>Ver demonstração</a></div>
+<div class="notas"><svg aria-hidden="true"><use href="#ico-check"/></svg> Cartão obrigatório. Cobrança só após 7 dias.</div>
+</div>
+<div class="palco" id="palco">
+<div class="arte">
+<div class="disco"></div>
+<svg class="rabisco" viewBox="0 0 560 560" aria-hidden="true">
+<path d="M95 129l-29 -14m41 1L89 83m35 26 -3 -22 M470 396l29 7m-35 10 24 23m-40 -13 10 28"/>
+<path class="rota" d="M91 364C-50 267 182 127 90 235S40 297 69 267 M408 474q117 -40 108 -176"/>
+</svg>
+<div class="celular">
+<div class="status">19:42 <b></b><span>▮▮▮ ◼</span></div>
+<div class="loja"><svg aria-hidden="true"><use href="#ico-store"/></svg><span id="loja">Brasa Burger</span><svg aria-hidden="true"><use href="#ico-shopping-bag"/></svg></div>
+<div class="foto"><img id="prato" src="1568901346375-23c9450c58cd.jpg" alt="Hambúrguer artesanal"></div>
+<div class="produto"><h3 id="nome">Duplo da casa</h3><p id="descricao">Dois hambúrgueres, cheddar, cebola roxa e molho da casa.</p>
+<div class="linha"><strong id="valor">R$ 34,90</strong><div class="quantidade"><button id="menos" aria-label="Diminuir quantidade"><svg aria-hidden="true"><use href="#ico-minus"/></svg></button><b id="qtd">1</b><button id="mais" aria-label="Aumentar quantidade"><svg aria-hidden="true"><use href="#ico-plus"/></svg></button></div></div>
+<button class="acao" id="adicionar"><svg aria-hidden="true"><use href="#ico-shopping-bag"/></svg> Montar pedido</button></div>
+</div>
+<a href="#como" class="aviso" aria-live="polite"><i><svg aria-hidden="true"><use href="#ico-bell-ring"/></svg></i><div><b id="aviso">Novo pedido #042</b><small id="origem">Cardápio digital</small></div></a>
+<div class="papel"><div class="linha"><b id="numero">Pedido #042</b><span>19:42</span></div><p id="item">1x Duplo da casa</p><div class="linha">Total <b id="total">R$ 34,90</b></div></div>
+</div></div>
+<div class="segmentos"><strong>Escolha seu negócio</strong><div id="opcoes" role="group" aria-label="Tipo de estabelecimento"></div></div>
+</section>
+<section class="faixa" id="como"><div class="largura secao dupla">
+<div><h2>Seu cardápio no celular do cliente.</h2>
+<p>Compartilhe o link nas redes sociais ou imprima o QR Code. O cliente escolhe os itens, inclui adicionais e envia o pedido pelo navegador.</p>
+<ul><li><svg aria-hidden="true"><use href="#ico-check"/></svg>Fotos, preços e categorias</li><li><svg aria-hidden="true"><use href="#ico-check"/></svg>Observações em cada pedido</li><li><svg aria-hidden="true"><use href="#ico-check"/></svg>Entrega ou retirada, conforme sua configuração</li></ul>
+</div>
+<div class="pedido painel">
+<div class="linha"><strong id="casa"></strong><small>Demonstração</small></div>
+<div class="linha escolhido"><img id="imagem" alt=""><div><h3 id="produto"></h3><p id="unitario"></p></div><div class="quantidade"><button id="reduzir" aria-label="Remover uma unidade"><svg aria-hidden="true"><use href="#ico-minus"/></svg></button><b id="unidades"></b><button id="aumentar" aria-label="Adicionar uma unidade"><svg aria-hidden="true"><use href="#ico-plus"/></svg></button></div></div>
+<label class="extra"><input type="checkbox" id="extra"><span id="adicional"></span><b>+ R$ 4,00</b></label>
+<div class="formas" role="group" aria-label="Como receber"><button aria-pressed="true"><svg aria-hidden="true"><use href="#ico-store"/></svg>Retirada</button><button aria-pressed="false"><svg aria-hidden="true"><use href="#ico-bike"/></svg>Entrega</button></div>
+<div class="linha resumo"><span id="frete">Retirada no balcão</span><b id="soma" aria-live="polite"></b></div>
+<button class="acao" id="enviar">Simular pedido <svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></button>
+<div id="confirmado" role="status"></div>
+</div></div></section>
+<section class="largura secao" id="recursos">
+<h2>Do balcão ao fechamento do caixa.</h2>
+<p>Veja como a equipe atende no salão e no balcão com o plano Completo.</p>
+<div class="operacao"><div id="passos"><button aria-pressed="true"><span>01</span>Balcão</button><button aria-pressed="false"><span>02</span>Mesas e comandas</button><button aria-pressed="false"><span>03</span>Caixa</button><button aria-pressed="false"><span>04</span>Estoque</button><button aria-pressed="false"><span>05</span>Contas a receber</button></div>
+<div class="painel turno"><div id="cena" aria-live="polite"></div><button class="ver" id="avancar"><span></span><svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></button></div></div>
+</section>
+<section class="faixa"><div class="largura secao dupla" id="conversa">
+<div class="salao"><img src="1517248135467-4c7edcad34c4.jpg" alt="Mesas de um restaurante prontas para o atendimento">
+<div class="mensagens"><p>Oi, posso ver o cardápio?</p><a href="#como">Claro! Veja o cardápio digital <svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></a></div></div>
+<div><h2>Também atende pelo WhatsApp?</h2><p>Conecte o WhatsApp do seu negócio. O assistente envia o link do cardápio na conversa e confirma o pedido depois que o cliente finaliza pelo site.</p><a href="#como" class="ver"><svg aria-hidden="true"><use href="#ico-smartphone"/></svg>Experimentar o cardápio</a></div></div></section>
+<section class="faixa"><div class="largura secao dupla">
+<div><h2>Quanto você paga de comissão?</h2><p>A Nymbus não cobra comissão por pedido. Compare a mensalidade com a comissão que você paga hoje sobre as vendas que pretende trazer para o seu cardápio digital.</p></div>
+<div class="simulador"><label>Vendas mensais <b id="volume"></b><input type="range" min="0" max="50000" value="10000" step="500" id="vendas"></label><label>Comissão atual <b id="taxa"></b><input type="range" min="0" max="30" value="12" id="percentual"></label>
+<output id="resultado" aria-live="polite"></output><small>Estimativa com o plano Completo de R$ 99/mês. Exclui taxas de pagamento, entrega e outros custos.</small></div></div></section>
+
+<section id="planos" class="largura secao"><h2>Qual plano combina com a sua rotina?</h2>
+<div class="dupla"><div class="plano"><h3>Essencial</h3><p>Para receber pedidos online.</p><div>R$ <b>79</b>/mês</div><ul><li><svg aria-hidden="true"><use href="#ico-check"/></svg>Cardápio digital por link e QR Code</li><li><svg aria-hidden="true"><use href="#ico-check"/></svg>Atendimento pelo WhatsApp</li><li><svg aria-hidden="true"><use href="#ico-check"/></svg>Cadastro de clientes</li><li><svg aria-hidden="true"><use href="#ico-check"/></svg>Taxa de entrega fixa</li></ul><a class="acao" href="https://pedidos.nymbuslab.com.br/cadastro.html">Testar grátis por 7 dias <svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></a></div><div class="plano"><h3>Completo</h3><p>Para atender online e presencialmente.</p><div>R$ <b>99</b>/mês</div><ul><li><svg aria-hidden="true"><use href="#ico-check"/></svg>Tudo do plano Essencial</li><li><svg aria-hidden="true"><use href="#ico-check"/></svg>PDV, mesas, comandas e caixa</li><li><svg aria-hidden="true"><use href="#ico-check"/></svg>Estoque e impressão térmica</li><li><svg aria-hidden="true"><use href="#ico-check"/></svg>Frete por raio ou bairro</li><li><svg aria-hidden="true"><use href="#ico-check"/></svg>Vendas a prazo e contas a receber</li></ul><a class="acao" href="https://pedidos.nymbuslab.com.br/cadastro.html">Testar grátis por 7 dias <svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></a></div></div>
+<p class="condicao">Cadastre um cartão para ativar o teste. A primeira mensalidade é cobrada a partir do 8º dia. Cancele antes disso sem custo.</p></section>
+<section id="duvidas" class="largura secao dupla"><h2>Ficou alguma dúvida?</h2><div><details><summary>Preciso de cartão para testar?<svg aria-hidden="true"><use href="#ico-plus"/></svg></summary><p>Sim. Depois de cadastrar a empresa, escolha o plano e informe o cartão. Você tem 7 dias grátis. Se não cancelar durante o teste, a cobrança mensal começa no 8º dia.</p></details><details><summary>O cliente precisa pedir pelo WhatsApp?<svg aria-hidden="true"><use href="#ico-plus"/></svg></summary><p>Não. Ele pode abrir o cardápio pelo link ou QR Code e enviar o pedido pelo navegador. Sua equipe também pode registrar vendas no balcão e nas mesas com o plano Completo.</p></details><details><summary>A Nymbus cobra comissão por pedido?<svg aria-hidden="true"><use href="#ico-plus"/></svg></summary><p>Não. Você paga a mensalidade do plano escolhido. Taxas de meios de pagamento e custos de entrega são separados.</p></details><details><summary>Como funciona a impressão de comandas?<svg aria-hidden="true"><use href="#ico-plus"/></svg></summary><p>No plano Completo, configure o agente de impressão e uma impressora térmica compatível para imprimir as comandas.</p></details></div></section>
+<section class="fim secao"><h2>Monte seu primeiro cardápio digital.</h2><a class="acao" href="https://pedidos.nymbuslab.com.br/cadastro.html">Testar grátis por 7 dias <svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></a><p class="condicao">Cartão obrigatório. Cancele durante o teste sem custo.</p></section></main>
+<footer class="largura linha"><a class="marca" href="#inicio"><svg aria-hidden="true"><use href="#ico-utensils"/></svg>Nymbus Pedidos</a><a href="#inicio">Voltar ao topo ↑</a></footer>
+</body></html>
