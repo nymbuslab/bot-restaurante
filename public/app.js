@@ -2364,6 +2364,7 @@ function aplicarGate(a) {
   const titulo = $("gate-titulo");
   const msg = $("gate-mensagem");
   const acao = $("gate-acao");
+  overlay.classList.toggle("primeiro-acesso", !["past_due", "canceled"].includes(a.status));
   if (a.status === "past_due") {
     titulo.textContent = "Pagamento pendente";
     msg.textContent = "Houve um problema com a cobrança da sua assinatura. Atualize sua forma de pagamento para reativar o bot.";
@@ -2376,8 +2377,8 @@ function aplicarGate(a) {
     acao.onclick = iniciarCheckout;
   } else {
     titulo.textContent = "Ative seu teste grátis";
-    msg.textContent = "Comece com 7 dias grátis. Você só é cobrado a partir do 8º dia. Pode cancelar antes sem custo.";
-    acao.textContent = "Iniciar teste grátis de 7 dias";
+    msg.textContent = "Escolha o plano e cadastre um cartão para liberar o painel. São 7 dias grátis. A cobrança começa no 8º dia se você não cancelar antes.";
+    acao.textContent = "Escolher meu plano";
     acao.onclick = iniciarCheckout;
   }
   overlay.style.display = "flex";

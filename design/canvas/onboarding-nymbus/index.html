@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; form-action 'none'; connect-src 'none'; base-uri 'none'">
+<title>Cadastro · Nymbus Pedidos · Protótipo</title>
+<link rel="stylesheet" href="marca.css"><link rel="stylesheet" href="fluxo.css">
+</head><body>
+<svg aria-hidden="true" style="display:none"><symbol id="ico-utensils" viewBox="0 0 24 24">
+        <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+        <path d="M7 2v20" />
+        <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+      </symbol>
+<symbol id="ico-arrow-right" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </symbol>
+<symbol id="ico-bell-ring" viewBox="0 0 24 24">
+        <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+        <path d="M22 8c0-2.3-.8-4.3-2-6" />
+        <path
+          d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+        />
+        <path d="M4 2C2.8 3.7 2 5.7 2 8" />
+      </symbol>
+<symbol id="ico-email" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="2" />
+        <path d="m2 6 9 6q1 .7 2 0l9-6" />
+      </symbol>
+<symbol id="ico-cadeado" viewBox="0 0 24 24">
+        <rect x="3" y="11" width="18" height="11" rx="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </symbol>
+<symbol id="ico-olho" viewBox="0 0 24 24">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+<symbol id="ico-play" viewBox="0 0 24 24">
+        <polygon points="6 3 20 12 6 21 6 3" />
+      </symbol>
+<symbol id="ico-check" viewBox="0 0 24 24">
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+<symbol id="ico-shopping-bag" viewBox="0 0 24 24">
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+        <path d="M3 6h18" />
+        <path d="M16 10a4 4 0 0 1-8 0" />
+      </symbol>
+<symbol id="ico-plus" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+        <path d="M12 5v14" />
+      </symbol>
+<symbol id="ico-minus" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+      </symbol>
+<symbol id="ico-menu" viewBox="0 0 24 24">
+        <line x1="4" x2="20" y1="12" y2="12" />
+        <line x1="4" x2="20" y1="6" y2="6" />
+        <line x1="4" x2="20" y1="18" y2="18" />
+      </symbol>
+<symbol id="ico-store" viewBox="0 0 24 24">
+        <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+        <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+        <path d="M2 7h20" />
+        <path
+          d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"
+        />
+      </symbol>
+<symbol id="ico-bike" viewBox="0 0 24 24">
+        <circle cx="18.5" cy="17.5" r="3.5" />
+        <circle cx="5.5" cy="17.5" r="3.5" />
+        <circle cx="15" cy="5" r="1" />
+        <path d="M12 17.5V14l-3-3 4-3 2 3h2" />
+      </symbol>
+<symbol id="ico-smartphone" viewBox="0 0 24 24">
+        <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+        <path d="M12 18h.01" />
+      </symbol>
+<symbol id="ico-clock" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <polyline points="12 6 12 12 16 14" />
+</symbol>
+<symbol id="ico-map-pin" viewBox="0 0 24 24">
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</symbol>
+<symbol id="ico-credit-card" viewBox="0 0 24 24">
+  <rect width="20" height="14" x="2" y="5" rx="2" />
+  <line x1="2" x2="22" y1="10" y2="10" />
+</symbol>
+<symbol id="ico-banknote" viewBox="0 0 24 24">
+  <rect width="20" height="12" x="2" y="6" rx="2" />
+  <circle cx="12" cy="12" r="2" />
+  <path d="M6 12h.01M18 12h.01" />
+</symbol>
+<symbol id="ico-qr-code" viewBox="0 0 24 24">
+  <rect width="5" height="5" x="3" y="3" rx="1" />
+  <rect width="5" height="5" x="16" y="3" rx="1" />
+  <rect width="5" height="5" x="3" y="16" rx="1" />
+  <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+  <path d="M21 21v.01" />
+  <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+  <path d="M3 12h.01" />
+  <path d="M12 3h.01" />
+  <path d="M12 16v.01" />
+  <path d="M16 12h1" />
+  <path d="M21 12v.01" />
+  <path d="M12 21v-1" />
+</symbol>
+<symbol id="ico-layout-grid" viewBox="0 0 24 24">
+  <rect width="7" height="7" x="3" y="3" rx="1" />
+  <rect width="7" height="7" x="14" y="3" rx="1" />
+  <rect width="7" height="7" x="14" y="14" rx="1" />
+  <rect width="7" height="7" x="3" y="14" rx="1" />
+</symbol>
+<symbol id="ico-x" viewBox="0 0 24 24">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</symbol>
+<symbol id="ico-phone" viewBox="0 0 24 24">
+  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+</symbol>
+<symbol id="ico-arrow-left" viewBox="0 0 24 24">
+  <path d="m12 19-7-7 7-7" />
+  <path d="M19 12H5" />
+</symbol>
+<symbol id="ico-calendar-days" viewBox="0 0 24 24">
+  <path d="M8 2v4" />
+  <path d="M16 2v4" />
+  <rect width="18" height="18" x="3" y="4" rx="2" />
+  <path d="M3 10h18" />
+  <path d="M8 14h.01" />
+  <path d="M12 14h.01" />
+  <path d="M16 14h.01" />
+  <path d="M8 18h.01" />
+  <path d="M12 18h.01" />
+  <path d="M16 18h.01" />
+</symbol>
+<symbol id="ico-wallet" viewBox="0 0 24 24">
+  <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+</symbol>
+<symbol id="ico-receipt" viewBox="0 0 24 24">
+  <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+  <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+  <path d="M12 17.5v-11" />
+</symbol>
+<symbol id="ico-book-open" viewBox="0 0 24 24">
+  <path d="M12 7v14" />
+  <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+</symbol>
+<symbol id="ico-circle-check" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <path d="m9 12 2 2 4-4" />
+</symbol>
+<symbol id="ico-rotate-ccw" viewBox="0 0 24 24">
+  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+</symbol>
+<symbol id="ico-chevron-right" viewBox="0 0 24 24">
+  <path d="m9 18 6-6-6-6" />
+</symbol>
+<symbol id="ico-truck" viewBox="0 0 24 24">
+  <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+  <path d="M15 18H9" />
+  <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+  <circle cx="17" cy="18" r="2" />
+  <circle cx="7" cy="18" r="2" />
+</symbol>
+<symbol id="ico-circle-alert" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" />
+</symbol>
+<symbol id="ico-copy" viewBox="0 0 24 24">
+  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</symbol>
+<symbol id="ico-file-text" viewBox="0 0 24 24">
+  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" />
+</symbol>
+<symbol id="ico-shield-check" viewBox="0 0 24 24">
+  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" />
+</symbol></svg><template id="termos">
+      <div class="lp-termos-cabeca">
+
+        <h1>Termos e Condições de Uso</h1>
+        <p class="lp-termos-data">Versão de 5 de dezembro de 2026</p>
+      </div>
+
+      <section class="lp-termos-secao">
+        <h2>1. Quem contrata e como aceita</h2>
+        <p>A <strong>Nymbus Lab</strong><span></span><span></span> fornece o Nymbus Pedidos, uma plataforma para restaurantes e outros estabelecimentos do setor de alimentação. Os canais oficiais da prestadora constam na cláusula 14.</p>
+        <p>Nestes Termos, <strong>Contratante</strong> é o estabelecimento ou a pessoa que contrata a plataforma para operar seu negócio. <strong>Consumidor</strong> é a pessoa que faz um pedido ao estabelecimento. Quem aceita em nome de uma empresa declara ter autorização para representá-la.</p>
+        <p>O Contratante aceita estes Termos ao marcar a opção de aceite e confirmar o cadastro. Quando houver uma atualização que exija novo aceite, o representante confirma a versão apresentada no painel. A Nymbus Lab registra a versão e a data da confirmação.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>2. O que a plataforma oferece</h2>
+        <p>O Nymbus Pedidos oferece cardápio digital público, recebimento de pedidos e painel de gestão. O atendimento automatizado pelo WhatsApp pode enviar o link do cardápio, encaminhar o Consumidor ao atendimento humano e confirmar o pedido quando a conexão estiver disponível.</p>
+        <p>O cardápio permite escolher produtos, complementos, entrega ou retirada e a forma de pagamento informada pelo estabelecimento. O painel reúne pedidos, cadastro de clientes, configurações e recursos do plano contratado. O Plano Completo inclui recursos como PDV, mesas, caixa, controle de estoque, impressão térmica e frete avançado. A página de contratação informa os recursos de cada plano.</p>
+        <p>O Contratante define o cardápio, os preços, a disponibilidade, a taxa de entrega, os horários e os demais dados do estabelecimento. Também decide se o telefone e o endereço cadastrados aparecem no cardápio público e orienta os Consumidores quanto ao local de retirada.</p>
+        <p>O estabelecimento vende os produtos e responde pelo preparo, pela entrega ou retirada, pela cobrança do pedido, pelo atendimento ao Consumidor e pelo cumprimento das obrigações fiscais e sanitárias da sua atividade. A Nymbus Lab fornece a tecnologia de registro e gestão dos pedidos. A cobrança da assinatura da plataforma segue a cláusula 3.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>3. Planos, teste e cobranças</h2>
+        <p>A assinatura é mensal, com renovação automática até o cancelamento. Na data de publicação desta versão, os preços mensais anunciados são <strong>R$ 79,00 no Plano Essencial</strong> e <strong>R$ 99,00 no Plano Completo</strong>. O preço aplicável e o plano escolhido são informados antes da confirmação da contratação.</p>
+        <p>Quando elegível ao primeiro teste gratuito de sete dias, o Contratante cadastra um cartão no provedor de pagamento. Se cancelar antes do término do teste, a assinatura não será cobrada. Se mantiver a assinatura, a cobrança começa ao fim do teste, nas condições informadas na contratação. A reativação de uma assinatura não gera um novo teste gratuito.</p>
+        <p>O Stripe processa a cobrança recorrente no cartão cadastrado. Os dados completos do cartão são tratados pelo provedor de pagamento. A troca de plano pode gerar ajuste proporcional no ciclo vigente, conforme as condições exibidas na confirmação.</p>
+        <p>No retorno do Completo para o Essencial, o frete por raio ou bairro deixa de ser aplicado enquanto a conta estiver no Essencial. A configuração avançada fica salva. Se houver taxa fixa cadastrada, ela será usada. Se a taxa fixa for zero e houver configuração avançada salva, o cardápio oferece apenas retirada até que a taxa seja definida ou que o plano volte a permitir o frete avançado.</p>
+        <p>A Nymbus Lab comunica reajustes com pelo menos 30 dias de antecedência. O Contratante pode cancelar antes da entrada em vigor do novo valor. Em caso de falha na cobrança, o provedor pode tentar novamente. Se a pendência persistir, a plataforma e o atendimento automatizado podem ficar suspensos até a regularização.</p>
+        <p>A Nymbus Lab pode conceder cortesia por prazo definido. A gratuidade se aplica ao período e às condições comunicadas.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>4. Cancelamento e encerramento da conta</h2>
+        <p>O Contratante pode cancelar a renovação sem multa pela área de Assinatura. Em caso de dificuldade de acesso, pode solicitar o cancelamento pelos canais de suporte indicados na cláusula 14. No cancelamento regular, o acesso permanece disponível até o fim do período pago.</p>
+        <p>O cancelamento da renovação e a exclusão da conta são ações distintas. A exclusão tem confirmação própria no painel e encerra o acesso à conta. Antes de excluir, o Contratante pode baixar os dados disponíveis para exportação ou procurar o suporte, observadas as regras da Política de Privacidade e as obrigações legais de conservação.</p>
+        <p>No cancelamento regular solicitado pelo Contratante, os valores de ciclos já iniciados seguem sem devolução, salvo se a oferta ou a legislação aplicável previr restituição. Ficam preservados o direito de arrependimento e os demais direitos legais.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>5. Cadastro, acesso e segurança</h2>
+        <p>O Contratante fornece informações verdadeiras e atualizadas, protege suas credenciais e comunica prontamente suspeitas de uso indevido. Deve manter o controle dos dispositivos e do número de WhatsApp usados no atendimento.</p>
+        <p>A Nymbus Lab adota medidas técnicas e administrativas de segurança, incluindo controles de acesso, auditoria administrativa e rotinas de backup. Em caso de suspeita de uso indevido, poderá aplicar medidas proporcionais de proteção da conta e orientar o Contratante pelos canais de suporte.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>6. Disponibilidade, manutenção e suporte</h2>
+        <p>A Nymbus Lab mantém e opera a plataforma, presta suporte pelos canais informados e atua para corrigir falhas conforme a gravidade. A operação depende de conexão à internet, de serviços externos e dos equipamentos compatíveis com os recursos utilizados.</p>
+        <p>Podem ocorrer interrupções por manutenção, falhas externas ou eventos fora do controle razoável da Nymbus Lab. Quando uma mudança de produto impactar significativamente o serviço contratado, a Nymbus Lab comunicará o Contratante com antecedência razoável, ressalvadas as medidas urgentes de segurança ou exigidas por lei.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>7. Obrigações do Contratante</h2>
+        <p>O Contratante deve manter as informações do cardápio corretas, obter os direitos sobre o conteúdo que publica e cumprir as ofertas feitas ao Consumidor. Deve usar a plataforma para fins lícitos, responder pelos produtos ofertados e atender reclamações, trocas, cancelamentos e pedidos de reembolso relativos às suas vendas.</p>
+        <p>São vedados o envio de spam ou mensagens abusivas, a divulgação de conteúdo ilícito ou que viole direitos de terceiros, a tentativa de acesso não autorizado, a distribuição de código malicioso e a revenda do acesso ao serviço sem autorização.</p>
+        <p>O Contratante responde pelos danos que causar em decorrência de violação destes Termos ou da legislação aplicável, conforme demonstrado no caso concreto.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>8. Conexão com o WhatsApp e responsabilidade</h2>
+        <div class="lp-termos-aviso">
+          <p><strong>A conexão atual usa um método não oficial, por meio do WhatsApp Web.</strong> O WhatsApp tem políticas próprias sobre uso autorizado e automação. A conexão pode ser recusada, interrompida, suspensa ou bloqueada pelo provedor, inclusive por causa do método de conexão. O painel pode indicar uma recusa quando recebe esse evento. A decisão sobre o número e a conta cabe ao WhatsApp.</p>
+        </div>
+        <p>A responsabilidade de cada parte é apurada de acordo com a causa do problema, as obrigações assumidas e a legislação aplicável. As regras desta cláusula preservam os direitos legais do Contratante e do Consumidor.</p>
+        <p>Nas relações exclusivamente empresariais, quando a legislação permitir, a responsabilidade contratual da Nymbus Lab se limita aos danos diretos comprovados e ao equivalente a três mensalidades do plano vigente no momento do fato. O limite não se aplica em caso de dolo, culpa grave ou nas hipóteses em que a lei imponha responsabilidade diferente. Danos indiretos e lucros cessantes seguem as limitações contratuais permitidas pela legislação aplicável.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>9. Proteção de dados pessoais</h2>
+        <p>O Contratante atua como controlador dos dados pessoais de seus Consumidores tratados para receber e atender pedidos. Nessa atividade, a Nymbus Lab atua como operadora, conforme instruções lícitas do Contratante e na medida necessária para prestar os serviços. A Nymbus Lab atua como controladora dos dados usados para administrar sua própria relação com o Contratante, como cadastro, assinatura, suporte e segurança.</p>
+        <p>O Contratante deve informar os Consumidores sobre o tratamento de dados, observar a base legal aplicável e atender às solicitações relacionadas aos pedidos. A Nymbus Lab mantém medidas de proteção e coopera com o Contratante no atendimento aos titulares e na apuração de incidentes, conforme o papel de cada parte.</p>
+        <p>A Política de Privacidade detalha o tratamento, o compartilhamento, a conservação e os canais para exercer os direitos dos titulares. Após o encerramento, aplicam-se as regras de exclusão, devolução ou conservação previstas na Política de Privacidade e na legislação.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>10. Propriedade intelectual</h2>
+        <p>A Nymbus Lab concede ao Contratante uma licença de acesso à plataforma para operar seu estabelecimento, durante a contratação ou a cortesia autorizada. A licença é não exclusiva e intransferível. Os direitos sobre tecnologia, marca e materiais da plataforma permanecem com seus titulares, observadas as licenças de componentes de terceiros.</p>
+        <p>O Contratante permanece titular dos materiais que cadastra e autoriza a Nymbus Lab a exibi-los e tratá-los na medida necessária para prestar os serviços. Essa autorização abrange a apresentação do estabelecimento e dos seus produtos no cardápio público, conforme as configurações escolhidas.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>11. Confidencialidade</h2>
+        <p>Cada parte protege as informações confidenciais que recebe e as utiliza para cumprir a contratação. Deve limitar o acesso às pessoas e prestadores que precisem das informações para essa finalidade ou para cumprir obrigação legal. Esta obrigação não se aplica às informações legitimamente públicas ou recebidas sem dever de sigilo.</p>
+        <p>O dever contratual de confidencialidade vale durante a contratação e por cinco anos após seu término. Permanecem aplicáveis os deveres legais de proteção de dados e de sigilo que tenham vigência diferente.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>12. Vigência, suspensão e atualização dos Termos</h2>
+        <p>Estes Termos produzem efeitos com o aceite do Contratante e vigoram durante a contratação. A Nymbus Lab pode suspender ou encerrar o acesso em caso de inadimplência, fraude, uso ilícito ou descumprimento material das condições de uso. Quando for possível corrigir o descumprimento sem risco imediato, comunicará o ocorrido e dará prazo razoável para regularização.</p>
+        <p>As mudanças relevantes serão comunicadas por e-mail ou no painel. Quando necessário, a Nymbus Lab apresentará a nova versão para aceite expresso e indicará a data de vigência. O Contratante que discordar pode cancelar a assinatura pelos canais disponíveis, conforme a cláusula 4.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>13. Lei aplicável e solução de controvérsias</h2>
+        <p>Aplicam-se as leis brasileiras, inclusive o Código de Defesa do Consumidor quando cabível. As partes podem buscar solução pelos canais de suporte. Fica eleito o foro da sede da Nymbus Lab nos casos em que a lei permitir essa escolha, com preservação dos foros e dos meios de defesa assegurados por lei.</p>
+        <p>Se uma disposição for considerada inválida ou inexequível, as demais permanecem aplicáveis. A contratação da plataforma não cria sociedade, vínculo empregatício ou representação comercial entre as partes.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>14. Contato e suporte</h2>
+        <p>Para suporte, cancelamento ou dúvidas sobre estes Termos, use os canais oficiais informados no painel ou escreva para atendimento@nymbuslab.com.br.</p>
+        <div class="lp-termos-contato"></div>
+      </section>
+
+      <div class="lp-termos-final">
+        <p><strong>Declaração de aceite.</strong> Ao confirmar o aceite desta versão, declaro que li os Termos de Uso e concordo com a contratação nas condições descritas, inclusive quanto à cobrança recorrente e aos riscos da conexão com o WhatsApp.</p>
+        <p class="lp-termos-assinatura"><strong>Nymbus Lab</strong></p>
+      </div>
+    </template>
+<template id="privacidade">
+      <div class="lp-termos-cabeca">
+
+        <h1>Política de Privacidade</h1>
+        <p class="lp-termos-data">Versão de 5 de dezembro de 2026</p>
+      </div>
+
+      <p>Esta Política de Privacidade descreve como <strong>Nymbus Lab</strong><span></span><span></span>, responsável pela plataforma <strong>Nymbus Pedidos</strong> (&ldquo;Nymbus Lab&rdquo;, &ldquo;Plataforma&rdquo; ou &ldquo;nós&rdquo;), coleta, utiliza, armazena, compartilha e protege dados pessoais, em conformidade com a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018) e o Marco Civil da Internet (Lei nº 12.965/2014).</p>
+
+      <p class="lp-termos-destaque">Em resumo: coletamos o mínimo necessário para o funcionamento do serviço, não vendemos seus dados, não usamos cookies de rastreamento nem ferramentas de publicidade de terceiros, e você pode solicitar acesso, correção ou exclusão dos seus dados a qualquer momento.</p>
+
+      <p>Esta Política integra e complementa os Termos de Uso da Plataforma. Ao utilizar a Nymbus Lab, você declara estar ciente das práticas aqui descritas.</p>
+
+      <section class="lp-termos-secao">
+        <h2>1. Papéis no tratamento de dados</h2>
+        <p>1.1. O Nymbus Pedidos é uma plataforma de gestão de pedidos e vendas utilizada por restaurantes e estabelecimentos do setor de alimentação (&ldquo;Cliente&rdquo;). Para os fins da LGPD:</p>
+        <ul>
+          <li>O <strong>Cliente</strong> (estabelecimento) é o <strong>Controlador</strong> dos dados pessoais dos seus consumidores (&ldquo;Cliente Final&rdquo;) coletados durante um pedido: ele decide quais dados pede e para qual finalidade;</li>
+          <li>A <strong>Nymbus Lab</strong> atua como <strong>Operadora</strong> desses dados, tratando-os em nome do Cliente e seguindo suas instruções, exclusivamente para viabilizar o serviço;</li>
+          <li>A <strong>Nymbus Lab</strong> é <strong>Controladora</strong> dos dados cadastrais do próprio Cliente (e de seus representantes), coletados para criar e gerir a conta, a assinatura e o suporte.</li>
+        </ul>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>2. Quais dados coletamos</h2>
+        <p>2.1. <strong>Dados da conta do Cliente (estabelecimento).</strong> No cadastro e durante o uso, coletamos: nome do estabelecimento, e-mail de acesso, senha (armazenada de forma criptografada, nunca em texto puro), telefone e endereço do estabelecimento. Esses dados são informados pelo próprio Cliente.</p>
+        <p>2.2. <strong>Dados do Cliente Final (consumidor do estabelecimento).</strong> O pedido é feito no <strong>cardápio digital</strong> (página web acessível pelo link que o bot envia no WhatsApp). Para concluí-lo, a Plataforma registra os dados que o consumidor informa: nome, telefone, identificador da conversa no WhatsApp (quando o acesso ocorre pelo link enviado pelo bot), endereço de entrega (quando aplicável), itens, observações e forma de pagamento escolhida. Para <strong>reconhecer o consumidor que retorna e agilizar novos pedidos</strong>, a Plataforma também mantém um cadastro do Cliente Final (nome, telefone e identificador da conversa) e dos endereços de entrega já utilizados, reaproveitáveis em pedidos futuros. Esses dados pertencem ao Cliente (Controlador) e são tratados pela Nymbus Lab como Operadora.</p>
+        <p>2.3. <strong>Dados técnicos e de conexão.</strong> Para manter o atendimento ativo, armazenamos os dados de sessão da conexão do WhatsApp do Cliente (credenciais técnicas geradas pela conexão). Não acessamos nem armazenamos o histórico de conversas do WhatsApp além do necessário para processar o pedido em andamento.</p>
+        <p>2.4. <strong>Dados de pagamento.</strong> A cobrança da assinatura é processada por provedor de pagamentos terceirizado (Stripe). <strong>Os dados completos do cartão são coletados e armazenados diretamente pelo Stripe, não pela Nymbus Lab.</strong> Guardamos apenas identificadores da assinatura (ex.: identificador de cliente e de assinatura no provedor) e informações não sensíveis como bandeira e os quatro últimos dígitos, para exibição no painel.</p>
+        <p>2.5. <strong>Minimização.</strong> Coletamos apenas o necessário à prestação do serviço. Não solicitamos dados sensíveis (origem racial, saúde, biometria etc.) e pedimos ao Cliente que não cadastre esse tipo de informação na Plataforma.</p>
+        <p>2.6. <strong>Cadastro pelo painel e vendas a prazo.</strong> O estabelecimento pode cadastrar clientes no painel para gerenciar suas vendas. Quando usa Contas a Receber, a Plataforma guarda a identificação do cliente, as condições de crédito, o valor, o vencimento e o histórico de pagamentos e ajustes para acompanhar débitos e emitir comprovantes. O estabelecimento decide sobre o uso desses dados como Controlador. A Nymbus Lab os trata como Operadora.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>3. Para que usamos os dados e com que base legal</h2>
+        <p>3.1. Utilizamos os dados pessoais para as seguintes finalidades, com as respectivas bases legais da LGPD:</p>
+        <ul>
+          <li><strong>Prestar o serviço</strong> (criar a conta, processar pedidos, manter o atendimento no WhatsApp). Base legal: <em>execução de contrato</em> (art. 7º, V);</li>
+          <li><strong>Cobrança e gestão da assinatura</strong>. Base legal: <em>execução de contrato</em> e <em>cumprimento de obrigação legal/fiscal</em>;</li>
+          <li><strong>Suporte ao Cliente</strong> e comunicações operacionais sobre a conta. Base legal: <em>execução de contrato</em> e <em>legítimo interesse</em>;</li>
+          <li><strong>Segurança, prevenção a fraudes e melhoria do serviço</strong>. Base legal: <em>legítimo interesse</em>;</li>
+          <li><strong>Cumprimento de obrigações legais e exercício regular de direitos</strong> em processos. Base legal: <em>obrigação legal</em> e <em>exercício de direitos</em>.</li>
+        </ul>
+        <p>3.2. Os dados do Cliente Final são tratados conforme as instruções e finalidades definidas pelo Cliente (Controlador), a quem cabe obter as bases legais necessárias perante o consumidor.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>4. Com quem compartilhamos</h2>
+        <p>4.1. Não vendemos dados pessoais. Compartilhamos dados apenas com prestadores essenciais ao funcionamento da Plataforma (sub-operadores), vinculados a obrigações de segurança e confidencialidade:</p>
+        <ul>
+          <li><strong>Supabase</strong>: infraestrutura de banco de dados, autenticação e armazenamento de arquivos (imagens do cardápio);</li>
+          <li><strong>Stripe</strong>: processamento de pagamentos da assinatura;</li>
+          <li><strong>Resend</strong>: envio de e-mails transacionais (boas-vindas, recuperação de senha, avisos da assinatura); recebe o e-mail e o nome do destinatário;</li>
+          <li><strong>Geoapify</strong>: cálculo de distância para o frete por raio; recebe o endereço de entrega informado no cardápio digital;</li>
+          <li><strong>ViaCEP</strong>: consulta de CEP para completar o endereço de entrega no cardápio digital; enviamos apenas o CEP informado (dado postal público), nunca dados pessoais do consumidor;</li>
+          <li><strong>Provedores de hospedagem em nuvem</strong>: execução da aplicação.</li>
+        </ul>
+        <p>4.2. Também poderemos compartilhar dados quando exigido por lei, regulamento ou ordem judicial, ou para proteção de direitos, segurança e integridade da Plataforma e de seus usuários.</p>
+        <p>4.3. A conexão da Plataforma ao WhatsApp envolve a infraestrutura da Meta Platforms, Inc. (proprietária do WhatsApp), nos termos e limitações descritos nos Termos de Uso.</p>
+        <p>4.4. <strong>Transferência internacional.</strong> Parte da infraestrutura e dos sub-operadores acima, incluindo o banco de dados, atualmente hospedado nos <strong>Estados Unidos</strong>, está localizada fora do Brasil. Nesses casos, a transferência internacional de dados ocorre com salvaguardas contratuais e padrões de segurança compatíveis com a LGPD (art. 33).</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>5. Por quanto tempo guardamos</h2>
+        <p>5.1. <strong>Dados da conta do Cliente:</strong> mantidos enquanto a conta estiver ativa. Após o encerramento, os dados da conta são eliminados, ressalvados aqueles cuja guarda seja exigida por lei (ex.: registros fiscais e de transações) ou necessários ao exercício regular de direitos.</p>
+        <p>5.2. <strong>Dados de pedidos (Cliente Final):</strong> os dados pessoais contidos nos pedidos (nome, telefone, endereço de entrega) são <strong>anonimizados automaticamente após 12 (doze) meses</strong>. Preservamos apenas informações não pessoais do pedido (número, itens, valores e datas) para fins de histórico e contabilidade. O Cliente, como Controlador, também pode solicitar a anonimização ou eliminação antecipada desses dados.</p>
+        <p>5.3. <strong>Cadastro do Cliente Final e endereços salvos.</strong> Os cadastros criados automaticamente e seus endereços são excluídos após 12 (doze) meses sem atualização quando o estabelecimento não editou o cadastro pelo painel. Se houver um título vinculado no Contas a Receber, o cadastro é preservado, inclusive após quitação ou cancelamento. O cache de CEP armazena apenas dados postais públicos, sem vínculo com o consumidor.</p>
+        <p>5.4. <strong>Dados de sessão do WhatsApp:</strong> sessões inativas são removidas automaticamente após 90 (noventa) dias de inatividade.</p>
+        <p>5.5. <strong>Exclusão da conta.</strong> Ao excluir a conta do estabelecimento, removemos o cadastro, os pedidos, o histórico de Contas a Receber, os dados dos clientes e seus endereços, as sessões do WhatsApp e as imagens armazenadas, observadas as hipóteses de guarda da seção 5.1.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>6. Cookies e rastreamento</h2>
+        <p>6.1. A Plataforma <strong>não utiliza cookies de rastreamento, pixels de publicidade ou ferramentas de analytics de terceiros</strong> (como Google Analytics ou Meta Pixel).</p>
+        <p>6.2. Utilizamos apenas os mecanismos estritamente necessários ao funcionamento do painel, por exemplo o token de autenticação que mantém você conectado durante a sessão de uso. Sem ele, o login não funciona.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>7. Segurança da informação</h2>
+        <p>7.1. Adotamos medidas técnicas e administrativas para proteger os dados pessoais, incluindo:</p>
+        <ul>
+          <li>Senhas de acesso armazenadas com algoritmo de <em>hash</em> (criptografia de mão única), nunca em texto puro;</li>
+          <li>Autenticação por token assinado e isolamento de dados por estabelecimento (cada Cliente acessa apenas os seus dados);</li>
+          <li>Comunicação criptografada (HTTPS) e controle de acesso à base de dados por conexão privilegiada do servidor;</li>
+          <li>Dados de cartão processados e custodiados pelo provedor de pagamentos (Stripe), reduzindo a superfície de risco;</li>
+          <li>Remoção automática de sessões de WhatsApp inativas.</li>
+        </ul>
+        <p>7.2. Nenhum sistema é 100% imune a incidentes. Em caso de incidente de segurança que possa acarretar risco relevante aos titulares, adotaremos as medidas cabíveis e, quando aplicável, comunicaremos a Autoridade Nacional de Proteção de Dados (ANPD) e os titulares afetados, conforme a LGPD.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>8. Seus direitos como titular</h2>
+        <p>8.1. Nos termos do art. 18 da LGPD, você pode, a qualquer momento, solicitar:</p>
+        <ul>
+          <li>Confirmação da existência de tratamento dos seus dados;</li>
+          <li>Acesso aos dados que mantemos sobre você;</li>
+          <li>Correção de dados incompletos, inexatos ou desatualizados;</li>
+          <li>Anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desconformidade;</li>
+          <li>Portabilidade dos dados a outro fornecedor, mediante requisição;</li>
+          <li>Eliminação dos dados tratados com base no consentimento;</li>
+          <li>Informação sobre o compartilhamento dos seus dados;</li>
+          <li>Revogação do consentimento, quando esta for a base legal aplicável.</li>
+        </ul>
+        <p>8.2. <strong>Autoatendimento no painel.</strong> O Cliente (estabelecimento) pode, diretamente pelo painel administrativo (Configurações → Empresa → Privacidade e dados), <strong>exportar todos os seus dados</strong> em arquivo, incluindo o histórico de Contas a Receber quando houver, e <strong>excluir definitivamente a sua conta</strong> conforme a seção 5.5.</p>
+        <p>8.3. <strong>Outros pedidos.</strong> Para as demais solicitações, basta entrar em contato pelos canais informados na seção &ldquo;Encarregado e contato&rdquo; abaixo. Responderemos em até 15 dias, observados os limites legais. Caso o pedido se refira a dados de um Cliente Final tratados em nome de um estabelecimento (Controlador), encaminharemos a solicitação ao respectivo Cliente.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>9. Encarregado e contato</h2>
+        <p>9.1. Para dúvidas sobre esta Política, sobre o tratamento dos seus dados ou para exercer seus direitos, entre em contato com o Encarregado pelo tratamento de dados pessoais (DPO) da Nymbus Lab pelo e-mail atendimento@nymbuslab.com.br.</p>
+        <div class="lp-termos-contato"></div>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>10. Alterações desta Política</h2>
+        <p>10.1. Esta Política pode ser atualizada para refletir mudanças no serviço, na legislação ou nas práticas de tratamento. Alterações relevantes serão comunicadas por e-mail e/ou aviso na Plataforma, indicando a data da nova versão no topo deste documento.</p>
+        <p>10.2. Recomendamos a revisão periódica desta Política. O uso continuado da Plataforma após a vigência das alterações representa ciência das práticas atualizadas.</p>
+      </section>
+
+      <section class="lp-termos-secao">
+        <h2>11. Lei aplicável e foro</h2>
+        <p>11.1. Esta Política é regida pelas leis da República Federativa do Brasil, em especial a LGPD e o Marco Civil da Internet. Fica eleito o foro da comarca da sede da Nymbus Lab para dirimir eventuais controvérsias, conforme os Termos de Uso.</p>
+      </section>
+
+      <div class="lp-termos-final">
+        <p><strong>Transparência.</strong> Acreditamos que privacidade se constrói com clareza. Se algo nesta Política não estiver claro, fale com a gente. Teremos prazer em explicar como tratamos seus dados.</p>
+        <p class="lp-termos-assinatura"><strong>Nymbus Lab</strong></p>
+      </div>
+    </template>
+<header><div class="largura linha"><div class="marca"><svg aria-hidden="true"><use href="#ico-utensils"/></svg>Nymbus Pedidos</div><button class="mapa" id="mapa"><svg aria-hidden="true"><use href="#ico-layout-grid"/></svg>Ver telas</button></div></header>
+<main class="largura">
+<aside class="marca-visual" aria-hidden="true">
+<div class="slogan"><b id="frase"></b><br><span><b id="destaque"></b><svg viewBox="0 0 500 28" preserveAspectRatio="none"><path d="M5 22 Q215 -5 493 12 Q393 8 330 19"/></svg></span></div>
+<div class="arte"><div class="disco"></div>
+<img id="foto" src="restaurante.webp" alt="" width="360" height="360">
+<svg class="tracos" viewBox="0 0 560 360"><path d="M120 78l-30 -13m43 -2 -18 -32m36 21 -3 -20M437 258l33 6m-42 10 23 18m-42 -8 8 24"/><path class="rota" d="M80 219C33 198 30 140 64 144S52 197 35 168Q21 135 63 104M466 214q75 -48 18 -97"/></svg>
+<div class="aviso"><i id="sinal"></i><div><span id="loja"></span><small id="resumo"></small></div></div>
+<div class="papel"><strong id="cupom"></strong><p id="itens"></p><strong id="total"></strong></div>
+</div></aside>
+<section id="planos" hidden>
+<div class="slogan">Escolha<br><span>seu plano.<svg viewBox="0 0 500 28" preserveAspectRatio="none"><path d="M5 22 Q215 -5 493 12 Q393 8 330 19"/></svg></span></div>
+<p class="sub">Mensalidade fixa, sem comissão por pedido.</p>
+<label class="plano"><input type="radio" name="plano" value="79" checked><span><strong>Essencial</strong><b>R$ 79<small>/mês</small></b><p>Cardápio digital, WhatsApp, cadastro de clientes e taxa de entrega fixa.</p></span></label><label class="plano"><input type="radio" name="plano" value="99" ><span><strong>Completo</strong><b>R$ 99<small>/mês</small></b><p>Tudo do Essencial, mais PDV, mesas, caixa, estoque, impressão térmica, frete avançado, vendas a prazo e contas a receber.</p></span></label>
+</section>
+<section id="card" class="card">
+<div id="progresso"><div class="linha"><span id="etapa"></span><button id="exemplo"><svg aria-hidden="true"><use href="#ico-copy"/></svg>Usar exemplo</button></div><div class="trilho"><i></i><i></i><i></i><i></i></div></div>
+<form data-tela="1" novalidate autocomplete="off">
+<h1 tabindex="-1">Crie sua conta</h1><p class="sub">Ao final do cadastro, escolha um plano e informe o cartão para testar por 7 dias sem cobrança.</p>
+<div class="field"><label for="nome">Nome do estabelecimento</label><div class="input"><svg aria-hidden="true"><use href="#ico-store"/></svg><input id="nome" type="text" placeholder="Ex. Brasa Burger" autocomplete="off" ></div><small role="alert"></small></div>
+<div class="field"><label for="email">E-mail de acesso</label><div class="input"><svg aria-hidden="true"><use href="#ico-email"/></svg><input id="email" type="email" placeholder="seu@email.com" autocomplete="off" spellcheck="false"></div><small role="alert"></small></div>
+<div class="field"><label for="senha">Senha</label><div class="input"><svg aria-hidden="true"><use href="#ico-cadeado"/></svg><input id="senha" type="password" placeholder="Mínimo de 6 caracteres" autocomplete="off" ><button type="button" data-eye="senha" aria-label="Mostrar senha"><svg aria-hidden="true"><use href="#ico-olho"/></svg></button></div><small role="alert"></small></div>
+<div class="field"><label for="repetir">Confirmar senha</label><div class="input"><svg aria-hidden="true"><use href="#ico-cadeado"/></svg><input id="repetir" type="password" placeholder="Repita a senha" autocomplete="off" ><button type="button" data-eye="repetir" aria-label="Mostrar confirmar senha"><svg aria-hidden="true"><use href="#ico-olho"/></svg></button></div><small role="alert"></small></div>
+<div class="termo"><input id="aceito" type="checkbox" aria-label="Aceitar termos e política"><div><label for="aceito">Li e aceito os </label><button type="button" data-doc="termos">Termos de Uso</button> e a <button type="button" data-doc="privacidade">Política de Privacidade</button>.</div></div>
+<div class="acoes"><button class="principal" type="submit"><span>Criar conta e continuar</span><svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></button></div>
+<p class="rodape">Já tem uma conta? <button type="button" data-ir="8">Entrar</button></p></form>
+<form data-tela="2" novalidate hidden>
+<h1 tabindex="-1">Dados do estabelecimento</h1><p class="sub">Informe o contato e o endereço usados no atendimento.</p>
+<div class="grid"><div class="field"><label for="tel">Telefone de contato</label><div class="input"><svg aria-hidden="true"><use href="#ico-phone"/></svg><input id="tel" type="tel" placeholder="(00) 00000-0000" autocomplete="off" maxlength="15"></div><small role="alert"></small></div><div class="field"><label for="cep">CEP</label><div class="input"><svg aria-hidden="true"><use href="#ico-map-pin"/></svg><input id="cep" type="text" placeholder="00000-000" autocomplete="off" maxlength="9" inputmode="numeric"></div><small role="alert"></small></div></div>
+<p id="busca" role="status"></p>
+<div class="field"><label for="rua">Rua ou avenida</label><div class="input"><input id="rua" type="text" placeholder="Nome da rua" autocomplete="off" ></div><small role="alert"></small></div>
+<div class="grid curto"><div class="field"><label for="numero">Número</label><div class="input"><input id="numero" type="text" placeholder="Nº" autocomplete="off" ></div><small role="alert"></small></div><div class="field"><label for="complemento">Complemento</label><div class="input"><input id="complemento" type="text" placeholder="Sala, bloco…" autocomplete="off" ></div><small role="alert"></small></div></div>
+<div class="field"><label for="bairro">Bairro</label><div class="input"><input id="bairro" type="text" placeholder="Bairro" autocomplete="off" ></div><small role="alert"></small></div>
+<div class="grid longo"><div class="field"><label for="cidade">Cidade</label><div class="input"><input id="cidade" type="text" placeholder="Cidade" autocomplete="off" ></div><small role="alert"></small></div><div class="field"><label for="uf">UF</label><div class="input"><input id="uf" type="text" placeholder="UF" autocomplete="off" maxlength="2"></div><small role="alert"></small></div></div>
+<p class="ajuda">Preencha telefone, rua, número e cidade. Os outros campos são opcionais.</p>
+<div class="acoes"><button class="principal" type="submit"><span>Continuar</span><svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></button></div></form>
+<form data-tela="3" novalidate hidden>
+<h1 tabindex="-1">Horário de funcionamento</h1><p class="sub">Fora desses horários, o assistente avisa que a loja está fechada. Você pode mudar isso depois.</p>
+<div class="tabela"><div class="dia cab"><span>Dia</span><span>Abre</span><span>Fecha</span><span>Fechado</span></div>
+<div class="dia"><b>Segunda</b><input aria-label="Segunda, abre" type="time" value="11:00"><input aria-label="Segunda, fecha" type="time" value="22:00"><input class="switch" aria-label="Segunda, fechado" type="checkbox" id="dia0"></div><div class="dia"><b>Terça</b><input aria-label="Terça, abre" type="time" value="11:00"><input aria-label="Terça, fecha" type="time" value="22:00"><input class="switch" aria-label="Terça, fechado" type="checkbox" id="dia1"></div><div class="dia"><b>Quarta</b><input aria-label="Quarta, abre" type="time" value="11:00"><input aria-label="Quarta, fecha" type="time" value="22:00"><input class="switch" aria-label="Quarta, fechado" type="checkbox" id="dia2"></div><div class="dia"><b>Quinta</b><input aria-label="Quinta, abre" type="time" value="11:00"><input aria-label="Quinta, fecha" type="time" value="22:00"><input class="switch" aria-label="Quinta, fechado" type="checkbox" id="dia3"></div><div class="dia"><b>Sexta</b><input aria-label="Sexta, abre" type="time" value="11:00"><input aria-label="Sexta, fecha" type="time" value="22:00"><input class="switch" aria-label="Sexta, fechado" type="checkbox" id="dia4"></div><div class="dia"><b>Sábado</b><input aria-label="Sábado, abre" type="time" value="11:00"><input aria-label="Sábado, fecha" type="time" value="22:00"><input class="switch" aria-label="Sábado, fechado" type="checkbox" id="dia5"></div><div class="dia"><b>Domingo</b><input aria-label="Domingo, abre" type="time" value="11:00"><input aria-label="Domingo, fecha" type="time" value="22:00"><input class="switch" aria-label="Domingo, fechado" type="checkbox" id="dia6"></div></div>
+<p class="ajuda">Sua loja fecha de madrugada? Use o horário do dia seguinte, por exemplo, das 18:00 às 02:00.</p>
+<div class="acoes"><button type="button" data-ir="2"><svg aria-hidden="true"><use href="#ico-arrow-left"/></svg>Voltar</button><button type="button" class="pular" data-ir="4">Pular</button><button class="principal" type="submit"><span>Salvar e continuar</span><svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></button></div></form>
+<form data-tela="4" novalidate hidden>
+<h1 tabindex="-1">Entrega e pagamento</h1><p class="sub">Defina a taxa e como seus clientes podem pagar pelos pedidos.</p>
+<div class="field"><label for="taxa">Taxa fixa de entrega</label><div class="input"><input id="taxa" type="text" placeholder="0,00" autocomplete="off" inputmode="numeric" maxlength="10"></div><small role="alert"></small></div>
+<p class="ajuda" id="taxanota">Com a taxa em R$ 0,00, a entrega é grátis.</p>
+<fieldset><legend>Formas de pagamento</legend>
+<label class="forma"><svg aria-hidden="true"><use href="#ico-banknote"/></svg>Dinheiro<input class="switch" type="checkbox" checked></label><label class="forma"><svg aria-hidden="true"><use href="#ico-qr-code"/></svg>Pix<input class="switch" type="checkbox" checked></label><label class="forma"><svg aria-hidden="true"><use href="#ico-credit-card"/></svg>Cartão de crédito<input class="switch" type="checkbox" checked></label><label class="forma"><svg aria-hidden="true"><use href="#ico-credit-card"/></svg>Cartão de débito<input class="switch" type="checkbox" checked></label></fieldset>
+<p class="ajuda">Você pode ajustar essas opções depois, no painel.</p>
+<div class="acoes"><button type="button" data-ir="3"><svg aria-hidden="true"><use href="#ico-arrow-left"/></svg>Voltar</button><button type="button" class="pular" data-ir="5">Pular</button><button class="principal" type="submit"><span>Concluir cadastro</span><svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></button></div></form>
+<form data-tela="5" novalidate hidden>
+<h1 tabindex="-1">Ative seu teste grátis</h1><p class="sub">Informe um cartão para começar. Cancele durante os 7 dias de teste sem custo.</p>
+<div class="cartao"><div class="linha"><strong>Cartão de crédito</strong><svg aria-hidden="true"><use href="#ico-credit-card"/></svg></div>
+<div class="ficticio">Use o exemplo para simular a ativação.</div>
+<div class="amostra" id="amostra" aria-live="polite">
+<div><small>Número do cartão</small><span id="cartaoNumero">•••• •••• •••• ••••</span></div>
+<div><small>Validade</small><span id="validade">MM/AA</span></div>
+<div><small>CVC</small><span id="cvc">•••</span></div>
+</div>
+<button id="simular" type="button">Usar cartão de teste</button></div>
+<div class="cobranca"><div class="linha"><span>Hoje</span><b>R$ 0,00</b></div><div class="linha"><span>A partir do 8º dia</span><b id="preco"></b></div></div>
+<p class="ajuda">A assinatura mensal começa automaticamente após o teste, se você não cancelar.</p>
+<div class="acoes"><button class="principal" type="submit"><span>Iniciar teste grátis de 7 dias</span><svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></button></div>
+<p class="seguro"><svg aria-hidden="true"><use href="#ico-cadeado"/></svg>Simulação. Nenhum cartão será cobrado.</p>
+<button class="centro" type="button" data-ir="7">Voltar ao painel</button></form>
+<form data-tela="6" hidden><h1 tabindex="-1">Seu teste começou!</h1><p class="sub">Você tem 7 dias para explorar o painel. Que tal começar pelo cardápio?</p>
+<div class="vazio"><svg aria-hidden="true"><use href="#ico-book-open"/></svg><h2>Seu cardápio ainda está vazio</h2><p>Crie uma categoria e adicione o primeiro produto.</p></div>
+<div class="acoes"><button class="principal" type="submit"><span>Ver resumo do cadastro</span><svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></button></div><button class="centro" type="button" data-reset>Recomeçar demonstração</button></form>
+<form data-tela="7" hidden><h1 tabindex="-1">Ative seu teste grátis</h1><p class="sub">Seu cadastro está pronto. Escolha o plano e cadastre um cartão para liberar o acesso ao painel.</p>
+<p class="nota">7 dias grátis. A cobrança começa no 8º dia se você não cancelar antes.</p><div class="acoes"><button class="principal" type="submit"><span>Escolher meu plano</span><svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></button></div><button class="centro" type="button" data-ir="8">Sair</button></form>
+<form data-tela="8" hidden novalidate><h1 tabindex="-1">Entrar no painel</h1><p class="sub">Simule a volta de quem já iniciou o cadastro.</p>
+<div class="field"><label for="loginemail">E-mail</label><div class="input"><svg aria-hidden="true"><use href="#ico-email"/></svg><input id="loginemail" type="email" placeholder="mesa@example.com" autocomplete="off" ></div><small role="alert"></small></div>
+<div class="field"><label for="loginsenha">Senha</label><div class="input"><svg aria-hidden="true"><use href="#ico-cadeado"/></svg><input id="loginsenha" type="password" placeholder="Senha fictícia" autocomplete="off" ><button type="button" data-eye="loginsenha" aria-label="Mostrar senha"><svg aria-hidden="true"><use href="#ico-olho"/></svg></button></div><small role="alert"></small></div>
+<div class="linha lembrar"><label><input type="checkbox" checked>Manter conectado</label><button type="button" id="recuperar">Esqueci minha senha</button></div>
+<p role="status" id="recuperacao"></p><div class="acoes"><button class="principal" type="submit"><span>Entrar</span><svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></button></div><button class="centro" type="button" data-reset>Criar outra conta</button></form>
+<form data-tela="9" hidden><h1 tabindex="-1">Os Termos de Uso mudaram</h1><p class="sub">Confira a versão atual antes de continuar o cadastro.</p>
+<div class="termo"><input id="reaceite" type="checkbox" aria-label="Aceitar termos e política"><div><label for="reaceite">Li e aceito os </label><button type="button" data-doc="termos">Termos de Uso</button> e a <button type="button" data-doc="privacidade">Política de Privacidade</button>.</div></div><div class="acoes"><button class="principal" type="submit"><span>Aceitar e continuar</span><svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></button></div><button class="centro" type="button" data-ir="8">Sair</button></form>
+<p class="mensagem" id="erro" role="alert"></p>
+</section>
+</main>
+<footer class="linha largura"><span>Protótipo · Use apenas dados fictícios</span><button id="reiniciar"><svg aria-hidden="true"><use href="#ico-rotate-ccw"/></svg>Recomeçar</button></footer>
+<dialog id="janela" aria-labelledby="tituloModal"><div class="linha cabeca"><h2 id="tituloModal"></h2><button id="fechar" aria-label="Fechar"><svg aria-hidden="true"><use href="#ico-x"/></svg></button></div><div id="conteudo"></div><div id="fim"></div></dialog>
+<script src="fluxo.js"></script>
+</body></html>
