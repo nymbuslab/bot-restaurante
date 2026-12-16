@@ -148,7 +148,7 @@ nunca para um valor fora dela. Pares da escala fixa:
 | --- | --- | --- | --- |
 | Número em destaque (`.metrica-card.destaque .metrica-valor`) | 48 | 40 | 32 |
 | Título do painel master (`.am-dash-topo .am-titulo`) | 24 | | 20 |
-| Título das páginas legais (`.lp-termos h1`) | 32 | | 24 |
+| Título dos [documentos públicos](site-e-login.md) (`.capa h1`) | 40 a 68 | 40 a 68 | 32 a 48 |
 
 Ao mexer num desses, mexer no par junto: encostar os dois no mesmo degrau apaga a
 diferença entre desktop e celular sem que nada quebre, então o erro passa despercebido.

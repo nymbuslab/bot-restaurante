@@ -10,6 +10,8 @@ Em 15/12/2026, a página inicial (Fly v188) e o login (v189) passaram a comparti
 | Login | [Hambúrguer](../../design/canvas/login-nymbus/index.html) | [1440 px](../../design/canvas/login-nymbus/implementado-1440.png) | [390 px](../../design/canvas/login-nymbus/implementado-390.png) | `login.html`, `login.css`, `login.js` |
 | Cadastro | [Fluxo aprovado](../../design/canvas/onboarding-nymbus/Onboarding-Nymbus.html) | [1440 px](../../design/canvas/onboarding-nymbus/validacao-1440-1.png) | [390 px](../../design/canvas/onboarding-nymbus/validacao-390-1.png) | `cadastro.html`, `cadastro.js`, `onboarding.css` |
 | Plano e cartão | [Galeria](../../design/canvas/onboarding-nymbus/galeria.html) | [1440 px](../../design/canvas/onboarding-nymbus/validacao-1440-5.png) | [390 px](../../design/canvas/onboarding-nymbus/validacao-390-5.png) | `checkout.html`, `checkout.js`, `onboarding.css` |
+| Termos e Privacidade | [Documentos](../../design/canvas/documentos-acesso/index.html) | [Termos](../../design/canvas/documentos-acesso/implementado-termos-1440.png) | [Privacidade](../../design/canvas/documentos-acesso/implementado-privacidade-390.png) | `termos.html`, `privacidade.html`, `documentos.css`, `documentos.js` |
+| Redefinição de senha | [Senha](../../design/canvas/documentos-acesso/index.html#senha) | [1440 px](../../design/canvas/documentos-acesso/implementado-senha-1440.png) | [390 px](../../design/canvas/documentos-acesso/implementado-senha-390.png) | `redefinir-senha.html`, `redefinir-senha.js`, `documentos.css` |
 
 A primeira versão em `design/canvas/inicio-nymbus/` é histórica. Use a V2 para conferir a composição e o código publicado para conferir comportamento e condições comerciais. Os protótipos simulam ações e devem ser usados com dados fictícios.
 
@@ -42,6 +44,14 @@ Reutilize a base do login e os controles de formulário. A foto circular de serv
 O login retoma a etapa salva. O cadastro pede o aceite dos documentos e salva dados, horários e entrega antes de abrir o checkout. Em caso de erro ao salvar, a etapa continua aberta. Mantenha os preços em `planos.js`, o cartão no Stripe e o plano selecionado fixo durante a confirmação. Só apresente o primeiro acesso depois da resposta de sucesso do servidor. O painel conserva os controles de assinatura e novo aceite.
 
 Para repetir o percurso, rode `node scripts/test-onboarding.js` com Playwright disponível no Node e Chrome instalado. A opção `--capturas` atualiza as referências de desktop e celular. A sessão, o endereço, os dados do restaurante e o pagamento são simulados localmente. As capturas de checkout mostram um campo fictício no lugar do componente hospedado pela Stripe.
+
+## Documentos e redefinição de senha
+
+Os títulos numerados do texto jurídico alimentam o índice. Em telas de até 900 px, o índice vira um botão que acompanha a leitura. Dentro do cadastro, `?embed=1` mantém só o texto e o próprio diálogo oferece as ações. Preserve o carregamento de dados institucionais via `footer.js` e o vínculo entre o aceite e a versão vigente.
+
+O pedido de link continua no login. A redefinição usa o link recebido por e-mail, com foto própria de lanche e formulário em destaque no celular. Teste o link ausente ou expirado, as senhas divergentes, o limite de tentativas, a falha de conexão e o retorno ao login após a confirmação do servidor.
+
+Rode `node scripts/test-documentos-acesso.js` com Playwright disponível no Node e Chrome instalado. Use `--capturas` para atualizar as referências ou `--publicado` para conferir os arquivos do domínio. Ambos simulam as APIs e dispensam contas reais.
 
 ## Revisão antes de publicar
 

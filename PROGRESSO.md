@@ -15,7 +15,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 ## 🔄 Em Andamento
 
-_(nada no momento)_
+- [ ] [Identidade visual] Implementar e validar as páginas de Termos, Privacidade e redefinição de senha aprovadas.
 
 ## 📋 Próximos Passos
 

@@ -1,64 +1,135 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Redefinir senha · Nymbus Pedidos</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body class="tela-auth">
-  <div class="auth-layout">
-    <div class="auth-marca">
-      <div class="auth-logo">
-        <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h1"/><path d="M21 15v7"/>
-        </svg>
-        <span class="auth-logo-nome">Nymbus Pedidos</span>
-      </div>
-      <p class="auth-tagline">Defina uma nova senha e volte a gerenciar seus pedidos.</p>
-    </div>
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <title>Redefinir senha · Nymbus Pedidos</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="assets/inicio/jakarta.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="site-base.css" />
+    <link rel="stylesheet" href="login.css" />
+    <link rel="stylesheet" href="documentos.css" />
+    <script defer src="redefinir-senha.js"></script>
+  </head>
+  <body>
+    <svg hidden aria-hidden="true" style="display: none">
+      <symbol id="ico-utensils" viewBox="0 0 24 24">
+        <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+        <path d="M7 2v20" />
+        <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+      </symbol>
+      <symbol id="ico-arrow-right" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </symbol>
 
-    <div class="auth-form-area">
-      <div class="auth-card">
-        <h1>Nova senha</h1>
-        <p class="sub">Escolha uma nova senha para sua conta.</p>
+      <symbol id="ico-bell-ring" viewBox="0 0 24 24">
+        <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+        <path d="M22 8c0-2.3-.8-4.3-2-6" />
+        <path
+          d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+        />
+        <path d="M4 2C2.8 3.7 2 5.7 2 8" />
+      </symbol>
+      <symbol id="ico-email" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="2" />
+        <path d="m2 6 9 6q1 .7 2 0l9-6" />
+      </symbol>
+      <symbol id="ico-cadeado" viewBox="0 0 24 24">
+        <rect x="3" y="11" width="18" height="11" rx="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </symbol>
+      <symbol id="ico-olho" viewBox="0 0 24 24">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+    </svg>
 
-        <form class="auth-card-form" id="formReset">
-          <div class="auth-campo">
-            <label for="senha">Nova senha</label>
-            <div class="input-wrap">
-              <span class="input-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              </span>
-              <input type="password" id="senha" placeholder="Mínimo 6 caracteres" autocomplete="new-password" autofocus />
-            </div>
+    <header class="largura">
+      <a class="marca" href="/"><svg aria-hidden="true"><use href="#ico-utensils"/></svg>Nymbus Pedidos</a>
+      <nav aria-label="Documentos">
+        <a href="/termos.html">Termos de Uso</a>
+        <a href="/privacidade.html">Privacidade</a>
+      </nav>
+      <a class="voltar" href="/login.html">Entrar <svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></a>
+    </header>
+    <main class="largura" id="acesso">
+      <section class="marca-visual" aria-hidden="true">
+        <div class="slogan">
+          Nova senha.<br /><span
+            >De volta ao painel.<svg viewBox="0 0 500 28" preserveAspectRatio="none">
+              <path d="M5 22 Q215 -5 493 12 Q393 8 330 19" /></svg
+          ></span>
+        </div>
+        <div class="arte">
+          <div class="disco"></div>
+          <img
+            src="assets/acesso/lanche.webp"
+            alt=""
+            width="360"
+            height="360"
+            decoding="async"
+          />
+          <svg class="tracos" viewBox="0 0 560 360">
+            <path d="M120 78l-30 -13m43 -2 -18 -32m36 21 -3 -20M437 258l33 6m-42 10 23 18m-42 -8 8 24" />
+            <path
+              class="rota"
+              d="M80 219C33 198 30 140 64 144S52 197 35 168Q21 135 63 104M466 214q75 -48 18 -97"
+            />
+          </svg>
+          <div class="aviso">
+            <i
+              ><svg aria-hidden="true"><use href="#ico-bell-ring" /></svg
+            ></i>
+            <div>Novo pedido #042<small>Cardápio digital</small></div>
           </div>
-
-          <div class="auth-campo">
-            <label for="senha2">Confirmar nova senha</label>
-            <div class="input-wrap">
-              <span class="input-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              </span>
-              <input type="password" id="senha2" placeholder="Repita a nova senha" autocomplete="new-password" />
-            </div>
+          <div class="papel">
+            <strong>Pedido #042 <span>19:42</span></strong>
+            <p>1x Frango crocante<br />1x Suco de laranja</p>
+            <strong>Total <b>R$ 42,90</b></strong>
           </div>
-
-          <button id="btnReset" class="auth-btn" type="submit">Redefinir senha</button>
-          <p id="erro" class="erro"></p>
-          <p id="ok" class="auth-aviso-ok" hidden></p>
+        </div>
+      </section>
+      <section class="painel" aria-labelledby="chamada">
+        <div id="badge" aria-hidden="true">
+          <svg id="cadeado"><use href="#ico-cadeado"/></svg>
+          <svg id="concluido" hidden viewBox="0 0 24 24"><path d="m5 12 5 5L20 6"/></svg>
+          <svg id="invalido" hidden viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg>
+        </div>
+        <h1 id="chamada" tabindex="-1">Crie uma nova senha</h1>
+        <p class="sub" id="apoio">Use pelo menos 6 caracteres. Escolha uma senha que você não usa em outros sites.</p>
+        <form id="formReset" method="post" novalidate hidden>
+          <label for="senha">Nova senha</label>
+          <div class="campo">
+            <svg aria-hidden="true"><use href="#ico-cadeado"/></svg>
+            <input id="senha" type="password" autocomplete="new-password" aria-describedby="senhaErro" placeholder="Mínimo de 6 caracteres" required minlength="6" />
+            <button type="button" class="olho" aria-label="Mostrar nova senha" aria-controls="senha" aria-pressed="false">
+              <svg aria-hidden="true"><use href="#ico-olho"/></svg>
+            </button>
+          </div>
+          <p class="erro" role="alert" id="senhaErro"></p>
+          <label for="senha2">Confirmar nova senha</label>
+          <div class="campo">
+            <svg aria-hidden="true"><use href="#ico-cadeado"/></svg>
+            <input id="senha2" type="password" autocomplete="new-password" aria-describedby="senha2Erro" placeholder="Repita a senha" required minlength="6" />
+            <button type="button" class="olho" aria-label="Mostrar confirmação de senha" aria-controls="senha2" aria-pressed="false">
+              <svg aria-hidden="true"><use href="#ico-olho"/></svg>
+            </button>
+          </div>
+          <p class="erro" role="alert" id="senha2Erro"></p>
+          <p class="erro" role="alert" id="erro"></p>
+          <button class="acao" id="btnReset" type="submit"><span>Redefinir senha</span><svg aria-hidden="true"><use href="#ico-arrow-right"/></svg></button>
         </form>
-
-        <div class="auth-footer"><a href="login.html">Voltar ao login</a></div>
-        <p class="auth-copy">© 2026 Nymbus Lab</p>
-      </div>
-    </div>
-  </div>
-
-  <script src="redefinir-senha.js"></script>
-</body>
+        <a class="acao" href="/login.html" id="entrar">Voltar ao login</a>
+      </section>
+    </main>
+    <footer class="largura">
+      <span id="lp-footer-copy">© 2026 Nymbus Lab</span>
+      <a href="/termos.html">Termos de Uso</a>
+      <a href="/privacidade.html">Privacidade</a>
+      <a href="/">Voltar ao site</a>
+    </footer>
+  </body>
 </html>

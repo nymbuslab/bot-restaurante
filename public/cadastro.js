@@ -483,6 +483,13 @@
 
       frame.addEventListener("load", function () {
         if (!frame.src || frame.src === "about:blank") return;
+        // Um link interno pode ter trocado o documento sem reabrir o diálogo.
+        const pagina = frame.contentDocument?.location.pathname.split("/").pop();
+        if (pagina === "termos.html" || pagina === "privacidade.html") {
+          carregado = pagina + "?embed=1";
+          titulo.textContent = pagina === "privacidade.html" ? "Política de Privacidade" : "Termos de Uso";
+          frame.title = titulo.textContent;
+        }
         loading.style.display = "none";
         frame.style.visibility = "visible";
       });
