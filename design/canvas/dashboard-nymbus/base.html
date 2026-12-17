@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data:">
+<title>Dashboard · Nymbus Pedidos</title><style>STYLES</style></head>
+<body>ICONS
+<aside id="side"><div class="brand">[utensils]Nymbus Pedidos<button aria-label="Fechar menu" data-act="menu">[x]</button></div>
+<nav id="nav"></nav><div class="account"><b>MC</b><div>Marina Costa<small>Proprietária</small></div></div></aside>
+<button id="shade" aria-label="Fechar navegação" data-act="menu" hidden></button>
+<main>
+<header><button class="mobile square" aria-label="Menu" data-act="menu">[menu]</button><strong>[store]Brasa & Pão</strong><span class="open">Aberto</span><div class="grow"></div><button data-act="states" class="outline">[layout-grid] Cenários</button><button data-act="alerts" class="square bell" aria-label="Ver avisos">[bell-ring]</button></header>
+<div class="wrap">
+<div class="heading"><div><h1>Dashboard</h1><p id="subtitle"></p></div>
+<div class="filters"><button data-act="date" class="outline">[calendar-days]<span id="range"></span>[down]</button><button class="primary" data-act="compare" aria-pressed="false">[compare] Comparar</button></div></div>
+<div id="message" hidden role="status"></div>
+<section id="dash">
+<div id="notice" hidden></div>
+<div class="metrics" id="metrics"></div>
+<section class="panel finance"><div class="row"><h2>Lucratividade <button class="info" aria-label="Como calculamos a lucratividade" data-act="info">[circle-alert]</button></h2>
+<div class="seg"><button aria-label="Gráfico de linhas" data-act="lines">[line]</button><button aria-label="Gráfico de barras" data-act="bars">[bars]</button><button aria-label="Tabela de valores" data-act="grid">[table]</button></div></div>
+<div class="row legend"><div id="keys"></div><span id="unit"></span></div>
+<div id="plot" tabindex="0" role="group" aria-label="Evolução financeira. Use as setas para consultar os valores ou selecione a tabela."></div>
+<div id="note"></div></section>
+<div id="operations"></div>
+<div class="lower">
+<section class="panel ranking"><div class="row"><h2>Produtos</h2><select id="sort" aria-label="Ordenar produtos"><option value="2">Maior lucro</option><option value="3">Maior margem</option><option value="0">Maior venda em R$</option><option value="4">Mais unidades</option></select></div>
+<div id="rank"></div></section>
+<section class="panel share"><h2>Origem das vendas</h2><div class="seg"><button data-act="channels">Canais</button><button data-act="payments">Pagamentos</button></div><div id="donut"></div></section>
+</div>
+<section class="panel"><div class="row"><h2>Horários de movimento</h2><small>Pedidos por faixa de 2 horas</small></div><div id="heat"></div><p id="peak" aria-live="polite"></p></section>
+<section class="panel"><div class="row"><h2>Atenção ao negócio</h2><small>Agora</small></div><div id="alerts"></div></section>
+</section><footer>Protótipo com dados fictícios · 16 de dezembro de 2026 <button data-act="states">Ver cenários [chevron-right]</button></footer>
+</div></main>
+<dialog id="modal" aria-labelledby="title"><div class="row"><h2 id="title"></h2><button aria-label="Fechar" class="square" data-act="close">[x]</button></div><div id="contents"></div></dialog>
+<script>SCRIPT</script></body></html>

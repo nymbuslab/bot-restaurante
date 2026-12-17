@@ -1,0 +1,11 @@
+const fs=require('fs'),read=f=>fs.readFileSync(f,'utf8'),write=(f,s)=>fs.writeFileSync(f,s),d='design/canvas/dashboard-nymbus/';
+const sharp=require('sharp');(async()=>{
+let src=read('design/canvas/onboarding-nymbus/index.html'),admin=read('public/admin.html'),icons=src.slice(src.indexOf('<svg aria-hidden'),src.indexOf('</svg>')+6).trim().replace(/<\/svg>$/,'');
+for(const [,id,body] of admin.matchAll(/<button [^>]*data-aba="(\w+)"[^>]*>\s*<svg[^>]*>([\s\S]*?)<\/svg>/g))if(!icons.includes('id="ico-'+id+'"'))icons+='<symbol id="ico-'+id+'" viewBox="0 0 24 24">'+body+'</symbol>';
+for(const [id,path] of Object.entries({down:'m6 9 6 6 6-6',compare:'M3 8h17l-5-5m6 13H4l5 5',line:'M3 3v18h18M6 15l5-6 4 3 6-8',bars:'M4 20V10m8 10V3m8 17v-6',table:'M3 4h18v16H3zM3 10h18M10 4v16',percent:'M5 19 19 5M9 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0m10 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0'}))icons+='<symbol id="ico-'+id+'" viewBox="0 0 24 24"><path d="'+path+'"/></symbol>';
+icons+='</svg>';
+let photos=[];for(let f of ['1568901346375-23c9450c58cd','frango','1544025162-d76694265947','1551024709-8f23befc6f87','1553909489-cd47e0907980','1568901346375-23c9450c58cd'])photos.push('data:image/webp;base64,'+(await sharp(f==='frango'?'public/assets/acesso/lanche.webp':'public/assets/inicio/'+f+'.jpg').resize(92,92).webp().toBuffer()).toString('base64'));
+let css=read('public/site-base.css').replace('assets/inicio/jakarta.woff2','data:font/woff2;base64,'+fs.readFileSync('public/assets/inicio/jakarta.woff2').toString('base64'))+read('public/style.css').split(':root {')[1].split('}')[0].replace(/^/,'\n:root {')+'}\n';
+let out=read(d+'base.html').replace(/\[([a-z-]+)\]/g,(_,id)=>'<svg aria-hidden="true"><use href="#ico-'+id+'"/></svg>').replace('ICONS',()=>icons).replace('STYLES',()=>css+read(d+'dashboard.css')).replace('SCRIPT',()=>'const photos='+JSON.stringify(photos)+';\n'+read(d+'dashboard.js'));
+write(d+'index.html',out+['OFL.txt','lucide-license.txt'].map(n=>'<!--'+read('public/assets/inicio/'+n).replaceAll('--','- -')+'-->').join(''));
+})();
