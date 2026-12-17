@@ -19,6 +19,8 @@ automaticamente. O andamento do pedido é feito por um sistema externo — este 
 
 Idioma do projeto: **português (Brasil)**. Mensagens, comentários e UI em pt-BR.
 
+**Toda interface nova ou redesenhada** segue o [padrão visual do projeto](design/PADRAO-VISUAL.md). Abra as referências da página inicial V2 e do login, adapte ao módulo e trabalhe uma tela por vez. Apresente desktop e celular e aguarde aprovação explícita do protótipo antes de implementar. Consulte no guia as exceções e os critérios de aceite.
+
 ## Stack
 
 - Node.js (CommonJS, `require`). O **Baileys é ESM-only** → carregado via `import()`
@@ -35,7 +37,7 @@ Idioma do projeto: **português (Brasil)**. Mensagens, comentários e UI em pt-B
 - `qrcode` / `qrcode-terminal` (QR de conexão — data URL no painel + impressão no terminal)
 - `stripe` (assinatura — ver [docs/assinatura-stripe.md](docs/assinatura-stripe.md))
 - Front-end em HTML/CSS/JS puro (sem framework)
-- **Claude Design** — protótipo de tela (ferramenta padrão desde 25/11/2026, no lugar do Google Stitch). **Sempre** que for criar tela nova, seção visual ou alterar o layout de uma tela existente, desenhar antes e mostrar ao dono, salvo quando a mudança for puramente estrutural (ex.: mover blocos de HTML existentes, renomear classes). **Semear a prancheta com os tokens REAIS de `public/style.css`** (o design system do projeto é aquele arquivo, não um cadastro na ferramenta). Pranchetas versionadas em `design/canvas/` (`.dc.html`). Os protótipos feitos no Stitch (projeto `7236747227852373120`) são histórico; não precisam ser refeitos.
+- **Claude Design** para protótipos. Se indisponível, use HTML navegável. Versione as pranchetas em `design/canvas/` com os tokens reais do contexto. Os estudos antigos do Stitch são históricos.
 
 > **App stateless — NADA é gravado em disco.** Tudo no Supabase: dados em Postgres (`empresas`,
 > `pedidos`, `config`/`cardapio` jsonb), contas no Auth, **sessões do WhatsApp** na tabela

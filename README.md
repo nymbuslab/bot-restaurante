@@ -12,7 +12,7 @@ raio** por km). Sem pagar / em atraso, o painel trava na aba **Assinatura** e o 
 desconecta (o login segue funcionando para reativar). A gestão de todos os tenants é feita pelo
 super-admin (`/admin-master`).
 
-Para trabalhar na página inicial ou no login, consulte o [padrão do site e do login](docs/arquitetura/site-e-login.md). As duas telas usam `public/site-base.css` e os arquivos locais de `public/assets/inicio/`.
+**Antes de criar ou redesenhar uma interface**, leia o [padrão visual da Nymbus](design/PADRAO-VISUAL.md). O guia vale para todo o projeto e inclui uma instrução curta para ferramentas sem leitura automática. A [página inicial e o login](docs/arquitetura/site-e-login.md) são as referências aprovadas. Cada nova tela passa por protótipo, aprovação e validação próprios.
 
 > Documentos do projeto: **PRD.md** (requisitos), **CLAUDE.md** (guia técnico),
 > **DEPLOY.md** (produção) e **ROADMAP.md** (direção).

@@ -1,10 +1,10 @@
+# Interface da Nymbus Pedidos
+
+Para qualquer tela ou componente novo ou redesenhado, leia primeiro o [padrão visual do projeto](design/PADRAO-VISUAL.md) e abra as referências da página inicial V2 e do login. A regra vale para todo o produto, inclusive painel, PDV, modais e formulários. Trabalhe uma tela por vez. Apresente o protótipo em desktop e celular e aguarde aprovação explícita antes de implementar. Respeite as exceções e a validação do guia.
+
 # Reversa
 
 > Framework de Engenharia Reversa instalado neste projeto.
-
-## Interface da Nymbus Pedidos
-
-Antes de alterar o site ou o acesso, leia o [padrão do site e do login](docs/arquitetura/site-e-login.md). Use as pranchetas aprovadas e os tokens de `public/site-base.css`. Preserve a identidade de cada restaurante no cardápio público.
 
 ## Como usar
 

@@ -1,13 +1,12 @@
 # UI.md — Referência de UI (Redesign Nymbus Pedidos)
 
-Documento que o Claude Code consulta **antes de redesenhar qualquer tela**.
+Referência funcional por tela para pessoas e agentes. Antes de criar ou repaginar uma interface, leia o [padrão visual do projeto](PADRAO-VISUAL.md). Ele orienta as novas decisões visuais, inclusive quando os estudos antigos abaixo mostram outra composição.
 
 Para a página inicial e o login, consulte as [referências aprovadas e os critérios de revisão](../docs/arquitetura/site-e-login.md).
 
 ## Princípio
 
-Redesign **fiel aos protótipos** (`design/prototipos/`), em **modo feature** — pode construir
-HTML, CSS, JS e rotas novas quando fizer sentido pro produto. A régua:
+Trabalhe uma tela por vez. Mostre o protótipo em desktop e celular e aguarde a aprovação explícita antes de implementar. Use a última prancheta aprovada para o módulo. Novas funções ou rotas exigem escopo próprio.
 
 - **Visual e layout:** igual ao protótipo — cards, modais, hierarquia, capricho. É um produto
   para vender; a aparência importa.
@@ -21,7 +20,7 @@ HTML, CSS, JS e rotas novas quando fizer sentido pro produto. A régua:
   dado falso/inventado**.
 
 Os protótipos são referência **visual**, não código. A ferramenta atual é o
-**Claude Design** (desde 25/11/2026), semeado com os tokens reais de `public/style.css`.
+**Claude Design** ou, na ausência dele, HTML estático navegável com os tokens reais do módulo.
 As pranchetas ficam versionadas em `design/canvas/` e não viram código do produto.
 Os protótipos feitos no Google Stitch (projeto `7236747227852373120`) são histórico. O stack continua HTML/CSS/JS puro, sem framework.
 As aprovações atuais de Compras/Financeiro estão em

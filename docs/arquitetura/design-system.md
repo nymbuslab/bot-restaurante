@@ -1,5 +1,7 @@
 # Design system da Nymbus Pedidos
 
+Antes de compor uma tela, consulte o [padrão visual do projeto](../../design/PADRAO-VISUAL.md). Este documento detalha os tokens, componentes e restrições operacionais usados para implementar o desenho aprovado.
+
 Consulte o [padrão do site e do login](site-e-login.md) para as duas telas que usam `public/site-base.css`. A fonte local é Plus Jakarta Sans de 400 a 800. A página inicial usa `landing.css` e o login usa `login.css`. As regras de densidade e escala fixa abaixo descrevem o painel em `public/style.css`.
 
 Marca: **Nymbus Pedidos**. Tema escuro fixo. Fonte: **Plus Jakarta Sans** (Google Fonts), fallback `-apple-system`.
@@ -148,7 +150,7 @@ nunca para um valor fora dela. Pares da escala fixa:
 | --- | --- | --- | --- |
 | Número em destaque (`.metrica-card.destaque .metrica-valor`) | 48 | 40 | 32 |
 | Título do painel master (`.am-dash-topo .am-titulo`) | 24 | | 20 |
-| Título das páginas legais (`.lp-termos h1`) | 32 | | 24 |
+| Título dos [documentos públicos](site-e-login.md) (`.capa h1`) | 40 a 68 | 40 a 68 | 32 a 48 |
 
 Ao mexer num desses, mexer no par junto: encostar os dois no mesmo degrau apaga a
 diferença entre desktop e celular sem que nada quebre, então o erro passa despercebido.

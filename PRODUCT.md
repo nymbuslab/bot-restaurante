@@ -56,6 +56,8 @@ Mostre a mensalidade fixa e a ausência de comissão no comparativo de custos e 
 
 ## Brand Commitments
 
+O [padrão visual da Nymbus](design/PADRAO-VISUAL.md) vale para todas as interfaces. A identidade aprovada no site e no login se adapta ao contexto de cada tarefa. No atendimento, preserve a rapidez e a leitura dos valores. No cardápio público, preserve a marca do estabelecimento.
+
 - Nome do produto: **Nymbus Pedidos**.
 - Tema escuro fixo, fonte **Plus Jakarta Sans** (arquivo local na página inicial e no login, Google Fonts no painel); tokens de cor e forma documentados em `docs/arquitetura/design-system.md` (fonte de verdade visual existente do projeto — não reescrever do zero).
 - Roxo (`#6344BC`) como cor de marca (preenchimento), ciano como acento secundário; vermelho/amarelo/verde/azul são sempre semânticos (erro/aviso/sucesso/info), nunca usados como cor de marca.

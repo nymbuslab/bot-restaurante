@@ -20,6 +20,8 @@ Bares, restaurantes e lanchonetes recebem pedidos pelo cardápio digital, acess�
 
 A assinatura tem preço fixo por mês, sem comissão por pedido. A página inicial apresenta primeiro as formas de atendimento e mostra o custo no simulador e nos planos. Consulte o [padrão do site e do login](docs/arquitetura/site-e-login.md).
 
+Todas as telas novas e as revisões de telas existentes seguem o [padrão visual da Nymbus](design/PADRAO-VISUAL.md). A aplicação é gradual e preserva as funções e os limites de cada plano. A aprovação visual ocorre por tela, antes da implementação.
+
 Qualquer restaurante se cadastra sozinho e começa no mesmo dia. Não instala nada para vender pelo
 WhatsApp. O app de impressão é opcional e só existe no Completo.
 

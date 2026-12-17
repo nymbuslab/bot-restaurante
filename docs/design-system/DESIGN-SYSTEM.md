@@ -16,6 +16,8 @@ atualizado_em: 2026-12-15
 
 # Design system — Nymbus Pedidos
 
+Para novas decisões de interface, comece pelo [padrão visual da Nymbus](../../design/PADRAO-VISUAL.md). O inventário abaixo registra o código existente, inclusive diferenças que a revisão por tela vai tratar.
+
 Espelho do estado atual do visual, levantado do código em 2026-12-11. **A fonte da
 verdade é `public/style.css`** (`:root`, linhas 3-67); este arquivo descreve o que
 existe, não o que seria ideal. O detalhe histórico de componentes e telas continua

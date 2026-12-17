@@ -117,6 +117,10 @@ components:
 
 # Design System: Nymbus Pedidos
 
+## Direção visual de todo o produto
+
+Siga o [padrão visual da Nymbus](design/PADRAO-VISUAL.md) ao criar ou redesenhar telas e componentes. Use a página inicial V2 e o login como referências de hierarquia, tipografia, cor e acabamento. No painel, aplique esses princípios à tarefa e à densidade de dados de cada módulo. Prototipe e aguarde aprovação por tela.
+
 ## Site e acesso
 
 Na página inicial e no login, siga o [padrão do site e do login](docs/arquitetura/site-e-login.md). A fotografia, a comanda e a notificação ilustram um pedido de lanchonete. A cena sai do login em telas de até 860 px. A densidade e a escala operacional descritas abaixo orientam o painel.

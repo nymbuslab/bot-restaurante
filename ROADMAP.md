@@ -4,7 +4,7 @@ titulo: Roadmap
 proposito: Direção futura do produto, por prioridade.
 distincao: Futuro aqui; presente no PROGRESSO.md; entregue no CHANGELOG.md.
 manutencao: Revisar ao fim de uma fase ou antes de etapa grande. A direção atual está em "Agora"; as seções P1/P2 guardam o registro do que já foi entregue.
-atualizado: 2026-12-09
+atualizado: 2026-12-15
 relacionados: [PROGRESSO.md, CHANGELOG.md]
 ---
 
@@ -30,6 +30,8 @@ restaurante.
 > pedido"* no fim deste arquivo.
 
 ## Agora (dezembro de 2026)
+
+- **Revisão visual do produto por etapas.** A página inicial V2 e o login já estão publicados e servem de referência. Toda nova tela ou componente segue o [padrão visual da Nymbus](design/PADRAO-VISUAL.md) desde o primeiro desenho. As telas existentes serão revistas por fluxo, com protótipo, aprovação, implementação e validação antes de avançar. A ordem dos módulos será definida com o dono do produto.
 
 - **Equipe:** usuários com PIN, papéis e permissões por tela e ação, autorização do supervisor em ações sensíveis e nome de quem fez nas operações. Modelo decidido em 2026-12-11, planejamento pelo sprintx. Ver [docs/equipe.md](docs/equipe.md).
 - **Compras e custos:** Sprint 05, compras com confirmação que atualiza estoque, custo e financeiro de uma vez. Depois, Insumos e ficha técnica (Split de Produtos 4/4). Ver [docs/estoque-e-custos/](docs/estoque-e-custos/README.md).
