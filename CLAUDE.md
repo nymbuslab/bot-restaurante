@@ -199,7 +199,7 @@ relevante ao mexer na área):
 - [docs/testar-bot.md](docs/testar-bot.md) — simulador de conversa (terminal + painel).
 - [padrão do site e do login](docs/arquitetura/site-e-login.md) com pranchetas, estilos compartilhados, conteúdo comercial e testes.
 - [docs/arquitetura/design-system.md](docs/arquitetura/design-system.md) — tokens de cor/forma, componentes, tipografia, padrões de layout. (Referência visual por tela: `design/UI.md`.)
-- [docs/equipe.md](docs/equipe.md) — **Equipe** (usuários, papéis, permissões, PIN): premissas decididas com o dono em 2026-12-11. Tela só no navegador, sem servidor, na `feature/equipe`; plano do sprintx em `docs/sprintx/features/equipe/`.
+- [docs/equipe.md](docs/equipe.md) — **Equipe** (usuários, papéis, permissões, PIN): premissas decididas com o dono em 2026-12-11. Na `feature/equipe`, o domínio está pronto em `src/equipe.js` (ainda sem rota) e a tela segue só no navegador; plano do sprintx em `docs/sprintx/features/equipe/`.
 - [docs/stack/CONVENCOES.md](docs/stack/CONVENCOES.md) — convenções técnicas com evidência (stackx): comandos reais, forma do teste, isolamento do banco, onde entra código novo, erro/log/config. Vale para **arquivo novo**; arquivo existente segue o próprio dialeto. Lacunas em [docs/stack/LACUNAS.md](docs/stack/LACUNAS.md).
 - [docs/design-system/DESIGN-SYSTEM.md](docs/design-system/DESIGN-SYSTEM.md) — cartografia do visual (designx): tokens, componentes, contraste e drift medidos no código.
 

@@ -5,11 +5,11 @@ kind: sprint
 trabalho_id: equipe
 sprint_id: sprint-02
 titulo: Dominio da Equipe
-status: nao_iniciado
+status: concluida
 criterio_saida: "npm run check sem erro, npm run test:ci com 0 failed e npm run test:integracao com 0 failed"
 fases: [F-02.1, F-02.2]
 riscos: [Transacao so por db.comTransacao; test/transacao-unica reprova BEGIN a mao (CLAUDE.md), "PIN e nome do funcionario nao podem ir para log (L-07 de docs/stack/LACUNAS.md, D-20)", ator_id e text em auditoria_operacional e uuid em Contas a Receber; o id do usuario precisa caber nos dois (base/auditoria-e-rastreio.md)]
-atualizado_em: 2026-12-11
+atualizado_em: 2026-12-16
 ---
 
 # Sprint 02 — Domínio da Equipe

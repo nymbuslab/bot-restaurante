@@ -4,18 +4,18 @@ expx_tool: sprintx
 kind: fases
 trabalho_id: equipe
 sprint_id: sprint-02
-atualizado_em: 2026-12-11
+atualizado_em: 2026-12-16
 fases:
   - id: F-02.1
     titulo: Regras puras e conta vencida
-    status: nao_iniciado
+    status: concluida
     criterio_saida: Os cinco testes unitarios e as duas baterias de integracao da fase passam
     paralelizavel: false
     paralela_com: []
     tasks: [T-02.01, T-02.02, T-02.03, T-02.04, T-02.05]
   - id: F-02.2
     titulo: Persistencia da Equipe
-    status: nao_iniciado
+    status: concluida
     criterio_saida: As baterias de integracao da fase passam e nenhuma operacao de uma empresa le ou altera linha de outra
     paralelizavel: false
     paralela_com: []
@@ -59,7 +59,7 @@ flowchart LR
   classDef pendente  fill:#eceff1,stroke:#78909c,color:#263238
   classDef critico   stroke-width:3px
 
-  class T_02_01,T_02_02,T_02_03,T_02_04,T_02_05,T_02_06,T_02_07,T_02_08,T_02_09,T_02_10,T_02_11,T_02_12 pendente
+  class T_02_01,T_02_02,T_02_03,T_02_04,T_02_05,T_02_06,T_02_07,T_02_08,T_02_09,T_02_10,T_02_11,T_02_12 concluida
   class T_02_01,T_02_06,T_02_07,T_02_08,T_02_09,T_02_10,T_02_11,T_02_12 critico
 ```
 

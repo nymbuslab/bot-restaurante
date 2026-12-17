@@ -13,7 +13,8 @@
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof window !== "undefined") window.Equipe = api;
 })(this, function () {
-  const PIN_MIN = 4;
+  // PIN de exatamente 6 dígitos (D-01, docs/equipe.md).
+  const PIN_MIN = 6;
   const PIN_MAX = 6;
   const NOME_MAX = 40;
 
@@ -41,7 +42,7 @@
     })) erros.nome = "Já tem um funcionário com esse nome.";
     const pinVazioOk = op.pinOpcional && pin === "";
     if (!pinVazioOk && !new RegExp("^\\d{" + PIN_MIN + "," + PIN_MAX + "}$").test(pin)) {
-      erros.pin = "O PIN tem de " + PIN_MIN + " a " + PIN_MAX + " números.";
+      erros.pin = "O PIN tem " + PIN_MAX + " números.";
     }
     return erros;
   }

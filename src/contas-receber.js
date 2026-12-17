@@ -513,6 +513,29 @@ async function comprovante(empresaId, id) {
   return r;
 }
 
+// Conta vencida no A Prazo (D-09, D-30): título em aberto vencido há MAIS dias
+// que o configurado pela loja em config.contasReceber.diasVencida (padrão 30).
+const DIAS_VENCIDA_PADRAO = 30;
+
+function diasContaVencida(config) {
+  const bruto = config?.contasReceber?.diasVencida;
+  const n = typeof bruto === "string" && bruto.trim() !== "" ? Number(bruto) : bruto;
+  return Number.isSafeInteger(n) && n >= 0 ? n : DIAS_VENCIDA_PADRAO;
+}
+
+// Saldo pela mesma razão do extrato: pago, estornado e cancelado entram certos.
+async function temContaVencida(empresaId, clienteId, dias, executor = db) {
+  const { rows: [r] } = await executor.query(
+    `select exists (
+       select 1 from (select ${CAMPOS} ${RAZAO} where t.empresa_id=$1 and t.cliente_id=$2) x
+        where not cancelado and valor - recebido > 0
+          and vencimento::date < (now() at time zone 'America/Sao_Paulo')::date - $3::int
+     ) as vencida`,
+    [empresaId, uuid(clienteId, "Cliente inválido."), Number(dias)],
+  );
+  return r.vencida === true;
+}
+
 async function temHistorico(empresaId) {
   const { rows } = await db.query("select 1 from receber_titulos where empresa_id=$1 limit 1", [empresaId]);
   return rows.length > 0;
@@ -530,5 +553,5 @@ async function exportar(empresaId) {
 module.exports = {
   A_PRAZO, erro, hoje, vencimento, piloto, podeVender, credito, prepararVenda, gravarVenda, vendaAnterior,
   cancelarPedido, registrarCancelamentoVenda, avulsa, pedidoParaPrazo, alterarPagamento, ajustar, cancelarAvulsa, baixar, estornar, listar, buscarClientes, clientesAvulsa, extrato,
-  comprovante, temHistorico, exportar,
+  comprovante, temHistorico, exportar, diasContaVencida, temContaVencida,
 };

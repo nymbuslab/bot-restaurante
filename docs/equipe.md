@@ -1,9 +1,10 @@
 # Equipe: usuários, papéis e permissões
 
-> Premissas decididas pelo dono em 2026-12-11, por entrevista. Ponto de partida do
-> planejamento pelo `/expx:sprintx`. O plano do sprintx (decisões, 6 sprints com
-> critérios de aceite e auditoria) está em `docs/sprintx/features/equipe/`. A tela existe
-> só no navegador, sem servidor (`public/equipe.js`, protótipo em `design/canvas/equipe/`).
+> Premissas decididas pelo dono em 2026-12-11, por entrevista. O plano do sprintx
+> (decisões, 6 sprints com critérios de aceite e auditoria) está em
+> `docs/sprintx/features/equipe/` e está em execução: as sprints 01 e 02 foram concluídas em
+> 2026-12-16. O domínio existe em `src/equipe.js`, ainda sem rota, e a tela segue só no
+> navegador (`public/equipe.js`, pranchetas aprovadas em `design/canvas/equipe/`).
 
 ## Problema
 

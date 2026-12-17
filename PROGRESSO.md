@@ -4,7 +4,7 @@ titulo: Progresso do Projeto
 proposito: Onde o trabalho parou e onde continuar (etapas operacionais).
 secoes: ["🔄 Em Andamento", "📋 Próximos Passos", "📌 Decisões registradas", "✅ Concluído"]
 manutencao: Skills iniciar-sessao / salvar-contexto / concluir-tarefa. Arquitetura fica no CLAUDE.md.
-atualizado: 2026-12-14
+atualizado: 2026-12-16
 relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 ---
 
@@ -15,30 +15,10 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 ## 🔄 Em Andamento
 
-- [ ] [Equipe] Lógica da tela Equipe (salvar de verdade). A próxima sessão começa por aqui.
-
-**Checkpoint salvo em 2026-12-14 22:22**
-
-### Feito nesta sessão
-- [PDV] Hotfix do caixa vencido publicada na v185 (PR #32): a comanda recebe no caixa antigo, "Ver pedido a receber" abre desde a abertura do caixa, o telefone do PDV sai mascarado e "Vendas do dia" conta o A Prazo. Detalhe no Concluído.
-- Divergências do início da sessão resolvidas: `__pycache__/` no `.gitignore`, decisão sobre a senha da conta de teste em 📌, `main` local igual à `origin/main` e a `origin/main` juntada na `feature/equipe` (`93cc8ed` e, depois da hotfix, `49859e0`).
-- Plano da Equipe (F3 a F5 do sprintx) e prints de produção do PDV commitados na `feature/equipe` (`c8c21ae`, `0ad7f8b`).
-- [PDV] Selo da Comanda, aviso de entrega e bloco A Prazo (`ddf9719`, `3015375`, `48a856e`) publicados na v186, com o PR #33 aberto para a `main`, e endereço pela busca por telefone conferido em produção. Caixa e Comanda #39 ficaram abertos na produção para o teste do caixa vencido a partir de 16/12. Detalhe no Concluído.
-
-### Em meio de edição
-- [Equipe] Os 7 achados de gravidade MÉDIA da reauditoria F5 continuam sem correção no plano. A lista está no [00-AUDITORIA.md](docs/sprintx/features/equipe/00-AUDITORIA.md): D-32 (`PATCH /api/pedidos/:id/pagamento` e `caixa.movimentar` das comandas), autorização em editar e cancelar título, onde gravar quem autorizou o estorno do Receber, limitador de autorizar, religar sem criar outro Admin, critério da T-03.02, semente com os 4 papéis.
-- A `feature/equipe` tem commits só locais (até `01dea3e`), não enviados ao GitHub. A `main` não pode receber a tela Equipe antes do servidor.
-
-### Próximo passo
-- Rodar `/expx:sprintx equipe` para voltar à F3, corrigir os 7 achados MÉDIA, reauditar e desenhar as 5 pranchetas da Equipe no Claude Design. Só então entra a F6.
-
-### Decisões pendentes
-- Nenhuma de produto. Pontos práticos para a próxima sessão:
-  - um painel de homologação antigo (aberto em 09/12, código anterior) ocupa a porta 3001, então `npm run dev` falha com EADDRINUSE até ele ser fechado;
-  - a homologação está sem caixa aberto: em 2026-12-15 a comanda "Cliente Telefone" (#35, R$ 3,00) foi recebida em dinheiro no caixa vencido de 13/12 (nº 1228) e o caixa foi fechado. O fechamento gravou contado zero por erro no formato enviado; `contado_dinheiro`, `diferenca` e `detalhe_fechamento` foram corrigidos direto no banco descartável (R$ 12,00 contados, diferença zero, relatório regerado pela mesma função do sistema). Para usar o PDV, abrir um caixa novo.
-
-### Documentação possivelmente afetada
-- Quando a Equipe for implementada: `docs/arquitetura/modelo-dados.md`, `docs/lgpd/ropa.md`, `CLAUDE.md`, `design/UI.md`, `docs/equipe.md`. Essas atualizações já estão previstas nas tasks T-06.02 e T-06.03.
+- [ ] [Equipe] Execução pelo sprintx (F6): sprints 01 e 02 concluídas (16/55 tasks). Próximo: sprint 03 (servidor), a partir da T-03.01, com `/expx:sprintx equipe` numa sessão nova.
+  - O cookie da pessoa identificada se chama `equipe` no apoio de teste; a sprint 03 adota o mesmo nome.
+  - Divergências da sprint 02 (detalhe no rastro `docs/eventos/equipe.jsonl`): `validarFuncionario` segue devolvendo o objeto de erros; reativar pessoa não confere PIN repetido (só há o hash; a identificação escolhe o nome antes, D-16); PIN errado vai para a auditoria como evento do sistema com `funcionarioId`; o apoio de teste grava o Admin com permissões vazias (vale a coluna `admin`).
+  - Vistos na tela atual, a sprint 05 resolve: aparelho de exemplo, placeholder "4 a 6 números" no `admin.html`, botão Sair pequeno, 503 em `/api/assinatura/cartoes` na homologação.
 
 ## 📋 Próximos Passos
 
@@ -47,13 +27,20 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 | PDV                         | 2       | P2               | conferência em produção com a conta de teste     |
 | Estoque e custos            | 4       | P1               | conferência autenticada em produção             |
 | Clientes e Contas a Receber | 4       | P1               | conferência autenticada em produção             |
-| Equipe                      | 1       | P1               | planejamento pelo sprintx; não publicar a tela antes do servidor |
+| Equipe                      | 1       | P1               | sprints 03 a 06 pendentes; não publicar a tela antes do servidor |
+| Identidade visual           | 1       | P1               | ambiente de teste integrado com Stripe          |
 | Método Expx                 | 3       | P2               | decisões do dono                                |
 | Usabilidade                 | 2       | P2               | falta conferência autenticada em produção       |
 | WhatsApp                    | 1       | P2               | conferência pela tela do Monitoramento          |
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
 | Segurança e conta           | 3       | P2               | validar os autenticadores do super-admin        |
 | Documentação                | 1       | P2               | decisão do dono                                 |
+
+### Identidade visual
+
+- [ ] **(P1) Conferir a integração do onboarding com Stripe em ambiente de teste**
+  - [ ] Validar cadastro descartável, confirmação de cartão com autenticação, recusa e acesso ao painel com o servidor de teste.
+  - Depende de: ambiente isolado com Stripe em modo de teste. As conferências da v190 simularam as APIs no navegador.
 
 ### PDV
 > Contexto: [docs/planos-e-frete.md](docs/planos-e-frete.md) (seção PDV) · fechamento no carrinho no padrão elprato desde 2026-12-09, prints em [design/canvas/pdv-elprato/](design/canvas/pdv-elprato/).
@@ -82,7 +69,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
   - [ ] Conferir no painel de produção, com a conta de teste, a página do produto, uma entrada com preço, a aba Entradas e custo e o editor com Custo e Margem nas variações.
   - Parado: falta abrir o painel de produção com a conta de teste. Migração e deploy feitos em 2026-12-09 (v177).
 - [ ] **(P2) Acertar o histórico de migrações do banco descartável**
-  - O `supabase db push` no projeto de teste recusa: seis migrações (`20260916110000` a `20261205193000`) foram aplicadas à mão e não constam no registro. A de 2026-12-09 também entrou à mão (SQL idempotente).
+  - O `supabase db push` no projeto de teste recusa: seis migrações (`20260916110000` a `20261205193000`) foram aplicadas à mão e não constam no registro. A de 2026-12-09 também entrou à mão (SQL idempotente), assim como a `20261120110000_remover_equipe.sql` em 2026-12-16.
   - [ ] Registrar essas versões com `supabase migration repair --status applied` no projeto de teste, para o próximo `db push` voltar a funcionar.
 - [ ] **(P1) Sprint 05: Compras e confirmação atômica** → `docs/estoque-e-custos/sprint-05/`
   - Rascunho, rateio, parcelas e confirmação que atualiza estoque, custo e financeiro num único commit.
@@ -119,8 +106,8 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 - [ ] **(P1) Usuários, papéis e permissões com PIN (a Equipe de verdade)** → [docs/equipe.md](docs/equipe.md)
   - [x] Decidir o modelo com o dono: e-mail do dono abre a loja e modal com nome e PIN de 6 dígitos identifica a pessoa; dono é Admin; papéis prontos e editáveis; permissão por tela e ação; autorização do supervisor por PIN em ações sensíveis; Equipe opcional nos dois planos.
-  - [ ] Planejar pelo `/expx:sprintx` (base, descoberta dos pontos em aberto, plano com critérios de aceite, auditoria).
-  - [ ] Protótipo no Claude Design: modal de identificação, papéis e permissões, rodapé do menu com Trocar usuário e modal de autorização.
+  - [x] Planejar pelo `/expx:sprintx` (base, descoberta dos pontos em aberto, plano com critérios de aceite, auditoria).
+  - [x] Protótipo no Claude Design: modal de identificação, papéis e permissões, rodapé do menu com Trocar usuário e modal de autorização. Aprovado em 2026-12-16.
   - [ ] Banco e servidor: tabelas com RLS e hardening, PIN só com hash, `req.ator` vindo da pessoa identificada, `exigePermissao` nas rotas que faltam.
   - [ ] Ligar a tela `public/equipe.js` ao servidor no lugar do estado em memória.
   - [ ] Cartão Aparelhos com selo "Em breve", sem aparelho de exemplo e com os botões travados. O app do garçom fica para depois do login no painel.
@@ -610,3 +597,9 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [x] [Site] [Página inicial V2](design/canvas/inicio-nymbus-v2/index.html) publicada no Fly v188. Commit ce61bae, isolado como 48e01aa sobre 3295bd4 na branch local feat/inicio-nymbus. Cardápio, mesas, balcão, condição do cartão e preços do checkout. Testes locais 873/873 e base publicada 863/863. Domínio conferido em 390 e 1440 px com seis fotos, fonte, simulação, login, cadastro e saúde HTTP 200. — 2026-12-15
 - [x] [Site] [Login](design/canvas/login-nymbus/implementado-1440.png) publicado no Fly v189. Commit d4e407d, isolado como ef64281 sobre a v188 na branch local feat/login-nymbus. Estilos compartilhados, erros por campo e prevenção de envio duplicado. Suíte local 876/876, base publicada 866/866. Sessão, cadastro, master, limites e recuperação simulados. Domínio validado em 390 e 1440 px, foto e fonte carregadas, navegação de ida e volta, senha visível e saúde HTTP 200. — 2026-12-15
 - [x] [Site] [Padrão da página inicial e do login](docs/arquitetura/site-e-login.md) documentado com telas de referência, regras de marca, condições do teste, comportamento no celular e validação. — 2026-12-15
+- [x] [Identidade visual] **Padrão geral de interface** registrado no [guia visual](design/PADRAO-VISUAL.md) e nos pontos de entrada dos agentes. Página inicial V2 e login são referências de toda tela nova e de cada revisão aprovada por etapa. — 2026-12-15
+- [x] [Identidade visual] [Protótipo do onboarding](design/canvas/onboarding-nymbus/Onboarding-Nymbus.html) aprovado com fotos de serviço à mesa, salão e cozinha. [Galeria de 15 telas e estados](design/canvas/onboarding-nymbus/galeria.html) conferida em 1440 e 390 px. Cadastro, retomada, aceite, plano, recusa e nova tentativa com cartão e ativação simulados localmente. — 2026-12-16
+- [x] [Identidade visual] [Onboarding do estabelecimento](docs/arquitetura/site-e-login.md) publicado no Fly v190, commit 4faeea8 em feat/onboarding-nymbus. Sintaxe de 228 arquivos, CI 866/866 e [percurso local](scripts/test-onboarding.js) em 320, 360, 390, 540, 768, 901, 1024, 1280 e 1440 px. Conferidos erros por campo, aceite, retomada, CEP, horários, entrega de R$ 7,50, PIX, planos, cartão recusado, nova tentativa, ativação e acesso pendente. Domínio público em 390 e 1440 px com APIs e Stripe simulados. Saúde HTTP 200. — 2026-12-16
+- [x] [Identidade visual] [Termos, Privacidade e redefinição de senha](docs/arquitetura/site-e-login.md) publicados no Fly v191, commit 044d6e0 em feat/documentos-acesso. Conteúdo jurídico preservado, índice com 14 e 11 seções, leitura e troca de documento no cadastro. Sintaxe de 230 arquivos, CI 866/866, 15 testes focados em limites e revogação. [Percurso](scripts/test-documentos-acesso.js) e onboarding em nove larguras de 320 a 1440 px. Domínio conferido em 390 e 1440 px com APIs simuladas, inclusive link inválido, falha de rede, reenvio, limite de tentativas e sucesso com retorno ao login. Saúde e páginas HTTP 200. Sem troca de senha real. — 2026-12-16
+- [x] [Equipe] **Pranchetas aprovadas e sprint 01 do sprintx concluída**: base de testes da Equipe (filtro `npm run test:integracao -- <termo>`, migração `20261211120000_equipe.sql` aplicada só no banco de teste, cookie no apoio HTTP e apoio da Equipe). `test:ci` 885/885, `test:integracao` 191/191. — 2026-12-16
+- [x] [Equipe] **Sprint 02 do sprintx concluída: domínio da Equipe, ainda sem rota**. Catálogo de 30 permissões, autorização na hora, bloqueio do PIN, conta vencida no Contas a Receber, papéis, pessoas, identificar, sessão de 12 h, ligar/desligar e desbloquear, cada teste provado por mutação. `check` OK, `test:ci` 931/931, `test:integracao` 229/229. — 2026-12-16 (build OK, UI não validada)

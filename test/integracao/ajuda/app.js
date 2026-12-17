@@ -40,12 +40,35 @@ async function derrubar() {
   await new Promise((ok) => s.close(ok));
 }
 
+// Set-Cookie da resposta → { nome: valor }, sem os atributos (Path, HttpOnly...).
+function extrairCookies(setCookie) {
+  const cookies = {};
+  for (const linha of setCookie || []) {
+    const par = String(linha).split(";")[0];
+    const i = par.indexOf("=");
+    if (i > 0) cookies[par.slice(0, i).trim()] = par.slice(i + 1).trim();
+  }
+  return cookies;
+}
+
+// `cookie` aceita { nome: valor } ou a string pronta do header.
+function montarCookie(cookie) {
+  if (typeof cookie === "string") return cookie;
+  return Object.entries(cookie)
+    .filter(([, v]) => v !== undefined && v !== null)
+    .map(([n, v]) => n + "=" + v)
+    .join("; ");
+}
+
 // Requisição com o corpo já interpretado. Devolve status e corpo juntos porque
 // todo teste daqui afirma sobre os dois: 200 com o dado errado é falha.
+// `setCookie` traz os cookies que a resposta gravou (login, refresh e, com a
+// Equipe, a pessoa identificada), para o teste mandá-los de volta em `cookie`.
 async function pedir(caminho, opcoes = {}) {
   const { base } = await subir();
   const cabecalhos = Object.assign({}, opcoes.cabecalhos);
   if (opcoes.token) cabecalhos.Authorization = "Bearer " + opcoes.token;
+  if (opcoes.cookie) cabecalhos.Cookie = montarCookie(opcoes.cookie);
   if (opcoes.corpo !== undefined) cabecalhos["Content-Type"] = "application/json";
 
   const r = await fetch(base + caminho, {
@@ -61,7 +84,8 @@ async function pedir(caminho, opcoes = {}) {
   } catch (_) {
     /* rota que devolve HTML (o cardápio web, por exemplo) */
   }
-  return { status: r.status, corpo, texto };
+  const setCookie = typeof r.headers.getSetCookie === "function" ? r.headers.getSetCookie() : [];
+  return { status: r.status, corpo, texto, setCookie };
 }
 
-module.exports = { subir, derrubar, pedir };
+module.exports = { subir, derrubar, pedir, extrairCookies };
