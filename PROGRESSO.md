@@ -15,7 +15,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 ## 🔄 Em Andamento
 
-- [ ] [Equipe] Feature pronta na `feature/equipe` e **sem commit** depois do `acb4feb` (sprints 01 e 02): sprints 03 a 06 estão só na árvore de trabalho. Próximo: commits atômicos por sprint, com aprovação do dono, e depois o plano de publicação (migração em produção à parte, D-13).
+- [ ] [Equipe] Publicada na v192 em 2026-12-17, desligada nas 3 empresas. Próximo: ligar na loja de teste em produção e conferir o percurso (identificar, autorizar, caixa); depois integrar o PR #34 na `main`.
 
 - [ ] [Identidade visual] Revisar o [protótipo do dashboard de lucratividade](design/canvas/dashboard-nymbus/index.html) e aprovar o plano de registro do custo na venda. [Arquivo de continuidade](docs/dashboard-lucratividade.md).
 
@@ -43,7 +43,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 | PDV                         | 2       | P2               | conferência em produção com a conta de teste     |
 | Estoque e custos            | 4       | P1               | conferência autenticada em produção             |
 | Clientes e Contas a Receber | 4       | P1               | conferência autenticada em produção             |
-| Equipe                      | 2       | P1               | commit e plano de publicação |
+| Equipe                      | 2       | P1               | conferência em produção e merge do PR #34 |
 | Identidade visual           | 1       | P1               | ambiente de teste integrado com Stripe          |
 | Método Expx                 | 3       | P2               | decisões do dono                                |
 | Usabilidade                 | 2       | P2               | falta conferência autenticada em produção       |
@@ -118,11 +118,11 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
   - Parado: o evento de ajuste guarda só a data nova. Precisa de decisão do dono sobre gravar a anterior.
 
 ### Equipe
-> Contexto: [docs/equipe.md](docs/equipe.md) · [design/UI.md](design/UI.md) (tela 14) · plano e fechamento em [docs/sprintx/features/equipe/](docs/sprintx/features/equipe/FECHAMENTO.md) · [relatório de testes](docs/sprintx/features/equipe/RELATORIO-TESTES.md). Feature completa na `feature/equipe` em 2026-12-17, ainda sem commit nem deploy.
+> Contexto: [docs/equipe.md](docs/equipe.md) · [design/UI.md](design/UI.md) (tela 14) · plano e fechamento em [docs/sprintx/features/equipe/](docs/sprintx/features/equipe/FECHAMENTO.md) · [relatório de testes](docs/sprintx/features/equipe/RELATORIO-TESTES.md). Publicada na v192 em 2026-12-17 (PR #34 aberto para a `main`).
 
-- [ ] **(P1) Commitar a Equipe e publicar** → [FECHAMENTO](docs/sprintx/features/equipe/FECHAMENTO.md)
-  - [ ] Commits atômicos por sprint (03 a 06) na `feature/equipe`, com aprovação do dono. Fora da Equipe e fora dos commits: `design/canvas/dashboard-nymbus/`, `docs/dashboard-lucratividade.md`, `pdv.yaml`.
-  - [ ] Plano de publicação: aplicar `20261211120000_equipe.sql` em produção com escopo e rollback aprovados (D-13); conferido em 2026-12-17 que o schema da Equipe não está lá.
+- [ ] **(P1) Conferir a Equipe em produção e integrar na `main`**
+  - [ ] Ligar a Equipe na loja de teste (`nymbus-teste`) e conferir identificar, trocar de pessoa, autorização por PIN e fechamento do caixa por pessoa, em 1440 e 390 px. As 3 empresas seguem com a Equipe desligada.
+  - [ ] Integrar o [PR #34](https://github.com/nymbuslab/bot-restaurante/pull/34) na `main` (traz também o código das v190/v191, que não estava nela).
 - [ ] **(P3) Ajustes pequenos**
   - [ ] Receber: total de "Vencidas" com o rótulo da prancheta; coluna "Último acesso" em Pessoas; papel na lista de identificação.
 
@@ -621,3 +621,4 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [x] [Equipe] **Sprint 05 do sprintx concluída: telas da Equipe ligadas ao servidor**. Modal de identificação com "Esqueci meu PIN", rodapé do menu com Trocar usuário, modal de autorização, ligar e desligar, Pessoas e Papéis e permissões, cartão Aparelhos em breve, dias de conta vencida no Receber e rastro visível no pedido e na comanda. `check` OK, `test:ci` 1002/1002, `test:integracao` 304/304; navegador visível em 1440 e 390 px. [Prints](design/canvas/equipe/implementado/). — 2026-12-17
 - [x] [Equipe] **Sprint 06 do sprintx concluída: fechamento da Equipe**. PIN e token fora do log provados por teste, atividade 12 no [ROPA](docs/lgpd/ropa.md), documentação viva atualizada e percurso completo (ligar, criar Carla, identificar, cancelar com autorização do Supervisor, fechar o caixa com total por pessoa) em 1440 e 390 px. Corrigidos no percurso o modal de identificação que reabria por resposta atrasada (alta, com teste) e a rolagem lateral com o modal aberto. `check` OK, `test:ci` 1006/1006, `test:integracao` 305/305. [Relatório](docs/sprintx/features/equipe/RELATORIO-TESTES.md) · [prints do percurso](design/canvas/equipe/implementado/percurso/). — 2026-12-17
 - [x] [Equipe] **Correções do percurso P-03 a P-08**. Total por pessoa no fechamento líquido, com o cancelamento descontado de quem recebeu (decisão do dono, D-47, fecha o B-01). "Quem autoriza" lista só quem pode liberar a ação. Cada movimento do caixa diz quem fez e quem autorizou. A abertura do caixa vem com a pessoa identificada. O fechamento diz quem abriu e quem fecha. O modal de autorização mostra o número do pedido. `check` OK, `test:ci` 1021/1021, `test:integracao` 310/310; conferido no navegador visível em 1440 e 390 px ([relatório](docs/sprintx/features/equipe/RELATORIO-TESTES.md), prints `correcao-*`). — 2026-12-17
+- [x] [Equipe] **Equipe publicada em produção (v192)**. Commits `45b8b99` (código e testes), `6da404a` (documentação) e `b71d8d9` (prints) na `feature/equipe`, push com o pre-push verde e CI do GitHub verde; [PR #34](https://github.com/nymbuslab/bot-restaurante/pull/34) aberto para a `main`. Antes: backup diário de 17/12 ok, branch conferida como superconjunto das v190 e v191, imagem da v191 anotada para rollback (`deployment-01M9ZT811TG18J7SX4MPTFMP9G`). Migração `20261211120000_equipe.sql` aplicada pelo `supabase db push --remote` após dry-run (só ela pendente): 3 tabelas com RLS e zero grants para anon/authenticated, colunas de rastro nas 5 tabelas, `equipe_ligada` falso nas 3 empresas. Deploy por `npm run deploy:fly` a partir de cópia limpa do `b71d8d9` (imagem `sha256:df7ac777…968b`): uma máquina em gru, `/health` 200, boot sem erro, cardápio público das 3 lojas 200, `equipe-sessao.js` servido e `/api/equipe/pessoas` sem login 401. Rollback de código: `fly deploy --image` da v191; o schema novo é compatível com ela. — 2026-12-17
