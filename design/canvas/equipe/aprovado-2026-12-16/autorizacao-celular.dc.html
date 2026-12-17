@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Autorização no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0A0C11}</style>
+</helmet>
+<div style="width:880px;height:844px;display:flex;gap:100px;background:#0A0C11;font-family:'Plus Jakarta Sans',sans-serif;color:#F0F2FA">
+  <div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#0F1117;border:1px solid #242738;border-radius:28px;overflow:hidden">
+    <div style="height:60px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid #242738;font-weight:700">PDV</div>
+    <div style="position:absolute;inset:0;background:rgba(15,17,23,0.72)"></div>
+    <div role="dialog" aria-label="Precisa de autorização" style="position:absolute;left:0;right:0;bottom:0;background:#1A1D27;border-top:1px solid #2E3247;border-radius:18px 18px 0 0;padding:12px 20px 24px;display:flex;flex-direction:column">
+      <span style="align-self:center;width:40px;height:4px;border-radius:2px;background:#4A5068;margin-bottom:18px"></span>
+      <h2 style="margin:0;font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-0.055em">Precisa de autorização</h2>
+      <p style="margin:6px 0 16px;font-size:14px;line-height:1.5;color:#9AA1BF">Desconto acima de 5%, o limite da Atendente.</p>
+      <div style="background:#0F1117;border:1px solid #2E3247;border-radius:10px;padding:4px 14px;font-size:14px">
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #242738"><span style="color:#9AA1BF">Desconto</span><span style="font-weight:600">15% · R$ 9,60</span></div>
+        <div style="display:flex;justify-content:space-between;padding:9px 0"><span style="color:#9AA1BF">Pedido por</span><span style="font-weight:600">Carla Mendes</span></div>
+      </div>
+      <span style="font-size:14px;font-weight:700;margin:16px 0 8px">Quem autoriza</span>
+      <div style="height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#0F1117;border:1px solid #4A5068;border-radius:10px;font-size:15px"><span style="flex:1">Bruno Lima</span><span style="font-size:12px;color:#9AA1BF">Supervisor</span></div>
+      <span style="font-size:14px;font-weight:700;margin:16px 0 8px">PIN de Bruno</span>
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">
+        <span style="height:52px;border-radius:10px;background:#0F1117;border:1px solid #F87171"></span><span style="height:52px;border-radius:10px;background:#0F1117;border:1px solid #F87171"></span><span style="height:52px;border-radius:10px;background:#0F1117;border:1px solid #F87171"></span><span style="height:52px;border-radius:10px;background:#0F1117;border:1px solid #F87171"></span><span style="height:52px;border-radius:10px;background:#0F1117;border:1px solid #F87171"></span><span style="height:52px;border-radius:10px;background:#0F1117;border:1px solid #F87171"></span>
+      </div>
+      <p role="alert" style="margin:8px 0 0;font-size:14px;color:#F87171">PIN incorreto. Bruno tem mais 4 tentativas.</p>
+      <div style="display:flex;gap:10px;margin-top:18px">
+        <span style="height:52px;display:flex;align-items:center;padding:0 18px;border:1px solid #2E3247;border-radius:10px;font-weight:600;font-size:15px">Voltar</span>
+        <span style="flex:1;height:52px;display:flex;align-items:center;justify-content:center;background:#6344BC;border-radius:10px;color:#fff;font-weight:700;font-size:16px">Autorizar desconto</span>
+      </div>
+    </div>
+  </div>
+  <div style="width:390px;height:844px;box-sizing:border-box;background:#0F1117;border:1px solid #242738;border-radius:28px;overflow:hidden;display:flex;flex-direction:column">
+    <div style="height:60px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid #242738;font-weight:700"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F0F2FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Pedido #128</div>
+    <div style="padding:20px 16px;display:flex;flex-direction:column;gap:14px">
+      <div style="padding:16px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);border-radius:10px;display:flex;flex-direction:column;gap:6px">
+        <span style="font-weight:700;color:#F87171">Cancelado</span>
+        <span style="font-size:14px;line-height:1.5">Cancelado por <strong>Carla Mendes</strong> às 21:24, autorizado por <strong>Bruno Lima</strong>.</span>
+        <span style="font-size:13px;color:#9AA1BF">Motivo: cliente desistiu</span>
+      </div>
+      <div style="padding:16px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px;display:flex;flex-direction:column;gap:10px;font-size:14px">
+        <div style="display:flex;justify-content:space-between"><span>1x X-Salada</span><span style="font-variant-numeric:tabular-nums">R$ 28,90</span></div>
+        <div style="display:flex;justify-content:space-between"><span>1x Suco de laranja</span><span style="font-variant-numeric:tabular-nums">R$ 14,00</span></div>
+        <div style="display:flex;justify-content:space-between;padding-top:10px;border-top:1px solid #2E3247;font-weight:700"><span>Total</span><span>R$ 42,90</span></div>
+      </div>
+      <div style="font-size:13px;line-height:1.6;color:#9AA1BF">Lançado por Carla Mendes às 21:14 no balcão.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

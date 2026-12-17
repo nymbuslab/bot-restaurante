@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Identificação da pessoa no painel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1117}
+a{color:#A589EA}a:hover{color:#F0F2FA}
+</style>
+</helmet>
+<div style="position:relative;width:1440px;height:900px;overflow:hidden;background:#0F1117;font-family:'Plus Jakarta Sans',sans-serif;color:#F0F2FA">
+  <div style="position:absolute;inset:0;display:flex;filter:blur(5px)" aria-hidden="true">
+    <dc-import name="Menu" ativo="dashboard" perfil="desligada" hint-size="240px,900px"></dc-import>
+    <div style="flex:1;display:flex;flex-direction:column">
+      <div style="height:56px;border-bottom:1px solid #242738;display:flex;align-items:center;gap:14px;padding:0 32px"><span style="font-weight:700;font-size:16px">Olá, Casa do Lanche</span><span style="font-size:11px;font-weight:700;color:#22C55E;border:1px solid #22C55E;border-radius:99px;padding:3px 10px">ABERTO</span></div>
+      <div style="padding:32px;display:flex;flex-direction:column;gap:20px">
+        <div style="font-weight:800;font-size:22px">Visão geral</div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+          <div style="height:130px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px"></div>
+          <div style="height:130px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px"></div>
+          <div style="height:130px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px"></div>
+          <div style="height:130px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+          <div style="height:170px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px"></div>
+          <div style="height:170px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute;inset:0;background:rgba(15,17,23,0.72);display:flex;align-items:center;justify-content:center">
+    <div role="dialog" aria-modal="true" aria-labelledby="tituloIdent" style="width:480px;box-sizing:border-box;background:#1A1D27;border:1px solid #2E3247;border-radius:18px;padding:40px;box-shadow:0 8px 32px rgba(0,0,0,0.6);display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#9AA1BF;margin-bottom:14px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A589EA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h1"/><path d="M21 15v7"/></svg>Casa do Lanche
+      </div>
+
+      <sc-if value="{{ normal }}" hint-placeholder-val="{{ true }}">
+        <h2 id="tituloIdent" style="margin:0;font-size:32px;line-height:1.2;font-weight:800;letter-spacing:-0.055em">Quem está usando?</h2>
+        <p style="margin:8px 0 28px;font-size:15px;color:#9AA1BF">Digite seu nome e seu PIN para continuar.</p>
+
+        <label style="font-size:14px;font-weight:700;margin-bottom:10px">Nome</label>
+        <button type="button" onClick="{{ abrirLista }}" style="height:54px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#0F1117;border:1px solid {{ bordaNome }};border-radius:10px;color:#F0F2FA;font:500 15px 'Plus Jakarta Sans',sans-serif;cursor:pointer;text-align:left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA1BF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></svg>
+          <span style="flex:1">{{ nomeEscolhido }}</span>
+          <span style="font-size:12px;color:#9AA1BF">{{ papelEscolhido }}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9AA1BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+
+        <sc-if value="{{ escolhendo }}" hint-placeholder-val="{{ false }}">
+          <div role="listbox" style="margin-top:6px;background:#222533;border:1px solid #2E3247;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 16px rgba(0,0,0,0.5)">
+            <sc-for list="{{ pessoas }}" as="p" hint-placeholder-count="4">
+              <button type="button" role="option" onClick="{{ p.escolher }}" style="display:flex;align-items:center;gap:12px;height:48px;padding:0 10px;background:none;border:0;border-radius:6px;color:#F0F2FA;font:600 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer;text-align:left">
+                <span style="width:30px;height:30px;border-radius:50%;background:rgba(99,68,188,0.16);color:#A589EA;display:grid;place-items:center;font-size:12px;font-weight:800">{{ p.iniciais }}</span>
+                <span style="flex:1">{{ p.nome }}</span>
+                <span style="font-size:12px;font-weight:500;color:#9AA1BF">{{ p.papel }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px">
+          <label style="font-size:14px;font-weight:700">PIN</label>
+          <button type="button" onClick="{{ irEsqueci }}" style="background:none;border:0;padding:0;min-height:32px;color:#A589EA;font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer">Esqueci meu PIN</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px">
+          <sc-for list="{{ celulas }}" as="c" hint-placeholder-count="6">
+            <sc-if value="{{ c.cheia }}" hint-placeholder-val="{{ false }}"><span style="height:56px;border-radius:10px;background:#0F1117;border:1px solid #4A5068;display:grid;place-items:center"><span style="width:12px;height:12px;border-radius:50%;background:#F0F2FA"></span></span></sc-if>
+            <sc-if value="{{ c.foco }}" hint-placeholder-val="{{ false }}"><span style="height:56px;border-radius:10px;background:#0F1117;border:1px solid #A589EA;box-shadow:0 0 0 3px rgba(99,68,188,0.16);display:grid;place-items:center"><span style="width:2px;height:22px;background:#A589EA"></span></span></sc-if>
+            <sc-if value="{{ c.vazia }}" hint-placeholder-val="{{ true }}"><span style="height:56px;border-radius:10px;background:#0F1117;border:1px solid #4A5068"></span></sc-if>
+            <sc-if value="{{ c.erro }}" hint-placeholder-val="{{ false }}"><span style="height:56px;border-radius:10px;background:#0F1117;border:1px solid #F87171"></span></sc-if>
+            <sc-if value="{{ c.travada }}" hint-placeholder-val="{{ false }}"><span style="height:56px;border-radius:10px;background:#222533;border:1px solid #2E3247"></span></sc-if>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ erro }}" hint-placeholder-val="{{ false }}">
+          <p role="alert" style="margin:12px 0 0;display:flex;gap:8px;align-items:center;font-size:14px;color:#F87171">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v4M12 16h.01"/></svg>PIN incorreto. Restam 2 tentativas antes do bloqueio.
+          </p>
+        </sc-if>
+        <sc-if value="{{ bloqueado }}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="margin-top:14px;display:flex;gap:12px;padding:14px;background:rgba(234,179,8,0.12);border:1px solid rgba(234,179,8,0.35);border-radius:10px;font-size:14px;line-height:1.5">
+            <svg style="flex:none;margin-top:2px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EAB308" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span><strong>Bruno está bloqueado até 21:19.</strong> Foram 5 PINs errados seguidos. Peça ao Admin para desbloquear na tela Equipe ou escolha outro nome.</span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ podeEntrar }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ entrar }}" style="margin-top:24px;height:52px;display:flex;align-items:center;justify-content:center;gap:10px;background:#6344BC;border:0;border-radius:10px;color:#fff;font:700 16px 'Plus Jakarta Sans',sans-serif;cursor:pointer">Entrar <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+        </sc-if>
+        <sc-if value="{{ bloqueado }}" hint-placeholder-val="{{ false }}">
+          <button type="button" disabled style="margin-top:24px;height:52px;background:#2A2E3F;border:0;border-radius:10px;color:#9AA1BF;font:700 16px 'Plus Jakarta Sans',sans-serif">Entrar</button>
+        </sc-if>
+        <p style="margin:14px 0 0;font-size:13px;line-height:1.5;color:#9AA1BF;text-align:center">Você fica identificado neste aparelho por até 12 horas.</p>
+      </sc-if>
+
+      <sc-if value="{{ esqueci }}" hint-placeholder-val="{{ false }}">
+        <h2 style="margin:0;font-size:32px;line-height:1.2;font-weight:800;letter-spacing:-0.055em">Criar um PIN novo</h2>
+        <p style="margin:8px 0 24px;font-size:15px;line-height:1.55;color:#9AA1BF">O Admin confirma com a senha da conta da loja. Se você não é Admin, peça a ele um PIN novo na tela Equipe.</p>
+        <label style="font-size:14px;font-weight:700;margin-bottom:10px">Senha da conta da loja</label>
+        <div style="height:54px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#0F1117;border:1px solid #A589EA;box-shadow:0 0 0 3px rgba(99,68,188,0.16);border-radius:10px;color:#F0F2FA;font-size:15px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A589EA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg><span style="flex:1;letter-spacing:3px">••••••••</span>
+        </div>
+        <label style="font-size:14px;font-weight:700;margin:22px 0 10px">Novo PIN de 6 dígitos</label>
+        <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px">
+          <span style="height:56px;border-radius:10px;background:#0F1117;border:1px solid #4A5068"></span><span style="height:56px;border-radius:10px;background:#0F1117;border:1px solid #4A5068"></span><span style="height:56px;border-radius:10px;background:#0F1117;border:1px solid #4A5068"></span><span style="height:56px;border-radius:10px;background:#0F1117;border:1px solid #4A5068"></span><span style="height:56px;border-radius:10px;background:#0F1117;border:1px solid #4A5068"></span><span style="height:56px;border-radius:10px;background:#0F1117;border:1px solid #4A5068"></span>
+        </div>
+        <button type="button" style="margin-top:24px;height:52px;background:#6344BC;border:0;border-radius:10px;color:#fff;font:700 16px 'Plus Jakarta Sans',sans-serif;cursor:pointer">Salvar PIN novo</button>
+        <button type="button" onClick="{{ voltar }}" style="margin-top:10px;height:44px;background:none;border:0;color:#A589EA;font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer">Voltar</button>
+      </sc-if>
+
+      <div style="margin-top:22px;padding-top:18px;border-top:1px solid #2E3247;display:flex;justify-content:center;gap:6px;font-size:14px;color:#9AA1BF">Não é esta loja? <a href="#" style="font-weight:700;text-decoration:none">Sair da conta</a></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado":{"editor":"enum","options":["escolher","pin","erro","bloqueado","esqueci"],"default":"pin"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const etapa = this.state.etapa ?? this.props.estado ?? 'pin';
+const ir = (e, extra) => () => this.setState({ etapa: e, ...(extra || {}) });
+const lista = [['Marina Souza','Admin'],['Bruno Lima','Supervisor'],['Carla Mendes','Atendente'],['Diego Rocha','Garçom']];
+const escolhida = this.state.escolhida ?? (etapa === 'bloqueado' ? 1 : 2);
+const pessoas = lista.map(([nome, papel], i) => ({ nome, papel, iniciais: nome.split(' ').map((x) => x[0]).join(''), escolher: ir('pin', { escolhida: i }) }));
+const cheias = etapa === 'pin' ? 3 : 0;
+const celulas = [0,1,2,3,4,5].map((i) => {
+const tipo = etapa === 'bloqueado' ? 'travada' : etapa === 'erro' ? 'erro' : i < cheias ? 'cheia' : (i === cheias && etapa === 'pin') ? 'foco' : 'vazia';
+return { cheia: tipo === 'cheia', foco: tipo === 'foco', vazia: tipo === 'vazia', erro: tipo === 'erro', travada: tipo === 'travada' };
+});
+const comNome = etapa !== 'escolher';
+return {
+normal: etapa !== 'esqueci', esqueci: etapa === 'esqueci', escolhendo: etapa === 'escolher',
+erro: etapa === 'erro', bloqueado: etapa === 'bloqueado', podeEntrar: etapa !== 'bloqueado',
+nomeEscolhido: comNome ? lista[escolhida][0] : 'Digite ou escolha seu nome',
+papelEscolhido: comNome ? lista[escolhida][1] : '',
+bordaNome: etapa === 'escolher' ? '#A589EA' : '#4A5068',
+pessoas, celulas,
+abrirLista: ir('escolher'), irEsqueci: ir('esqueci'), voltar: ir('pin'),
+entrar: ir(etapa === 'pin' ? 'erro' : 'pin')
+};
+}
+}
+</script>
+</body>
+</html>

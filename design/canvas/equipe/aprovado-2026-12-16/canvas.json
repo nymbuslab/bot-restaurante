@@ -1,0 +1,25 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-16T03:20:00Z"},"title":"Equipe: identificação, autorização e papéis","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1440,"h":560,"title":"Equipe · visão geral"},
+"identificacao.dc.html":{"x":0,"y":900,"w":1440,"h":900,"title":"identificacao · desktop","is_interactive":true},
+"identificacao-celular.dc.html":{"x":1520,"y":900,"w":1300,"h":844,"title":"identificacao · celular"},
+"rodape-menu.dc.html":{"x":0,"y":2180,"w":1440,"h":1000,"title":"rodape-menu · desktop"},
+"rodape-menu-celular.dc.html":{"x":1520,"y":2180,"w":880,"h":844,"title":"rodape-menu · celular"},
+"autorizacao.dc.html":{"x":0,"y":3580,"w":1440,"h":900,"title":"autorizacao · desktop","is_interactive":true},
+"autorizacao-celular.dc.html":{"x":1520,"y":3580,"w":880,"h":844,"title":"autorizacao · celular"},
+"papeis-permissoes.dc.html":{"x":0,"y":4860,"w":1440,"h":1000,"title":"papeis-permissoes · desktop","is_interactive":true},
+"papeis-permissoes-celular.dc.html":{"x":1520,"y":4860,"w":880,"h":844,"title":"papeis-permissoes · celular"},
+"dias-vencido.dc.html":{"x":0,"y":6240,"w":1440,"h":900,"title":"dias-vencido · desktop","is_interactive":true},
+"dias-vencido-celular.dc.html":{"x":1520,"y":6240,"w":880,"h":844,"title":"dias-vencido · celular"},
+"Menu.dc.html":{"x":0,"y":7520,"w":240,"h":900,"title":"Componente: menu lateral"}
+},
+"order":["Main.dc.html","identificacao.dc.html","identificacao-celular.dc.html","rodape-menu.dc.html","rodape-menu-celular.dc.html","autorizacao.dc.html","autorizacao-celular.dc.html","papeis-permissoes.dc.html","papeis-permissoes-celular.dc.html","dias-vencido.dc.html","dias-vencido-celular.dc.html","Menu.dc.html"],
+"notes":{
+"t1":{"x":0,"y":640,"text":"1. identificacao: quem está usando","kind":"title1","maxW":2820},
+"t2":{"x":0,"y":1920,"text":"2. rodape-menu: pessoa no menu","kind":"title1","maxW":2400},
+"t3":{"x":0,"y":3320,"text":"3. autorizacao: supervisor libera na hora","kind":"title1","maxW":2400},
+"t4":{"x":0,"y":4600,"text":"4. papeis-permissoes: tela Equipe","kind":"title1","maxW":2400},
+"t5":{"x":0,"y":5980,"text":"5. dias-vencido: regra do Receber","kind":"title1","maxW":2400},
+"t6":{"x":0,"y":7260,"text":"Componente compartilhado","kind":"title1","maxW":1440}
+},
+"designSystems":[]}

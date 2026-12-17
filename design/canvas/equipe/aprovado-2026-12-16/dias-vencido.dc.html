@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Regra de conta vencida no Contas a Receber</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0F1117}</style>
+</helmet>
+<div style="position:relative;width:1440px;height:900px;overflow:hidden;display:flex;background:#0F1117;font-family:'Plus Jakarta Sans',sans-serif;color:#F0F2FA">
+  <dc-import name="Menu" ativo="financeiro" perfil="admin" nome="Marina Souza" papel="Admin" altura="{{ altura }}" hint-size="240px,900px"></dc-import>
+  <div style="flex:1;display:flex;flex-direction:column">
+    <div style="height:56px;border-bottom:1px solid #242738;display:flex;align-items:center;gap:14px;padding:0 32px"><span style="font-weight:700;font-size:16px">Olá, Casa do Lanche</span><span style="font-size:11px;font-weight:700;color:#22C55E;border:1px solid #22C55E;border-radius:99px;padding:3px 10px">ABERTO</span></div>
+    <div style="padding:32px;display:flex;flex-direction:column;gap:20px">
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div style="flex:1"><div style="font-weight:800;font-size:24px;letter-spacing:-0.03em">Contas a Receber</div><div style="font-size:14px;color:#9AA1BF;margin-top:4px">Acompanhe os vencimentos e registre os pagamentos dos clientes.</div></div>
+        <button type="button" onClick="{{ abrir }}" style="height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;background:transparent;border:1px solid #2E3247;border-radius:10px;color:#F0F2FA;font:600 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 8h18M3 4h18v18H3zM12 13v3l2 1"/></svg>Vence com {{ salvo }} dias</button>
+        <button type="button" style="height:44px;padding:0 16px;background:transparent;border:1px solid #2E3247;border-radius:10px;color:#F0F2FA;font:600 14px 'Plus Jakarta Sans',sans-serif">Lançar conta avulsa</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:22px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px">
+        <div><div style="font-size:14px;color:#9AA1BF">Em aberto</div><div style="font-size:24px;font-weight:700;margin-top:6px">R$ 380,00</div></div>
+        <div><div style="font-size:14px;color:#9AA1BF">Vencidas, mais de {{ salvo }} dias</div><div style="font-size:24px;font-weight:700;margin-top:6px;color:#F87171">R$ 35,00</div></div>
+        <div><div style="font-size:14px;color:#9AA1BF">Vencem hoje</div><div style="font-size:24px;font-weight:700;margin-top:6px;color:#EAB308">R$ 0,00</div></div>
+        <div><div style="font-size:14px;color:#9AA1BF">A vencer</div><div style="font-size:24px;font-weight:700;margin-top:6px">R$ 345,00</div></div>
+      </div>
+      <div style="background:#1A1D27;border:1px solid #2E3247;border-radius:10px;padding:0 22px">
+        <div style="display:grid;grid-template-columns:1.6fr 80px 1fr 1.2fr 120px;gap:16px;height:44px;align-items:center;font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#9AA1BF;border-bottom:1px solid #2E3247"><span>Cliente</span><span>Contas</span><span>Atraso</span><span>Vencimento</span><span>Saldo</span></div>
+        <div style="display:grid;grid-template-columns:1.6fr 80px 1fr 1.2fr 120px;gap:16px;min-height:58px;align-items:center;font-size:14px;border-bottom:1px solid #242738"><span style="font-weight:600">João Pereira</span><span>1</span><span style="color:#F87171;font-weight:600">41 dias</span><span>05/11/2026</span><span>R$ 35,00</span></div>
+        <div style="display:grid;grid-template-columns:1.6fr 80px 1fr 1.2fr 120px;gap:16px;min-height:58px;align-items:center;font-size:14px;border-bottom:1px solid #242738"><span style="font-weight:600">Ana Ribeiro</span><span>2</span><span>Em dia</span><span>29/12/2026</span><span>R$ 120,00</span></div>
+        <div style="display:grid;grid-template-columns:1.6fr 80px 1fr 1.2fr 120px;gap:16px;min-height:58px;align-items:center;font-size:14px"><span style="font-weight:600">Rafael Costa</span><span>3</span><span>Em dia</span><span>05/01/2027</span><span>R$ 225,00</span></div>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{ aberto }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute;inset:0;background:rgba(15,17,23,0.72);display:flex;align-items:center;justify-content:center">
+      <div role="dialog" aria-modal="true" aria-labelledby="tituloVenc" style="width:480px;box-sizing:border-box;background:#1A1D27;border:1px solid #2E3247;border-radius:18px;padding:36px 40px;box-shadow:0 8px 32px rgba(0,0,0,0.6);display:flex;flex-direction:column">
+        <h2 id="tituloVenc" style="margin:0;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-0.055em">Quando a conta vence</h2>
+        <p style="margin:8px 0 24px;font-size:15px;line-height:1.55;color:#9AA1BF">A conta fica vencida depois desses dias de atraso. Vender A Prazo para cliente com conta vencida pede autorização do supervisor.</p>
+        <label for="diasVenc" style="font-size:14px;font-weight:700;margin-bottom:10px">Dias de atraso</label>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button type="button" onClick="{{ menos }}" aria-label="Diminuir um dia" style="width:52px;height:52px;background:#0F1117;border:1px solid #4A5068;border-radius:10px;color:#F0F2FA;font:700 20px 'Plus Jakarta Sans',sans-serif;cursor:pointer">−</button>
+          <div style="flex:1;height:52px;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 16px;background:#0F1117;border:1px solid {{ borda }};border-radius:10px">
+            <input id="diasVenc" inputmode="numeric" value="{{ valor }}" readonly style="width:80px;background:none;border:0;outline:none;color:#F0F2FA;font:700 18px 'Plus Jakarta Sans',sans-serif;font-variant-numeric:tabular-nums">
+            <span style="color:#9AA1BF;font-size:15px">dias</span>
+          </div>
+          <button type="button" onClick="{{ mais }}" aria-label="Aumentar um dia" style="width:52px;height:52px;background:#0F1117;border:1px solid #4A5068;border-radius:10px;color:#F0F2FA;font:700 20px 'Plus Jakarta Sans',sans-serif;cursor:pointer">+</button>
+        </div>
+        <sc-if value="{{ erro }}" hint-placeholder-val="{{ false }}">
+          <p role="alert" style="margin:10px 0 0;font-size:14px;color:#F87171">Use um número de 1 a 365.</p>
+        </sc-if>
+        <sc-if value="{{ ok }}" hint-placeholder-val="{{ true }}">
+          <p style="margin:10px 0 0;font-size:14px;color:#9AA1BF">Entre 1 e 365 dias. O padrão é 30.</p>
+          <div style="margin-top:18px;padding:14px;background:#0F1117;border:1px solid #2E3247;border-radius:10px;font-size:14px;line-height:1.55">{{ previa }}</div>
+        </sc-if>
+        <div style="display:flex;gap:12px;margin-top:24px">
+          <button type="button" onClick="{{ fechar }}" style="height:52px;padding:0 22px;background:transparent;border:1px solid #2E3247;border-radius:10px;color:#F0F2FA;font:600 15px 'Plus Jakarta Sans',sans-serif;cursor:pointer">Cancelar</button>
+          <button type="button" onClick="{{ salvar }}" style="flex:1;height:52px;background:#6344BC;border:0;border-radius:10px;color:#fff;font:700 16px 'Plus Jakarta Sans',sans-serif;cursor:pointer">Salvar regra</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado":{"editor":"enum","options":["editar","erro","fechado"],"default":"editar"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const estado = this.state.estado ?? this.props.estado ?? 'editar';
+const valor = this.state.valor ?? (estado === 'erro' ? 400 : 45);
+const salvo = this.state.salvo ?? 30;
+const valido = valor >= 1 && valor <= 365;
+const erro = estado === 'erro' || !valido;
+const previa = 41 > valor ? 'Com ' + valor + ' dias, João Pereira (41 dias de atraso) continua vencido.' : 'Com ' + valor + ' dias, João Pereira (41 dias de atraso) deixa de estar vencido.';
+const set = (v) => this.setState({ valor: v, estado: 'editar' });
+return {
+altura: 900, salvo, valor, aberto: estado !== 'fechado', erro, ok: !erro, previa,
+borda: erro ? '#F87171' : '#A589EA',
+menos: () => set(Math.max(1, Math.min(365, valor - 1))), mais: () => set(Math.min(365, valor + 1)),
+abrir: () => this.setState({ estado: 'editar' }),
+fechar: () => this.setState({ estado: 'fechado' }),
+salvar: () => valido ? this.setState({ estado: 'fechado', salvo: valor }) : this.setState({ estado: 'erro' })
+};
+}
+}
+</script>
+</body>
+</html>

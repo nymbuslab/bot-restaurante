@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Autorização na hora</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0F1117}</style>
+</helmet>
+<div style="position:relative;width:1440px;height:900px;overflow:hidden;display:flex;background:#0F1117;font-family:'Plus Jakarta Sans',sans-serif;color:#F0F2FA">
+  <dc-import name="Menu" ativo="pedidos" perfil="atendente" nome="Carla Mendes" papel="Atendente" altura="{{ altura }}" hint-size="240px,900px"></dc-import>
+  <div style="flex:1;display:flex;flex-direction:column">
+    <div style="height:56px;border-bottom:1px solid #242738;display:flex;align-items:center;gap:14px;padding:0 32px"><span style="font-weight:700;font-size:16px">Olá, Casa do Lanche</span><span style="font-size:11px;font-weight:700;color:#22C55E;border:1px solid #22C55E;border-radius:99px;padding:3px 10px">ABERTO</span></div>
+    <div style="padding:32px;display:flex;flex-direction:column;gap:20px">
+      <div><div style="font-weight:800;font-size:24px;letter-spacing:-0.03em">Pedidos</div><div style="font-size:14px;color:#9AA1BF;margin-top:4px">Pedidos de hoje, do mais novo para o mais antigo.</div></div>
+      <div style="background:#1A1D27;border:1px solid #2E3247;border-radius:10px;padding:0 22px">
+        <div style="display:grid;grid-template-columns:90px 1fr 130px 1.4fr 110px;gap:16px;height:44px;align-items:center;font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#9AA1BF;border-bottom:1px solid #2E3247"><span>Nº</span><span>Cliente</span><span>Total</span><span>Situação</span><span></span></div>
+        <sc-for list="{{ pedidos }}" as="p" hint-placeholder-count="5">
+          <div style="display:grid;grid-template-columns:90px 1fr 130px 1.4fr 110px;gap:16px;min-height:60px;align-items:center;font-size:14px;border-bottom:1px solid #242738">
+            <span style="font-weight:700">{{ p.num }}</span><span>{{ p.cliente }}</span><span style="font-variant-numeric:tabular-nums">{{ p.total }}</span>
+            <span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;color:{{ p.cor }}">{{ p.situacao }}</span><span style="font-size:12px;color:#9AA1BF">{{ p.rastro }}</span></span>
+            <span style="font-size:13px;font-weight:600;color:#9AA1BF">Ver pedido</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{ aberto }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute;inset:0;background:rgba(15,17,23,0.72);display:flex;align-items:center;justify-content:center">
+      <div role="dialog" aria-modal="true" aria-labelledby="tituloAut" style="width:480px;box-sizing:border-box;background:#1A1D27;border:1px solid #2E3247;border-radius:18px;padding:36px 40px;box-shadow:0 8px 32px rgba(0,0,0,0.6);display:flex;flex-direction:column">
+        <span style="width:44px;height:44px;border-radius:12px;background:rgba(99,68,188,0.16);display:grid;place-items:center;margin-bottom:16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A589EA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4"/></svg></span>
+        <h2 id="tituloAut" style="margin:0;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-0.055em">Precisa de autorização</h2>
+        <p style="margin:8px 0 20px;font-size:15px;line-height:1.55;color:#9AA1BF">Carla não tem permissão para esta ação. Quem pode liberar digita o próprio PIN aqui.</p>
+        <div style="background:#0F1117;border:1px solid #2E3247;border-radius:10px;padding:6px 16px">
+          <sc-for list="{{ resumo }}" as="r" hint-placeholder-count="3">
+            <div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0;font-size:14px;border-bottom:1px solid #242738"><span style="color:#9AA1BF">{{ r.rotulo }}</span><span style="font-weight:600;text-align:right">{{ r.valor }}</span></div>
+          </sc-for>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0;font-size:14px"><span style="color:#9AA1BF">Pedido por</span><span style="font-weight:600">Carla Mendes · Atendente</span></div>
+        </div>
+        <span style="font-size:14px;font-weight:700;margin:20px 0 10px">Quem autoriza</span>
+        <div style="height:52px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#0F1117;border:1px solid #4A5068;border-radius:10px;font-size:15px">
+          <span style="width:28px;height:28px;border-radius:50%;background:rgba(99,68,188,0.16);color:#A589EA;display:grid;place-items:center;font-size:11px;font-weight:800">BL</span>
+          <span style="flex:1">Bruno Lima</span><span style="font-size:12px;color:#9AA1BF">Supervisor</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9AA1BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <span style="font-size:14px;font-weight:700;margin:18px 0 10px">PIN de Bruno</span>
+        <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px">
+          <sc-for list="{{ celulas }}" as="c" hint-placeholder-count="6">
+            <sc-if value="{{ c.cheia }}" hint-placeholder-val="{{ false }}"><span style="height:52px;border-radius:10px;background:#0F1117;border:1px solid #4A5068;display:grid;place-items:center"><span style="width:11px;height:11px;border-radius:50%;background:#F0F2FA"></span></span></sc-if>
+            <sc-if value="{{ c.vazia }}" hint-placeholder-val="{{ true }}"><span style="height:52px;border-radius:10px;background:#0F1117;border:1px solid #4A5068"></span></sc-if>
+            <sc-if value="{{ c.erro }}" hint-placeholder-val="{{ false }}"><span style="height:52px;border-radius:10px;background:#0F1117;border:1px solid #F87171"></span></sc-if>
+          </sc-for>
+        </div>
+        <sc-if value="{{ erro }}" hint-placeholder-val="{{ false }}">
+          <p role="alert" style="margin:10px 0 0;font-size:14px;color:#F87171">PIN incorreto. Bruno tem mais 4 tentativas.</p>
+        </sc-if>
+        <div style="display:flex;gap:12px;margin-top:24px">
+          <button type="button" onClick="{{ fechar }}" style="height:52px;padding:0 22px;background:transparent;border:1px solid #2E3247;border-radius:10px;color:#F0F2FA;font:600 15px 'Plus Jakarta Sans',sans-serif;cursor:pointer">Voltar</button>
+          <button type="button" onClick="{{ autorizar }}" style="flex:1;height:52px;background:#6344BC;border:0;border-radius:10px;color:#fff;font:700 16px 'Plus Jakarta Sans',sans-serif;cursor:pointer">{{ botao }}</button>
+        </div>
+        <p style="margin:12px 0 0;font-size:13px;color:#9AA1BF;text-align:center">Fica gravado quem pediu e quem autorizou. Esc fecha sem enviar.</p>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position:absolute;right:32px;bottom:32px;display:flex;align-items:center;gap:12px;padding:14px 18px;background:#222533;border:1px solid #2E3247;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,0.5);font-size:14px">
+      <sc-if value="{{ feito }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></sc-if>
+      <span>{{ aviso }}</span>
+      <button type="button" onClick="{{ reabrir }}" style="margin-left:8px;background:none;border:0;color:#A589EA;font:700 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer">Ver de novo</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"acao":{"editor":"enum","options":["cancelar","estornar","desconto","sangria","aprazo-limite","aprazo-vencida"],"default":"cancelar"},"estado":{"editor":"enum","options":["pedir","erro","feito"],"default":"pedir"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const acao = this.props.acao ?? 'cancelar';
+const estado = this.state.estado ?? this.props.estado ?? 'pedir';
+const A = {
+'cancelar': { resumo: [['Ação','Cancelar pedido #128'],['Valor','R$ 42,90'],['Motivo','Cliente desistiu']], botao: 'Autorizar e cancelar', aviso: 'Pedido #128 cancelado. Autorizado por Bruno Lima.' },
+'estornar': { resumo: [['Ação','Estornar recebimento do #121'],['Valor','R$ 86,00'],['Forma','PIX']], botao: 'Autorizar estorno', aviso: 'Recebimento do #121 estornado. Autorizado por Bruno Lima.' },
+'desconto': { resumo: [['Ação','Desconto de 15% na venda'],['Valor','R$ 9,60 de R$ 64,00'],['Limite da Atendente','5%']], botao: 'Autorizar desconto', aviso: 'Desconto de 15% liberado por Bruno Lima.' },
+'sangria': { resumo: [['Ação','Sangria do caixa'],['Valor','R$ 200,00'],['Motivo','Depósito no banco']], botao: 'Autorizar sangria', aviso: 'Sangria de R$ 200,00 registrada. Autorizada por Bruno Lima.' },
+'aprazo-limite': { resumo: [['Ação','A Prazo acima do limite'],['Valor da venda','R$ 72,00'],['Disponível de João Pereira','R$ 30,00']], botao: 'Autorizar venda', aviso: 'Venda A Prazo liberada por Bruno Lima.' },
+'aprazo-vencida': { resumo: [['Ação','A Prazo com conta vencida'],['Valor da venda','R$ 35,00'],['João Pereira','vencida há 41 dias']], botao: 'Autorizar venda', aviso: 'Venda A Prazo liberada por Bruno Lima.' }
+}[acao];
+const cancelado = estado === 'feito' && acao === 'cancelar';
+const pedidos = [
+{ num: '#130', cliente: 'Balcão', total: 'R$ 18,00', situacao: 'Recebido', rastro: 'Lançado por Carla às 21:20', cor: '#22C55E' },
+{ num: '#129', cliente: 'Mesa 2', total: 'R$ 48,50', situacao: 'Aberto', rastro: 'Lançado por Diego às 21:16', cor: '#EAB308' },
+{ num: '#128', cliente: 'Ana Ribeiro', total: 'R$ 42,90', situacao: cancelado ? 'Cancelado' : 'A receber', rastro: cancelado ? 'Cancelado por Carla, autorizado por Bruno às 21:24' : 'Lançado por Carla às 21:14', cor: cancelado ? '#F87171' : '#EAB308' },
+{ num: '#127', cliente: 'Balcão', total: 'R$ 23,00', situacao: 'Recebido', rastro: 'Lançado por Carla às 21:02', cor: '#22C55E' },
+{ num: '#126', cliente: 'Mesa 4', total: 'R$ 12,00', situacao: 'Recebido', rastro: 'Lançado por Diego às 20:51', cor: '#22C55E' }
+];
+const cel = (i) => ({ cheia: estado === 'pedir' && i < 4, vazia: estado === 'pedir' && i >= 4, erro: estado === 'erro' });
+return {
+altura: 900, pedidos,
+aberto: estado === 'pedir' || estado === 'erro', feito: estado === 'feito', toast: estado === 'feito' || estado === 'fechado', erro: estado === 'erro',
+resumo: A.resumo.map(([rotulo, valor]) => ({ rotulo, valor })), botao: A.botao, aviso: estado === 'fechado' ? 'Nada foi enviado. O pedido continua como estava.' : A.aviso,
+celulas: [0,1,2,3,4,5].map(cel),
+autorizar: () => this.setState({ estado: estado === 'pedir' ? 'feito' : 'pedir' }),
+fechar: () => this.setState({ estado: 'fechado' }),
+reabrir: () => this.setState({ estado: 'pedir' })
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Menu com a pessoa no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0A0C11}</style>
+</helmet>
+<div style="width:880px;height:844px;display:flex;gap:100px;background:#0A0C11;font-family:'Plus Jakarta Sans',sans-serif;color:#F0F2FA">
+  <div style="width:390px;height:844px;box-sizing:border-box;background:#0F1117;border:1px solid #242738;border-radius:28px;overflow:hidden;display:flex;flex-direction:column">
+    <div style="height:60px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid #242738">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F0F2FA" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      <span style="flex:1;font-weight:700;font-size:16px">Mesas / Comandas</span>
+      <span style="display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 4px;border:1px solid #2E3247;border-radius:99px;font-size:13px;font-weight:600"><span style="width:28px;height:28px;border-radius:50%;background:rgba(99,68,188,0.16);color:#A589EA;display:grid;place-items:center;font-size:11px;font-weight:800">DR</span>Diego</span>
+    </div>
+    <div style="padding:20px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+      <sc-for list="{{ mesas }}" as="m" hint-placeholder-count="6">
+        <div style="height:96px;box-sizing:border-box;padding:14px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px;display:flex;flex-direction:column;justify-content:space-between">
+          <span style="font-weight:700;font-size:15px">{{ m.nome }}</span>
+          <span style="font-size:13px;color:#9AA1BF">{{ m.info }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin:auto 20px 24px;font-size:13px;line-height:1.5;color:#9AA1BF;text-align:center">O selo com o nome no topo mostra quem está usando. Tocar nele abre Trocar usuário.</p>
+  </div>
+  <div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#0F1117;border:1px solid #242738;border-radius:28px;overflow:hidden">
+    <div style="position:absolute;inset:0;background:rgba(15,17,23,0.72)"></div>
+    <div style="position:absolute;left:0;top:0;bottom:0;width:300px;background:#161922;border-right:1px solid #242738;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid #242738">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#A589EA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h1"/><path d="M21 15v7"/></svg>
+        <span style="flex:1;font-weight:800;font-size:15px">Nymbus Pedidos</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9AA1BF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </div>
+      <div style="flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:2px;font-size:15px">
+        <span style="height:44px;display:flex;align-items:center;padding:0 12px;color:#9AA1BF">Pedidos</span>
+        <span style="height:44px;display:flex;align-items:center;padding:0 12px;color:#9AA1BF">PDV</span>
+        <span style="height:44px;display:flex;align-items:center;padding:0 12px;border-radius:6px;background:rgba(99,68,188,0.16);color:#A589EA;font-weight:600">Mesas / Comandas</span>
+      </div>
+      <div style="padding:12px;border-top:1px solid #242738;display:flex;flex-direction:column;gap:8px">
+        <div style="padding:12px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px"><span style="width:36px;height:36px;border-radius:50%;background:rgba(99,68,188,0.16);color:#A589EA;display:grid;place-items:center;font-weight:800;font-size:13px">DR</span><span style="display:flex;flex-direction:column"><span style="font-weight:700;font-size:14px">Diego Rocha</span><span style="font-size:12px;color:#9AA1BF">Garçom</span></span></div>
+          <span style="height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #2E3247;border-radius:6px;font-size:14px;font-weight:600">Trocar usuário</span>
+        </div>
+        <div style="display:flex;gap:6px"><span style="flex:1;height:44px;display:flex;align-items:center;padding:0 10px;color:#9AA1BF;font-size:14px">Ajuda</span><span style="height:44px;display:flex;align-items:center;padding:0 14px;border:1px solid #2E3247;border-radius:6px;color:#9AA1BF;font-size:14px;font-weight:600">Sair</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { mesas: [
+{ nome: 'Mesa 1', info: 'Livre' }, { nome: 'Mesa 2', info: '3 itens · R$ 48,50' },
+{ nome: 'Mesa 3', info: 'Livre' }, { nome: 'Mesa 4', info: '1 item · R$ 12,00' },
+{ nome: 'Mesa 5', info: 'Livre' }, { nome: 'Mesa 6', info: 'Livre' }
+] };
+}
+}
+</script>
+</body>
+</html>

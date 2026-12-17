@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tela Equipe: pessoas, papéis e permissões</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1117}
+input[type=checkbox]{accent-color:#6344BC;width:18px;height:18px;margin:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1000px;overflow:hidden;display:flex;background:#0F1117;font-family:'Plus Jakarta Sans',sans-serif;color:#F0F2FA">
+  <dc-import name="Menu" ativo="equipe" perfil="admin" nome="Marina Souza" papel="Admin" altura="{{ altura }}" hint-size="240px,1000px"></dc-import>
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <div style="height:56px;flex:none;border-bottom:1px solid #242738;display:flex;align-items:center;gap:14px;padding:0 32px"><span style="font-weight:700;font-size:16px">Olá, Casa do Lanche</span><span style="font-size:11px;font-weight:700;color:#22C55E;border:1px solid #22C55E;border-radius:99px;padding:3px 10px">ABERTO</span></div>
+    <div style="padding:28px 32px;display:flex;flex-direction:column;gap:20px;min-height:0">
+      <div style="display:flex;align-items:flex-start;gap:16px">
+        <span style="flex:none;width:48px;height:48px;border-radius:12px;background:rgba(99,68,188,0.16);display:grid;place-items:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#A589EA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <div style="flex:1"><h1 style="margin:0;font-size:26px;font-weight:800;letter-spacing:-0.04em">Equipe</h1><p style="margin:4px 0 0;font-size:14px;color:#9AA1BF">Cada pessoa entra com o próprio PIN. O nome fica gravado em pedidos, comandas e caixa.</p></div>
+        <button type="button" onClick="{{ alternarLigada }}" role="switch" aria-checked="{{ ligada }}" style="display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px;color:#F0F2FA;font:600 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer">
+          <sc-if value="{{ ligada }}" hint-placeholder-val="{{ true }}"><span style="width:38px;height:22px;border-radius:99px;background:#6344BC;position:relative"><span style="position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff"></span></span>Equipe ligada</sc-if>
+          <sc-if value="{{ desligada }}" hint-placeholder-val="{{ false }}"><span style="width:38px;height:22px;border-radius:99px;background:#4A5068;position:relative"><span style="position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#F0F2FA"></span></span>Equipe desligada</sc-if>
+        </button>
+      </div>
+
+      <sc-if value="{{ ligada }}" hint-placeholder-val="{{ true }}">
+        <div role="tablist" style="display:flex;gap:4px;border-bottom:1px solid #2E3247">
+          <sc-for list="{{ abas }}" as="a" hint-placeholder-count="2">
+            <sc-if value="{{ a.ativa }}" hint-placeholder-val="{{ false }}"><button type="button" role="tab" aria-selected="true" style="height:44px;padding:0 16px;background:none;border:0;border-bottom:2px solid #A589EA;margin-bottom:-1px;color:#F0F2FA;font:700 14px 'Plus Jakarta Sans',sans-serif">{{ a.rotulo }}</button></sc-if>
+            <sc-if value="{{ a.inativa }}" hint-placeholder-val="{{ true }}"><button type="button" role="tab" aria-selected="false" onClick="{{ a.ir }}" style="height:44px;padding:0 16px;background:none;border:0;color:#9AA1BF;font:600 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer">{{ a.rotulo }}</button></sc-if>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ vendoPessoas }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#1A1D27;border:1px solid #2E3247;border-radius:10px;padding:20px 22px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><div><div style="font-weight:700;font-size:17px">Pessoas</div><div style="font-size:14px;color:#9AA1BF;margin-top:2px">4 ativas e 1 inativa</div></div>
+            <button type="button" style="height:44px;display:flex;align-items:center;gap:8px;padding:0 18px;background:#6344BC;border:0;border-radius:10px;color:#fff;font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar pessoa</button></div>
+          <div style="display:grid;grid-template-columns:1.4fr 1fr 1.3fr 1.2fr 230px;gap:16px;height:40px;align-items:center;font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#9AA1BF;border-bottom:1px solid #2E3247"><span>Nome</span><span>Papel</span><span>Situação</span><span>Último acesso</span><span></span></div>
+          <sc-for list="{{ pessoas }}" as="p" hint-placeholder-count="5">
+            <div style="display:grid;grid-template-columns:1.4fr 1fr 1.3fr 1.2fr 230px;gap:16px;min-height:60px;align-items:center;font-size:14px;border-bottom:1px solid #242738">
+              <span style="display:flex;align-items:center;gap:10px;font-weight:600"><span style="width:32px;height:32px;border-radius:50%;background:rgba(99,68,188,0.16);color:#A589EA;display:grid;place-items:center;font-size:12px;font-weight:800">{{ p.iniciais }}</span>{{ p.nome }}</span>
+              <span>{{ p.papel }}</span>
+              <span style="display:flex;align-items:center;gap:8px;color:{{ p.cor }};font-weight:600"><span style="width:8px;height:8px;border-radius:50%;background:{{ p.cor }}"></span>{{ p.situacao }}</span>
+              <span style="color:#9AA1BF">{{ p.acesso }}</span>
+              <span style="display:flex;gap:8px;justify-content:flex-end">
+                <button type="button" style="height:36px;padding:0 12px;background:transparent;border:1px solid #2E3247;border-radius:6px;color:#F0F2FA;font:600 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer">{{ p.acao }}</button>
+                <button type="button" style="height:36px;padding:0 12px;background:transparent;border:1px solid #2E3247;border-radius:6px;color:#F0F2FA;font:600 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer">Editar</button>
+              </span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background:#1A1D27;border:1px solid #2E3247;border-radius:10px;padding:20px 22px;display:flex;align-items:center;gap:16px">
+          <span style="flex:none;width:40px;height:40px;border-radius:10px;background:#222533;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9AA1BF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10v20H7zM11 18h2"/></svg></span>
+          <div style="flex:1"><div style="display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px">Aparelhos do app do garçom <span style="font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#73D2E6;background:rgba(115,210,230,0.14);padding:3px 8px;border-radius:99px">Em breve</span></div><div style="font-size:14px;color:#9AA1BF;margin-top:4px">Por enquanto, cada pessoa usa o painel com o próprio PIN.</div></div>
+          <button type="button" disabled style="height:40px;padding:0 16px;background:#222533;border:1px solid #2E3247;border-radius:10px;color:#9AA1BF;font:600 14px 'Plus Jakarta Sans',sans-serif">Conectar aparelho</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ vendoPapeis }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;gap:20px;align-items:flex-start">
+          <div style="flex:0 0 230px;display:flex;flex-direction:column;gap:6px">
+            <sc-for list="{{ papeis }}" as="r" hint-placeholder-count="4">
+              <sc-if value="{{ r.sel }}" hint-placeholder-val="{{ false }}"><button type="button" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;background:rgba(99,68,188,0.16);border:1px solid #6344BC;border-radius:10px;color:#F0F2FA;font:700 15px 'Plus Jakarta Sans',sans-serif;text-align:left">{{ r.nome }}<span style="font-size:13px;font-weight:500;color:#9AA1BF">{{ r.qtd }}</span></button></sc-if>
+              <sc-if value="{{ r.nsel }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ r.escolher }}" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px;color:#F0F2FA;font:600 15px 'Plus Jakarta Sans',sans-serif;text-align:left;cursor:pointer">{{ r.nome }}<span style="font-size:13px;font-weight:500;color:#9AA1BF">{{ r.qtd }}</span></button></sc-if>
+            </sc-for>
+            <button type="button" style="height:48px;display:flex;align-items:center;justify-content:center;gap:8px;background:none;border:1px dashed #4A5068;border-radius:10px;color:#A589EA;font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo papel</button>
+          </div>
+          <div style="flex:1;min-width:0;background:#1A1D27;border:1px solid #2E3247;border-radius:10px;padding:20px 22px;display:flex;flex-direction:column">
+            <div style="display:flex;align-items:center;gap:16px;padding-bottom:16px;border-bottom:1px solid #2E3247">
+              <div style="flex:1"><div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-0.03em">{{ papelNome }}<sc-if value="{{ sujo }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:700;color:#EAB308;background:rgba(234,179,8,0.12);padding:3px 8px;border-radius:99px">Alterações não salvas</span></sc-if></div><div style="font-size:14px;color:#9AA1BF;margin-top:2px">{{ papelDesc }}</div></div>
+              <sc-if value="{{ editavel }}" hint-placeholder-val="{{ true }}">
+                <label style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600">Desconto máximo sem autorização
+                  <span style="display:flex;align-items:center;height:44px;width:84px;box-sizing:border-box;padding:0 12px;background:#0F1117;border:1px solid #4A5068;border-radius:10px;font-variant-numeric:tabular-nums"><span style="flex:1">{{ desconto }}</span><span style="color:#9AA1BF">%</span></span>
+                </label>
+              </sc-if>
+            </div>
+            <sc-if value="{{ editavel }}" hint-placeholder-val="{{ true }}">
+              <sc-for list="{{ linhas }}" as="l" hint-placeholder-count="12">
+                <div style="display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:center;min-height:40px;border-bottom:1px solid #242738;font-size:14px">
+                  <span style="font-weight:700">{{ l.tela }}</span>
+                  <span style="display:flex;flex-wrap:wrap;gap:6px 22px">
+                    <sc-for list="{{ l.acoes }}" as="c" hint-placeholder-count="2">
+                      <label style="display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer;color:#F0F2FA"><input type="checkbox" checked="{{ c.on }}" onChange="{{ c.alternar }}">{{ c.rotulo }}<sc-if value="{{ c.sens }}" hint-placeholder-val="{{ false }}"><span title="Ação sensível" style="color:#EAB308;font-weight:800">*</span></sc-if></label>
+                    </sc-for>
+                  </span>
+                </div>
+              </sc-for>
+              <div style="display:flex;align-items:center;gap:12px;padding-top:16px">
+                <span style="flex:1;font-size:13px;color:#9AA1BF"><span style="color:#EAB308;font-weight:800">*</span> Ação sensível: sem a permissão, a pessoa pede autorização na hora.</span>
+                <button type="button" onClick="{{ descartar }}" style="height:44px;padding:0 18px;background:transparent;border:1px solid #2E3247;border-radius:10px;color:#F0F2FA;font:600 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer">Descartar</button>
+                <button type="button" style="height:44px;padding:0 20px;background:#6344BC;border:0;border-radius:10px;color:#fff;font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer">Salvar alterações</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ ehAdmin }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;gap:14px;align-items:flex-start;margin-top:20px;padding:18px;background:#0F1117;border:1px solid #2E3247;border-radius:10px">
+                <svg style="flex:none" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A589EA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <div style="font-size:14px;line-height:1.6"><strong>O Admin tem acesso total e não pode ser editado.</strong><br><span style="color:#9AA1BF">Só ele gerencia Equipe, Assinatura e a conta da loja. A loja sempre tem um Admin ativo.</span></div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ desligada }}" hint-placeholder-val="{{ false }}">
+        <div style="align-self:center;width:560px;margin-top:24px;background:#1A1D27;border:1px solid #2E3247;border-radius:18px;padding:40px;display:flex;flex-direction:column">
+          <h2 style="margin:0;font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-0.055em">Saiba quem fez cada venda.</h2>
+          <p style="margin:10px 0 26px;font-size:15px;line-height:1.6;color:#9AA1BF">Com a Equipe ligada, cada pessoa entra com o próprio PIN e o nome fica gravado em pedidos, comandas e caixa. Desligada, o painel funciona como hoje.</p>
+          <span style="font-size:14px;font-weight:700;margin-bottom:10px">Seu nome</span>
+          <div style="height:52px;display:flex;align-items:center;padding:0 16px;background:#0F1117;border:1px solid #4A5068;border-radius:10px;font-size:15px">Marina Souza</div>
+          <span style="font-size:14px;font-weight:700;margin:18px 0 10px">Seu PIN de Admin, com 6 dígitos</span>
+          <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px"><span style="height:52px;border-radius:10px;background:#0F1117;border:1px solid #A589EA;box-shadow:0 0 0 3px rgba(99,68,188,0.16)"></span><span style="height:52px;border-radius:10px;background:#0F1117;border:1px solid #4A5068"></span><span style="height:52px;border-radius:10px;background:#0F1117;border:1px solid #4A5068"></span><span style="height:52px;border-radius:10px;background:#0F1117;border:1px solid #4A5068"></span><span style="height:52px;border-radius:10px;background:#0F1117;border:1px solid #4A5068"></span><span style="height:52px;border-radius:10px;background:#0F1117;border:1px solid #4A5068"></span></div>
+          <button type="button" onClick="{{ alternarLigada }}" style="margin-top:24px;height:52px;background:#6344BC;border:0;border-radius:10px;color:#fff;font:700 16px 'Plus Jakarta Sans',sans-serif;cursor:pointer">Ligar a Equipe</button>
+          <p style="margin:12px 0 0;font-size:13px;line-height:1.5;color:#9AA1BF;text-align:center">Ao ligar, todos os aparelhos pedem identificação na próxima ação.</p>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"aba":{"editor":"enum","options":["pessoas","papeis","desligada"],"default":"papeis"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const inicial = this.props.aba ?? 'papeis';
+const aba = this.state.aba ?? inicial;
+const ligada = aba !== 'desligada';
+const papelSel = this.state.papel ?? 'atendente';
+const mud = this.state.mud ?? {};
+const T = [
+['Dashboard',[['dashboard.ver','Ver']]],
+['Pedidos',[['pedidos.ver','Ver'],['pedidos.editar','Editar'],['pedidos.cancelar','Cancelar',1]]],
+['PDV e comandas',[['pdv.operar','Vender']]],
+['Mesas',[['mesas.operar','Operar']]],
+['Caixa',[['caixa.ver','Ver'],['caixa.receber','Receber'],['caixa.abrir','Abrir'],['caixa.fechar','Fechar'],['caixa.sangria','Sangria e suprimento',1],['caixa.estornar','Estornar',1]]],
+['Cardápio',[['cardapio.editar','Editar produtos, categorias e complementos']]],
+['Estoque',[['estoque.ver','Ver'],['estoque.movimentar','Movimentar']]],
+['Clientes',[['clientes.ver','Ver'],['clientes.editar','Editar']]],
+['Contas a Receber',[['receber.ver','Ver'],['receber.receber','Receber'],['receber.estornar','Estornar e ajustar',1],['receber.liberar_credito','A Prazo acima do limite ou vencido',1]]],
+['Relatórios',[['relatorios.ver','Ver']]],
+['Configurações',[['configuracoes.editar','Editar']]],
+['Financeiro',[['financeiro.ver','Ver'],['financeiro.gerenciar','Gerenciar'],['fornecedores.gerenciar','Fornecedores']]]
+];
+const todas = T.flatMap(([, a]) => a.map((x) => x[0]));
+const base = {
+supervisor: todas.filter((p) => !['configuracoes.editar','financeiro.ver','financeiro.gerenciar','fornecedores.gerenciar'].includes(p)),
+atendente: ['pedidos.ver','pedidos.editar','pdv.operar','mesas.operar','caixa.ver','caixa.receber','caixa.abrir','caixa.fechar','estoque.ver','clientes.ver','clientes.editar','receber.ver','receber.receber'],
+garcom: ['pedidos.ver','pdv.operar','mesas.operar']
+};
+const R = [['admin','Admin','1 pessoa','Acesso total'],['supervisor','Supervisor','1 pessoa','Gerente do turno: libera ações sensíveis'],['atendente','Atendente','2 pessoas','Balcão, caixa e clientes'],['garcom','Garçom','1 pessoa','Pedidos, PDV e mesas']];
+const sel = R.find((r) => r[0] === papelSel);
+const m = mud[papelSel] || {};
+const tem = (p) => (p in m) ? m[p] : (base[papelSel] || []).includes(p);
+const linhas = T.map(([tela, acoes]) => ({ tela, acoes: acoes.map(([id, rotulo, s]) => ({ rotulo, sens: !!s, on: tem(id), alternar: () => this.setState({ mud: { ...mud, [papelSel]: { ...m, [id]: !tem(id) } } }) })) }));
+const pessoas = [
+['Marina Souza','Admin','Ativa','#22C55E','Hoje, 21:02','Redefinir PIN'],
+['Bruno Lima','Supervisor','Bloqueado até 21:19','#EAB308','Hoje, 21:14','Desbloquear'],
+['Carla Mendes','Atendente','Ativa','#22C55E','Agora','Redefinir PIN'],
+['Diego Rocha','Garçom','Ativo','#22C55E','Hoje, 21:16','Redefinir PIN'],
+['Paula Nunes','Atendente','Inativa','#9AA1BF','02/12, 18:40','Reativar']
+].map(([nome, papel, situacao, cor, acesso, acao]) => ({ nome, papel, situacao, cor, acesso, acao, iniciais: nome.split(' ').map((x) => x[0]).join('') }));
+return {
+altura: 1000, ligada, desligada: !ligada,
+vendoPessoas: aba === 'pessoas', vendoPapeis: aba === 'papeis',
+abas: [['pessoas','Pessoas'],['papeis','Papéis e permissões']].map(([id, rotulo]) => ({ rotulo, ativa: aba === id, inativa: aba !== id, ir: () => this.setState({ aba: id }) })),
+alternarLigada: () => this.setState({ aba: ligada ? 'desligada' : 'pessoas' }),
+papeis: R.map(([id, nome, qtd]) => ({ nome, qtd, sel: id === papelSel, nsel: id !== papelSel, escolher: () => this.setState({ papel: id }) })),
+papelNome: sel[1], papelDesc: sel[3], ehAdmin: papelSel === 'admin', editavel: papelSel !== 'admin',
+desconto: { supervisor: '20', atendente: '5', garcom: '0' }[papelSel] || '',
+sujo: Object.keys(m).length > 0,
+descartar: () => this.setState({ mud: { ...mud, [papelSel]: {} } }),
+linhas, pessoas
+};
+}
+}
+</script>
+</body>
+</html>
