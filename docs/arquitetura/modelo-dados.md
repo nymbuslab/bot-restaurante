@@ -186,6 +186,17 @@ ver `PROGRESSO.md`. As tabelas `equipe_perfis`, `equipe_perfil_permissoes`,
 colunas de flag/acesso rápido em `empresas` saem via
 `20261120110000_remover_equipe.sql`.
 
+**Equipe (2026-12, `20261211120000_equipe.sql`):** desenho novo, em que o e-mail do dono abre
+a loja e o PIN identifica a pessoa. Tabelas `equipe_papeis` (nome, `permissoes`, desconto
+máximo), `equipe_usuarios` (nome, papel, `pin_hash` bcrypt, tentativas e bloqueio) e
+`equipe_sessoes` (`token_hash`, expira em 12 horas), todas com `on delete cascade` a partir de
+`empresas` e RLS deny-all. `empresas.equipe_ligada` liga a feature. Rastro gravado na mesma
+transação da ação (`src/equipe-rastro.js`): `pedidos.criado_por_*`, `cancelado_por_*`,
+`cancelamento_autorizado_por_*`, `cancelado_em` e `desconto_autorizado_por_*`;
+`caixa_movimentos.ator_*` e `autorizado_por_*`; `caixas.aberto_por_*` e `fechado_por_*`;
+`receber_eventos.ator_nome` e `autorizado_por_*`. Cada par guarda o id e o nome copiado, para o
+histórico sobreviver à exclusão da pessoa. Regras em [docs/equipe.md](../equipe.md).
+
 **Auditoria operacional:** `auditoria_operacional`, criada por
 `20260915100000_auditoria_operacional.sql`, guarda tenant, tipo/ID do ator,
 evento, detalhe operacional filtrado e timestamp UTC. ID bigint com paginação

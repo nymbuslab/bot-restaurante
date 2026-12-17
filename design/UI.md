@@ -260,7 +260,7 @@ desabilitados até existirem de verdade.
 - **Detalhe:** gaveta no desktop e sheet de tela cheia no celular (mesma estrutura do painel de
   mesa, sem oferecer recurso exclusivo de mesa). Acoes por contrato: acrescentar usa
   `POST /api/comandas/:id/itens` (permissao `pdv.operar` + caixa), receber usa
-  `/api/caixa/receber/:id` (`caixa.movimentar`), pre-conta usa
+  `/api/caixa/receber/:id` (`caixa.receber`), pre-conta usa
   `POST /api/comandas/:id/imprimir-pre-conta` (`pdv.operar`, so a via da pre-conta) e cancelar usa
   as rotas de Pedidos (`pedidos.cancelar`).
 - **Retorno do PDV:** ao fechar a venda de tipo Comanda, a tela Mesas e acionada, o card nasce
@@ -275,7 +275,15 @@ desabilitados até existirem de verdade.
 
 ---
 
-### 14. Equipe — SÓ NA TELA, SEM SALVAR (padrão elprato)
+### 14. Equipe — LIGADA AO SERVIDOR (2026-12-17)
+- **Atual:** a aba tem as abas **Pessoas** e **Papéis**. Pessoas lista do servidor (iniciais,
+  papel, selo Ativa/Inativa/Bloqueada, ação Desativar/Excluir/Ativar/Liberar e Editar); o único
+  Admin ativo não tem ação. Papéis mostra a tabela tela × ação com caixas de marcar e o desconto
+  máximo; Admin não é editável. Aparelhos do garçom com o selo **Em breve** e o botão travado.
+  Modal de identificação (nome + PIN de 6 dígitos, "Esqueci meu PIN"), rodapé do menu com nome,
+  papel e Trocar, e modal de autorização com o PIN de quem pode. Prints do implementado em
+  [design/canvas/equipe/implementado/](canvas/equipe/implementado/). O texto abaixo é o
+  histórico da primeira versão, só na tela.
 - **Feito (2026-12-10):** item **Equipe** no menu, abaixo de Clientes (`data-aba="equipe"`, seção
   `#aba-equipe`). Topo com ícone, como a aba Caixa. Dois cartões: **Funcionários** e **Aparelhos
   do app do garçom**. Classes `eq-*` no `style.css`; comportamento em `public/equipe.js`.
@@ -286,7 +294,7 @@ desabilitados até existirem de verdade.
   números." embaixo do campo, nome repetido recusado. Aparelho em duas linhas (nome, selo
   Online/Offline, sistema, notificações, visto), lápis abre "Renomear aparelho" e Desconectar
   pede confirmação. Conectar aparelho abre o QR com código de 8 caracteres e contagem de 10:00.
-- **Sem servidor ainda:** a lista vive na memória e some ao recarregar; o aparelho "Android 34" é
+- **Sem servidor (histórico, até 2026-12-16):** a lista vivia na memória e some ao recarregar; o aparelho "Android 34" é
   exemplo e o QR é ilustrativo. Não publicar em produção antes da frente Equipe do PROGRESSO.
   Protótipo e referências em [design/canvas/equipe/](canvas/equipe/).
 - **No celular:** abaixo de 1100px os cartões empilham; abaixo de 580px o formulário vira coluna e

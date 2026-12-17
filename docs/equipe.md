@@ -2,9 +2,11 @@
 
 > Premissas decididas pelo dono em 2026-12-11, por entrevista. O plano do sprintx
 > (decisões, 6 sprints com critérios de aceite e auditoria) está em
-> `docs/sprintx/features/equipe/` e está em execução: as sprints 01 e 02 foram concluídas em
-> 2026-12-16. O domínio existe em `src/equipe.js`, ainda sem rota, e a tela segue só no
-> navegador (`public/equipe.js`, pranchetas aprovadas em `design/canvas/equipe/`).
+> `docs/sprintx/features/equipe/` e foi executado na branch `feature/equipe`: sprints 01 a 05
+> concluídas até 2026-12-17, sprint 06 (segurança, LGPD e documentação) no fechamento. A Equipe
+> funciona de ponta a ponta no servidor e na tela, ainda sem deploy em produção (a migração
+> `20261211120000_equipe.sql` não foi aplicada lá). Pranchetas aprovadas e prints do implementado
+> em `design/canvas/equipe/`.
 
 ## Problema
 
@@ -14,15 +16,35 @@ quem fez gravado nas operações.
 
 ## O que já existe no código
 
-- Toda rota recebe `req.ator`. Hoje ele é sempre o dono, com `permissoes: ["*"]`
-  (`src/servidor.js`, `exigeAuth`).
-- O porteiro `exigePermissao("area.acao")` já protege o caixa, as comandas, o
-  recebimento e o cancelamento (`pdv.operar`, `caixa.movimentar`, `pedidos.cancelar`,
-  `pedidos.editar`). Quando nega, grava `permissao_negada` em `auditoria_operacional`.
+- Toda rota recebe `req.ator` (`src/servidor.js`, `exigeAuth`). Com a Equipe desligada, ou
+  nas rotas isentas, é o dono, com `permissoes: ["*"]`. Com a Equipe ligada, é a pessoa
+  identificada pelo cookie `equipe`; sem ela, a rota devolve 428 `identificacao_necessaria`.
+- O porteiro `exigePermissao("area.acao")` protege as rotas pelo catálogo de
+  `public/equipe-permissoes.js` (`caixa.ver`, `caixa.receber`, `caixa.sangria`,
+  `caixa.estornar`, `pedidos.cancelar` e as demais). Quando nega, grava `permissao_negada`
+  em `auditoria_operacional`. Nas ações sensíveis, `exigePermissaoOuAutorizacao` aceita o
+  PIN de quem pode no corpo (`autorizacao: { usuarioId, pin }`).
+- Quem fez e quem autorizou ficam gravados na mesma transação da ação: movimentos do caixa,
+  pedido (criado, cancelado, desconto autorizado), caixa (aberto e fechado por) e eventos do
+  Contas a Receber (`src/equipe-rastro.js`).
 - A tabela `auditoria_operacional` e o `src/auditoria-operacional.js` (`registrar`)
   continuam vivos.
-- A tela `public/equipe.js` existe só como layout: adicionar, editar, ativar, excluir
-  e renomear funcionam na memória, sem salvar.
+- Dados no banco (migração `20261211120000_equipe.sql`): `equipe_papeis`, `equipe_usuarios`
+  (PIN só em hash bcrypt, tentativas e bloqueio de 5 minutos) e `equipe_sessoes` (token só em
+  hash, 12 horas). A chave `empresas.equipe_ligada` liga e desliga.
+- Rotas: `GET /api/equipe/estado`, `POST /api/equipe/ligar` e `POST /api/equipe/desligar`;
+  `GET /api/equipe/pessoas` (lista do modal), `POST /api/equipe/identificar`,
+  `POST /api/equipe/trocar` e `POST /api/equipe/recuperar-pin` (pede a senha do e-mail da loja);
+  pessoas em `/api/equipe/usuarios` (criar, editar, PIN, ativar, desativar, desbloquear, excluir)
+  e papéis em `/api/equipe/papeis` (listar, criar, editar, excluir). As rotas de pessoas e papéis
+  são só do Admin.
+- Tela: aba Equipe com Pessoas e Papéis (`public/equipe.js`, `public/equipe-papeis.js`), modal de
+  identificação, "Esqueci meu PIN" e rodapé do menu (`public/equipe-sessao.js`), modal de
+  autorização. O cartão de aparelhos do garçom fica com o selo Em breve.
+- O nome de quem fez aparece no modal do pedido e na comanda ("Cancelado por Ana às 21:14,
+  autorizado por Bruno") e o fechamento do caixa traz o total por operador.
+- LGPD: atividade 12 do `docs/lgpd/ropa.md`. PIN e token nunca vão para o log
+  (`test/equipe-log-sem-segredo.test.js`).
 
 ## Tentativa anterior
 

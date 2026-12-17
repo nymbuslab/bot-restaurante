@@ -4,25 +4,25 @@ expx_tool: sprintx
 kind: fases
 trabalho_id: equipe
 sprint_id: sprint-04
-atualizado_em: 2026-12-15
+atualizado_em: 2026-12-17
 fases:
   - id: F-04.1
     titulo: Mecanismo de autorizacao
-    status: nao_iniciado
+    status: concluida
     criterio_saida: A rota de teste da fase devolve 403 autorizacao_necessaria sem PIN e passa com o PIN de quem tem a permissao
     paralelizavel: false
     paralela_com: []
     tasks: [T-04.01, T-04.02]
   - id: F-04.2
     titulo: Acoes sensiveis
-    status: nao_iniciado
+    status: concluida
     criterio_saida: "Cada acao sensivel tem caso sem permissao, com autorizacao e com permissao propria passando no banco de teste"
     paralelizavel: false
     paralela_com: []
     tasks: [T-04.03, T-04.04, T-04.12, T-04.05, T-04.06, T-04.07]
   - id: F-04.3
     titulo: Rastreio e caixa por operador
-    status: nao_iniciado
+    status: concluida
     criterio_saida: Os registros criados com Equipe ligada tem ator gravado e com Equipe desligada tudo segue como hoje
     paralelizavel: false
     paralela_com: []
@@ -70,7 +70,7 @@ flowchart LR
   classDef pendente  fill:#eceff1,stroke:#78909c,color:#263238
   classDef critico   stroke-width:3px
 
-  class T_04_01,T_04_02,T_04_03,T_04_04,T_04_05,T_04_06,T_04_07,T_04_08,T_04_09,T_04_10,T_04_11,T_04_12 pendente
+  class T_04_01,T_04_02,T_04_03,T_04_04,T_04_12,T_04_05,T_04_06,T_04_07,T_04_08,T_04_09,T_04_10,T_04_11 concluida
   class T_04_01,T_04_02,T_04_03,T_04_04,T_04_05,T_04_06,T_04_07,T_04_08,T_04_09,T_04_10,T_04_11,T_04_12 critico
 ```
 

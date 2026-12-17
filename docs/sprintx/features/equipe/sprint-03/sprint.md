@@ -5,11 +5,11 @@ kind: sprint
 trabalho_id: equipe
 sprint_id: sprint-03
 titulo: Servidor identidade e permissoes
-status: nao_iniciado
+status: concluida
 criterio_saida: "npm run check sem erro, npm run test:ci com 0 failed e npm run test:integracao com 0 failed, incluindo equipe-isolamento"
 fases: [F-03.1, F-03.2]
 riscos: ["O agente de impressao usa exigeAuth com o JWT do dono e nao pode passar a exigir pessoa (D-04, base/autenticacao-e-ator.md)", Rotas de comandas com porteiro nunca rodaram com ator nao dono; risco residual do trabalho comandas-abertas-mesas (D-22), "Logout continua local; trocar usuario nao pode derrubar a sessao do e-mail (CLAUDE.md, docs/gotchas.md)", "Limitador novo precisa usar limitador() com Fly-Client-IP (D-19, CLAUDE.md)"]
-atualizado_em: 2026-12-11
+atualizado_em: 2026-12-17
 ---
 
 # Sprint 03 — Servidor: identidade e permissões

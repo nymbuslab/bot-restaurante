@@ -4,18 +4,18 @@ expx_tool: sprintx
 kind: fases
 trabalho_id: equipe
 sprint_id: sprint-03
-atualizado_em: 2026-12-15
+atualizado_em: 2026-12-17
 fases:
   - id: F-03.1
     titulo: Identidade e porteiro
-    status: nao_iniciado
+    status: concluida
     criterio_saida: Com Equipe desligada as baterias existentes passam sem mudanca e com Equipe ligada o 428 e o 403 aparecem nos casos previstos
     paralelizavel: false
     paralela_com: []
     tasks: [T-03.01, T-03.02, T-03.03, T-03.04]
   - id: F-03.2
     titulo: Rotas da Equipe
-    status: nao_iniciado
+    status: concluida
     criterio_saida: Todas as rotas /api/equipe respondem pelos testes de integracao e nenhuma deixa uma empresa ver ou alterar dado de outra
     paralelizavel: false
     paralela_com: []
@@ -59,7 +59,7 @@ flowchart LR
   classDef pendente  fill:#eceff1,stroke:#78909c,color:#263238
   classDef critico   stroke-width:3px
 
-  class T_03_01,T_03_02,T_03_03,T_03_04,T_03_05,T_03_06,T_03_07,T_03_08,T_03_09,T_03_10,T_03_11 pendente
+  class T_03_01,T_03_02,T_03_03,T_03_04,T_03_05,T_03_11,T_03_06,T_03_07,T_03_08,T_03_09,T_03_10 concluida
   class T_03_01,T_03_02,T_03_03,T_03_04,T_03_05,T_03_06,T_03_07,T_03_08,T_03_09,T_03_11 critico
 ```
 

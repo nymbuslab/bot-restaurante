@@ -4,18 +4,18 @@ expx_tool: sprintx
 kind: fases
 trabalho_id: equipe
 sprint_id: sprint-05
-atualizado_em: 2026-12-15
+atualizado_em: 2026-12-17
 fases:
   - id: F-05.1
     titulo: Identificacao e autorizacao no painel
-    status: nao_iniciado
+    status: concluida
     criterio_saida: "Com Equipe ligada o painel pede identificacao, mostra so as abas permitidas e reenvia a acao autorizada"
     paralelizavel: false
     paralela_com: []
     tasks: [T-05.00, T-05.01, T-05.02, T-05.03, T-05.11]
   - id: F-05.2
     titulo: Tela Equipe e rastro visivel
-    status: nao_iniciado
+    status: concluida
     criterio_saida: Os dados da tela Equipe sobrevivem a recarga e o rastro aparece no pedido e no fechamento
     paralelizavel: false
     paralela_com: []
@@ -61,7 +61,18 @@ flowchart LR
   classDef pendente  fill:#eceff1,stroke:#78909c,color:#263238
   classDef critico   stroke-width:3px
 
-  class T_05_00,T_05_01,T_05_02,T_05_03,T_05_04,T_05_05,T_05_06,T_05_07,T_05_08,T_05_09,T_05_10,T_05_11 pendente
+  class T_05_00 concluida
+  class T_05_01 concluida
+  class T_05_02 concluida
+  class T_05_03 concluida
+  class T_05_11 concluida
+  class T_05_04 concluida
+  class T_05_05 concluida
+  class T_05_06 concluida
+  class T_05_07 concluida
+  class T_05_08 concluida
+  class T_05_09 concluida
+  class T_05_10 concluida
   class T_05_00,T_05_01,T_05_02,T_05_03,T_05_04,T_05_05,T_05_06,T_05_07,T_05_08,T_05_09,T_05_10,T_05_11 critico
 ```
 

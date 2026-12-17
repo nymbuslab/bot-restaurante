@@ -282,7 +282,9 @@ que vêm do WhatsApp.
   pedido** (exige caixa aberto; cria o movimento de recebimento no caixa). A aba **Pedidos** mostra um
   **selo** "A receber"/"Recebido" + **filtro** por pagamento (só no Completo) pra achar os pendentes.
 - **Abertura:** informa **operador** (pré-preenchido com o nome do painel, editável), **saldo inicial**
-  (fundo de troco) e **observações** (`caixas.operador`/`obs_abertura`).
+  (fundo de troco) e **observações** (`caixas.operador`/`obs_abertura`). Com a **Equipe ligada**, o
+  operador é a pessoa identificada que abriu (o texto digitado é ignorado) e o caixa grava quem abriu e
+  quem fechou (`aberto_por_*`/`fechado_por_*`); cada movimento grava quem fez e quem autorizou.
 - **Tela do caixa aberto:** as ações (**Suprimento**, **Sangria**, **Caixas anteriores** e **Fechar caixa**)
   ficam no cabeçalho da aba, ao lado do título. Abaixo: faixa da sessão (aberto em, operador, fundo de
   troco); **Vendas do dia** com o total líquido do dia, uma barra de divisão e **um card por forma**
@@ -311,7 +313,9 @@ que vêm do WhatsApp.
   configurada (Dinheiro, PIX, Crédito, Débito etc.); a diferença calcula ao vivo por linha e no total.
   Ao fechar, o servidor recalcula tudo, **monta o relatório 80mm** (fonte única; vendas líquidas por
   forma, movimentos, dinheiro em caixa, total para conferência e diferença global), enfileira para o
-  agente e guarda em `detalhe_fechamento` p/ reimpressão.
+  agente e guarda em `detalhe_fechamento` p/ reimpressão. Com a Equipe ligada, o fechamento devolve
+  `porOperador` (recebido por pessoa no turno) e o relatório imprime a seção **Recebido por pessoa**;
+  desligada, a lista vem vazia e a seção não sai.
 - **Regra:** **não fecha com consumo em aberto** (guarda no servidor). Bloqueios separados:
   **mesas abertas** → atalho pra aba **Mesas** (recebe na mesa); **pedidos de delivery/local a receber**
   de QUALQUER data (`mesa_id` nulo, ainda não recebidos) → atalho pra aba **Pedidos** em "A receber".
@@ -322,7 +326,7 @@ que vêm do WhatsApp.
 - **Caixas anteriores:** os **3 últimos** fechamentos com resumo na linha (operador · total para
   conferência · Fechado · diferença), clicável p/ **reabrir o relatório** (toggle).
 - **Regras gerais:** **1 caixa aberto por vez** (índice único parcial `caixas_um_aberto_por_empresa`);
-  receber/estornar exigem caixa aberto; **1 operador** (a conta do tenant); sangria/suprimento imutáveis.
+  receber/estornar exigem caixa aberto; **1 operador** (a conta do tenant; com a Equipe ligada, cada pessoa identificada); sangria/suprimento imutáveis. Sangria sem permissão aceita o PIN de quem pode; suprimento, não.
   Em mesa, pagamento parcial trava cancelamento da mesa inteira, e cancelar item só passa se o total
   restante ainda cobrir o valor já recebido no caixa.
 - **Caixa vencido (virou o dia):** o caixa deve ser fechado ao fim do expediente / ao virar o dia.

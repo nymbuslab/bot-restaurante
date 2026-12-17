@@ -1,6 +1,6 @@
 # ROPA — Registro de Operações de Tratamento (LGPD Art. 37)
 
-**Última revisão:** 2026-09-16
+**Última revisão:** 2026-12-17
 
 > Documento interno que mapeia **o que o sistema faz com dados pessoais**. Serve para
 > prestar contas à ANPD ou aos titulares. **Manter atualizado** sempre que mudar a coleta,
@@ -29,8 +29,19 @@
 | 9 | Trilha de auditoria | evento, slug, data/hora (sem PII no detalhe) | — (metadado) | Prestação de contas (Art. 37) | Obrigação legal / legítimo interesse | A definir (sugerido: 24 meses) | `src/auditoria.js` |
 | 10 | Auditoria operacional (fornecedor/financeiro) | ID do ator, tipo, evento, horário e IDs operacionais; sem senha/token no detalhe | Dono do restaurante | Rastrear alterações operacionais, prestação de contas | Legítimo interesse do controlador (Art. 7, IX) | Retido por no mínimo cinco anos (piso, não teto); sem expurgo automático por idade; apagado apenas na exclusão da empresa (cascata) | `src/auditoria-operacional.js`, `auditoria_operacional` |
 | 11 | Contas a Receber | ID e nome do cliente, vínculo com a venda, valor, vencimento, forma recebida, histórico de ajustes e ID do operador | Cliente final e operador | Controlar cobranças e registrar a quitação | Execução de contrato e obrigações de conservação aplicáveis ao restaurante | O histórico segue a conta da empresa. A limpeza automática de clientes inativos preserva cadastros vinculados a títulos. | `src/contas-receber.js`, `receber_titulos`, `receber_baixas` e `receber_eventos` |
+| 12 | Equipe (funcionários com PIN) | nome do funcionário, papel, PIN em hash bcrypt, sessão por aparelho (token em hash) e o nome gravado em quem fez e quem autorizou cada operação | Funcionário do restaurante | Identificar quem opera o painel e registrar quem fez cada venda, cancelamento e recebimento | Legítimo interesse do controlador (Art. 7, IX) | Ver [Equipe](#equipe-atividade-12) | `src/equipe.js`, `equipe_usuarios`, `equipe_sessoes`, `equipe_papeis` |
 | — | Imagens do cardápio | fotos de **produtos** (não pessoais) | — | Exibir o cardápio | — | Enquanto a conta existir | Supabase Storage |
 | — | Trilha de estoque | produto, quantidade, saldo e o **número do pedido** que originou a baixa (sem nome, telefone ou endereço) | — | Explicar toda mudança de saldo do estoque | — | **Apagada após 60 meses (5 anos)** | `src/estoque-db.js` (`estoque_movimentos`) |
+
+### Equipe (atividade 12)
+
+Ligada pelo dono em Equipe (D-20). O PIN nunca é guardado em texto, nem escrito em log ou resposta.
+
+- **Dados:** nome do funcionário e PIN em hash bcrypt (`equipe_usuarios`); sessão por aparelho com o token só em hash (`equipe_sessoes`); o nome de quem fez e de quem autorizou, copiado nas colunas de rastro de `pedidos`, `caixa_movimentos`, `caixas` e `receber_eventos`.
+- **Finalidade:** saber quem está usando o painel, liberar só o que o papel permite e registrar quem fez cada venda, cancelamento, recebimento e autorização.
+- **Base legal:** legítimo interesse do restaurante (Art. 7, IX), para segurança das operações e prestação de contas do caixa.
+- **Retenção:** a sessão expira em 12 horas, e a linha fica até a exclusão da empresa. Quem tem histórico é desativado, não apagado; quem não tem pode ser excluído. Tudo é apagado em cascata na exclusão da empresa. A anonimização de pedidos após 12 meses limpa só os dados do cliente: o nome do funcionário no rastro continua.
+- **Local:** Supabase, Postgres na região EUA (`us-east-1`), como em [subprocessadores.md](subprocessadores.md). Tabelas criadas na migração `20261211120000_equipe.sql`.
 
 ## Direitos dos titulares (como são atendidos)
 

@@ -5,7 +5,7 @@ kind: decisoes
 trabalho_id: equipe
 densidade: completo
 modo_construcao: entrevista
-atualizado_em: 2026-12-15
+atualizado_em: 2026-12-17
 decisoes:
   - id: D-00
     decisao: densidade completo, construcao entrevista
@@ -289,6 +289,12 @@ decisoes:
     motivo: "(HIPOTESE) achado MEDIA da 3a auditoria F5; o runner usa --test-concurrency=2 e ja registrou timeout 57014 por lock"
     status: fechada
     bloqueante: false
+  - id: D-47
+    decisao: no fechamento do caixa, o total por pessoa e liquido; cancelamento e estorno descontam de quem recebeu a venda, casados pelo pedido (ou pela baixa da conta) e pela forma
+    alternativa_descartada: manter bruto com rotulo novo; descontar de quem cancelou
+    motivo: "escolha do dono em 2026-12-17 (B-01): a soma das pessoas bate com o total de vendas e ninguem fica negativo"
+    status: fechada
+    bloqueante: false
 ---
 
 # Decisões — equipe
@@ -354,6 +360,7 @@ D-43 | pranchetas: identificacao, rodape-menu, autorizacao, papeis-permissoes, d
 D-44 | Equipe ligada: botao sensivel visivel a quem ve a tela; sem permissao abre a autorizacao | esconder botao | (HIPOTESE) 3a auditoria F5, D-26
 D-45 | rotas isentas usam o dono como ator; Termos nao travam pessoa identificada | exigir conta.credenciais da pessoa | (HIPOTESE) 3a auditoria F5
 D-46 | migracao nos testes so por aplicarMigracaoEquipe com advisory lock | DDL por arquivo | (HIPOTESE) 3a auditoria F5
+D-47 | total por pessoa liquido, cancelamento desconta de quem recebeu | bruto com rotulo novo; descontar de quem cancelou | dono em 2026-12-17 (B-01)
 ```
 
 ## Tabela de permissões padrão (D-25) e catálogo (D-29)

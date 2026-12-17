@@ -3,7 +3,7 @@ expx_schema: 1
 expx_tool: sprintx
 kind: estimativa_historico
 trabalho_id: null
-atualizado_em: 2026-11-12
+atualizado_em: 2026-12-17
 unidade: h
 entradas:
   - trabalho_id: extrato-geral-estoque
@@ -192,6 +192,611 @@ calibracao:
     entradas: 1
     desvio_medio: null
     fator_ativo: false
+  - trabalho_id: equipe
+    task_id: T-01.01
+    tipo_task: teste
+    area: Filtro por arquivo no runner de integracao
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.3
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-01.02
+    tipo_task: persistencia
+    area: Migracao idempotente da Equipe
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 1.0
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-01.03
+    tipo_task: teste
+    area: Cookie no apoio HTTP da integracao
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.4
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-01.04
+    tipo_task: teste
+    area: Apoio de teste com equipe pronta
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.6
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-02.01
+    tipo_task: ui
+    area: Catalogo de permissoes e papeis padrao
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.4
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-02.02
+    tipo_task: ui
+    area: PIN de 6 digitos na logica da tela
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.3
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-02.03
+    tipo_task: dominio
+    area: Regras de autorizacao na hora
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.4
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-02.04
+    tipo_task: dominio
+    area: Regra do bloqueio de PIN
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.5
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-02.05
+    tipo_task: dominio
+    area: Conta vencida no Contas a Receber
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.6
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-02.06
+    tipo_task: dominio
+    area: Papeis semear e listar
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.4
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-02.07
+    tipo_task: dominio
+    area: Papeis criar editar e excluir
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.6
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-02.08
+    tipo_task: dominio
+    area: Usuarios criar e editar com PIN
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.7
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-02.09
+    tipo_task: dominio
+    area: Usuarios desativar excluir e Admin unico
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.8
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-02.10
+    tipo_task: dominio
+    area: Identificar por PIN com bloqueio
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.7
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-02.11
+    tipo_task: dominio
+    area: Resolver e encerrar a sessao da pessoa
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.5
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-02.12
+    tipo_task: dominio
+    area: Ligar desligar e desbloquear
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.6
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-03.01
+    tipo_task: dominio
+    area: Empresa expoe se a Equipe esta ligada
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.3
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-03.02
+    tipo_task: api
+    area: exigeAuth le a pessoa identificada
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.6
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-03.03
+    tipo_task: api
+    area: exigePermissao segue o papel
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.4
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-03.04
+    tipo_task: api
+    area: Rotas usam o catalogo novo
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.8
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-03.05
+    tipo_task: api
+    area: Rotas de identificar e trocar usuario
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.6
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-03.06
+    tipo_task: api
+    area: Rotas de usuarios
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.7
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-03.07
+    tipo_task: api
+    area: Rotas de papeis
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.4
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-03.08
+    tipo_task: api
+    area: Rotas de estado ligar e desligar
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.4
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-03.09
+    tipo_task: api
+    area: Esqueci meu PIN
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.5
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-03.10
+    tipo_task: teste
+    area: Vazamento entre empresas na Equipe
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.5
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-03.11
+    tipo_task: api
+    area: Sair encerra a pessoa
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.3
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-04.01
+    tipo_task: dominio
+    area: Validar quem autoriza
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.6
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-04.02
+    tipo_task: api
+    area: Porteiro com autorizacao na rota
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.8
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-04.03
+    tipo_task: api
+    area: Cancelar pedido e item com rastro
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 1.2
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-04.04
+    tipo_task: api
+    area: Estornos do caixa e do Receber
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.9
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-04.05
+    tipo_task: api
+    area: Sangria com autorizacao e ator nos movimentos
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 1.5
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-04.06
+    tipo_task: api
+    area: Desconto acima do limite do papel
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 1.0
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-04.07
+    tipo_task: api
+    area: A Prazo vencido e acima do limite
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 1.5
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-04.08
+    tipo_task: api
+    area: Quem fez em pedido venda e comanda
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.5
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-04.09
+    tipo_task: api
+    area: Caixa aberto e fechado por quem
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.5
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-04.10
+    tipo_task: dominio
+    area: Total por operador no fechamento
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 1.0
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-04.11
+    tipo_task: teste
+    area: Equipe desligada igual a hoje
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.5
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-04.12
+    tipo_task: api
+    area: Editar e cancelar titulo com autorizacao
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.4
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-05.00
+    tipo_task: teste
+    area: Semente da homologacao e portao do prototipo
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.8
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-05.01
+    tipo_task: ui
+    area: Modal de identificacao
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 1.5
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-05.02
+    tipo_task: ui
+    area: Rodape do menu e abas permitidas
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 1.0
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-05.03
+    tipo_task: ui
+    area: Modal de autorizacao
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 1.2
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-05.04
+    tipo_task: ui
+    area: Ligar e desligar a Equipe na tela
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 1.1
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-05.05
+    tipo_task: ui
+    area: Funcionarios ligados ao servidor
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 1.4
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-05.06
+    tipo_task: ui
+    area: Papeis e permissoes na tela
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 1.6
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-05.07
+    tipo_task: ui
+    area: Cartao Aparelhos em breve
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.4
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-05.08
+    tipo_task: ui
+    area: Esqueci meu PIN no modal
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 1.3
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-05.09
+    tipo_task: dominio
+    area: Dias de conta vencida no Receber
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 1.2
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-05.10
+    tipo_task: ui
+    area: Rastro visivel nos registros
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 1.6
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-05.11
+    tipo_task: api
+    area: Botoes sensiveis seguem a permissao
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.6
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-06.01
+    tipo_task: teste
+    area: PIN e token fora do log
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.6
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-06.02
+    tipo_task: documentacao
+    area: LGPD da Equipe
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.3
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-06.03
+    tipo_task: documentacao
+    area: Documentacao viva da Equipe
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 0.4
+    desvio: null
+    registrado_em: 2026-12-17
+  - trabalho_id: equipe
+    task_id: T-06.04
+    tipo_task: documentacao
+    area: Validacao no painel e relatorio de testes
+    sinais: []
+    estimado_min: null
+    estimado_max: null
+    estimado_media: null
+    real: 1.2
+    desvio: null
+    registrado_em: 2026-12-17
 ---
 
 > Este arquivo é do PROJETO, não de um trabalho: acumula entradas de todos os trabalhos.
@@ -239,11 +844,12 @@ entram: task bloqueada não tem real completo para registrar.
 
 | Tipo de task | Entradas | Desvio médio | Fator ativo? |
 |---|---|---|---|
-| ui | 7 | — (sem estimativa para comparar) | não — sem `00-ESTIMATIVA.md` nesta feature, desvio não calculável |
-| persistencia | 3 | — | não — sem `00-ESTIMATIVA.md`, desvio não calculável |
-| api | 3 | — | não — sem `00-ESTIMATIVA.md`, desvio não calculável |
-| dominio | 1 | — | não — menos de 3 entradas |
-| teste | 1 | — | não — menos de 3 entradas |
+| api | 22 | — (sem estimativa para comparar) | não — nenhuma feature registrada tem `00-ESTIMATIVA.md`, desvio não calculável |
+| ui | 18 | — (sem estimativa para comparar) | não — nenhuma feature registrada tem `00-ESTIMATIVA.md`, desvio não calculável |
+| dominio | 15 | — (sem estimativa para comparar) | não — nenhuma feature registrada tem `00-ESTIMATIVA.md`, desvio não calculável |
+| teste | 8 | — (sem estimativa para comparar) | não — nenhuma feature registrada tem `00-ESTIMATIVA.md`, desvio não calculável |
+| persistencia | 4 | — (sem estimativa para comparar) | não — nenhuma feature registrada tem `00-ESTIMATIVA.md`, desvio não calculável |
+| documentacao | 3 | — (sem estimativa para comparar) | não — nenhuma feature registrada tem `00-ESTIMATIVA.md`, desvio não calculável |
 
 **Regra do fator.** O desvio de um tipo só vira fator de correção nas estimativas seguintes a
 partir de **3 entradas encerradas** daquele tipo — abaixo disso é ruído. Quando aplicado, o

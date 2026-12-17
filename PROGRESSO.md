@@ -15,10 +15,26 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 ## 🔄 Em Andamento
 
-- [ ] [Equipe] Execução pelo sprintx (F6): sprints 01 e 02 concluídas (16/55 tasks). Próximo: sprint 03 (servidor), a partir da T-03.01, com `/expx:sprintx equipe` numa sessão nova.
-  - O cookie da pessoa identificada se chama `equipe` no apoio de teste; a sprint 03 adota o mesmo nome.
-  - Divergências da sprint 02 (detalhe no rastro `docs/eventos/equipe.jsonl`): `validarFuncionario` segue devolvendo o objeto de erros; reativar pessoa não confere PIN repetido (só há o hash; a identificação escolhe o nome antes, D-16); PIN errado vai para a auditoria como evento do sistema com `funcionarioId`; o apoio de teste grava o Admin com permissões vazias (vale a coluna `admin`).
-  - Vistos na tela atual, a sprint 05 resolve: aparelho de exemplo, placeholder "4 a 6 números" no `admin.html`, botão Sair pequeno, 503 em `/api/assinatura/cartoes` na homologação.
+- [ ] [Equipe] Feature pronta na `feature/equipe` e **sem commit** depois do `acb4feb` (sprints 01 e 02): sprints 03 a 06 estão só na árvore de trabalho. Próximo: commits atômicos por sprint, com aprovação do dono, e depois o plano de publicação (migração em produção à parte, D-13).
+
+- [ ] [Identidade visual] Revisar o [protótipo do dashboard de lucratividade](design/canvas/dashboard-nymbus/index.html) e aprovar o plano de registro do custo na venda. [Arquivo de continuidade](docs/dashboard-lucratividade.md).
+
+**Checkpoint salvo em 2026-12-16 22:26**
+
+### Feito nesta sessão
+- [Identidade visual] Protótipo offline com lucratividade, filtros, comparação e cenários, conferido em nove larguras. Dados disponíveis, lacunas e etapas registrados no arquivo de continuidade.
+
+### Em meio de edição
+- [Identidade visual] O protótipo está no workspace local, sem commit. A implementação no produto ainda não começou.
+
+### Próximo passo
+- [Identidade visual] Revisar a prancheta e apresentar o plano para registrar o custo no momento da venda com os critérios de aceite.
+
+### Decisões pendentes
+- Aprovar a prancheta e o plano. Definir a regra para vendas antigas e as permissões de acesso a custo, lucro e margem.
+
+### Documentação possivelmente afetada
+- Durante a implementação, revisar `ROADMAP.md`, estoque e custos, modelo de dados, guia visual e documentação de equipe conforme o escopo entregue.
 
 ## 📋 Próximos Passos
 
@@ -27,7 +43,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 | PDV                         | 2       | P2               | conferência em produção com a conta de teste     |
 | Estoque e custos            | 4       | P1               | conferência autenticada em produção             |
 | Clientes e Contas a Receber | 4       | P1               | conferência autenticada em produção             |
-| Equipe                      | 1       | P1               | sprints 03 a 06 pendentes; não publicar a tela antes do servidor |
+| Equipe                      | 2       | P1               | commit e plano de publicação |
 | Identidade visual           | 1       | P1               | ambiente de teste integrado com Stripe          |
 | Método Expx                 | 3       | P2               | decisões do dono                                |
 | Usabilidade                 | 2       | P2               | falta conferência autenticada em produção       |
@@ -102,16 +118,13 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
   - Parado: o evento de ajuste guarda só a data nova. Precisa de decisão do dono sobre gravar a anterior.
 
 ### Equipe
-> Contexto: [docs/equipe.md](docs/equipe.md) (premissas decididas em 2026-12-11) · [design/UI.md](design/UI.md) (tela 14) · protótipo da tela em [design/canvas/equipe/](design/canvas/equipe/). A tela existe só como layout desde 2026-12-10.
+> Contexto: [docs/equipe.md](docs/equipe.md) · [design/UI.md](design/UI.md) (tela 14) · plano e fechamento em [docs/sprintx/features/equipe/](docs/sprintx/features/equipe/FECHAMENTO.md) · [relatório de testes](docs/sprintx/features/equipe/RELATORIO-TESTES.md). Feature completa na `feature/equipe` em 2026-12-17, ainda sem commit nem deploy.
 
-- [ ] **(P1) Usuários, papéis e permissões com PIN (a Equipe de verdade)** → [docs/equipe.md](docs/equipe.md)
-  - [x] Decidir o modelo com o dono: e-mail do dono abre a loja e modal com nome e PIN de 6 dígitos identifica a pessoa; dono é Admin; papéis prontos e editáveis; permissão por tela e ação; autorização do supervisor por PIN em ações sensíveis; Equipe opcional nos dois planos.
-  - [x] Planejar pelo `/expx:sprintx` (base, descoberta dos pontos em aberto, plano com critérios de aceite, auditoria).
-  - [x] Protótipo no Claude Design: modal de identificação, papéis e permissões, rodapé do menu com Trocar usuário e modal de autorização. Aprovado em 2026-12-16.
-  - [ ] Banco e servidor: tabelas com RLS e hardening, PIN só com hash, `req.ator` vindo da pessoa identificada, `exigePermissao` nas rotas que faltam.
-  - [ ] Ligar a tela `public/equipe.js` ao servidor no lugar do estado em memória.
-  - [ ] Cartão Aparelhos com selo "Em breve", sem aparelho de exemplo e com os botões travados. O app do garçom fica para depois do login no painel.
-  - [ ] Não publicar a tela em produção antes do servidor: o restaurante cadastraria alguém achando que salvou.
+- [ ] **(P1) Commitar a Equipe e publicar** → [FECHAMENTO](docs/sprintx/features/equipe/FECHAMENTO.md)
+  - [ ] Commits atômicos por sprint (03 a 06) na `feature/equipe`, com aprovação do dono. Fora da Equipe e fora dos commits: `design/canvas/dashboard-nymbus/`, `docs/dashboard-lucratividade.md`, `pdv.yaml`.
+  - [ ] Plano de publicação: aplicar `20261211120000_equipe.sql` em produção com escopo e rollback aprovados (D-13); conferido em 2026-12-17 que o schema da Equipe não está lá.
+- [ ] **(P3) Ajustes pequenos**
+  - [ ] Receber: total de "Vencidas" com o rótulo da prancheta; coluna "Último acesso" em Pessoas; papel na lista de identificação.
 
 ### Usabilidade
 
@@ -603,3 +616,8 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [x] [Identidade visual] [Termos, Privacidade e redefinição de senha](docs/arquitetura/site-e-login.md) publicados no Fly v191, commit 044d6e0 em feat/documentos-acesso. Conteúdo jurídico preservado, índice com 14 e 11 seções, leitura e troca de documento no cadastro. Sintaxe de 230 arquivos, CI 866/866, 15 testes focados em limites e revogação. [Percurso](scripts/test-documentos-acesso.js) e onboarding em nove larguras de 320 a 1440 px. Domínio conferido em 390 e 1440 px com APIs simuladas, inclusive link inválido, falha de rede, reenvio, limite de tentativas e sucesso com retorno ao login. Saúde e páginas HTTP 200. Sem troca de senha real. — 2026-12-16
 - [x] [Equipe] **Pranchetas aprovadas e sprint 01 do sprintx concluída**: base de testes da Equipe (filtro `npm run test:integracao -- <termo>`, migração `20261211120000_equipe.sql` aplicada só no banco de teste, cookie no apoio HTTP e apoio da Equipe). `test:ci` 885/885, `test:integracao` 191/191. — 2026-12-16
 - [x] [Equipe] **Sprint 02 do sprintx concluída: domínio da Equipe, ainda sem rota**. Catálogo de 30 permissões, autorização na hora, bloqueio do PIN, conta vencida no Contas a Receber, papéis, pessoas, identificar, sessão de 12 h, ligar/desligar e desbloquear, cada teste provado por mutação. `check` OK, `test:ci` 931/931, `test:integracao` 229/229. — 2026-12-16 (build OK, UI não validada)
+- [x] [Equipe] **Sprint 03 do sprintx concluída: rotas da Equipe no servidor**. Identificação por cookie com 428 quando falta a pessoa, rotas `/api/equipe/*` (pessoas, identificar, trocar, usuários, papéis, ligar/desligar, recuperar PIN), logout que encerra a pessoa, mapa de permissões nas rotas e isolamento entre empresas provado por mutação. `check` OK, `test:ci` 939/939, `test:integracao` 264/264. — 2026-12-17 (build OK, UI não validada)
+- [x] [Equipe] **Sprint 04 do sprintx concluída: autorização por PIN e rastro de quem fez**: cancelar, estornar, sangria, desconto acima do limite do papel e A Prazo vencido ou acima do limite pedem o PIN de quem pode; ator e autorizador em todo movimento de caixa, quem criou o pedido, caixa aberto e fechado por quem e recebido por pessoa no fechamento. `check` OK, `test:ci` 943/943, `test:integracao` 301/301. — 2026-12-17
+- [x] [Equipe] **Sprint 05 do sprintx concluída: telas da Equipe ligadas ao servidor**. Modal de identificação com "Esqueci meu PIN", rodapé do menu com Trocar usuário, modal de autorização, ligar e desligar, Pessoas e Papéis e permissões, cartão Aparelhos em breve, dias de conta vencida no Receber e rastro visível no pedido e na comanda. `check` OK, `test:ci` 1002/1002, `test:integracao` 304/304; navegador visível em 1440 e 390 px. [Prints](design/canvas/equipe/implementado/). — 2026-12-17
+- [x] [Equipe] **Sprint 06 do sprintx concluída: fechamento da Equipe**. PIN e token fora do log provados por teste, atividade 12 no [ROPA](docs/lgpd/ropa.md), documentação viva atualizada e percurso completo (ligar, criar Carla, identificar, cancelar com autorização do Supervisor, fechar o caixa com total por pessoa) em 1440 e 390 px. Corrigidos no percurso o modal de identificação que reabria por resposta atrasada (alta, com teste) e a rolagem lateral com o modal aberto. `check` OK, `test:ci` 1006/1006, `test:integracao` 305/305. [Relatório](docs/sprintx/features/equipe/RELATORIO-TESTES.md) · [prints do percurso](design/canvas/equipe/implementado/percurso/). — 2026-12-17
+- [x] [Equipe] **Correções do percurso P-03 a P-08**. Total por pessoa no fechamento líquido, com o cancelamento descontado de quem recebeu (decisão do dono, D-47, fecha o B-01). "Quem autoriza" lista só quem pode liberar a ação. Cada movimento do caixa diz quem fez e quem autorizou. A abertura do caixa vem com a pessoa identificada. O fechamento diz quem abriu e quem fecha. O modal de autorização mostra o número do pedido. `check` OK, `test:ci` 1021/1021, `test:integracao` 310/310; conferido no navegador visível em 1440 e 390 px ([relatório](docs/sprintx/features/equipe/RELATORIO-TESTES.md), prints `correcao-*`). — 2026-12-17

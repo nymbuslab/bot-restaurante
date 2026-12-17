@@ -6,15 +6,15 @@ trabalho_id: equipe
 titulo: Equipe com usuarios papeis permissoes e PIN
 tipo_trabalho: feature
 tipo_ocorrencia: null
-estagio: f4
-status: em_andamento
+estagio: f6
+status: concluida
 criado_em: 2026-12-11
-atualizado_em: 2026-12-15
-concluido_em: null
+atualizado_em: 2026-12-17
+concluido_em: 2026-12-17
 sprints: [sprint-01, sprint-02, sprint-03, sprint-04, sprint-05, sprint-06]
 caminho_critico: [F-01.1, F-02.1, F-02.2, F-03.1, F-03.2, F-04.1, F-04.2, F-04.3, F-05.1, F-05.2, F-06.1]
 modulo_afetado: [rotas, dominio, banco, front, testes, documentacao]
-arquivos_alterados: []
+arquivos_alterados: [.env.test.example, CLAUDE.md, PROGRESSO.md, design/UI.md, design/canvas/equipe/implementado/, docs/arquitetura/arquitetura.md, docs/arquitetura/modelo-dados.md, docs/equipe.md, docs/lgpd/ropa.md, docs/planos-e-frete.md, docs/sprintx/features/equipe/FECHAMENTO.md, docs/sprintx/features/equipe/RELATORIO-TESTES.md, public/admin.html, public/app.js, public/contas-receber.js, public/equipe-papeis.js, public/equipe-permissoes.js, public/equipe-sessao.js, public/equipe.js, public/relatorio-caixa.js, public/style.css, scripts/semear-homologacao-equipe.js, scripts/test-integracao.js, src/auditoria-operacional.js, src/autorizacao.js, src/caixa.js, src/contas-receber.js, src/empresas.js, src/equipe-pin.js, src/equipe-rastro.js, src/equipe.js, src/mesas-db.js, src/pdv.js, src/pedidos.js, src/servidor.js, src/validacao.js, supabase/migrations/20261211120000_equipe.sql, test/autorizacao.test.js, test/caixa-por-operador.test.js, test/contas-vencidas-front.test.js, test/contas-vencidas.test.js, test/empresas-equipe-ligada.test.js, test/equipe-autorizacao-front.test.js, test/equipe-botoes-sensiveis.test.js, test/equipe-log-sem-segredo.test.js, test/equipe-menu.test.js, test/equipe-migracao.test.js, test/equipe-papeis-front.test.js, test/equipe-papeis.test.js, test/equipe-permissoes.test.js, test/equipe-pin.test.js, test/equipe-rastro-front.test.js, test/equipe-sessao.test.js, test/equipe-usuarios.test.js, test/equipe.test.js, test/integracao/ajuda/app.js, test/integracao/ajuda/equipe-loja.js, test/integracao/ajuda/equipe.js, test/integracao/ajuda/migracao-equipe.js, test/integracao/contas-vencidas-config.test.js, test/integracao/contas-vencidas.test.js, test/integracao/empresas-equipe-ligada.test.js, test/integracao/equipe-a-prazo.test.js, test/integracao/equipe-autorizar.test.js, test/integracao/equipe-caixa-operador.test.js, test/integracao/equipe-cancelar.test.js, test/integracao/equipe-comanda-permissoes.test.js, test/integracao/equipe-criado-por.test.js, test/integracao/equipe-desconto.test.js, test/integracao/equipe-desligada.test.js, test/integracao/equipe-estornos.test.js, test/integracao/equipe-fechamento-operador.test.js, test/integracao/equipe-harness.test.js, test/integracao/equipe-identidade.test.js, test/integracao/equipe-identificar.test.js, test/integracao/equipe-isolamento.test.js, test/integracao/equipe-ligar.test.js, test/integracao/equipe-log-sem-segredo.test.js, test/integracao/equipe-logout.test.js, test/integracao/equipe-papeis-editar.test.js, test/integracao/equipe-papeis.test.js, test/integracao/equipe-pin.test.js, test/integracao/equipe-porteiro-autorizacao.test.js, test/integracao/equipe-porteiro.test.js, test/integracao/equipe-rotas-identificar.test.js, test/integracao/equipe-rotas-ligar.test.js, test/integracao/equipe-rotas-papeis.test.js, test/integracao/equipe-rotas-permissao.test.js, test/integracao/equipe-rotas-recuperar.test.js, test/integracao/equipe-rotas-usuarios.test.js, test/integracao/equipe-sangria.test.js, test/integracao/equipe-schema.test.js, test/integracao/equipe-sessao.test.js, test/integracao/equipe-titulos-autorizacao.test.js, test/integracao/equipe-usuarios-remover.test.js, test/integracao/equipe-usuarios.test.js, test/permissoes-rotas.test.js, test/runner-integracao-filtro.test.js, test/semear-homologacao-equipe.test.js]
 palavras_chave: [equipe, permissoes, papeis, pin, autorizacao, sessao, rastreio, caixa]
 worktree: null
 ---
