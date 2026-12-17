@@ -77,6 +77,8 @@ alter table public.pedidos add column if not exists cancelado_por_id uuid;
 alter table public.pedidos add column if not exists cancelado_por_nome text;
 alter table public.pedidos add column if not exists cancelamento_autorizado_por_id uuid;
 alter table public.pedidos add column if not exists cancelamento_autorizado_por_nome text;
+-- Quando foi cancelado, para o rastro na tela ("Cancelado por Ana às 21:14").
+alter table public.pedidos add column if not exists cancelado_em timestamptz;
 alter table public.pedidos add column if not exists desconto_autorizado_por_id uuid;
 alter table public.pedidos add column if not exists desconto_autorizado_por_nome text;
 

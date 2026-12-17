@@ -10,6 +10,7 @@
 const path = require("path");
 const db = require("./db");
 const store = require("./store"); // devolverEstoqueTx/sincronizarCardapio (cancelamento devolve ao estoque)
+const rastroEquipe = require("./equipe-rastro"); // quem fez e quem autorizou (D-17)
 
 const slugDe = (dir) => path.basename(dir);
 const idCache = {}; // slug -> empresa_id (uuid)
@@ -50,6 +51,13 @@ function mapRow(r) {
     origem: r.origem || "web",
     // Cardápio web, dinheiro: valor que o cliente vai entregar. null = não pediu troco.
     trocoPara: r.troco_para == null ? null : Number(r.troco_para),
+    // Pessoa da Equipe que lançou (D-14); null no cardápio web e sem Equipe.
+    criadoPor: r.criado_por_id ? { id: r.criado_por_id, nome: r.criado_por_nome || "" } : null,
+    // Quem cancelou, quem autorizou e quando (D-17); null sem Equipe.
+    canceladoPor: r.cancelado_por_id ? { id: r.cancelado_por_id, nome: r.cancelado_por_nome || "" } : null,
+    cancelamentoAutorizadoPor: r.cancelamento_autorizado_por_id
+      ? { id: r.cancelamento_autorizado_por_id, nome: r.cancelamento_autorizado_por_nome || "" } : null,
+    canceladoEm: r.cancelado_em ? new Date(r.cancelado_em).toISOString() : null,
   };
 }
 
@@ -61,10 +69,11 @@ async function salvarPedido(dir, pedido, client) {
   const exec = client ? (sql, p) => client.query(sql, p) : (sql, p) => db.query(sql, p);
   const r = await exec(
     `INSERT INTO pedidos
-       (empresa_id, numero, status, cliente, telefone, chat_id, tipo_entrega, endereco, pagamento, taxa_entrega, itens, total, observacao, mesa_id, desconto, origem, troco_para)
+       (empresa_id, numero, status, cliente, telefone, chat_id, tipo_entrega, endereco, pagamento, taxa_entrega, itens, total, observacao, mesa_id, desconto, origem, troco_para,
+        desconto_autorizado_por_id, desconto_autorizado_por_nome, criado_por_id, criado_por_nome)
      VALUES
        ($1, (SELECT COALESCE(MAX(numero),0)+1 FROM pedidos WHERE empresa_id = $1), 'novo',
-        $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12, $13, $14, $15)
+        $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
      RETURNING id, numero, criado_em`,
     [
       empId,
@@ -82,6 +91,9 @@ async function salvarPedido(dir, pedido, client) {
       pedido.desconto || 0,
       pedido.origem || "web",
       pedido.trocoPara == null ? null : pedido.trocoPara,
+      pedido.descontoAutorizadoPor ? pedido.descontoAutorizadoPor.id : null,
+      pedido.descontoAutorizadoPor ? pedido.descontoAutorizadoPor.nome : null,
+      ...rastroEquipe.valoresCriadoPor(),
     ]
   );
   const row = r.rows[0];
@@ -293,7 +305,7 @@ async function anonimizarAntigos(meses = 12) {
 // de marcar status='cancelado', na MESMA transação: nunca pode existir pedido
 // cancelado com o estoque ainda baixado. `devolver: false` pula a devolução
 // (ex.: quando quem chama já devolveu por outro caminho) mas cancela do mesmo jeito.
-async function cancelarPedido(dir, pedidoId, { devolver = true } = {}) {
+async function cancelarPedido(dir, pedidoId, { devolver = true, rastro = null } = {}) {
   const empId = await empresaId(dir);
   const cardapioNovo = await db.comTransacao(async (client) => {
     const r = await client.query(
@@ -309,6 +321,7 @@ async function cancelarPedido(dir, pedidoId, { devolver = true } = {}) {
       });
     }
     await client.query("UPDATE pedidos SET status = 'cancelado' WHERE id = $1", [pedidoId]);
+    await rastroEquipe.gravarCancelamentoTx(client, empId, [pedidoId], rastro);
     return novo;
   });
   // Cache só depois do COMMIT: nunca reflete uma devolução desfeita.
@@ -318,7 +331,7 @@ async function cancelarPedido(dir, pedidoId, { devolver = true } = {}) {
 // Remove um item de um pedido (não recebido), recalcula total e devolve ao
 // estoque SÓ o item removido — mesma transação, antes de regravar o pedido.
 // Se ficar sem itens, cancela o pedido inteiro.
-async function cancelarItemPedido(dir, pedidoId, itemIdx, { devolver = true } = {}) {
+async function cancelarItemPedido(dir, pedidoId, itemIdx, { devolver = true, rastro = null } = {}) {
   const empId = await empresaId(dir);
   const cardapioNovo = await db.comTransacao(async (client) => {
     const r = await client.query(
@@ -341,6 +354,7 @@ async function cancelarItemPedido(dir, pedidoId, itemIdx, { devolver = true } = 
         "UPDATE pedidos SET itens='[]'::jsonb, total=0, status='cancelado' WHERE id=$1",
         [pedidoId]
       );
+      await rastroEquipe.gravarCancelamentoTx(client, empId, [pedidoId], rastro);
     } else {
       // Recalcula o total a partir dos itens restantes, mantendo a taxa de entrega
       // (frete não pertence a nenhum item) e ABATENDO o desconto do pedido (PDV) —
@@ -357,6 +371,7 @@ async function cancelarItemPedido(dir, pedidoId, itemIdx, { devolver = true } = 
         [JSON.stringify(itens), novoTotal, pedidoId]
       );
     }
+    await rastroEquipe.auditarItemCanceladoTx(client, empId, pedidoId, itemIdx, rastro);
     return novo;
   });
   if (cardapioNovo) store.sincronizarCardapio(dir, cardapioNovo);
@@ -511,4 +526,4 @@ async function dashboardRaw(dir) {
   };
 }
 
-module.exports = { salvarPedido, lerTodos, intervaloDentroDoLimite, ultimo, lerPorId, listarComandasAbertas, lerComandaAberta, avisarPedido, pendentes, marcarImpresso, contarNoMes, anonimizarAntigos, fecharConexao, esquecer, contarVendasDoItem, cancelarPedido, cancelarItemPedido, acrescentarItens, dashboardRaw };
+module.exports = { mapRow, salvarPedido, lerTodos, intervaloDentroDoLimite, ultimo, lerPorId, listarComandasAbertas, lerComandaAberta, avisarPedido, pendentes, marcarImpresso, contarNoMes, anonimizarAntigos, fecharConexao, esquecer, contarVendasDoItem, cancelarPedido, cancelarItemPedido, acrescentarItens, dashboardRaw };

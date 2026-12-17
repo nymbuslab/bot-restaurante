@@ -69,10 +69,19 @@ function renovarSessao() {
 }
 
 async function api(metodo, url, corpo) {
-  const fazer = () => {
+  const enviar = (c = corpo) => {
     const opc = { method: metodo, headers: cabecalhos };
-    if (corpo) opc.body = JSON.stringify(corpo);
+    if (c) opc.body = JSON.stringify(c);
     return fetch(url, opc);
+  };
+  // Equipe ligada e ninguém identificado neste aparelho: o servidor responde 428
+  // e a MESMA requisição volta depois do PIN, sem recarregar a página (D-15).
+  // Ação sensível sem permissão: o servidor responde 403 autorizacao_necessaria
+  // e a mesma ação volta com o PIN de quem autorizou (D-26).
+  const fazer = () => {
+    if (!window.EquipeSessao) return enviar();
+    const autorizando = (c) => EquipeSessao.comAutorizacao(enviar, c, EquipeSessao.pedirAutorizacao);
+    return EquipeSessao.comIdentificacao(() => autorizando(corpo), EquipeSessao.pedirIdentificacao);
   };
   let r = await fazer();
   if (r.status === 401) {
@@ -89,6 +98,32 @@ async function api(metodo, url, corpo) {
     if (estado.codigo === "termos_pendentes") mostrarReaceiteTermos(estado.versaoAtual);
   }
   return r;
+}
+
+// O modal da Equipe fala só com rotas isentas da identificação: vai direto, sem
+// passar pelo portão do api() (senão esperaria por ele mesmo).
+async function apiDireta(metodo, url, corpo) {
+  const fazer = () => {
+    const opc = { method: metodo, headers: cabecalhos };
+    if (corpo) opc.body = JSON.stringify(corpo);
+    return fetch(url, opc);
+  };
+  let r = await fazer();
+  // PIN errado também é 401, mas com `tentativas`: não renova nem repete.
+  const corpo401 = r.status === 401 ? await r.clone().json().catch(() => null) : null;
+  if (EquipeSessao.deveRenovarSessao(r.status, corpo401) && (await renovarSessao())) r = await fazer();
+  return r;
+}
+
+if (window.EquipeSessao) {
+  EquipeSessao.configurar({
+    requisitar: apiDireta,
+    sair: () => sair(),
+    nomeLoja: () => painelNome,
+    pessoaAtual: () => (painelAtor && painelAtor.tipo === "funcionario" ? painelAtor : null),
+    formatarDinheiro: (v) => Dinheiro.comPrefixo(v),
+    avisar: (msg) => toast(msg),
+  });
 }
 
 const $ = (id) => document.getElementById(id);
@@ -4496,6 +4531,13 @@ async function carregarCaixa() {
   renderCaixa(await r.json());
 }
 
+// Operador sugerido na abertura (P-06): com a Equipe ligada, quem está
+// identificado; sem ela, o nome da loja, como sempre foi.
+function operadorPadraoCaixa() {
+  if (painelAtor && painelAtor.tipo === "funcionario" && painelAtor.nome) return painelAtor.nome;
+  return painelNome || "";
+}
+
 function renderCaixa(data) {
   const cont = $("caixaConteudo");
   if (!data.caixa) {
@@ -4511,7 +4553,7 @@ function renderCaixa(data) {
           <label for="caixaOperador">Operador</label>
           <div class="campo-prefixo">
             <span class="campo-prefixo-icone">${SVG_OPERADOR}</span>
-            <input id="caixaOperador" type="text" placeholder="Nome de quem abre o turno" value="${escapar(painelNome || "")}">
+            <input id="caixaOperador" type="text" placeholder="Nome de quem abre o turno" value="${escapar(operadorPadraoCaixa())}">
           </div>
         </div>
 
@@ -4636,7 +4678,7 @@ function movimentosCaixaVisiveis(movimentos) {
       // Guarda QUAL movimento reverteu esta venda. A linha condensada esconde o
       // cancelamento, e sem este rastro a tela perde o id que a reimpressão pede.
       if (m.id != null && !recebimento.reversoes.some((r) => r.id === m.id)) {
-        recebimento.reversoes.push({ id: m.id, tipo: m.tipo });
+        recebimento.reversoes.push({ id: m.id, tipo: m.tipo, atorNome: m.atorNome || null, autorizadoPorNome: m.autorizadoPorNome || null });
       }
       restante = arredCaixa(restante - cancelado);
       consumido = arredCaixa(consumido + cancelado);
@@ -4811,9 +4853,18 @@ function renderCaixaAberto(data) {
     const clienteBase = (m.tipo === "recebimento") ? escapar(m.cliente || m.descricao || "—")
       : ((m.tipo === "cancelamento" || m.tipo === "estorno") ? escapar(m.cliente || m.descricao || tipoLabel[m.tipo])
         : (m.descricao ? escapar(m.descricao) : "—"));
+    // Quem cancelou e quem autorizou (P-05): a linha condensada esconde o
+    // movimento de cancelamento, então o rastro dele vem junto aqui.
+    const revComQuem = (m.reversoes || []).find((r) => r && r.atorNome);
+    const quemReverteu = revComQuem && typeof EquipeSessao !== "undefined"
+      ? EquipeSessao.textoMovimento(revComQuem, { ligada: equipeLigada }) : "";
     const detalheReversao = m.valorCanceladoVisual > 0
-      ? `<span class="cx-mov-detalhe">${m.tipoVisual === "venda_estornada" ? "Estornado" : "Cancelado"}: R$ ${fmtBRn(m.valorCanceladoVisual)}</span>`
+      ? `<span class="cx-mov-detalhe">${m.tipoVisual === "venda_estornada" ? "Estornado" : "Cancelado"}: R$ ${fmtBRn(m.valorCanceladoVisual)}${quemReverteu ? " " + escapar(quemReverteu) : ""}</span>`
       : "";
+    // Quem fez o movimento e quem autorizou (P-05), só com a Equipe ligada.
+    const quemFez = typeof EquipeSessao !== "undefined"
+      ? EquipeSessao.textoMovimento(m, { ligada: equipeLigada }) : "";
+    const linhaQuem = quemFez ? `<span class="cx-mov-sub">${escapar(quemFez)}</span>` : "";
     const valorLinha = m.valorVisual != null ? m.valorVisual : m.valor;
     const valorTxt = (neg ? "−R$ " : "R$ ") + fmtBRn(valorLinha);
     // Pago e troco só existem no recebimento em dinheiro com troco: viram uma
@@ -4831,7 +4882,7 @@ function renderCaixaAberto(data) {
     return `<tr class="${rowCls}">
       <td class="cx-td-hora">${horaCurta(m.quando)}</td>
       <td class="cx-td-hora">${num}</td>
-      <td><span class="cx-mov-tipo">${tipoLabel[visual] || visual}</span><span class="cx-mov-cliente">${clienteBase}</span>${detalheReversao}</td>
+      <td><span class="cx-mov-tipo">${tipoLabel[visual] || visual}</span><span class="cx-mov-cliente">${clienteBase}</span>${linhaQuem}${detalheReversao}</td>
       <td>${forma}</td>
       <td class="caixa-tab-valor${neg ? " caixa-tab-neg" : ""}"><b>${valorTxt}</b>${pagoTroco}</td>
       <td class="caixa-tab-acao">${acao}</td>
@@ -5074,7 +5125,9 @@ function renderFechamentoCaixa(data) {
   // Pedido antigo a receber também trava: o servidor recusa o fechamento com qualquer
   // pendência, de qualquer data (regra de 2026-09-12, `_contarAReceberTotal`).
   const bloqueado = pendentes > 0 || pendentesAntigos > 0 || mesasAbertas > 0;
-  const operador = (data.caixa && data.caixa.operador) || "";
+  // Quem abriu e quem está fechando (P-07): as duas pessoas quando diferem.
+  const fechando = typeof painelAtor !== "undefined" && painelAtor && painelAtor.tipo === "funcionario" ? painelAtor.nome : "";
+  const operador = textoOperadoresCaixa((data.caixa && data.caixa.operador) || "", fechando);
 
   const linhaHTML = (l) => `
     <tr>
@@ -5233,6 +5286,15 @@ function renderFechamentoCaixa(data) {
 
   recalc();
   const primeiro = linhas[0] && $(linhas[0].id); if (primeiro) primeiro.focus();
+}
+
+// Mesma regra do relatório impresso (relatorio-caixa.js, que o painel não
+// carrega): as duas pessoas só quando quem fecha não é quem abriu (P-07).
+function textoOperadoresCaixa(abriu, fecha) {
+  const a = String(abriu || "").trim();
+  const f = String(fecha || "").trim();
+  if (a && f && a !== f) return "Aberto por " + a + ", fechado por " + f;
+  return a || f;
 }
 
 // Visualização read-only do relatório de fechamento (a impressão é do agente).
@@ -6344,9 +6406,12 @@ function abrirModalPedido(p, { consulta = false } = {}) {
       : "Retirada no balcão";
   }
 
+  // Rastro da Equipe (D-17): quem lançou, quem cancelou e quem autorizou.
+  const rastroTexto = typeof EquipeSessao !== "undefined" && typeof equipeLigada !== "undefined"
+    ? EquipeSessao.textoRastro(EquipeSessao.rastroDoPedido(p), { ligada: equipeLigada }) : "";
   const canceladoBanner = p.status === "cancelado"
-    ? `<div class="ped-cancelado-banner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>Este pedido foi cancelado</div>`
-    : "";
+    ? `<div class="ped-cancelado-banner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>${rastroTexto && p.canceladoPor ? escapar(rastroTexto) : "Este pedido foi cancelado"}</div>`
+    : (rastroTexto ? `<p class="ped-rastro">${escapar(rastroTexto)}</p>` : "");
 
   $("pedido-detalhe-corpo").innerHTML = `
     ${canceladoBanner}
@@ -6385,7 +6450,7 @@ function abrirModalPedido(p, { consulta = false } = {}) {
           </div>
           ${!p.recebidoEm && p.pagamento === "A Prazo" ? '<p class="campo-nota">Vínculo pendente</p>' : ""}
           ${!consulta && globalThis.ContasReceber?.montarEdicaoPagamento && planoAtual === "completo" && p.origem !== "mesa" && p.status !== "cancelado" &&
-            painelPode("pedidos.editar") && painelPode("caixa.movimentar") ? '<div id="pedidoEdicaoPg"></div>' : ""}
+            painelPode("pedidos.editar") && painelPode("caixa.receber") ? '<div id="pedidoEdicaoPg"></div>' : ""}
         </div>
         <div class="ped-bloco ped-resumo">
           <div class="ped-bloco-titulo">Resumo de valores</div>
@@ -8502,10 +8567,6 @@ async function carregarVersaoAgente() {
 }
 
 
-function podeClientes() {
-  if (typeof painelAtor === "undefined" || !painelAtor || painelAtor.tipo === "dono") return true;
-  return (painelAtor.permissoes || []).includes("configuracoes.editar");
-}
 async function inicial() {
   await window.ContasReceber?.iniciar();
   const dono = !painelAtor || painelAtor.tipo === "dono";
@@ -8538,9 +8599,8 @@ async function inicial() {
     if (rc && rc.ok) { cardapioAtual = await rc.json(); renderCardapio(); renderCategorias(); renderComplementos(); }
     carregarLinkCardapio();
   }
-  var navClientes = document.querySelector('nav button[data-aba="clientes"]');
-  if (navClientes) navClientes.hidden = !podeClientes();
-  if (podeClientes()) { carregarClientes(); cliAtualizarContadores(); }
+  aplicarAbasPermitidas();
+  if (painelVeAba("clientes")) { carregarClientes(); cliAtualizarContadores(); }
   await carregarConfig();
   if (dono) {
     await carregarConta();        // e-mail de acesso (aba Empresa)
@@ -8744,7 +8804,10 @@ function renderComandaPainel() {
   var c = comandaState.selecionada;
   if (!c) return;
   $("comandaPainelNome").textContent = "Comanda " + c.numero;
-  $("comandaPainelSub").textContent = "Aberta há " + comandaDuracao(c.criadoEm) + " · " + (c.cliente || "Sem identificação");
+  var rastroComanda = typeof EquipeSessao !== "undefined" && typeof equipeLigada !== "undefined"
+    ? EquipeSessao.textoRastro(EquipeSessao.rastroDoPedido(c), { ligada: equipeLigada }) : "";
+  $("comandaPainelSub").textContent = "Aberta há " + comandaDuracao(c.criadoEm) + " · " + (c.cliente || "Sem identificação") +
+    (rastroComanda ? " · " + rastroComanda : "");
   var itens = c.itens || [];
   var qtd = itens.reduce(function (s, i) { return s + (Number(i.qtd) || 1); }, 0);
   $("comandaItensQtd").textContent = qtd + (qtd === 1 ? " item" : " itens");
@@ -9976,8 +10039,113 @@ iniciarSessao().then(async (ok) => {
   if (!ok) return;
   const estado = await api("GET", "/api/conta/termos").then((r) => r?.ok ? r.json() : null).catch(() => null);
   if (estado?.obrigatorio && estado.reaceiteNecessario) mostrarReaceiteTermos(estado.versaoAtual);
-  else inicial();
+  else { await carregarEquipe(); inicial(); }
 });
+
+// ============================================================
+// EQUIPE: quem está no painel (D-02, D-15, D-32)
+// Com a Equipe ligada, a pessoa identificada aparece no rodapé do menu (e no
+// selo do topo, no celular) e o menu mostra só as telas que ela pode usar. O
+// servidor recusa o resto de qualquer jeito; esconder é para não oferecer.
+// ============================================================
+let equipeLigada = false;
+
+function definirAtorDaEquipe(eu) {
+  painelAtor = equipeLigada && eu
+    ? { tipo: "funcionario", nome: eu.nome, papel: eu.papel, permissoes: eu.permissoes || [], descontoMaxPct: eu.descontoMaxPct }
+    : { tipo: "dono", permissoes: ["*"] };
+  const comPessoa = painelAtor.tipo === "funcionario";
+  $("sidebarPessoa").hidden = !comPessoa;
+  $("headerPessoa").hidden = !comPessoa;
+  if (comPessoa) {
+    const ini = EquipeSessao.iniciais(eu.nome);
+    $("sidebarPessoaIniciais").textContent = ini;
+    $("sidebarPessoaNome").textContent = eu.nome;
+    $("sidebarPessoaPapel").textContent = eu.papel || "";
+    $("headerPessoaIniciais").textContent = ini;
+    $("headerPessoaNome").textContent = eu.nome.split(/\s+/)[0];
+  }
+  aplicarAbasPermitidas();
+}
+
+// Esconde só o que ela mesma escondeu (data-eq-oculta): o Financeiro, por
+// exemplo, tem regra própria de visibilidade em contas-receber.js.
+function ocultarPelaEquipe(el, ocultar) {
+  if (!el) return;
+  if (ocultar) {
+    if (!el.hidden) { el.hidden = true; el.dataset.eqOculta = "1"; }
+  } else if (el.dataset.eqOculta) {
+    el.hidden = false;
+    delete el.dataset.eqOculta;
+  }
+}
+
+function aplicarAbasPermitidas() {
+  const permitidas = EquipeSessao.abasPermitidas(painelAtor && painelAtor.tipo !== "dono" ? painelAtor.permissoes : ["*"]);
+  document.querySelectorAll("button[data-aba]").forEach((b) => ocultarPelaEquipe(b, !permitidas.includes(b.dataset.aba)));
+  // Produtos sem Cardápio (Atendente vê o Estoque): a linha do pai sai e os
+  // filhos permitidos ficam à mostra.
+  const linhaProdutos = document.querySelector(".nav-produtos-row");
+  const subProdutos = $("navsub-produtos");
+  const semCardapio = !permitidas.includes("cardapio");
+  ocultarPelaEquipe(linhaProdutos, semCardapio);
+  if (subProdutos && semCardapio) subProdutos.hidden = !subProdutos.querySelector("button[data-aba]:not([hidden])");
+  // Grupo do menu sem nenhum item visível também sai.
+  document.querySelectorAll(".nav-grupo-wrap").forEach((g) => {
+    const algum = g.querySelector(".nav-sub button[data-aba]:not([hidden])");
+    if (!algum && !g.hidden) ocultarPelaEquipe(g, true);
+    else if (algum) ocultarPelaEquipe(g, false);
+  });
+}
+
+function painelVeAba(aba) {
+  if (!painelAtor || painelAtor.tipo === "dono") return true;
+  return EquipeSessao.abasPermitidas(painelAtor.permissoes).includes(aba);
+}
+
+async function lerEstadoEquipe() {
+  try {
+    const r = await apiDireta("GET", "/api/equipe/estado");
+    return r && r.ok ? await r.json() : null;
+  } catch (_) { return null; }
+}
+
+// Boot: sem ninguém identificado, o modal abre antes de o painel carregar.
+async function carregarEquipe() {
+  const d = await lerEstadoEquipe();
+  equipeLigada = !!(d && d.ligada);
+  if (equipeLigada && !d.eu) {
+    await EquipeSessao.pedirIdentificacao();
+    return carregarEquipe();
+  }
+  definirAtorDaEquipe(d && d.eu);
+}
+
+// Identificou no meio do uso (a sessão de 12 horas venceu, por exemplo): pode
+// ser outra pessoa, então o menu se ajusta a ela. Se a tela aberta não vale
+// para ela, vai para a primeira que vale.
+async function atualizarPessoaDaEquipe() {
+  const d = await lerEstadoEquipe();
+  if (!d) return;
+  equipeLigada = !!d.ligada;
+  definirAtorDaEquipe(d.eu);
+  const atual = document.querySelector("nav button.ativo[data-aba]");
+  if (atual && atual.hidden) {
+    const primeira = Array.from(document.querySelectorAll(".sidebar nav button[data-aba]")).find((b) => !b.hidden);
+    if (primeira) primeira.click();
+  }
+}
+if (window.EquipeSessao) EquipeSessao.configurar({ aoIdentificar: () => { atualizarPessoaDaEquipe(); } });
+
+// Trocar usuário encerra só a pessoa; a conta da loja continua (D-15). Depois
+// do PIN a página recarrega: nada do que a pessoa anterior abriu fica na tela.
+async function trocarUsuario() {
+  try { await apiDireta("POST", "/api/equipe/trocar"); } catch (_) { /* a sessão vence de qualquer jeito */ }
+  EquipeSessao.configurar({ aoIdentificar: () => location.reload() });
+  await EquipeSessao.pedirIdentificacao();
+}
+$("btnTrocarUsuario").addEventListener("click", trocarUsuario);
+$("headerPessoa").addEventListener("click", trocarUsuario);
 
 
 // ============================================================
@@ -10045,7 +10213,7 @@ function cliValidarTelefone(v) { var d = cliDigitos(v); return d.length === 10 |
 
 async function carregarClientes(opts) {
   opts = opts || {};
-  if (!podeClientes()) return;
+  if (!painelVeAba("clientes")) return;
   if (opts.silencioso && cliState.carregando) return;
   cliState.carregando = true;
   cliState.erro = null;
@@ -10172,7 +10340,7 @@ function cliAtualizarContadores() {
 var cliAberturaModal = 0;
 
 function abrirModalCliente(id) {
-  if (!podeClientes()) return;
+  if (!painelVeAba("clientes")) return;
   var abertura = ++cliAberturaModal;
   var form = $("cliForm");
   var status = $("cliModalStatus");

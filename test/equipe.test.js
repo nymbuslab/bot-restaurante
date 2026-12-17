@@ -1,4 +1,4 @@
-// Tela Equipe (padrão elprato), por ora só na tela: lógica pura do equipe.js.
+// Tela Equipe: lógica pura do equipe.js e os ganchos do admin.html.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
@@ -41,51 +41,28 @@ test("carregado por vm como no admin.html, o formulário recusa PIN de 4 número
 });
 
 test("nome repetido é recusado, sem diferenciar maiúscula, exceto o próprio na edição", () => {
-  let est = E.adicionarFuncionario(E.novoEstado(), { nome: "Ana", pin: "123456" });
-  const id = est.funcionarios[0].id;
-  assert.equal(E.validarFuncionario({ nome: "ana", pin: "999999" }, { lista: est.funcionarios }).nome, "Já tem um funcionário com esse nome.");
-  assert.deepEqual(E.validarFuncionario({ nome: "Ana", pin: "" }, { lista: est.funcionarios, ignorarId: id, pinOpcional: true }), {});
+  // A lista agora vem do servidor (GET /api/equipe/usuarios).
+  const lista = [{ id: "u1", nome: "Ana", papelId: "p1", ativo: true }];
+  assert.equal(E.validarFuncionario({ nome: "ana", pin: "999999" }, { lista }).nome, "Já tem uma pessoa com esse nome.");
+  assert.deepEqual(E.validarFuncionario({ nome: "Ana", pin: "" }, { lista, ignorarId: "u1", pinOpcional: true }), {});
 });
 
-test("na edição o PIN vazio mantém o atual e o preenchido troca", () => {
-  let est = E.adicionarFuncionario(E.novoEstado(), { nome: "Ana", pin: "123456" });
-  const id = est.funcionarios[0].id;
-  est = E.editarFuncionario(est, id, { nome: "  Ana   Paula ", pin: "" });
-  assert.equal(est.funcionarios[0].nome, "Ana Paula");
-  assert.equal(est.funcionarios[0].pin, "123456");
-  est = E.editarFuncionario(est, id, { nome: "Ana Paula", pin: "876543" });
-  assert.equal(est.funcionarios[0].pin, "876543");
+test("sem aparelho de exemplo: o app do garçom ainda não existe (T-05.07)", () => {
+  assert.deepEqual(E.novoEstado().aparelhos, []);
+  // As operações seguem prontas para quando o app chegar.
+  const est = { aparelhos: [{ id: "ap1", nome: "Android 34" }] };
+  assert.equal(E.renomearAparelho(est, "ap1", "  Salão 1 ").aparelhos[0].nome, "Salão 1");
+  assert.equal(E.desconectarAparelho(est, "ap1").aparelhos.length, 0);
 });
 
-test("adicionar entra ativo, a chave alterna e excluir tira da lista sem mexer no estado anterior", () => {
-  const inicial = E.novoEstado();
-  const com = E.adicionarFuncionario(inicial, { nome: "Bruno", pin: "432100" });
-  assert.equal(inicial.funcionarios.length, 0, "não muta o estado anterior");
-  assert.equal(com.funcionarios[0].ativo, true);
-  const id = com.funcionarios[0].id;
-  const inativo = E.alternarAtivo(com, id);
-  assert.equal(inativo.funcionarios[0].ativo, false);
-  assert.equal(com.funcionarios[0].ativo, true, "não muta o estado anterior");
-  assert.equal(E.alternarAtivo(inativo, id).funcionarios[0].ativo, true);
-  assert.equal(E.excluirFuncionario(com, id).funcionarios.length, 0);
-});
-
-test("ids não se repetem depois de excluir", () => {
-  let est = E.adicionarFuncionario(E.novoEstado(), { nome: "A", pin: "111111" });
-  est = E.excluirFuncionario(est, est.funcionarios[0].id);
-  est = E.adicionarFuncionario(est, { nome: "B", pin: "222222" });
-  est = E.adicionarFuncionario(est, { nome: "C", pin: "333333" });
-  const ids = est.funcionarios.map((f) => f.id);
-  assert.equal(new Set(ids).size, ids.length);
-  assert.ok(!ids.includes("f1"));
-});
-
-test("aparelho de exemplo: renomear troca o nome e desconectar remove", () => {
-  const est = E.novoEstado();
-  const id = est.aparelhos[0].id;
-  assert.equal(est.aparelhos[0].nome, "Android 34");
-  assert.equal(E.renomearAparelho(est, id, "  Salão 1 ").aparelhos[0].nome, "Salão 1");
-  assert.equal(E.desconectarAparelho(est, id).aparelhos.length, 0);
+test("cartão Aparelhos tem o selo Em breve e o botão de conectar travado", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "public", "admin.html"), "utf8");
+  const ini = html.indexOf('aria-labelledby="eqApTitulo"');
+  const cartao = html.slice(ini, html.indexOf("</section>", ini));
+  assert.match(cartao, /id="eqApEmBreve"[^>]*>Em breve</);
+  assert.match(cartao, /<button[^>]*id="btnEqConectar"[^>]*disabled/);
+  assert.ok(cartao.includes("Por enquanto, cada pessoa usa o painel com o próprio PIN."));
+  assert.ok(!cartao.includes("Android 34"));
 });
 
 test("código de conexão tem 8 caracteres sem 0, O, 1 e I, e a contagem formata mm:ss", () => {
@@ -98,11 +75,66 @@ test("código de conexão tem 8 caracteres sem 0, O, 1 e I, e a contagem formata
 
 test("a tela tem os ganchos que o equipe.js usa e carrega o script", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "public", "admin.html"), "utf8");
-  ["aba-equipe", "eqFuncLista", "eqFuncVazio", "eqFuncForm", "eqFuncNome", "eqFuncPin", "eqFuncPinVer",
+  ["aba-equipe", "eqFuncLista", "eqFuncVazio", "eqFuncResumo", "btnEqAdicionar", "eqEditPapel", "eqEditPin",
     "eqApLista", "eqApVazio", "btnEqConectar", "eqEditarOverlay", "eqEditForm", "eqRenomearOverlay",
     "eqRenForm", "eqConectarOverlay", "eqConCodigo", "eqConValidade"].forEach((id) => {
     assert.ok(html.includes('id="' + id + '"'), "falta #" + id);
   });
   assert.ok(html.includes('<script src="equipe.js" defer></script>'));
   assert.ok(html.includes('data-aba="equipe"'));
+});
+
+// Ligar a Equipe pela primeira vez pede nome e PIN do Admin (D-02); religar com
+// Admin ativo não pede nada (D-40).
+test("estadoLigar: PIN de 5 dígitos erra, 6 dígitos fica pronto, e religar não pede nada", () => {
+  const curto = E.estadoLigar({ nome: "Ana", pin: "12345" });
+  assert.equal(curto.pronto, false);
+  assert.equal(curto.erros.pin, "O PIN tem 6 números.");
+  assert.deepEqual(E.estadoLigar({ nome: "Ana", pin: "123456" }), { pronto: true, erros: {} });
+  assert.equal(E.estadoLigar({ nome: " ", pin: "123456" }).erros.nome, "Informe o nome.");
+  assert.deepEqual(E.estadoLigar({ nome: "", pin: "" }, { religar: true }), { pronto: true, erros: {} });
+});
+
+test("a tela tem a chave de ligar, o cartão de ligar e o bloco da Equipe ligada", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "public", "admin.html"), "utf8");
+  ["eqInterruptor", "eqInterruptorTexto", "eqLigarCard", "eqLigarForm", "eqLigarNome", "eqLigarPin",
+    "eqLigarCampos", "eqLigada", "eqCarregando"].forEach((id) => {
+    assert.ok(html.includes('id="' + id + '"'), "falta #" + id);
+  });
+  assert.match(html, /id="eqInterruptor"[^>]*role="switch"/);
+});
+
+// Quem tem histórico é desativado; quem nunca fez nada pode ser excluído (D-11).
+test("acaoRemover e a ação da linha seguem histórico, situação e bloqueio", () => {
+  assert.equal(E.acaoRemover({ temHistorico: true }), "desativar");
+  assert.equal(E.acaoRemover({ temHistorico: false }), "excluir");
+  assert.equal(E.acaoDaLinha({ ativo: true, bloqueado: false, temHistorico: true }), "desativar");
+  assert.equal(E.acaoDaLinha({ ativo: true, bloqueado: false, temHistorico: false }), "excluir");
+  assert.equal(E.acaoDaLinha({ ativo: false, bloqueado: false, temHistorico: true }), "ativar");
+  assert.equal(E.acaoDaLinha({ ativo: true, bloqueado: true, temHistorico: true }), "desbloquear");
+});
+
+test("o único Admin ativo não tem botão de remover (D-11), mas ainda pode ser liberado", () => {
+  const papeis = [{ id: "pa", admin: true }, { id: "pb", admin: false }];
+  const dora = { id: "d", papelId: "pa", ativo: true, bloqueado: false, temHistorico: false };
+  const ana = { id: "a", papelId: "pb", ativo: true, bloqueado: false, temHistorico: true };
+  assert.equal(E.acaoDaLinha(dora, { pessoas: [dora, ana], papeis }), null);
+  assert.equal(E.acaoDaLinha(ana, { pessoas: [dora, ana], papeis }), "desativar");
+  const bia = { id: "b", papelId: "pa", ativo: true, bloqueado: false, temHistorico: false };
+  assert.equal(E.acaoDaLinha(dora, { pessoas: [dora, bia], papeis }), "excluir");
+  assert.equal(E.acaoDaLinha(Object.assign({}, dora, { bloqueado: true }), { pessoas: [dora], papeis }), "desbloquear");
+});
+
+test("resumoPessoas conta ativas e inativas no singular e no plural", () => {
+  assert.equal(E.resumoPessoas([{ ativo: true }, { ativo: true }, { ativo: false }]), "2 ativas e 1 inativa");
+  assert.equal(E.resumoPessoas([{ ativo: true }]), "1 ativa");
+  assert.equal(E.resumoPessoas([]), "Ninguém cadastrado ainda");
+});
+
+test("a tela não guarda pessoas na memória: nada de adicionar, editar ou excluir local", () => {
+  ["adicionarFuncionario", "editarFuncionario", "excluirFuncionario", "alternarAtivo"].forEach((f) => {
+    assert.equal(E[f], undefined, f + " ainda existe");
+  });
+  const fonte = fs.readFileSync(path.join(__dirname, "..", "public", "equipe.js"), "utf8");
+  ["/api/equipe/usuarios", "/desativar", "/ativar", "/desbloquear"].forEach((rota) => assert.ok(fonte.includes(rota), rota));
 });

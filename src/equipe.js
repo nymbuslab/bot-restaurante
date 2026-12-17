@@ -17,6 +17,7 @@ const db = require("./db");
 const P = require("../public/equipe-permissoes");
 const PIN = require("./equipe-pin");
 const auditoria = require("./auditoria-operacional");
+const autorizacao = require("./autorizacao");
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -337,6 +338,55 @@ async function desativarUsuario(empresaId, usuarioId, client = null) {
   });
 }
 
+// Lista do modal de identificação (D-16): só os ativos, com o aviso de bloqueio.
+// Nada de PIN nem de hash aqui.
+// Com `acao`, a lista do modal de autorização traz só quem pode liberar aquela
+// ação, pela mesma régua do autorizar (P-04). O servidor continua conferindo no
+// autorizar: o filtro só evita oferecer quem seria recusado.
+async function listarPessoas(empresaId, { acao, pct } = {}) {
+  empresaValida(empresaId);
+  if (acao !== undefined && !Object.prototype.hasOwnProperty.call(autorizacao.ACOES, acao)) {
+    throw erro("Ação desconhecida.", 400);
+  }
+  const r = await db.query(
+    `select u.id, u.nome, coalesce(u.bloqueado_ate > now(), false) as bloqueado,
+            p.admin, p.permissoes, p.desconto_max_pct
+       from public.equipe_usuarios u
+       join public.equipe_papeis p on p.id = u.papel_id and p.empresa_id = u.empresa_id
+      where u.empresa_id = $1 and u.ativo
+      order by lower(u.nome)`,
+    [empresaId]
+  );
+  const linhas = acao === undefined ? r.rows : r.rows.filter((p) => {
+    const admin = p.admin === true;
+    const quem = {
+      admin,
+      permissoes: admin ? P.CATALOGO.slice() : P.normalizarPermissoes(p.permissoes),
+      descontoMaxPct: admin || p.desconto_max_pct === null ? null : Number(p.desconto_max_pct),
+    };
+    return autorizacao.podeAutorizar(acao, quem, { pct });
+  });
+  return linhas.map((p) => ({ id: p.id, nome: p.nome, bloqueado: p.bloqueado === true }));
+}
+
+// Lista da tela de Equipe: ativos e inativos, com bloqueio e histórico, que
+// decide entre Excluir e Desativar (D-11). Nada de PIN nem de hash.
+async function listarUsuarios(empresaId) {
+  empresaValida(empresaId);
+  const r = await db.query(
+    `select id, nome, papel_id, ativo, coalesce(bloqueado_ate > now(), false) as bloqueado
+       from public.equipe_usuarios
+      where empresa_id = $1
+      order by ativo desc, lower(nome)`,
+    [empresaId]
+  );
+  const lista = [];
+  for (const u of r.rows) {
+    lista.push(Object.assign(mapUsuario(u), { bloqueado: u.bloqueado === true, temHistorico: await temHistorico(db, empresaId, u.id) }));
+  }
+  return lista;
+}
+
 // Reativar não confere PIN repetido: só o hash existe. A identificação escolhe
 // a pessoa pelo nome antes do PIN (D-16), então um PIN igual não confunde quem é.
 async function ativarUsuario(empresaId, usuarioId, client = null) {
@@ -393,51 +443,98 @@ async function auditarPin(tx, empresaId, usuarioId, evento, tentativas) {
   });
 }
 
-// Confere o PIN de uma pessoa ativa e abre a sessão. Tentativa, bloqueio e
-// auditoria gravam na mesma transação (D-01, D-14). Devolve:
-//   { ok: true, token, usuario: { id, nome }, expiraEm }
+// Confere o PIN de uma pessoa ativa dentro da transação de quem chama, contando
+// a tentativa, o bloqueio e a auditoria do erro (D-01, D-14). Devolve:
+//   { ok: true, pessoa: { id, nome } }
 //   { ok: false, bloqueado: false, tentativas }       PIN errado
 //   { ok: false, bloqueado: true, bloqueadoAte }      bloqueio vigente ou recém-aplicado
+async function conferirPin(tx, empresaId, usuarioId, pin) {
+  const r = await tx.query(
+    `select u.id, u.nome, u.pin_hash, u.bloqueado_ate, now() as agora
+       from public.equipe_usuarios u
+      where u.empresa_id = $1 and u.id = $2 and u.ativo`,
+    [empresaId, usuarioId]
+  );
+  if (!r.rows.length) throw erro("Pessoa não encontrada.", 404);
+  const pessoa = r.rows[0];
+  const ate = pessoa.bloqueado_ate ? new Date(pessoa.bloqueado_ate) : null;
+  const bloqueadoAgora = ate && ate.getTime() > new Date(pessoa.agora).getTime();
+  const acertou = bloqueadoAgora ? false : await bcrypt.compare(pin, pessoa.pin_hash);
+
+  const res = await PIN.registrarTentativa(tx, empresaId, pessoa.id, acertou);
+  if (!res) throw erro("Pessoa não encontrada.", 404);
+  if (res.bloqueado) return { ok: false, bloqueado: true, bloqueadoAte: res.bloqueadoAte };
+
+  if (!acertou) {
+    await auditarPin(tx, empresaId, pessoa.id, "pin_incorreto", res.tentativas);
+    if (res.bloqueadoAte) {
+      await auditarPin(tx, empresaId, pessoa.id, "pin_bloqueado", res.tentativas);
+      return { ok: false, bloqueado: true, bloqueadoAte: res.bloqueadoAte };
+    }
+    return { ok: false, bloqueado: false, tentativas: res.tentativas };
+  }
+  return { ok: true, pessoa: { id: pessoa.id, nome: pessoa.nome } };
+}
+
+// Confere o PIN e abre a sessão. Devolve o resultado do conferirPin com, no
+// acerto, { ok: true, token, usuario: { id, nome }, expiraEm }.
 // O token só sai daqui; no banco fica o SHA-256 dele.
 async function identificar(empresaId, usuarioId, pin) {
   empresaValida(empresaId);
   idValido(usuarioId, "Pessoa não encontrada.");
   pinValido(pin);
   return db.comTransacao(async (tx) => {
-    const r = await tx.query(
-      `select u.id, u.nome, u.pin_hash, u.bloqueado_ate, now() as agora
-         from public.equipe_usuarios u
-        where u.empresa_id = $1 and u.id = $2 and u.ativo`,
-      [empresaId, usuarioId]
-    );
-    if (!r.rows.length) throw erro("Pessoa não encontrada.", 404);
-    const pessoa = r.rows[0];
-    const ate = pessoa.bloqueado_ate ? new Date(pessoa.bloqueado_ate) : null;
-    const bloqueadoAgora = ate && ate.getTime() > new Date(pessoa.agora).getTime();
-    const acertou = bloqueadoAgora ? false : await bcrypt.compare(pin, pessoa.pin_hash);
-
-    const res = await PIN.registrarTentativa(tx, empresaId, pessoa.id, acertou);
-    if (!res) throw erro("Pessoa não encontrada.", 404);
-    if (res.bloqueado) return { ok: false, bloqueado: true, bloqueadoAte: res.bloqueadoAte };
-
-    if (!acertou) {
-      await auditarPin(tx, empresaId, pessoa.id, "pin_incorreto", res.tentativas);
-      if (res.bloqueadoAte) {
-        await auditarPin(tx, empresaId, pessoa.id, "pin_bloqueado", res.tentativas);
-        return { ok: false, bloqueado: true, bloqueadoAte: res.bloqueadoAte };
-      }
-      return { ok: false, bloqueado: false, tentativas: res.tentativas };
-    }
-
+    const c = await conferirPin(tx, empresaId, usuarioId, pin);
+    if (!c.ok) return c;
     const token = crypto.randomBytes(32).toString("base64url");
     const s = await tx.query(
       `insert into public.equipe_sessoes (empresa_id, usuario_id, token_hash, expira_em)
        values ($1, $2, $3, now() + make_interval(hours => $4))
        returning criada_em, expira_em`,
-      [empresaId, pessoa.id, hashToken(token), HORAS_SESSAO]
+      [empresaId, c.pessoa.id, hashToken(token), HORAS_SESSAO]
     );
-    return { ok: true, token, usuario: { id: pessoa.id, nome: pessoa.nome }, expiraEm: s.rows[0].expira_em };
+    return { ok: true, token, usuario: c.pessoa, expiraEm: s.rows[0].expira_em };
   });
+}
+
+const NAO_AUTORIZA = "Essa pessoa não pode autorizar.";
+const BLOQUEADO = "Usuário bloqueado por excesso de tentativas. Espere alguns minutos ou peça a um Admin para liberar.";
+
+// Autorização na hora (D-10, D-26): confere o PIN de quem autoriza, com as
+// mesmas tentativas do identificar, e se ele pode liberar a ação (ver
+// src/autorizacao.js). Não abre sessão. Devolve { id, nome } ou lança:
+//   401 com e.tentativas   PIN errado
+//   423 com e.bloqueadoAte bloqueado
+//   403                    a pessoa não tem a permissão (ou o desconto) da ação
+// A tentativa grava na transação daqui, mesmo quando a ação de quem chama falhar.
+async function autorizar(empresaId, { usuarioId, pin, acao, contexto } = {}) {
+  empresaValida(empresaId);
+  idValido(usuarioId, "Pessoa não encontrada.");
+  pinValido(pin);
+  const r = await db.comTransacao(async (tx) => {
+    const c = await conferirPin(tx, empresaId, usuarioId, pin);
+    if (!c.ok) return c;
+    const p = await tx.query(
+      `select p.admin, p.permissoes, p.desconto_max_pct
+         from public.equipe_usuarios u
+         join public.equipe_papeis p on p.id = u.papel_id and p.empresa_id = u.empresa_id
+        where u.empresa_id = $1 and u.id = $2`,
+      [empresaId, c.pessoa.id]
+    );
+    const papel = p.rows[0];
+    const admin = papel.admin === true;
+    const quem = {
+      admin,
+      permissoes: admin ? P.CATALOGO.slice() : P.normalizarPermissoes(papel.permissoes),
+      descontoMaxPct: admin || papel.desconto_max_pct === null ? null : Number(papel.desconto_max_pct),
+    };
+    if (!autorizacao.podeAutorizar(acao, quem, contexto)) return { ok: false, negado: true };
+    return { ok: true, pessoa: c.pessoa };
+  });
+  if (r.ok) return r.pessoa;
+  if (r.negado) throw erro(NAO_AUTORIZA, 403);
+  if (r.bloqueado) throw Object.assign(erro(BLOQUEADO, 423), { bloqueadoAte: r.bloqueadoAte });
+  throw Object.assign(erro("PIN incorreto. Confira e tente de novo.", 401), { tentativas: r.tentativas });
 }
 
 // Valida a sessão a cada uso (D-03): encerrada, vencida ou de pessoa desativada
@@ -536,6 +633,34 @@ async function desligar(empresaId) {
   return { ligada: false };
 }
 
+// Esqueci meu PIN (D-37): só para um Admin ativo. Quem chama já conferiu a
+// senha do e-mail do dono. O bloqueio cai junto, e a troca fica na auditoria
+// na mesma transação (D-14).
+async function redefinirPinAdmin(empresaId, usuarioId, novoPin, ator = null) {
+  empresaValida(empresaId);
+  idValido(usuarioId, "Pessoa não encontrada.");
+  const pin = pinValido(novoPin);
+  return db.comTransacao(async (tx) => {
+    await travarPessoas(tx, empresaId);
+    const atual = await pessoaDaEmpresa(tx, empresaId, usuarioId);
+    if (!atual.admin || !atual.ativo) throw erro("Escolha uma pessoa ativa com papel Admin.");
+    if (await pinEmUso(tx, empresaId, pin, atual.id)) throw erro(PIN_REPETIDO, 409);
+    const hash = await bcrypt.hash(pin, RODADAS_PIN);
+    await tx.query(
+      `update public.equipe_usuarios
+          set pin_hash = $3, tentativas_pin = 0, bloqueado_ate = null, atualizado_em = now()
+        where id = $2 and empresa_id = $1`,
+      [empresaId, atual.id, hash]
+    );
+    await auditoria.registrar(tx, {
+      empresaId,
+      ator: ator || { tipo: "dono" },
+      evento: "pin_redefinido",
+      detalhe: { funcionarioId: atual.id },
+    });
+  });
+}
+
 // O Admin libera antes dos 5 minutos (D-01). Fica na auditoria com quem liberou.
 async function desbloquear(empresaId, usuarioId, ator = null) {
   empresaValida(empresaId);
@@ -569,11 +694,15 @@ module.exports = {
   desativarUsuario,
   ativarUsuario,
   excluirUsuario,
+  listarPessoas,
+  listarUsuarios,
   temHistorico,
   identificar,
+  autorizar,
   resolverSessao,
   encerrarSessao,
   ligar,
   desligar,
   desbloquear,
+  redefinirPinAdmin,
 };

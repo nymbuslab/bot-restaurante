@@ -17,6 +17,13 @@
     return neg + Math.floor(cents / 100).toLocaleString("pt-BR") + "," + dec;
   }
   function sep(ch) { return (ch || "-").repeat(LARGURA); }
+  // Quem abriu e quem fecha (P-07): as duas pessoas só quando são diferentes.
+  function textoOperadores(abriu, fecha) {
+    const a = String(abriu || "").trim();
+    const f = String(fecha || "").trim();
+    if (a && f && a !== f) return "Aberto por " + a + ", fechado por " + f;
+    return a || f ? "Operador: " + (a || f) : "";
+  }
   function centro(txt) {
     const t = String(txt || "");
     if (t.length >= LARGURA) return t.slice(0, LARGURA);
@@ -68,7 +75,8 @@
     L.push(centro("*" + String(d.restaurante || "Caixa").toUpperCase() + "*"));
     L.push(centro("FECHAMENTO DE CAIXA"));
     L.push(centro(dataHoraBR(d.abertoEm) + "  ->  " + dataHoraBR(d.fechadoEm)));
-    if (d.operador) L.push(centro("Operador: " + d.operador));
+    const operadores = textoOperadores(d.operador, d.fechadoPor);
+    if (operadores) L.push(centro(operadores));
     L.push(sep("="));
 
     // VENDAS — dinheiro + cada forma eletrônica configurada + "Outros" (legado), LÍQUIDAS
@@ -114,6 +122,15 @@
       L.push(sep("="));
     }
 
+    // RECEBIDO POR PESSOA (Equipe ligada): quem recebeu quanto no turno. Sem
+    // Equipe a lista vem vazia e a seção não sai.
+    const pessoas = Array.isArray(d.porOperador) ? d.porOperador : [];
+    if (pessoas.length) {
+      L.push("RECEBIDO POR PESSOA");
+      pessoas.forEach((p) => L.push(linhaValor(p.nome, "R$ " + fmtBR(p.total))));
+      L.push(sep("="));
+    }
+
     // FECHAMENTO OPERADOR — dinheiro contado + eletrônico informado
     L.push("FECHAMENTO OPERADOR");
     const elet = d.eletronicoPorForma || {};
@@ -139,5 +156,5 @@
     return L.join("\n");
   }
 
-  return { montarRelatorioFechamento, fmtBR, estadoCaixa };
+  return { montarRelatorioFechamento, fmtBR, estadoCaixa, textoOperadores };
 });

@@ -11,6 +11,7 @@ const pdv = require("./pdv"); // normalizarPagamentos (troco só no dinheiro; n�
 const formasPag = require("../public/pagamentos"); // normalizarFormasPagamento (descarta legado "A Prazo")
 const relatorioCaixa = require("../public/relatorio-caixa"); // dual-mode Node/browser
 const receber = require("./contas-receber");
+const rastroEquipe = require("./equipe-rastro"); // quem fez e quem autorizou (D-17)
 
 const slugDe = (dir) => path.basename(dir);
 const idCache = {};
@@ -152,10 +153,14 @@ async function abrirCaixa(dir, { fundoTroco, operador, obsAbertura }) {
   if (fundo < 0) throw new Error("Fundo de troco inválido.");
   const aberto = await caixaAberto(dir);
   if (aberto) throw new Error("Já existe um caixa aberto.");
+  // Com a Equipe ligada, quem abre é o operador (D-14); o texto do corpo vale
+  // só sem pessoa identificada, como antes.
+  const [abertoPorId, abertoPorNome] = rastroEquipe.valoresCriadoPor();
   try {
     const r = await db.query(
-      "INSERT INTO caixas (empresa_id, fundo_troco, operador, obs_abertura) VALUES ($1, $2, $3, $4) RETURNING *",
-      [empId, fundo, (operador || "").trim() || null, (obsAbertura || "").trim() || null]
+      `INSERT INTO caixas (empresa_id, fundo_troco, operador, obs_abertura, aberto_por_id, aberto_por_nome)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+      [empId, fundo, abertoPorNome || (operador || "").trim() || null, (obsAbertura || "").trim() || null, abertoPorId, abertoPorNome]
     );
     return r.rows[0];
   } catch (e) {
@@ -212,9 +217,10 @@ async function receberPedido(dir, pedidoId, opts) {
     });
     for (const p of pagamentos.filter((pag) => pag.forma !== receber.A_PRAZO)) {
       await client.query(
-        `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, forma_pagamento, valor, pedido_id, valor_pago, troco)
-         VALUES ($1, $2, 'recebimento', $3, $4, $5, $6, $7)`,
-        [caixa.id, empId, p.forma, p.valor, pedidoId, p.valorPago, p.troco]
+        `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, forma_pagamento, valor, pedido_id, valor_pago, troco,
+                                       ator_id, ator_nome, autorizado_por_id, autorizado_por_nome)
+         VALUES ($1, $2, 'recebimento', $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+        [caixa.id, empId, p.forma, p.valor, pedidoId, p.valorPago, p.troco, ...rastroEquipe.valoresMovimento()]
       );
     }
     // O resumo sai do `pdv.resumoPagamento`, que já era o dono desse formato: aqui
@@ -271,12 +277,15 @@ async function venderLocal(dir, venda) {
     const { cardapio: novoCardapio, movimentoIds } = await store.baixarEstoqueTx(client, dir, itens);
     const ped = await client.query(
       `INSERT INTO pedidos
-         (empresa_id, numero, status, cliente, telefone, chat_id, tipo_entrega, endereco, pagamento, pagamento_resumo, taxa_entrega, itens, total, observacao, desconto, origem, recebido_em)
+         (empresa_id, numero, status, cliente, telefone, chat_id, tipo_entrega, endereco, pagamento, pagamento_resumo, taxa_entrega, itens, total, observacao, desconto, origem, recebido_em,
+          desconto_autorizado_por_id, desconto_autorizado_por_nome, criado_por_id, criado_por_nome)
        VALUES
          ($1, (SELECT COALESCE(MAX(numero),0)+1 FROM pedidos WHERE empresa_id = $1), 'novo',
-          $2, $3, '', $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12, 'pdv', now())
+          $2, $3, '', $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12, 'pdv', now(), $13, $14, $15, $16)
        RETURNING id, numero, criado_em, recebido_em`,
-      [empId, cliente, telefone, tipoEntrega, endereco, pdv.formaUnica(pagamentos), pdv.resumoPagamento(pagamentos), taxaEntrega, JSON.stringify(itens), total, (venda.observacao || ""), desconto]
+      [empId, cliente, telefone, tipoEntrega, endereco, pdv.formaUnica(pagamentos), pdv.resumoPagamento(pagamentos), taxaEntrega, JSON.stringify(itens), total, (venda.observacao || ""), desconto,
+        venda.descontoAutorizadoPor ? venda.descontoAutorizadoPor.id : null, venda.descontoAutorizadoPor ? venda.descontoAutorizadoPor.nome : null,
+        ...rastroEquipe.valoresCriadoPor()]
     );
     const row = ped.rows[0];
     await receber.gravarVenda(client, empId, titulo, {
@@ -287,9 +296,10 @@ async function venderLocal(dir, venda) {
     const cent2 = (n) => (n == null ? null : Math.round((Number(n) || 0) * 100) / 100);
     for (const p of pagamentos.filter((pag) => pag.forma !== receber.A_PRAZO)) {
       await client.query(
-        `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, forma_pagamento, valor, pedido_id, valor_pago, troco)
-         VALUES ($1, $2, 'recebimento', $3, $4, $5, $6, $7)`,
-        [caixaId, empId, (p.forma || "Outros"), Number(p.valor) || 0, row.id, cent2(p.valorPago), cent2(p.troco)]
+        `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, forma_pagamento, valor, pedido_id, valor_pago, troco,
+                                       ator_id, ator_nome, autorizado_por_id, autorizado_por_nome)
+         VALUES ($1, $2, 'recebimento', $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+        [caixaId, empId, (p.forma || "Outros"), Number(p.valor) || 0, row.id, cent2(p.valorPago), cent2(p.troco), ...rastroEquipe.valoresMovimento()]
       );
     }
     return { novoCardapio, row };
@@ -311,7 +321,7 @@ async function venderLocal(dir, venda) {
 // recebimento: insere um movimento de 'estorno' por forma (deduz, mesmo valor
 // líquido ainda no caixa), mantendo o rastro anti-fraude. Exige caixa aberto e
 // que o pedido esteja recebido NESTE caixa.
-async function estornarRecebimento(dir, pedidoId, atorId) {
+async function estornarRecebimento(dir, pedidoId, atorId, rastro = null) {
   const empId = await empresaId(dir);
   // Confere cedo para dar erro claro; quem vale é a releitura travada lá dentro.
   if (!(await caixaAberto(dir))) throw new Error("Sem caixa aberto para estornar.");
@@ -348,9 +358,10 @@ async function estornarRecebimento(dir, pedidoId, atorId) {
     for (const r of net.rows) {
       const valorEstorno = Number(r.net) || 0;
       await client.query(
-        `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, forma_pagamento, valor, pedido_id, descricao)
-         VALUES ($1, $2, 'estorno', $3, $4, $5, $6)`,
-        [caixa.id, empId, r.forma, valorEstorno, pedidoId, "Estorno recebimento #" + numero]
+        `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, forma_pagamento, valor, pedido_id, descricao,
+                                       ator_id, ator_nome, autorizado_por_id, autorizado_por_nome)
+         VALUES ($1, $2, 'estorno', $3, $4, $5, $6, $7, $8, $9, $10)`,
+        [caixa.id, empId, r.forma, valorEstorno, pedidoId, "Estorno recebimento #" + numero, ...rastroEquipe.valoresMovimento(rastro)]
       );
       estornos.push({ valor: valorEstorno, forma: r.forma });
     }
@@ -370,7 +381,7 @@ async function estornarRecebimento(dir, pedidoId, atorId) {
 // primeiro (caixa_movimentos), depois estoque (devolverEstoqueTx), status por
 // último — assim nenhuma falha deixa o pedido cancelado com dinheiro ou estoque
 // intocados. `devolver: false` pula a devolução (padrão true, igual pedidos.js).
-async function cancelarRecebido(dir, pedidoId, { devolver = true, atorId } = {}) {
+async function cancelarRecebido(dir, pedidoId, { devolver = true, atorId, rastro = null } = {}) {
   const empId = await empresaId(dir);
   // Confere cedo para dar erro claro; quem vale é a releitura travada lá dentro.
   if (!(await caixaAberto(dir))) throw new Error("Abra o caixa para cancelar um pedido pago.");
@@ -407,10 +418,11 @@ async function cancelarRecebido(dir, pedidoId, { devolver = true, atorId } = {})
       const valorCancelado = Number(r.net != null ? r.net : r.valor) || 0;
       const descricao = "Cancelamento pedido #" + numero;
       const ins = await client.query(
-        `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, forma_pagamento, valor, pedido_id, descricao)
-         VALUES ($1, $2, 'cancelamento', $3, $4, $5, $6)
+        `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, forma_pagamento, valor, pedido_id, descricao,
+                                       ator_id, ator_nome, autorizado_por_id, autorizado_por_nome)
+         VALUES ($1, $2, 'cancelamento', $3, $4, $5, $6, $7, $8, $9, $10)
          RETURNING id, caixa_id, tipo, forma_pagamento, valor, pedido_id, descricao, criado_em`,
-        [caixa.id, empId, r.forma, valorCancelado, pedidoId, descricao]
+        [caixa.id, empId, r.forma, valorCancelado, pedidoId, descricao, ...rastroEquipe.valoresMovimento(rastro)]
       );
       const mov = ins.rows[0] || {};
       cancelamentos.push({
@@ -435,13 +447,14 @@ async function cancelarRecebido(dir, pedidoId, { devolver = true, atorId } = {})
       "UPDATE pedidos SET status = 'cancelado' WHERE empresa_id = $1 AND id = $2",
       [empId, pedidoId]
     );
+    await rastroEquipe.gravarCancelamentoTx(client, empId, [pedidoId], rastro);
     return { cardapioNovo, cancelamentos };
   });
   if (cardapioNovo) store.sincronizarCardapio(dir, cardapioNovo);
   return { ok: true, cancelado: true, cancelamentos };
 }
 
-async function registrarMovimento(dir, { tipo, valor, descricao }) {
+async function registrarMovimento(dir, { tipo, valor, descricao, rastro = null }) {
   const empId = await empresaId(dir);
   if (tipo !== "sangria" && tipo !== "suprimento") throw new Error("Tipo inválido.");
   const v = Number(valor) || 0;
@@ -466,9 +479,9 @@ async function registrarMovimento(dir, { tipo, valor, descricao }) {
       }
     }
     const r = await client.query(
-      `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, valor, descricao)
-       VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-      [caixa.id, empId, tipo, v, descricao || ""]
+      `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, valor, descricao, ator_id, ator_nome, autorizado_por_id, autorizado_por_nome)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
+      [caixa.id, empId, tipo, v, descricao || "", ...rastroEquipe.valoresMovimento(rastro)]
     );
     return r.rows[0];
   });
@@ -493,6 +506,7 @@ async function resumo(dir) {
   // nº/cliente do pedido (recebimentos) — é o que o dono confere ao olhar o caixa.
   const mov = await db.query(
     `SELECT m.id, m.tipo, m.pedido_id, m.forma_pagamento, m.valor, m.valor_pago, m.troco, m.descricao, m.criado_em,
+            m.ator_nome, m.autorizado_por_nome,
             p.numero, p.cliente, p.origem, p.tipo_entrega, p.recebido_em, p.status
        FROM caixa_movimentos m
        LEFT JOIN pedidos p ON p.id = m.pedido_id
@@ -524,6 +538,9 @@ async function resumo(dir) {
       valorPago: r.valor_pago == null ? null : Number(r.valor_pago),
       troco: r.troco == null ? null : Number(r.troco),
       quando: r.criado_em ? new Date(r.criado_em).toISOString() : null,
+      // Quem fez e quem autorizou (P-05). Sem Equipe os dois vêm nulos.
+      atorNome: r.ator_nome || null,
+      autorizadoPorNome: r.autorizado_por_nome || null,
       // Estornável só recebimento de pedido "a receber" ainda recebido (web/PDV-Entrega/
       // Retirada). Exclui mesa (sem pedido_id → paga na mesa) e balcão (venda paga na
       // hora → correção é cancelar, não estornar).
@@ -681,11 +698,14 @@ async function fecharCaixa(dir, { contado, contagem, eletronico }) {
     const cancelamentos = movimentos
       .filter((m) => ["cancelamento", "estorno", "estorno_conta"].includes(m.tipo))
       .map((m) => ({ descricao: m.descricao || (m.tipo === "estorno" ? "Estorno" : "Cancelamento"), forma: m.forma_pagamento || "Outros", valor: Number(m.valor) || 0 }));
+    const recebidoPorPessoa = porOperador(movimentos);
+    const [, fechadoPorNome] = rastroEquipe.valoresCriadoPor();
     const relatorio = relatorioCaixa.montarRelatorioFechamento({
       restaurante: (cfg.restaurante && cfg.restaurante.nome) || "",
       abertoEm: new Date(caixa.aberto_em).toISOString(),
       fechadoEm: new Date().toISOString(),
       operador: caixa.operador || "",
+      fechadoPor: fechadoPorNome || "",
       formaDinheiro,
       formas: formasElet,
       recebidoPorForma: resumo.recebidoPorForma || {},
@@ -699,6 +719,7 @@ async function fecharCaixa(dir, { contado, contagem, eletronico }) {
       vendidoPrazo: (resumo.vendidoPrazo || 0) - (resumo.canceladoPrazo || 0),
       contadoDinheiro,
       eletronicoPorForma,
+      porOperador: recebidoPorPessoa,
     });
 
     // Fallback legado (sem `contado`): reconstrói o por-forma a partir do total contado.
@@ -713,19 +734,72 @@ async function fecharCaixa(dir, { contado, contagem, eletronico }) {
       eletronicoPorForma,
       esperado: { totalEmCaixa: totalCaixa, especie: arred(resumo.esperadoEspecie), eletronico: arred(calc.esperadoEletronico(resumo)) },
       contado: { dinheiro: contadoDinheiro, eletronico: contadoEletronico },
+      porOperador: recebidoPorPessoa,
       relatorio,
     };
 
     // `AND status='aberto'` + rowCount: em duplo clique / 2 abas, só o 1º fechamento grava.
     const upd = await client.query(
       `UPDATE caixas SET status='fechado', fechado_em=now(),
-              contado_dinheiro=$2, contado_eletronico=$3, diferenca=$4, detalhe_fechamento=$5
+              contado_dinheiro=$2, contado_eletronico=$3, diferenca=$4, detalhe_fechamento=$5,
+              fechado_por_id=$6, fechado_por_nome=$7
          WHERE id=$1 AND status='aberto'`,
-      [caixa.id, contadoDinheiro, contadoEletronico, diferenca, JSON.stringify(detalhe)]
+      [caixa.id, contadoDinheiro, contadoEletronico, diferenca, JSON.stringify(detalhe), ...rastroEquipe.valoresCriadoPor()]
     );
     if (!upd.rowCount) throw new Error("O caixa já foi fechado.");
-    return { diferenca, totalEmCaixa: totalCaixa, contadoDinheiro, contadoEletronico, relatorio };
+    return { diferenca, totalEmCaixa: totalCaixa, contadoDinheiro, contadoEletronico, porOperador: recebidoPorPessoa, relatorio };
   });
+}
+
+// Recebido por pessoa no turno (D-14, D-17): recebimento de pedido, de mesa e
+// de conta, pelo ator gravado em cada movimento. Movimento sem ator (Equipe
+// desligada) fica de fora, então sem Equipe a lista sai vazia. Soma em centavos;
+// ordem do maior para o menor, e por nome no empate.
+// B-01 (decisão do dono, 2026-12-17): cancelamento e estorno descontam de quem
+// RECEBEU a venda, casados pelo pedido (ou pela baixa da conta) e pela forma; assim
+// a soma das pessoas bate com o total de vendas. Quem cancelou e quem autorizou
+// seguem no extrato e na seção de cancelamentos. Dedução sem recebimento
+// correspondente neste caixa é ignorada.
+const TIPOS_RECEBIDO = new Set(["recebimento", "recebimento_conta"]);
+const TIPOS_DEDUCAO = new Set(["cancelamento", "estorno", "estorno_conta"]);
+function _chaveVenda(m) {
+  const forma = m.forma_pagamento || "";
+  if (m.pedido_id != null) return "p:" + m.pedido_id + ":" + forma;
+  const baixa = /#(\d+)\s*$/.exec(String(m.descricao || ""));
+  if ((m.tipo === "recebimento_conta" || m.tipo === "estorno_conta") && baixa) return "c:" + baixa[1] + ":" + forma;
+  return null;
+}
+function porOperador(movimentos) {
+  const mapa = new Map();
+  const recebidos = new Map(); // chave da venda → [{ pessoa, centavos ainda no caixa }]
+  for (const m of movimentos || []) {
+    if (!m) continue;
+    const centavos = Math.round((Number(m.valor) || 0) * 100);
+    if (TIPOS_RECEBIDO.has(m.tipo)) {
+      if (!m.ator_id) continue;
+      const atual = mapa.get(m.ator_id) || { id: m.ator_id, nome: m.ator_nome || "", centavos: 0 };
+      atual.centavos += centavos;
+      mapa.set(m.ator_id, atual);
+      const chave = _chaveVenda(m);
+      if (chave) {
+        if (!recebidos.has(chave)) recebidos.set(chave, []);
+        recebidos.get(chave).push({ pessoa: atual, centavos });
+      }
+    } else if (TIPOS_DEDUCAO.has(m.tipo)) {
+      const fila = recebidos.get(_chaveVenda(m)) || [];
+      let falta = centavos;
+      for (const r of fila) {
+        if (falta <= 0) break;
+        const tira = Math.min(falta, r.centavos);
+        r.centavos -= tira;
+        r.pessoa.centavos -= tira;
+        falta -= tira;
+      }
+    }
+  }
+  return [...mapa.values()]
+    .sort((a, b) => b.centavos - a.centavos || a.nome.localeCompare(b.nome, "pt-BR"))
+    .map((p) => ({ id: p.id, nome: p.nome, total: p.centavos / 100 }));
 }
 
 async function listarCaixas(dir) {
@@ -767,8 +841,11 @@ async function detalheCaixa(dir, id) {
   const c = await db.query("SELECT * FROM caixas WHERE empresa_id = $1 AND id = $2", [empId, id]);
   if (!c.rows[0]) return null;
   const movimentos = await _movimentos(id);
+  const pessoa = (id, nome) => (id ? { id, nome: nome || "" } : null);
+  const row = c.rows[0];
   return {
-    caixa: { ...c.rows[0], resumo: calc.resumoCaixa(c.rows[0], movimentos) },
+    caixa: { ...row, resumo: calc.resumoCaixa(row, movimentos),
+      abertoPor: pessoa(row.aberto_por_id, row.aberto_por_nome), fechadoPor: pessoa(row.fechado_por_id, row.fechado_por_nome) },
     movimentos,
   };
 }
@@ -777,7 +854,7 @@ function esquecer(slug) { delete idCache[slug]; }
 
 module.exports = {
   caixaAberto, abrirCaixa, receberPedido, venderLocal, estornarRecebimento, cancelarRecebido, registrarMovimento,
-  resumo, lerMovimentoComprovante, fecharCaixa, listarCaixas, detalheCaixa, esquecer,
+  resumo, lerMovimentoComprovante, fecharCaixa, listarCaixas, detalheCaixa, esquecer, porOperador,
   // Trava do caixa aberto para quem lança movimento numa transação própria (mesas).
   travarCaixaAberto: _travarCaixaAberto,
   conferirCaixaParaVender, travarCaixaParaVender,

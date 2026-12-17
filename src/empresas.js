@@ -244,14 +244,32 @@ async function resolverPorToken(token) {
     userId = data.user.id;
   }
   if (!userId) return null;
-  const r = await db.query(
-    `SELECT id, user_id AS "userId", slug, ativo, plano,
+  return empresaDoUsuario(userId);
+}
+
+const COLUNAS_TOKEN = `id, user_id AS "userId", slug, ativo, plano,
             assinatura_status AS "assinaturaStatus", trial_ate AS "trialAte",
-            termos_versao, termos_aceitos_em
-       FROM empresas WHERE user_id = $1`,
-    [userId]
-  );
-  return r.rows[0] || null;
+            termos_versao, termos_aceitos_em`;
+
+// equipeLigada diz se o exigeAuth pede a pessoa identificada. Banco sem a
+// coluna (código novo antes da migração) responde false em vez de derrubar o
+// login de todo mundo (D-38); qualquer outro erro sobe.
+async function empresaDoUsuario(userId) {
+  try {
+    const r = await db.query(
+      `SELECT ${COLUNAS_TOKEN}, equipe_ligada AS "equipeLigada" FROM empresas WHERE user_id = $1`,
+      [userId]
+    );
+    const emp = r.rows[0] || null;
+    if (emp) emp.equipeLigada = emp.equipeLigada === true;
+    return emp;
+  } catch (e) {
+    if (!e || e.code !== "42703") throw e;
+    const r = await db.query(`SELECT ${COLUNAS_TOKEN} FROM empresas WHERE user_id = $1`, [userId]);
+    const emp = r.rows[0] || null;
+    if (emp) emp.equipeLigada = false;
+    return emp;
+  }
 }
 
 // Verifica o JWT do Supabase e devolve { id, email } (claim), ou null se inválido.

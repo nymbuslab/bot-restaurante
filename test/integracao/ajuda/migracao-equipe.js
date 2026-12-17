@@ -35,7 +35,7 @@ async function schemaPresente(client) {
              where table_schema = 'public'
                and (table_name, column_name) in (
                  ('empresas', 'equipe_ligada'),
-                 ('pedidos', 'desconto_autorizado_por_nome'),
+                 ('pedidos', 'cancelado_em'),
                  ('caixa_movimentos', 'autorizado_por_nome'),
                  ('caixas', 'fechado_por_nome'),
                  ('receber_eventos', 'autorizado_por_nome'))) = 5

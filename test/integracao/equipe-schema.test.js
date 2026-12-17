@@ -28,7 +28,7 @@ const EXISTENTES = {
   pedidos: [
     "criado_por_id", "criado_por_nome", "cancelado_por_id", "cancelado_por_nome",
     "cancelamento_autorizado_por_id", "cancelamento_autorizado_por_nome",
-    "desconto_autorizado_por_id", "desconto_autorizado_por_nome",
+    "desconto_autorizado_por_id", "desconto_autorizado_por_nome", "cancelado_em",
   ],
   caixa_movimentos: ["ator_id", "ator_nome", "autorizado_por_id", "autorizado_por_nome"],
   caixas: ["aberto_por_id", "aberto_por_nome", "fechado_por_id", "fechado_por_nome"],

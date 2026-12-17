@@ -1,4 +1,5 @@
 const db = require("./db");
+const rastroEquipe = require("./equipe-rastro"); // quem fez e quem autorizou (D-17, D-41)
 const formas = require("../public/pagamentos");
 const pdv = require("./pdv");
 const auditoria = require("./auditoria-operacional");
@@ -128,11 +129,22 @@ async function credito(executor, empresaId, id, trava = false) {
     vencimento: vencimento(c.vencimento_tipo, c.vencimento_valor) };
 }
 
-async function evento(executor, empresaId, tituloId, tipo, { valor = 0, baixaId = null, data = null, motivo = null, atorId = null } = {}) {
+// ator_nome e autorizado_por_* são o rastro da Equipe (D-41); sem ela ficam null.
+async function evento(executor, empresaId, tituloId, tipo, { valor = 0, baixaId = null, data = null, motivo = null, atorId = null,
+  atorNome = null, autorizadoPorId = null, autorizadoPorNome = null } = {}) {
   await executor.query(
-    "insert into receber_eventos (empresa_id,titulo_id,tipo,valor_centavos,baixa_id,vencimento,motivo,ator_id) values ($1,$2,$3,$4,$5,$6,$7,$8)",
-    [empresaId, tituloId, tipo, valor, baixaId, data, motivo, atorId],
+    `insert into receber_eventos (empresa_id,titulo_id,tipo,valor_centavos,baixa_id,vencimento,motivo,ator_id,ator_nome,autorizado_por_id,autorizado_por_nome)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+    [empresaId, tituloId, tipo, valor, baixaId, data, motivo, atorId, atorNome, autorizadoPorId, autorizadoPorNome],
   );
+}
+
+// Campos de evento a partir do rastro da Equipe: a pessoa identificada vira o
+// ator; sem ela, fica o atorId de antes (o dono).
+function eventoDoRastro(atorId, rastro) {
+  if (!rastro || !rastro.ator) return { atorId };
+  const z = rastro.autorizador || {};
+  return { atorId: rastro.ator.id, atorNome: rastro.ator.nome, autorizadoPorId: z.id || null, autorizadoPorNome: z.nome || null };
 }
 
 async function criarTitulo(executor, empresaId, { clienteId, origem, referencia, pedidos = [], caixaId = null, chave = null, valor, data, parcela }) {
@@ -156,7 +168,7 @@ async function prepararVenda(executor, empresaId, pagamentos, dados) {
   const excedeu = c.limite > 0 && c.saldo + valor > c.limite;
   if (excedeu && c.excesso === "bloquear") throw erro("O valor A Prazo supera o crédito disponível.", 409);
   if (excedeu && (!dados.atorId || dados.confirmouLimite !== true)) throw erro("Confirme a venda acima do limite de crédito.", 409);
-  return { clienteId: c.id, clienteNome: c.nome, valor, excedeu, atorId: dados.atorId,
+  return { clienteId: c.id, clienteNome: c.nome, valor, excedeu, atorId: dados.atorId, liberacao: dados.liberacao || null,
     data: validarData(dados.vencimento || c.vencimento, hoje()) };
 }
 
@@ -165,12 +177,27 @@ async function gravarVenda(executor, empresaId, preparada, origem) {
   const id = await criarTitulo(executor, empresaId, { ...origem, ...preparada });
   await registrarVendaPrazo(executor, empresaId, origem.caixaId, preparada.valor, origem.referencia);
   if (preparada.excedeu) await evento(executor, empresaId, id, "limite_confirmado", { atorId: preparada.atorId });
+  await auditarCreditoLiberado(executor, empresaId, preparada);
+}
+
+// Crédito liberado pela Equipe (D-09): conta vencida ou limite estourado com a
+// pessoa identificada. Na mesma transação do título; sem pessoa, nada a gravar.
+async function auditarCreditoLiberado(executor, empresaId, preparada) {
+  const lib = preparada && preparada.liberacao;
+  if (!lib || !(preparada.excedeu || lib.vencida)) return;
+  const { ator } = rastroEquipe.rastroAtual();
+  if (!ator) return;
+  await auditoria.registrar(executor, {
+    empresaId, ator: { tipo: "funcionario", id: ator.id }, evento: "credito_liberado",
+    detalhe: { clienteId: preparada.clienteId, autorizadoPorId: lib.autorizadoPor ? lib.autorizadoPor.id : undefined },
+  });
 }
 
 async function registrarVendaPrazo(executor, empresaId, caixaId, valor, referencia, pedidoId = null) {
   await executor.query(
-    "insert into caixa_movimentos (empresa_id,caixa_id,tipo,forma_pagamento,valor,descricao,pedido_id) values ($1,$2,'venda_prazo',$3,$4,$5,$6)",
-    [empresaId, caixaId, A_PRAZO, valor / 100, referencia, pedidoId],
+    "insert into caixa_movimentos (empresa_id,caixa_id,tipo,forma_pagamento,valor,descricao,pedido_id,ator_id,ator_nome,autorizado_por_id,autorizado_por_nome)" +
+    " values ($1,$2,'venda_prazo',$3,$4,$5,$6,$7,$8,$9,$10)",
+    [empresaId, caixaId, A_PRAZO, valor / 100, referencia, pedidoId, ...rastroEquipe.valoresMovimento()],
   );
 }
 
@@ -206,9 +233,9 @@ async function cancelarPedido(executor, empresaId, pedidoId, { estornar, atorId 
 async function registrarCancelamentoVenda(executor, empresaId, caixaId, titulo, pedidoId) {
   if (!titulo) return;
   await executor.query(
-    "insert into caixa_movimentos (empresa_id,caixa_id,tipo,forma_pagamento,valor,pedido_id,descricao)" +
-    " values ($1,$2,'cancelamento_prazo',$3,$4,$5,$6)",
-    [empresaId, caixaId, A_PRAZO, titulo.original / 100, pedidoId, titulo.referencia],
+    "insert into caixa_movimentos (empresa_id,caixa_id,tipo,forma_pagamento,valor,pedido_id,descricao,ator_id,ator_nome,autorizado_por_id,autorizado_por_nome)" +
+    " values ($1,$2,'cancelamento_prazo',$3,$4,$5,$6,$7,$8,$9,$10)",
+    [empresaId, caixaId, A_PRAZO, titulo.original / 100, pedidoId, titulo.referencia, ...rastroEquipe.valoresMovimento()],
   );
 }
 
@@ -284,7 +311,7 @@ async function avulsa(empresaId, dados, vinculo = null) {
       for (const parcela of parcelas) validarData(parcela.data, hoje());
       creditoPedido = await prepararVenda(tx, empresaId, [{ forma: A_PRAZO, valor: total / 100 }], {
         clienteId, vencimento: parcelas[0].data, slug: vinculo.slug,
-        confirmouLimite: vinculo.ator?.tipo === "dono" && dados.confirmouLimite === true, atorId: vinculo.ator?.id,
+        confirmouLimite: vinculo.confirmouLimite === true, liberacao: vinculo.liberacao || null, atorId: vinculo.ator?.id,
       });
     } else {
       await cliente(tx, empresaId, clienteId, true);
@@ -303,6 +330,7 @@ async function avulsa(empresaId, dados, vinculo = null) {
         where empresa_id=$1 and id=$2`, [empresaId, pedido.id, A_PRAZO, resumo, creditoPedido.clienteNome]);
       await registrarVendaPrazo(tx, empresaId, caixa.id, total, referencia, pedido.id);
       if (creditoPedido.excedeu) await evento(tx, empresaId, ids[0], "limite_confirmado", { atorId: creditoPedido.atorId });
+      await auditarCreditoLiberado(tx, empresaId, creditoPedido);
       await auditoria.registrar(tx, { empresaId, ator: vinculo.ator, evento: "pedido_vinculado_a_prazo",
         detalhe: { pedidoId: pedido.id, quantidadeTitulos: ids.length } });
     }
@@ -310,7 +338,7 @@ async function avulsa(empresaId, dados, vinculo = null) {
   });
 }
 
-async function ajustar(empresaId, id, dados, atorId) {
+async function ajustar(empresaId, id, dados, atorId, rastro = null) {
   return db.comTransacao(async (tx) => {
     const { rows: [tem] } = await tx.query("select cliente_id from receber_titulos where empresa_id=$1 and id=$2", [empresaId, inteiro(id)]);
     if (!tem) throw erro("Conta não encontrada.", 404);
@@ -323,12 +351,12 @@ async function ajustar(empresaId, id, dados, atorId) {
     const motivo = texto(dados.motivo, "Informe o motivo do ajuste.");
     if (valor < t.recebido) throw erro("O valor não pode ficar abaixo do total já recebido.", 409);
     if (valor !== t.valor || data !== t.vencimento) {
-      await evento(tx, empresaId, t.id, "ajuste", { valor: valor - t.valor, data, motivo, atorId });
+      await evento(tx, empresaId, t.id, "ajuste", { valor: valor - t.valor, data, motivo, ...eventoDoRastro(atorId, rastro) });
     }
   });
 }
 
-async function cancelarAvulsa(empresaId, id, dados, atorId) {
+async function cancelarAvulsa(empresaId, id, dados, atorId, rastro = null) {
   const motivo = texto(dados.motivo, "Informe o motivo do cancelamento.");
   return db.comTransacao(async (tx) => {
     const { rows: [tem] } = await tx.query("select cliente_id from receber_titulos where empresa_id=$1 and id=$2 and origem='avulsa' and cardinality(pedidos)=0", [empresaId, inteiro(id)]);
@@ -337,14 +365,16 @@ async function cancelarAvulsa(empresaId, id, dados, atorId) {
     const { rows: [row] } = await tx.query(`select ${CAMPOS} ${RAZAO} where t.empresa_id=$1 and t.id=$2`, [empresaId, id]);
     const t = mapTitulo(row);
     if (t.recebido) throw erro("Estorne o recebimento antes de cancelar a conta.", 409);
-    if (!t.cancelado) await evento(tx, empresaId, t.id, "cancelamento", { motivo, atorId });
+    if (!t.cancelado) await evento(tx, empresaId, t.id, "cancelamento", { motivo, ...eventoDoRastro(atorId, rastro) });
   });
 }
 
-async function movimento(executor, empresaId, caixaId, tipo, forma, valor, baixaId) {
+async function movimento(executor, empresaId, caixaId, tipo, forma, valor, baixaId, rastro = null) {
   await executor.query(
-    "insert into caixa_movimentos (empresa_id,caixa_id,tipo,forma_pagamento,valor,descricao) values ($1,$2,$3,$4,$5,$6)",
-    [empresaId, caixaId, tipo, forma, valor / 100, (tipo === "estorno_conta" ? "Estorno de conta #" : "Recebimento de conta #") + baixaId],
+    `insert into caixa_movimentos (empresa_id,caixa_id,tipo,forma_pagamento,valor,descricao,ator_id,ator_nome,autorizado_por_id,autorizado_por_nome)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+    [empresaId, caixaId, tipo, forma, valor / 100, (tipo === "estorno_conta" ? "Estorno de conta #" : "Recebimento de conta #") + baixaId,
+      ...rastroEquipe.valoresMovimento(rastro)],
   );
 }
 
@@ -388,7 +418,7 @@ async function baixar(empresaId, dados, travarCaixa, atorId) {
   });
 }
 
-async function estornar(empresaId, id, motivo, travarCaixa, atorId) {
+async function estornar(empresaId, id, motivo, travarCaixa, atorId, rastro = null) {
   id = inteiro(id);
   motivo = texto(motivo, "Informe o motivo do estorno.");
   return db.comTransacao(async (tx) => {
@@ -400,8 +430,10 @@ async function estornar(empresaId, id, motivo, travarCaixa, atorId) {
       "select titulo_id,tipo,valor_centavos from receber_eventos where empresa_id=$1 and baixa_id=$2 order by id", [empresaId, id],
     );
     if (rows.some((e) => e.tipo === "estorno")) return;
-    for (const e of rows) await evento(tx, empresaId, e.titulo_id, "estorno", { valor: Number(e.valor_centavos), baixaId: id, motivo, atorId });
-    await movimento(tx, empresaId, caixa.id, "estorno_conta", b.forma, Number(b.valor_centavos), id);
+    for (const e of rows) {
+      await evento(tx, empresaId, e.titulo_id, "estorno", { valor: Number(e.valor_centavos), baixaId: id, motivo, ...eventoDoRastro(atorId, rastro) });
+    }
+    await movimento(tx, empresaId, caixa.id, "estorno_conta", b.forma, Number(b.valor_centavos), id, rastro);
   });
 }
 

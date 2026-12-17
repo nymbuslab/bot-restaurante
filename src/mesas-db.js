@@ -11,6 +11,7 @@ const store = require("./store"); // devolverEstoqueTx/sincronizarCardapio (canc
 const pdv = require("./pdv");     // resumoPagamento: o formato do resumo tem um dono só
 const mesas = require("./mesas"); // calcularTotalMesa: a conta da mesa (puro)
 const receber = require("./contas-receber");
+const rastroEquipe = require("./equipe-rastro"); // quem fez e quem autorizou (D-17)
 
 const slugDe = (dir) => path.basename(dir);
 const idCache = {};
@@ -263,9 +264,10 @@ async function receberParcial(dir, mesaId, pagamentos, nomeMesa) {
     }
     for (const p of pags) {
       await client.query(
-        `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, forma_pagamento, valor, mesa_id, descricao, valor_pago, troco)
-         VALUES ($1, $2, 'recebimento', $3, $4, $5, $6, $7, $8)`,
-        [cx.id, empId, p.forma, p.valor, mesaId, "Mesa " + (nomeMesa || mesaId), p.valorPago, p.troco]
+        `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, forma_pagamento, valor, mesa_id, descricao, valor_pago, troco,
+                                       ator_id, ator_nome, autorizado_por_id, autorizado_por_nome)
+         VALUES ($1, $2, 'recebimento', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+        [cx.id, empId, p.forma, p.valor, mesaId, "Mesa " + (nomeMesa || mesaId), p.valorPago, p.troco, ...rastroEquipe.valoresMovimento()]
       );
     }
   });
@@ -313,9 +315,10 @@ async function finalizarFechamento(dir, mesaId, { pagamentos, prazo }) {
     });
     for (const p of pags.filter((pag) => pag.forma !== receber.A_PRAZO)) {
       await client.query(
-        `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, forma_pagamento, valor, mesa_id, descricao, valor_pago, troco)
-         VALUES ($1, $2, 'recebimento', $3, $4, $5, $6, $7, $8)`,
-        [cx.id, empId, p.forma || "Outros", cent2(p.valor), mesaId, "Mesa " + (mesa.nome || mesaId), cent2(p.valorPago), cent2(p.troco)]
+        `INSERT INTO caixa_movimentos (caixa_id, empresa_id, tipo, forma_pagamento, valor, mesa_id, descricao, valor_pago, troco,
+                                       ator_id, ator_nome, autorizado_por_id, autorizado_por_nome)
+         VALUES ($1, $2, 'recebimento', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+        [cx.id, empId, p.forma || "Outros", cent2(p.valor), mesaId, "Mesa " + (mesa.nome || mesaId), cent2(p.valorPago), cent2(p.troco), ...rastroEquipe.valoresMovimento()]
       );
     }
     // Resumo das formas da SESSÃO (parciais + fechamento) → grava em pedidos.pagamento,
@@ -372,7 +375,7 @@ async function finalizarFechamento(dir, mesaId, { pagamentos, prazo }) {
 // mesa — tudo na MESMA transação, devolução sempre antes do status.
 // `devolver: false` pula a devolução (não estorna recebimentos) mas cancela do
 // mesmo jeito.
-async function cancelar(dir, id, { devolver = true } = {}) {
+async function cancelar(dir, id, { devolver = true, rastro = null } = {}) {
   const empId = await empresaId(dir);
   const { cardapioNovo, mesaRow } = await db.comTransacao(async (client) => {
     const mesa = await client.query(
@@ -416,6 +419,7 @@ async function cancelar(dir, id, { devolver = true } = {}) {
     const ids = abertos.rows.map((p) => p.id);
     if (ids.length) {
       await client.query("UPDATE pedidos SET status = 'cancelado' WHERE id = ANY($1::bigint[])", [ids]);
+      await rastroEquipe.gravarCancelamentoTx(client, empId, ids, rastro);
     }
     const r = await client.query(
       `UPDATE mesas SET status = 'livre', total_consumido = 0, fechada_em = now(), aberta_em = NULL
@@ -587,12 +591,12 @@ async function lancarItens(dir, mesaId, { itens, total, cliente, observacao }, c
   } else {
     const inserted = await exec(
       `INSERT INTO pedidos
-         (empresa_id, numero, status, cliente, tipo_entrega, itens, total, observacao, mesa_id, origem)
+         (empresa_id, numero, status, cliente, tipo_entrega, itens, total, observacao, mesa_id, origem, criado_por_id, criado_por_nome)
        VALUES
          ($1, (SELECT COALESCE(MAX(numero), 0) + 1 FROM pedidos WHERE empresa_id = $1), 'novo',
-          $2, 'Balcão', $3::jsonb, $4, $5, $6, 'mesa')
+          $2, 'Balcão', $3::jsonb, $4, $5, $6, 'mesa', $7, $8)
        RETURNING id, numero`,
-      [empId, cliente || "", JSON.stringify(itens), total || 0, observacao || "", mesaId]
+      [empId, cliente || "", JSON.stringify(itens), total || 0, observacao || "", mesaId, ...rastroEquipe.valoresCriadoPor()]
     );
     pedido = { id: inserted.rows[0].id, numero: inserted.rows[0].numero };
   }
@@ -607,7 +611,7 @@ async function lancarItens(dir, mesaId, { itens, total, cliente, observacao }, c
 // removido, na MESMA transação, antes de regravar o pedido. Recalcula o total
 // do pedido; se o pedido ficar sem itens, marca-o como cancelado. `devolver:
 // false` pula a devolução mas remove o item do mesmo jeito.
-async function cancelarItem(dir, mesaId, pedidoId, itemIdx, { devolver = true } = {}) {
+async function cancelarItem(dir, mesaId, pedidoId, itemIdx, { devolver = true, rastro = null } = {}) {
   const empId = await empresaId(dir);
   const cardapioNovo = await db.comTransacao(async (client) => {
     const mesa = await client.query(
@@ -664,12 +668,14 @@ async function cancelarItem(dir, mesaId, pedidoId, itemIdx, { devolver = true } 
         "UPDATE pedidos SET itens='[]'::jsonb, total=0, status='cancelado' WHERE id=$1",
         [pedidoId]
       );
+      await rastroEquipe.gravarCancelamentoTx(client, empId, [pedidoId], rastro);
     } else {
       await client.query(
         "UPDATE pedidos SET itens=$1::jsonb, total=$2 WHERE id=$3",
         [JSON.stringify(itens), novoTotal, pedidoId]
       );
     }
+    await rastroEquipe.auditarItemCanceladoTx(client, empId, pedidoId, itemIdx, rastro);
     // Mantém o total_consumido da mesa em dia (senão o card da grade e o resumo "Em aberto"
     // seguem mostrando o valor antigo até o próximo lançamento). Mesma soma do lancarItens.
     // Via `client` (mesma transação): ainda não commitou o status/total acima.

@@ -1,11 +1,11 @@
 // ============================================================
-// Equipe (padrão elprato) — POR ORA SÓ NA TELA, SEM SALVAR.
-// A lista de funcionários e de aparelhos vive na memória do navegador e some ao
-// recarregar: ainda não há tabela nem rota. Não publicar em produção antes do
-// servidor existir (ver PROGRESSO.md, frente Equipe).
+// Equipe: tela de ligar/desligar e das pessoas, ligada às rotas /api/equipe/*.
+// Pessoas e papéis vêm do servidor a cada abertura e depois de cada mudança:
+// nada vive só na memória. O cartão dos aparelhos do app do garçom fica com o
+// selo Em breve e o botão travado até o app existir (T-05.07).
 //
-// Lógica pura (testável no Node): pinSoDigitos, validarFuncionario, novoEstado e
-// as operações que devolvem um estado NOVO (não mutam o anterior).
+// Lógica pura (testável no Node): pinSoDigitos, validarFuncionario, estadoLigar,
+// acaoRemover, acaoDaLinha, resumoPessoas e as funções dos aparelhos.
 // Dual-mode: window.Equipe no browser, module.exports no Node.
 // ============================================================
 (function (root, factory) {
@@ -39,7 +39,7 @@
     else if (nome.length > NOME_MAX) erros.nome = "Use até " + NOME_MAX + " letras.";
     else if ((op.lista || []).some(function (f) {
       return f.id !== op.ignorarId && f.nome.toLocaleLowerCase("pt-BR") === nome.toLocaleLowerCase("pt-BR");
-    })) erros.nome = "Já tem um funcionário com esse nome.";
+    })) erros.nome = "Já tem uma pessoa com esse nome.";
     const pinVazioOk = op.pinOpcional && pin === "";
     if (!pinVazioOk && !new RegExp("^\\d{" + PIN_MIN + "," + PIN_MAX + "}$").test(pin)) {
       erros.pin = "O PIN tem " + PIN_MAX + " números.";
@@ -47,45 +47,40 @@
     return erros;
   }
 
-  // Estado inicial da demonstração: sem funcionários e com um aparelho de exemplo,
-  // porque o app do garçom ainda não existe para conectar um de verdade.
+  // Aparelhos do app do garçom: o app ainda não existe, então a lista nasce
+  // vazia e o cartão fica com o selo Em breve (T-05.07).
   function novoEstado() {
-    return {
-      proximoId: 1,
-      funcionarios: [],
-      aparelhos: [{
-        id: "ap-exemplo", nome: "Android 34", online: true, sistema: "Android · versão 1.1.0",
-        notificacoes: false, visto: "Visto hoje às 23:15",
-      }],
-    };
+    return { aparelhos: [] };
   }
 
-  function adicionarFuncionario(estado, dados) {
-    const f = { id: "f" + estado.proximoId, nome: normalizarNome(dados.nome), pin: String(dados.pin), ativo: true };
-    return Object.assign({}, estado, { proximoId: estado.proximoId + 1, funcionarios: estado.funcionarios.concat([f]) });
+  // Quem tem histórico (pedido, venda, movimento) não some: é desativado.
+  function acaoRemover(u) {
+    return u && u.temHistorico ? "desativar" : "excluir";
   }
 
-  function _trocarFuncionario(estado, id, fn) {
-    return Object.assign({}, estado, {
-      funcionarios: estado.funcionarios.map(function (f) { return f.id === id ? fn(Object.assign({}, f)) : f; }),
-    });
+  // O botão de cada linha: liberar o bloqueio vem antes; inativa volta a ativar.
+  // O único Admin ativo não sai (D-11): a loja precisa de quem gerencia. null = sem botão.
+  function acaoDaLinha(u, contexto) {
+    if (u.bloqueado) return "desbloquear";
+    if (!u.ativo) return "ativar";
+    if (contexto && unicoAdminAtivo(u, contexto.pessoas || [], contexto.papeis || [])) return null;
+    return acaoRemover(u);
   }
 
-  function alternarAtivo(estado, id) {
-    return _trocarFuncionario(estado, id, function (f) { f.ativo = !f.ativo; return f; });
+  function unicoAdminAtivo(u, pessoas, papeis) {
+    const admins = papeis.filter(function (p) { return p.admin; }).map(function (p) { return p.id; });
+    if (admins.indexOf(u.papelId) < 0) return false;
+    return !pessoas.some(function (x) { return x.id !== u.id && x.ativo && admins.indexOf(x.papelId) >= 0; });
   }
 
-  // PIN vazio mantém o atual.
-  function editarFuncionario(estado, id, dados) {
-    return _trocarFuncionario(estado, id, function (f) {
-      f.nome = normalizarNome(dados.nome);
-      if (dados.pin) f.pin = String(dados.pin);
-      return f;
-    });
-  }
-
-  function excluirFuncionario(estado, id) {
-    return Object.assign({}, estado, { funcionarios: estado.funcionarios.filter(function (f) { return f.id !== id; }) });
+  function resumoPessoas(lista) {
+    const ativas = (lista || []).filter(function (u) { return u.ativo; }).length;
+    const inativas = (lista || []).length - ativas;
+    if (!ativas && !inativas) return "Ninguém cadastrado ainda";
+    const partes = [];
+    if (ativas) partes.push(ativas + (ativas === 1 ? " ativa" : " ativas"));
+    if (inativas) partes.push(inativas + (inativas === 1 ? " inativa" : " inativas"));
+    return partes.join(" e ");
   }
 
   function renomearAparelho(estado, id, nome) {
@@ -112,11 +107,19 @@
     return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
   }
 
+  // Formulário de ligar (D-02): na primeira vez pede nome e PIN do Admin; ao
+  // religar com Admin ativo nada é pedido (D-40). { pronto, erros }.
+  function estadoLigar(dados, opcoes) {
+    if (opcoes && opcoes.religar) return { pronto: true, erros: {} };
+    const erros = validarFuncionario(dados || {});
+    return { pronto: Object.keys(erros).length === 0, erros: erros };
+  }
+
   const api = {
+    estadoLigar: estadoLigar,
     PIN_MIN: PIN_MIN, PIN_MAX: PIN_MAX, NOME_MAX: NOME_MAX,
     pinSoDigitos: pinSoDigitos, normalizarNome: normalizarNome, validarFuncionario: validarFuncionario,
-    novoEstado: novoEstado, adicionarFuncionario: adicionarFuncionario, alternarAtivo: alternarAtivo,
-    editarFuncionario: editarFuncionario, excluirFuncionario: excluirFuncionario,
+    novoEstado: novoEstado, acaoRemover: acaoRemover, acaoDaLinha: acaoDaLinha, resumoPessoas: resumoPessoas,
     renomearAparelho: renomearAparelho, desconectarAparelho: desconectarAparelho,
     gerarCodigo: gerarCodigo, formatarContagem: formatarContagem,
   };
@@ -139,7 +142,9 @@ function iniciarTela(E) {
     sinoOff: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>',
   };
 
-  let estado = E.novoEstado();
+  let estado = E.novoEstado(); // aparelhos: vazio até o app do garçom existir
+  let pessoas = [];
+  let papeis = [];
   let editandoId = null;
   let renomeandoId = null;
   let voltaFoco = null;
@@ -178,35 +183,47 @@ function iniciarTela(E) {
   }
 
   // ---------- Render ----------
+  const ROTULO_ACAO = { desativar: "Desativar", excluir: "Excluir", ativar: "Ativar", desbloquear: "Liberar" };
+
+  function iniciaisDe(nome) {
+    return window.EquipeSessao && typeof window.EquipeSessao.iniciais === "function"
+      ? window.EquipeSessao.iniciais(nome) : String(nome || "").slice(0, 2).toUpperCase();
+  }
+
   function renderFuncionarios() {
     const lista = $("eqFuncLista");
     lista.replaceChildren();
-    estado.funcionarios.forEach(function (f) {
-      const li = el("li", "eq-item eq-func" + (f.ativo ? "" : " inativo"));
-      li.dataset.id = f.id;
+    const nomePapel = {};
+    papeis.forEach(function (p) { nomePapel[p.id] = p.nome; });
+    pessoas.forEach(function (u) {
+      const li = el("li", "eq-item eq-pessoa" + (u.ativo ? "" : " inativo"));
+      li.dataset.id = u.id;
       const nome = el("span", "eq-item-nome");
-      nome.innerHTML = ICO.pessoa;
-      nome.appendChild(el("span", "eq-item-nome-txt", f.nome));
+      nome.appendChild(el("span", "eq-pessoa-ini", iniciaisDe(u.nome)));
+      nome.appendChild(el("span", "eq-item-nome-txt", u.nome));
+      const papel = el("span", "eq-pessoa-papel", nomePapel[u.papelId] || "Sem papel");
+      const situacao = u.bloqueado ? "Bloqueada" : (u.ativo ? "Ativa" : "Inativa");
+      const selo = el("span", "eq-selo " + (u.bloqueado ? "bloqueada" : (u.ativo ? "online" : "offline")), situacao);
       const acoes = el("div", "eq-item-acoes");
-      const chave = el("label", "eq-chave");
-      const cb = el("input", "itDisp");
-      cb.type = "checkbox";
-      cb.setAttribute("role", "switch");
-      cb.checked = f.ativo;
-      cb.setAttribute("aria-label", f.nome + " ativo");
-      cb.dataset.acao = "ativo";
-      chave.append(cb, el("span", null, f.ativo ? "Ativo" : "Inativo"));
-      const editar = botaoIcone("eq-icone-btn", "Editar " + f.nome, ICO.lapis);
+      const acao = E.acaoDaLinha(u, { pessoas: pessoas, papeis: papeis });
+      if (acao) {
+        const botao = el("button", "secundario eq-acao-linha", ROTULO_ACAO[acao]);
+        botao.type = "button";
+        botao.dataset.acao = acao;
+        botao.setAttribute("aria-label", ROTULO_ACAO[acao] + " " + u.nome);
+        acoes.appendChild(botao);
+      }
+      const editar = botaoIcone("eq-icone-btn", "Editar " + u.nome, ICO.lapis);
       editar.dataset.acao = "editar";
-      const excluir = botaoIcone("eq-icone-btn", "Excluir " + f.nome, ICO.lixeira);
-      excluir.dataset.acao = "excluir";
-      acoes.append(chave, editar, excluir);
-      li.append(nome, acoes);
+      acoes.appendChild(editar);
+      li.append(nome, papel, selo, acoes);
       lista.appendChild(li);
     });
-    const vazio = estado.funcionarios.length === 0;
-    lista.hidden = vazio;
-    $("eqFuncVazio").hidden = !vazio;
+    // O dono (Admin) sempre aparece; "só você" é quando não há mais ninguém.
+    const soVoce = pessoas.length <= 1;
+    lista.hidden = pessoas.length === 0;
+    $("eqFuncVazio").hidden = !soVoce;
+    $("eqFuncResumo").textContent = E.resumoPessoas(pessoas);
   }
 
   function renderAparelhos() {
@@ -238,10 +255,12 @@ function iniciarTela(E) {
     });
     const vazio = estado.aparelhos.length === 0;
     lista.hidden = vazio;
-    $("eqApVazio").hidden = !vazio;
+    // Em breve: o app do garçom ainda não existe. O cartão mostra só o selo e
+    // o botão travado, sem caixa de vazio (prancheta papeis-permissoes).
+    $("eqApVazio").hidden = true;
+    $("btnEqConectar").disabled = true;
   }
 
-  function render() { renderFuncionarios(); renderAparelhos(); }
 
   // ---------- Modais ----------
   function abrirModal(id) {
@@ -264,47 +283,108 @@ function iniciarTela(E) {
     });
   }
 
-  // ---------- Adicionar ----------
-  function adicionar() {
-    const dados = { nome: $("eqFuncNome").value, pin: $("eqFuncPin").value };
-    const erros = E.validarFuncionario(dados, { lista: estado.funcionarios });
-    marcarErro("eqFuncNome", "eqFuncNomeErro", erros.nome);
-    marcarErro("eqFuncPin", "eqFuncPinErro", erros.pin);
-    if (erros.nome) { $("eqFuncNome").focus(); return; }
-    if (erros.pin) { $("eqFuncPin").focus(); return; }
-    estado = E.adicionarFuncionario(estado, dados);
-    $("eqFuncNome").value = "";
-    $("eqFuncPin").value = "";
-    render();
-    avisar(E.normalizarNome(dados.nome) + " adicionado à equipe.");
-    $("eqFuncNome").focus();
+  // ---------- Adicionar e editar (mesmo modal) ----------
+  function preencherPapeis(selecionado) {
+    const sel = $("eqEditPapel");
+    sel.replaceChildren();
+    papeis.forEach(function (p) {
+      const o = el("option", null, p.nome);
+      o.value = p.id;
+      sel.appendChild(o);
+    });
+    const padrao = papeis.find(function (p) { return !p.admin; });
+    sel.value = selecionado || (padrao ? padrao.id : (papeis[0] ? papeis[0].id : ""));
   }
 
-  // ---------- Editar ----------
-  function abrirEditar(id) {
-    const f = estado.funcionarios.find(function (x) { return x.id === id; });
-    if (!f) return;
-    editandoId = id;
-    $("eqEditNome").value = f.nome;
+  function abrirPessoa(id) {
+    const u = id ? pessoas.find(function (x) { return x.id === id; }) : null;
+    if (id && !u) return;
+    editandoId = u ? u.id : null;
+    $("eqEditTitulo").textContent = u ? "Editar pessoa" : "Adicionar pessoa";
+    $("eqEditSub").textContent = u
+      ? "Trocar o PIN encerra a sessão da pessoa nos aparelhos."
+      : "A pessoa entra no painel escolhendo o nome e digitando o PIN.";
+    $("eqEditPinRotulo").textContent = u ? "Novo PIN" : "PIN";
+    $("eqEditPin").placeholder = u ? "Deixe vazio para manter" : "6 números";
+    $("eqEditPinNota").textContent = u ? "6 números. Deixe vazio para manter o atual." : "6 números. Combine com a pessoa e não repita o de outra.";
+    $("eqEditSalvar").textContent = u ? "Salvar" : "Adicionar";
+    $("eqEditNome").value = u ? u.nome : "";
     $("eqEditPin").value = "";
+    preencherPapeis(u ? u.papelId : null);
     mostrarPin("eqEditPin", "eqEditPinVer", false);
     marcarErro("eqEditNome", "eqEditNomeErro", "");
+    marcarErro("eqEditPapel", "eqEditPapelErro", "");
     marcarErro("eqEditPin", "eqEditPinErro", "");
     abrirModal("eqEditarOverlay");
     $("eqEditNome").focus();
-    $("eqEditNome").select();
+    if (u) $("eqEditNome").select();
   }
-  function salvarEditar() {
-    const dados = { nome: $("eqEditNome").value, pin: $("eqEditPin").value };
-    const erros = E.validarFuncionario(dados, { lista: estado.funcionarios, ignorarId: editandoId, pinOpcional: true });
+
+  async function salvarPessoa() {
+    const dados = { nome: $("eqEditNome").value, pin: $("eqEditPin").value, papelId: $("eqEditPapel").value };
+    const erros = E.validarFuncionario(dados, { lista: pessoas, ignorarId: editandoId, pinOpcional: !!editandoId });
     marcarErro("eqEditNome", "eqEditNomeErro", erros.nome);
+    marcarErro("eqEditPapel", "eqEditPapelErro", dados.papelId ? "" : "Escolha o papel.");
     marcarErro("eqEditPin", "eqEditPinErro", erros.pin);
     if (erros.nome) { $("eqEditNome").focus(); return; }
+    if (!dados.papelId) { $("eqEditPapel").focus(); return; }
     if (erros.pin) { $("eqEditPin").focus(); return; }
-    estado = E.editarFuncionario(estado, editandoId, dados);
-    fecharModal("eqEditarOverlay");
-    render();
-    avisar(dados.pin ? "Funcionário salvo com o PIN novo." : "Funcionário salvo.");
+    const corpo = { nome: E.normalizarNome(dados.nome), papelId: dados.papelId };
+    if (dados.pin) corpo.pin = dados.pin;
+    const botao = $("eqEditSalvar");
+    botao.disabled = true;
+    try {
+      if (editandoId) await pedir("PUT", "/api/equipe/usuarios/" + encodeURIComponent(editandoId), corpo);
+      else await pedir("POST", "/api/equipe/usuarios", corpo);
+      $("eqEditPin").value = "";
+      fecharModal("eqEditarOverlay");
+      avisar(editandoId ? (dados.pin ? "Cadastro de " + corpo.nome + " salvo com o PIN novo." : "Cadastro de " + corpo.nome + " salvo.") : corpo.nome + " entrou na equipe.");
+      await carregarPessoas();
+    } catch (e) {
+      $("eqEditPin").value = "";
+      avisar(e.message, "erro");
+    } finally {
+      botao.disabled = false;
+    }
+  }
+
+  // ---------- Ações da linha ----------
+  const TEXTO_ACAO = {
+    excluir: function (u) { return ["Excluir pessoa", "Excluir " + u.nome + "? Ainda não há nada lançado com esse nome, então o cadastro sai sem deixar histórico.", "Excluir"]; },
+    desativar: function (u) { return ["Desativar pessoa", "Desativar " + u.nome + "? O acesso ao painel acaba na hora. O que já foi lançado continua no histórico, e dá para ativar de novo.", "Desativar"]; },
+  };
+
+  async function acaoNaLinha(acao, u) {
+    if (TEXTO_ACAO[acao]) {
+      const t = TEXTO_ACAO[acao](u);
+      if (!(await confirmarAcao(t[0], t[1], t[2]))) return;
+    }
+    const base = "/api/equipe/usuarios/" + encodeURIComponent(u.id);
+    try {
+      if (acao === "excluir") await pedir("DELETE", base);
+      else if (acao === "desativar") await pedir("POST", base + "/desativar");
+      else if (acao === "ativar") await pedir("POST", base + "/ativar");
+      else if (acao === "desbloquear") await pedir("POST", base + "/desbloquear");
+      const feito = { excluir: " saiu da equipe.", desativar: " não entra mais no painel.", ativar: " voltou à equipe.", desbloquear: " pode entrar de novo." };
+      avisar(u.nome + feito[acao]);
+    } catch (e) {
+      avisar(e.message, "erro");
+    }
+    await carregarPessoas();
+    const linha = $("eqFuncLista").querySelector('li[data-id="' + u.id + '"] button[data-acao]');
+    (linha || $("btnEqAdicionar")).focus();
+  }
+
+  // ---------- Carregar do servidor ----------
+  async function carregarPessoas() {
+    try {
+      const r = await Promise.all([pedir("GET", "/api/equipe/usuarios"), pedir("GET", "/api/equipe/papeis")]);
+      pessoas = r[0].usuarios || [];
+      papeis = r[1].papeis || [];
+      renderFuncionarios();
+    } catch (e) {
+      $("eqFuncResumo").textContent = e.message;
+    }
   }
 
   // ---------- Renomear aparelho ----------
@@ -323,7 +403,7 @@ function iniciarTela(E) {
     if (!nome) { marcarErro("eqRenNome", "eqRenNomeErro", "Informe o nome."); $("eqRenNome").focus(); return; }
     estado = E.renomearAparelho(estado, renomeandoId, nome);
     fecharModal("eqRenomearOverlay");
-    render();
+    renderAparelhos();
     avisar("Aparelho renomeado.");
   }
 
@@ -354,54 +434,134 @@ function iniciarTela(E) {
     b.setAttribute("aria-label", mostrar ? "Ocultar PIN" : "Mostrar PIN");
   }
 
+  // ---------- Ligar e desligar (D-02, D-12, D-35, D-40) ----------
+  let religar = false;
+  let ligada = false;
+
+  async function pedir(metodo, url, corpo) {
+    const r = await window.api(metodo, url, corpo);
+    const d = r ? await r.json().catch(function () { return {}; }) : {};
+    if (!r || !r.ok) throw new Error((d && d.erro) || "Não foi possível falar com o servidor. Tente de novo.");
+    return d;
+  }
+
+  function mostrarInterruptor() {
+    const b = $("eqInterruptor");
+    b.hidden = false;
+    b.setAttribute("aria-checked", ligada ? "true" : "false");
+    b.classList.toggle("ligada", ligada);
+    $("eqInterruptorTexto").textContent = ligada ? "Equipe ligada" : "Equipe desligada";
+  }
+
+  async function carregarTela() {
+    $("eqCarregando").hidden = false;
+    $("eqCarregando").textContent = "Carregando a Equipe…";
+    try {
+      const est = await pedir("GET", "/api/equipe/estado");
+      ligada = !!est.ligada;
+      if (!ligada) {
+        // Religar com Admin ativo não pede nome nem PIN (D-40).
+        const [papeis, usuarios] = await Promise.all([pedir("GET", "/api/equipe/papeis"), pedir("GET", "/api/equipe/usuarios")]);
+        const admins = (papeis.papeis || []).filter(function (p) { return p.admin; }).map(function (p) { return p.id; });
+        religar = (usuarios.usuarios || []).some(function (u) { return u.ativo && admins.indexOf(u.papelId) >= 0; });
+      }
+      $("eqCarregando").hidden = true;
+      mostrarInterruptor();
+      $("eqLigarCard").hidden = ligada;
+      $("eqLigada").hidden = !ligada;
+      $("eqLigarCampos").hidden = religar;
+      $("eqLigarReligar").hidden = !religar;
+      if (ligada && typeof aoMostrarLigada === "function") aoMostrarLigada();
+    } catch (e) {
+      $("eqCarregando").textContent = e.message;
+    }
+  }
+
+  async function ligarEquipe() {
+    const dados = { nome: $("eqLigarNome").value, pin: $("eqLigarPin").value };
+    const est = E.estadoLigar(dados, { religar: religar });
+    marcarErro("eqLigarNome", "eqLigarNomeErro", est.erros.nome);
+    marcarErro("eqLigarPin", "eqLigarPinErro", est.erros.pin);
+    if (est.erros.nome) { $("eqLigarNome").focus(); return; }
+    if (est.erros.pin) { $("eqLigarPin").focus(); return; }
+    const botao = $("btnEqLigar");
+    botao.disabled = true;
+    botao.textContent = "Ligando…";
+    try {
+      await pedir("POST", "/api/equipe/ligar", religar ? {} : { nome: E.normalizarNome(dados.nome), pin: dados.pin });
+      $("eqLigarPin").value = "";
+      avisar("Equipe ligada. Cada pessoa entra com o próprio PIN.");
+      // As sessões de antes acabaram (D-35): o painel recarrega e pede a pessoa.
+      setTimeout(function () { location.reload(); }, 600);
+    } catch (e) {
+      $("eqLigarPin").value = "";
+      avisar(e.message, "erro");
+      botao.disabled = false;
+      botao.textContent = "Ligar a Equipe";
+    }
+  }
+
+  async function alternarEquipe() {
+    if (!ligada) {
+      $("eqLigarCard").scrollIntoView({ block: "nearest" });
+      (religar ? $("btnEqLigar") : $("eqLigarNome")).focus();
+      return;
+    }
+    const ok = await confirmarAcao("Desligar a Equipe",
+      "O painel volta a funcionar só com o e-mail da loja, sem pedir PIN. Pessoas, papéis e histórico ficam guardados para quando você ligar de novo.",
+      "Desligar");
+    if (!ok) return;
+    try {
+      await pedir("POST", "/api/equipe/desligar");
+      avisar("Equipe desligada. O painel funciona como antes.");
+      setTimeout(function () { location.reload(); }, 600);
+    } catch (e) {
+      avisar(e.message, "erro");
+    }
+  }
+
+  const aoMostrarLigada = carregarPessoas;
+  // A aba Pessoas recarrega ao voltar dos papéis (equipe-papeis.js).
+  E.recarregarPessoas = carregarPessoas;
+
   function ligar() {
     if (!$("aba-equipe")) return;
-    render();
+    renderAparelhos();
 
-    // PIN: só números, até 6 (também ao colar).
-    ["eqFuncPin", "eqEditPin"].forEach(function (id) {
-      $(id).addEventListener("input", function () {
-        const limpo = E.pinSoDigitos(this.value);
-        if (limpo !== this.value) this.value = limpo;
-      });
+    $("eqLigarForm").addEventListener("submit", function (e) { e.preventDefault(); ligarEquipe(); });
+    $("eqInterruptor").addEventListener("click", alternarEquipe);
+    $("eqLigarPin").addEventListener("input", function () {
+      const limpo = E.pinSoDigitos(this.value);
+      if (limpo !== this.value) this.value = limpo;
     });
-    // A mensagem some quando o campo é corrigido.
-    [["eqFuncNome", "eqFuncNomeErro"], ["eqFuncPin", "eqFuncPinErro"], ["eqEditNome", "eqEditNomeErro"],
-      ["eqEditPin", "eqEditPinErro"], ["eqRenNome", "eqRenNomeErro"]].forEach(function (par) {
+    [["eqLigarNome", "eqLigarNomeErro"], ["eqLigarPin", "eqLigarPinErro"]].forEach(function (par) {
       $(par[0]).addEventListener("input", function () { if ($(par[1]).textContent) marcarErro(par[0], par[1], ""); });
     });
-    [["eqFuncPinVer", "eqFuncPin"], ["eqEditPinVer", "eqEditPin"]].forEach(function (par) {
-      $(par[0]).addEventListener("click", function () { mostrarPin(par[1], par[0], $(par[1]).type === "password"); });
-    });
+    // A tela carrega do servidor cada vez que a aba abre.
+    document.querySelectorAll('button[data-aba="equipe"]').forEach(function (b) { b.addEventListener("click", carregarTela); });
+    if ($("aba-equipe").classList.contains("ativa")) carregarTela();
 
-    $("eqFuncForm").addEventListener("submit", function (e) { e.preventDefault(); adicionar(); });
-
-    $("eqFuncLista").addEventListener("change", function (e) {
-      const cb = e.target.closest("[data-acao=ativo]");
-      if (!cb) return;
-      const id = cb.closest("li").dataset.id;
-      estado = E.alternarAtivo(estado, id);
-      render();
-      const novo = $("eqFuncLista").querySelector('li[data-id="' + id + '"] [data-acao=ativo]');
-      if (novo) novo.focus();
+    // PIN: só números, até 6 (também ao colar).
+    $("eqEditPin").addEventListener("input", function () {
+      const limpo = E.pinSoDigitos(this.value);
+      if (limpo !== this.value) this.value = limpo;
     });
-    $("eqFuncLista").addEventListener("click", async function (e) {
+    // A mensagem some quando o campo é corrigido.
+    [["eqEditNome", "eqEditNomeErro"], ["eqEditPin", "eqEditPinErro"], ["eqRenNome", "eqRenNomeErro"]].forEach(function (par) {
+      $(par[0]).addEventListener("input", function () { if ($(par[1]).textContent) marcarErro(par[0], par[1], ""); });
+    });
+    $("eqEditPapel").addEventListener("change", function () { marcarErro("eqEditPapel", "eqEditPapelErro", ""); });
+    $("eqEditPinVer").addEventListener("click", function () { mostrarPin("eqEditPin", "eqEditPinVer", $("eqEditPin").type === "password"); });
+
+    $("btnEqAdicionar").addEventListener("click", function () { abrirPessoa(null); });
+
+    $("eqFuncLista").addEventListener("click", function (e) {
       const b = e.target.closest("button[data-acao]");
       if (!b) return;
-      const id = b.closest("li").dataset.id;
-      const f = estado.funcionarios.find(function (x) { return x.id === id; });
-      if (!f) return;
-      if (b.dataset.acao === "editar") abrirEditar(id);
-      if (b.dataset.acao === "excluir") {
-        const ok = await confirmarAcao("Excluir funcionário",
-          "Excluir " + f.nome + "? Essa pessoa não consegue mais entrar no app do garçom. Os pedidos que ela lançou continuam no histórico.",
-          "Excluir");
-        if (!ok) return;
-        estado = E.excluirFuncionario(estado, id);
-        render();
-        avisar(f.nome + " saiu da equipe.");
-        $("eqFuncNome").focus();
-      }
+      const u = pessoas.find(function (x) { return x.id === b.closest("li").dataset.id; });
+      if (!u) return;
+      if (b.dataset.acao === "editar") abrirPessoa(u.id);
+      else acaoNaLinha(b.dataset.acao, u);
     });
 
     $("eqApLista").addEventListener("click", async function (e) {
@@ -416,7 +576,7 @@ function iniciarTela(E) {
           "Desconectar \"" + a.nome + "\"? O app nele sai na hora e só volta com um novo QR code.", "Desconectar");
         if (!ok) return;
         estado = E.desconectarAparelho(estado, id);
-        render();
+        renderAparelhos();
         avisar("Aparelho desconectado.");
         $("btnEqConectar").focus();
       }
@@ -424,7 +584,7 @@ function iniciarTela(E) {
 
     $("btnEqConectar").addEventListener("click", abrirConectar);
 
-    $("eqEditForm").addEventListener("submit", function (e) { e.preventDefault(); salvarEditar(); });
+    $("eqEditForm").addEventListener("submit", function (e) { e.preventDefault(); salvarPessoa(); });
     $("eqRenForm").addEventListener("submit", function (e) { e.preventDefault(); salvarRenomear(); });
 
     // Fechar: X, Cancelar, clique fora e Esc.

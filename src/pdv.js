@@ -95,6 +95,14 @@ function aplicarDesconto(subtotal, desconto) {
   return { desconto: abate, total: cent(sub - abate) };
 }
 
+// Percentual do subtotal que o desconto abatido representa, em duas casas: é a
+// régua do limite por papel (D-08), igual para desconto em valor ou em %.
+function pctDoDesconto(subtotal, abatido) {
+  const sub = cent(subtotal);
+  if (!(sub > 0) || !(Number(abatido) > 0)) return 0;
+  return Math.round((Number(abatido) / sub) * 10000) / 100;
+}
+
 // Valida o pagamento (split): formas não-vazias, valores positivos e soma == total
 // (tolerância de 1 centavo p/ arredondamento). Lança Error com mensagem ao usuário.
 // Dinheiro? — só o dinheiro gera troco. Delega ao vocabulário de `pagamentos.js`
@@ -198,4 +206,4 @@ function pagamentoPrevisto(forma, trocoPara, total, formaPermitida) {
   return { pagamento: f, trocoPara: temTroco ? troco : null };
 }
 
-module.exports = { LIMITE_QTD, LIMITE_KG, pagamentoPrevisto, recalcularVenda, aplicarDesconto, validarPagamentos, normalizarPagamentos, calcularTroco, resumoPagamento, formaUnica, freteEfetivo, totalComFrete };
+module.exports = { LIMITE_QTD, LIMITE_KG, pagamentoPrevisto, recalcularVenda, aplicarDesconto, pctDoDesconto, validarPagamentos, normalizarPagamentos, calcularTroco, resumoPagamento, formaUnica, freteEfetivo, totalComFrete };
