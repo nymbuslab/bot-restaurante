@@ -18,7 +18,9 @@ const fs = require("fs");
 const path = require("path");
 const db = require("../../../src/db");
 
-const ARQUIVO = path.join(__dirname, "..", "..", "..", "supabase", "migrations", "20261211120000_equipe.sql");
+const PASTA = path.join(__dirname, "..", "..", "..", "supabase", "migrations");
+// A Equipe e o que veio em cima dela (caixa com responsável, 2026-12-17), em ordem.
+const ARQUIVOS = ["20261211120000_equipe.sql", "20261218120000_caixa_responsavel.sql"].map((a) => path.join(PASTA, a));
 
 // Número fixo do lock: o mesmo para toda aplicação da migração da Equipe.
 const CHAVE_LOCK = 20261211120000;
@@ -38,7 +40,9 @@ async function schemaPresente(client) {
                  ('pedidos', 'cancelado_em'),
                  ('caixa_movimentos', 'autorizado_por_nome'),
                  ('caixas', 'fechado_por_nome'),
-                 ('receber_eventos', 'autorizado_por_nome'))) = 5
+                 ('receber_eventos', 'autorizado_por_nome'),
+                 ('caixas', 'responsavel_desde'),
+                 ('caixa_movimentos', 'troca_de_nome'))) = 7
        as presente`
   );
   return r.rows[0].presente === true;
@@ -47,11 +51,11 @@ async function schemaPresente(client) {
 // `forcar` existe só para o teste de idempotência: reaplica o SQL inteiro mesmo
 // com o schema presente.
 async function aplicarMigracaoEquipe({ forcar = false } = {}) {
-  const sql = fs.readFileSync(ARQUIVO, "utf8");
+  const sqls = ARQUIVOS.map((a) => fs.readFileSync(a, "utf8"));
   return db.comTransacao(async (client) => {
     await client.query("select pg_advisory_xact_lock($1)", [CHAVE_LOCK]);
     if (!forcar && (await schemaPresente(client))) return { aplicada: false };
-    await client.query(sql);
+    for (const sql of sqls) await client.query(sql);
     return { aplicada: true };
   });
 }

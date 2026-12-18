@@ -113,3 +113,11 @@ test("urlAutorizadores leva a ação e o percentual do desconto", () => {
   assert.equal(S.urlAutorizadores({ acao: "desconto", pct: 15 }), "/api/equipe/pessoas?acao=desconto&pct=15");
   assert.equal(S.urlAutorizadores({}), "/api/equipe/pessoas");
 });
+
+test("textoAcao do caixa de outra pessoa traz o nome de quem está com ele", () => {
+  assert.equal(S.textoAcao({ acao: "assumir_caixa", alvo: { tipo: "caixa", nome: "Dora" } }), "Assumir o caixa de Dora");
+  assert.equal(S.textoAcao({ acao: "fechar_caixa_outro", alvo: { tipo: "caixa", nome: "Dora" } }), "Fechar o caixa de Dora");
+  // Caixa sem responsável: o alvo vem sem nome e o texto fica genérico.
+  assert.equal(S.textoAcao({ acao: "assumir_caixa", alvo: { tipo: "caixa", nome: "" } }), "Assumir o caixa");
+  assert.equal(S.textoAcao({ acao: "fechar_caixa_outro" }), "Fechar o caixa de outra pessoa");
+});

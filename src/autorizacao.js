@@ -24,6 +24,10 @@ const ACOES = {
   desconto: { permissao: null, autorizavel: true },
   aprazo_vencido: { permissao: "receber.liberar_credito", autorizavel: true },
   aprazo_limite: { permissao: "receber.liberar_credito", autorizavel: true },
+  // Caixa de outra pessoa (troca de operador): assumir contando a gaveta, ou
+  // fechar no lugar dela. Quem não tem `caixa.assumir` pede o PIN de quem tem.
+  assumir_caixa: { permissao: "caixa.assumir", autorizavel: true },
+  fechar_caixa_outro: { permissao: "caixa.assumir", autorizavel: true },
 };
 
 // Uma ação apontando para permissão que não existe é erro de programação:

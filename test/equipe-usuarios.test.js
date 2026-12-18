@@ -231,7 +231,7 @@ test("resolverSessao: encerrada, pessoa inativa, token vazio ou empresa inválid
   assert.equal(chamadas.length, 0, "sem token não vai ao banco");
 });
 
-test("resolverSessao do Admin devolve as 30 permissões e desconto livre", async () => {
+test("resolverSessao do Admin devolve as 31 permissões e desconto livre", async () => {
   bancoComSessao({ ...sessaoValida, admin: true, papel_nome: "Admin", permissoes: [], desconto_max_pct: "10.00" });
   const r = await equipe.resolverSessao(EMPRESA, "t".repeat(43));
   assert.equal(r.admin, true);

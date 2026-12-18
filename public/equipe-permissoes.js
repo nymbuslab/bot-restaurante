@@ -1,10 +1,10 @@
 // ============================================================
 // EQUIPE — catálogo de permissões e papéis padrão (D-25, D-29).
 //
-// Fonte única das 30 permissões: o servidor faz require e o navegador carrega
+// Fonte única das 31 permissões: o servidor faz require e o navegador carrega
 // por <script> (window.EquipePermissoes). Qualquer permissão nova entra aqui.
 //
-// 26 permissões editáveis por papel, mais 4 exclusivas do Admin que ficam fora
+// 27 permissões editáveis por papel, mais 4 exclusivas do Admin que ficam fora
 // da edição de papéis. Admin tem tudo; o desconto nulo quer dizer livre (D-08).
 // ============================================================
 (function (root, factory) {
@@ -26,6 +26,7 @@
     ["caixa.fechar", "Caixa: fechar"],
     ["caixa.sangria", "Caixa: sangria e suprimento"],
     ["caixa.estornar", "Caixa: estornar"],
+    ["caixa.assumir", "Caixa: assumir ou fechar o de outra pessoa"],
     ["cardapio.editar", "Cardápio, categorias e complementos"],
     ["estoque.ver", "Estoque: ver"],
     ["estoque.movimentar", "Estoque: movimentar"],
@@ -68,7 +69,7 @@
       permissoes: so([
         "dashboard.ver", "pedidos.ver", "pedidos.editar", "pedidos.cancelar", "pdv.operar", "mesas.operar",
         "caixa.ver", "caixa.receber", "caixa.abrir", "caixa.fechar", "caixa.sangria", "caixa.estornar",
-        "cardapio.editar", "estoque.ver", "estoque.movimentar", "clientes.ver", "clientes.editar",
+        "caixa.assumir", "cardapio.editar", "estoque.ver", "estoque.movimentar", "clientes.ver", "clientes.editar",
         "receber.ver", "receber.receber", "receber.estornar", "receber.liberar_credito", "relatorios.ver",
       ]),
     },

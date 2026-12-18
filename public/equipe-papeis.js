@@ -1,6 +1,6 @@
 // ============================================================
 // Equipe: papéis e permissões (T-05.06, prancheta papeis-permissoes).
-// A tabela agrupa as 26 permissões editáveis por tela; as 4 exclusivas do Admin
+// A tabela agrupa as 27 permissões editáveis por tela; as 4 exclusivas do Admin
 // nunca aparecem. O papel Admin é só leitura. Tudo vem de /api/equipe/papeis e
 // volta para lá ao salvar: a mudança vale na próxima ação de quem já entrou (D-03).
 //
@@ -20,7 +20,8 @@
     ["PDV e comandas", [["pdv.operar", "Vender"]]],
     ["Mesas", [["mesas.operar", "Operar"]]],
     ["Caixa", [["caixa.ver", "Ver"], ["caixa.receber", "Receber"], ["caixa.abrir", "Abrir"], ["caixa.fechar", "Fechar"],
-      ["caixa.sangria", "Sangria e suprimento", 1], ["caixa.estornar", "Estornar", 1]]],
+      ["caixa.sangria", "Sangria e suprimento", 1], ["caixa.estornar", "Estornar", 1],
+      ["caixa.assumir", "Assumir ou fechar o caixa de outra pessoa", 1]]],
     ["Cardápio", [["cardapio.editar", "Editar produtos, categorias e complementos"]]],
     ["Estoque", [["estoque.ver", "Ver"], ["estoque.movimentar", "Movimentar"]]],
     ["Clientes", [["clientes.ver", "Ver"], ["clientes.editar", "Editar"]]],

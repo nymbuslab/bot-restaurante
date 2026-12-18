@@ -8,6 +8,7 @@
 
 require("./ambiente");
 
+const db = require("../../../src/db");
 const app = require("./app");
 const tenant = require("./tenant");
 const equipe = require("./equipe");
@@ -23,7 +24,13 @@ const PESSOAS = [
   { nome: "Dora", pin: "111111", papel: "Admin" },
 ];
 
-async function lojaOperando(rotulo, { caixa = true, ligada = true, pessoas = PESSOAS, preco = PRECO } = {}) {
+// Caixa com responsável (2026-12-17): com a Equipe ligada, só quem está com o
+// caixa movimenta dinheiro. As baterias da sprint 04 testam permissão e rastro,
+// não a posse do caixa, e põem pessoas diferentes recebendo no mesmo turno. Para
+// elas, `caixaCompartilhado` (padrão) passa o caixa para quem vai agir logo
+// antes de cada requisição. A regra da posse tem bateria própria
+// (caixa-responsavel.test.js), que desliga essa preparação.
+async function lojaOperando(rotulo, { caixa = true, ligada = true, pessoas = PESSOAS, preco = PRECO, caixaCompartilhado = true } = {}) {
   const emp = await equipe.criarEmpresa(rotulo, { plano: "completo" });
   await tenant.prepararLoja(emp, { cardapio: tenant.cardapioDeUmItem({ idItem: ID_ITEM, preco }) });
   if (caixa) {
@@ -39,7 +46,12 @@ async function lojaOperando(rotulo, { caixa = true, ligada = true, pessoas = PES
     const s = await equipe.criarSessao(emp, u.id);
     emp.pin[p.nome] = p.pin;
     emp.id[p.nome] = u.id;
-    emp.como[p.nome] = (extra = {}) => Object.assign({ token: emp.token, cookie: s.cookie }, extra);
+    const passarCaixa = caixaCompartilhado
+      ? () => db.query(
+        "update public.caixas set responsavel_id = $2, responsavel_nome = $3 where empresa_id = $1 and status = 'aberto'",
+        [emp.empresaId, u.id, p.nome])
+      : undefined;
+    emp.como[p.nome] = (extra = {}) => Object.assign({ token: emp.token, cookie: s.cookie, antes: passarCaixa }, extra);
   }
   emp.dono = (extra = {}) => Object.assign({ token: emp.token }, extra);
   // { usuarioId, pin } de quem autoriza, no formato do corpo das rotas.

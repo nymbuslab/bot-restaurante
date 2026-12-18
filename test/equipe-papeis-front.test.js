@@ -9,10 +9,10 @@ const EP = require("../public/equipe-papeis");
 
 const html = fs.readFileSync(path.join(__dirname, "..", "public", "admin.html"), "utf8");
 
-test("linhasDaTabela agrupa as 26 permissões editáveis por tela e deixa as 4 do Admin de fora", () => {
+test("linhasDaTabela agrupa as 27 permissões editáveis por tela e deixa as 4 do Admin de fora", () => {
   const linhas = EP.linhasDaTabela(P);
   const ids = linhas.flatMap((l) => l.acoes.map((a) => a.id));
-  assert.equal(ids.length, 26);
+  assert.equal(ids.length, 27);
   assert.deepEqual([...ids].sort(), [...P.EDITAVEIS].sort());
   P.EXCLUSIVAS_ADMIN.forEach((p) => assert.ok(!ids.includes(p), p + " não aparece"));
   assert.deepEqual(linhas.map((l) => l.tela), [
@@ -20,7 +20,7 @@ test("linhasDaTabela agrupa as 26 permissões editáveis por tela e deixa as 4 d
     "Contas a Receber", "Relatórios", "Configurações", "Financeiro",
   ]);
   const caixa = linhas.find((l) => l.tela === "Caixa").acoes;
-  assert.deepEqual(caixa.filter((a) => a.sensivel).map((a) => a.id), ["caixa.sangria", "caixa.estornar"]);
+  assert.deepEqual(caixa.filter((a) => a.sensivel).map((a) => a.id), ["caixa.sangria", "caixa.estornar", "caixa.assumir"]);
 });
 
 test("permissão que sai do catálogo some da tabela, sem quebrar a tela", () => {

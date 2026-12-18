@@ -4580,7 +4580,122 @@ function renderCaixa(data) {
     $("formAbrirCaixa").addEventListener("submit", (e) => { e.preventDefault(); abrirCaixa(); });
     return;
   }
+  if (data.caixa.souResponsavel === false) { renderCaixaEscolha(data); return; }
   renderCaixaAberto(data);
+}
+
+// ============================================================
+// CAIXA COM RESPONSÁVEL (2026-12-17). Com a Equipe ligada, só quem está com o
+// caixa mexe no dinheiro. Outra pessoa vê esta escolha: assumir (troca de
+// turno, contando a gaveta), fechar o caixa ou trocar de pessoa. Quem decide é
+// o servidor; a tela só não oferece o que ele vai recusar.
+// ============================================================
+const SVG_CX_ASSUMIR = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>';
+const SVG_CX_FECHAR = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const SVG_CX_PESSOA = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-8 0v2"/><circle cx="12" cy="7" r="4"/></svg>';
+const SVG_CX_SETA = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+
+function horaCaixa(iso) {
+  return iso ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
+}
+function dataHoraCaixa(iso) {
+  return iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+}
+// "Falta R$ 5,00", "Sobra R$ 1,00" ou "Sem diferença".
+function textoDiferencaCaixa(dif) {
+  const v = arredCaixa(dif);
+  if (Math.abs(v) < 0.005) return "Sem diferença";
+  return (v < 0 ? "Falta R$ " : "Sobra R$ ") + fmtBRn(Math.abs(v));
+}
+
+function renderCaixaEscolha(data) {
+  const cx = data.caixa;
+  const resp = cx.responsavel;
+  const nome = resp ? escapar(resp.nome) : "";
+  const qtdMov = (data.movimentos || []).length;
+  const podeAssumir = painelPode("caixa.abrir");
+  const podeFechar = painelPode("caixa.fechar");
+  const opcao = (id, icone, titulo, texto, principal) => `
+      <button type="button" class="cx-opcao${principal ? " cx-opcao-principal" : ""}" id="${id}">
+        <span class="cx-opcao-icone">${icone}</span>
+        <span class="cx-opcao-txt"><b>${titulo}</b><span>${texto}</span></span>
+        <span class="cx-opcao-seta">${SVG_CX_SETA}</span>
+      </button>`;
+  const opcoes = [
+    podeAssumir ? opcao("cxAssumir", SVG_CX_ASSUMIR, "Assumir o caixa",
+      resp ? "Troca de turno. Você conta a gaveta agora, e a diferença até aqui fica no período de " + nome + "."
+        : "Você conta a gaveta agora e o caixa passa a ser seu.", true) : "",
+    podeFechar ? opcao("cxFecharOutro", SVG_CX_FECHAR, resp ? "Fechar o caixa de " + nome : "Fechar o caixa",
+      "Encerra o caixa com a contagem. Depois você abre um caixa seu.", !podeAssumir) : "",
+    resp ? opcao("cxTrocarPessoa", SVG_CX_PESSOA, "Trocar de pessoa",
+      "Se quem vai usar o caixa é " + nome + ", entre com o PIN de " + nome + ".", false) : "",
+  ].join("");
+  const nota = cx.assumeSemPin
+    ? "Assumir e fechar ficam gravados com o seu nome. Lançar em mesas e comandas continua liberado."
+    : "Assumir e fechar pedem o PIN de um Supervisor ou Admin. Lançar em mesas e comandas continua liberado.";
+  $("caixaAcoes").innerHTML = "";
+  $("caixaConteudo").innerHTML = `
+    ${cx.vencido ? `<div class="cx-aviso-vencido"><span>Este caixa é de <b>${new Date(cx.abertoEm).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</b>. Ele precisa ser fechado para iniciar o novo dia.</span></div>` : ""}
+    <section class="cx-escolha" aria-labelledby="cxEscolhaTitulo">
+      <h3 id="cxEscolhaTitulo">${resp ? "O caixa está com " + nome : "O caixa está sem responsável"}</h3>
+      <p class="sub">${resp ? "Para receber, vender ou mexer na gaveta, o caixa precisa estar com você. Escolha como continuar."
+        : "Ele foi aberto antes de a Equipe ser ligada. Para receber, vender ou mexer na gaveta, assuma o caixa ou feche."}</p>
+      <dl class="cx-escolha-info">
+        <div><dt>Aberto por</dt><dd>${escapar(cx.abertoPorNome || cx.operador || "Sem nome")}</dd></div>
+        <div><dt>Aberto em</dt><dd>${dataHoraCaixa(cx.abertoEm)}</dd></div>
+        <div><dt>Movimentos até agora</dt><dd>${qtdMov}</dd></div>
+      </dl>
+      <div class="cx-escolha-opcoes">${opcoes || '<p class="sub">Peça a quem está com o caixa, ou a um Supervisor, para continuar.</p>'}</div>
+      <p class="cx-escolha-nota">${nota}</p>
+    </section>`;
+  if ($("cxAssumir")) $("cxAssumir").addEventListener("click", () => assumirCaixa(data));
+  if ($("cxFecharOutro")) $("cxFecharOutro").addEventListener("click", () => renderFechamentoCaixa(data));
+  if ($("cxTrocarPessoa")) $("cxTrocarPessoa").addEventListener("click", trocarUsuario);
+  const primeiro = $("caixaConteudo").querySelector(".cx-opcao");
+  if (primeiro) primeiro.focus();
+}
+
+// Passagem do caixa: a pessoa conta a gaveta sem ver o esperado (contagem cega)
+// e o servidor grava a troca. Sem caixa.assumir, o próprio api() abre o pedido
+// de PIN de quem pode liberar e repete a requisição.
+async function assumirCaixa(data) {
+  const resp = data.caixa.responsavel;
+  const vals = await modalCaixa({
+    titulo: resp ? "Assumir o caixa de " + resp.nome : "Assumir o caixa",
+    info: resp
+      ? "Conte o dinheiro da gaveta antes de assumir. O que faltar ou sobrar até agora fica no período de " + resp.nome + ". PIX e cartão não passam pela gaveta."
+      : "Conte o dinheiro da gaveta antes de assumir. PIX e cartão não passam pela gaveta.",
+    campos: [{ id: "cxContadoTroca", label: "Dinheiro contado na gaveta", tipo: "dinheiro", placeholder: "0,00" }],
+    txtConfirmar: "Assumir o caixa",
+  });
+  if (!vals) return;
+  const r = await api("POST", "/api/caixa/assumir", { contado: vals.cxContadoTroca });
+  if (!r) return;
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    if (r.status === 403 && d.codigo === "autorizacao_necessaria") return; // desistiu do PIN
+    toast(d.erro || "Não deu para assumir o caixa. Tente de novo.", "erro");
+    return;
+  }
+  renderPassagemFeita(d);
+}
+
+function renderPassagemFeita(t) {
+  const neg = t.diferenca < -0.005;
+  $("caixaAcoes").innerHTML = "";
+  $("caixaConteudo").innerHTML = `
+    <section class="cx-escolha cx-passagem" aria-labelledby="cxPassagemTitulo">
+      <h3 id="cxPassagemTitulo">O caixa agora está com você</h3>
+      <p class="sub">Passagem gravada às ${horaCaixa(t.quando)}${t.autorizadoPor ? ", autorizada por " + escapar(t.autorizadoPor) : ""}. A partir de agora, o dinheiro da gaveta é conferido no seu período.</p>
+      <dl class="cx-escolha-info">
+        <div><dt>Esperado na gaveta</dt><dd>R$ ${fmtBRn(t.esperado)}</dd></div>
+        <div><dt>Contado</dt><dd>R$ ${fmtBRn(t.contado)}</dd></div>
+        <div><dt>${t.de ? "Diferença no período de " + escapar(t.de) : "Diferença"}</dt><dd class="${neg ? "cx-neg" : ""}">${textoDiferencaCaixa(t.diferenca)}</dd></div>
+      </dl>
+      <div><button type="button" class="cx-acao-principal" id="cxContinuar">Continuar no caixa</button></div>
+    </section>`;
+  $("cxContinuar").addEventListener("click", carregarCaixa);
+  $("cxContinuar").focus();
 }
 
 async function abrirCaixa() {
@@ -4740,7 +4855,10 @@ function renderCaixaAberto(data) {
   const aPrazo = Number(r.vendidoPrazo || 0) - Number(r.canceladoPrazo || 0);
   const vendasLiquidas = totalRecebido - cancelamentos - contasRecebidas + aPrazo;
   const dinheiroLiquido = recebidoDinheiro - canceladoDinheiro;
-  const dinheiroEmCaixa = fundo + suprimentos + dinheiroLiquido - sangrias;
+  // Troca de operador: a gaveta parte do contado na troca (resumo.ajusteTrocas).
+  const dinheiroEmCaixa = fundo + suprimentos + dinheiroLiquido - sangrias + (Number(r.ajusteTrocas) || 0);
+  const periodo = data.periodoAtual || null;
+  const trocas = data.trocas || [];
   const valorLiquidoForma = (f) => (Number(recebidoPorForma[f]) || 0) - (Number(canceladoPorForma[f]) || 0);
   const totalCartaoPixLiquido = Object.keys(recebidoPorForma).reduce((s, f) => (
     ehFormaDinheiro(f) ? s : s + valorLiquidoForma(f)
@@ -4838,12 +4956,28 @@ function renderCaixaAberto(data) {
     estorno_conta: "Estorno de conta",
     venda_prazo: "Venda A Prazo",
     cancelamento_prazo: "Cancelamento A Prazo",
+    troca_operador: "Troca de operador",
   };
   const ehNeg = (t) => ["sangria", "cancelamento", "estorno", "estorno_conta", "cancelamento_prazo"].includes(t);
   const horaCurta = (iso) => iso
     ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
     : "—";
+  const linhaTroca = (m) => {
+    const dif = arredCaixa((Number(m.valor) || 0) - (Number(m.valorEsperado) || 0));
+    const quem = [m.atorNome ? "por " + m.atorNome : "", m.autorizadoPorNome ? "autorizado por " + m.autorizadoPorNome : ""].filter(Boolean).join(", ");
+    return `<tr class="cx-row-mov cx-row-troca">
+      <td class="cx-td-hora">${horaCurta(m.quando)}</td>
+      <td class="cx-td-hora">—</td>
+      <td><span class="cx-mov-tipo">Troca de operador: ${escapar(m.trocaDeNome || "sem responsável")} para ${escapar(m.atorNome || "")}</span>
+        <span class="cx-mov-cliente">Contado R$ ${fmtBRn(m.valor)} de R$ ${fmtBRn(m.valorEsperado)} esperados</span>
+        ${quem ? `<span class="cx-mov-sub">${escapar(quem)}</span>` : ""}</td>
+      <td>Dinheiro</td>
+      <td class="caixa-tab-valor${dif < -0.005 ? " caixa-tab-neg" : ""}"><b>${textoDiferencaCaixa(dif)}</b></td>
+      <td class="caixa-tab-acao"></td>
+    </tr>`;
+  };
   const linhasMov = movsVisiveis.map((m) => {
+    if (m && m.tipo === "troca_operador") return linhaTroca(m);
     const neg = ehNeg(m.tipo);
     const visual = m.tipoVisual || m.tipo;
     const rowCls = m.tipoVisual ? "cx-row-mov cx-row-cancelada"
@@ -4920,8 +5054,11 @@ function renderCaixaAberto(data) {
 
     <section class="cx-sessao" aria-label="Sessão do caixa">
       <span class="cx-badge">Caixa aberto</span>
+      ${data.caixa.responsavel ? `
+      <div class="cx-sessao-item"><span>Aberto em</span><b>${dataHoraCurta(data.caixa.abertoEm)}${data.caixa.abertoPorNome ? " por " + escapar(data.caixa.abertoPorNome) : ""}</b></div>
+      <div class="cx-sessao-item"><span>Responsável agora</span><b>${escapar(data.caixa.responsavel.nome)}${data.caixa.responsavel.desde ? ", desde " + horaCaixa(data.caixa.responsavel.desde) : ""}</b></div>` : `
       <div class="cx-sessao-item"><span>Aberto em</span><b>${dataHoraCurta(data.caixa.abertoEm)}</b></div>
-      <div class="cx-sessao-item"><span>Operador</span><b>${data.caixa.operador ? escapar(data.caixa.operador) : "—"}</b></div>
+      <div class="cx-sessao-item"><span>Operador</span><b>${data.caixa.operador ? escapar(data.caixa.operador) : "—"}</b></div>`}
       <div class="cx-sessao-item"><span>Fundo de troco</span><b>R$ ${fmtBRn(fundo)}</b></div>
     </section>
 
@@ -4940,7 +5077,7 @@ function renderCaixaAberto(data) {
         <div class="cx-painel-cab">
           <div>
             <h3 id="cxMovTitulo">Movimentos do caixa</h3>
-            <p class="sub">Vendas recebidas, sangrias e suprimentos deste caixa.</p>
+            <p class="sub">Vendas recebidas, sangrias${trocas.length ? ", suprimentos e trocas de operador" : " e suprimentos"} deste caixa.</p>
           </div>
           <div class="cx-pilulas">
             <span class="cx-pilula">Suprimentos + R$ ${fmtBRn(suprimentos)}</span>
@@ -4951,6 +5088,19 @@ function renderCaixaAberto(data) {
       </section>
 
       <section class="cx-painel cx-painel-gaveta" aria-labelledby="cxGavetaTitulo">
+        ${periodo ? `
+        <div>
+          <h3 id="cxGavetaTitulo">Esperado na gaveta</h3>
+          <p class="sub">Período de ${escapar(periodo.para || "")}, desde a troca das ${horaCaixa(periodo.desde)}. Só dinheiro.</p>
+        </div>
+        <dl class="cx-gaveta">
+          <div><dt>Contado na troca</dt><dd>R$ ${fmtBRn(periodo.contado)}</dd></div>
+          <div><dt>Vendas em dinheiro</dt><dd>${periodo.dinheiro < 0 ? "−" : "+"} R$ ${fmtBRn(Math.abs(periodo.dinheiro))}</dd></div>
+          <div><dt>Suprimentos</dt><dd>+ R$ ${fmtBRn(periodo.suprimentos)}</dd></div>
+          <div><dt>Sangrias</dt><dd class="cx-neg">− R$ ${fmtBRn(periodo.sangrias)}</dd></div>
+          <div class="cx-gaveta-total"><dt>Dinheiro na gaveta</dt><dd>R$ ${fmtBRn(periodo.esperadoEspecie)}</dd></div>
+        </dl>
+        <p class="cx-vendas-nota">Período de ${escapar(periodo.de || "sem responsável")} (${horaCaixa(trocas.length > 1 ? trocas[trocas.length - 2].quando : data.caixa.abertoEm)} a ${horaCaixa(periodo.desde)}): <b class="${periodo.diferencaNaTroca < -0.005 ? "cx-neg" : ""}">${textoDiferencaCaixa(periodo.diferencaNaTroca).replace(/^./, (c) => c.toLowerCase())}</b>, registrada na troca.</p>` : `
         <div>
           <h3 id="cxGavetaTitulo">Esperado na gaveta</h3>
           <p class="sub">Só dinheiro. PIX e cartão entram na conferência abaixo.</p>
@@ -4961,7 +5111,7 @@ function renderCaixaAberto(data) {
           <div><dt>Suprimentos</dt><dd>+ R$ ${fmtBRn(suprimentos)}</dd></div>
           <div><dt>Sangrias</dt><dd class="cx-neg">− R$ ${fmtBRn(sangrias)}</dd></div>
           <div class="cx-gaveta-total"><dt>Dinheiro na gaveta</dt><dd>R$ ${fmtBRn(dinheiroEmCaixa)}</dd></div>
-        </dl>
+        </dl>`}
         <div class="cx-conferencia">
           <div><span>PIX e cartão (líquido)</span><span>+ R$ ${fmtBRn(totalCartaoPixLiquido)}</span></div>
           ${cancelamentos > 0 ? `<div><span>Cancelamentos (já descontados)</span><span>R$ ${fmtBRn(cancelamentos)}</span></div>` : ""}
@@ -5127,7 +5277,15 @@ function renderFechamentoCaixa(data) {
   const bloqueado = pendentes > 0 || pendentesAntigos > 0 || mesasAbertas > 0;
   // Quem abriu e quem está fechando (P-07): as duas pessoas quando diferem.
   const fechando = typeof painelAtor !== "undefined" && painelAtor && painelAtor.tipo === "funcionario" ? painelAtor.nome : "";
-  const operador = textoOperadoresCaixa((data.caixa && data.caixa.operador) || "", fechando);
+  const operador = textoOperadoresCaixa((data.caixa && (data.caixa.abertoPorNome || data.caixa.operador)) || "", fechando);
+  // Fechando o caixa de outra pessoa: o aviso diz de quem é. O PIN, quando
+  // falta caixa.assumir, vem pelo pedido de autorização do api().
+  const respFech = data.caixa && data.caixa.souResponsavel === false ? (data.caixa.responsavel || { nome: "" }) : null;
+  const avisoOutro = respFech
+    ? (respFech.nome
+      ? `Você está fechando o caixa que está com <b>${escapar(respFech.nome)}</b>${respFech.desde ? " desde as " + horaCaixa(respFech.desde) : ""}. A diferença da contagem fica no período de ${escapar(respFech.nome)}.`
+      : "Este caixa está sem responsável. O fechamento fica gravado com o seu nome.")
+    : "";
 
   const linhaHTML = (l) => `
     <tr>
@@ -5152,6 +5310,7 @@ function renderFechamentoCaixa(data) {
         </div>
         ${operador ? `<span class="fc-operador">${SVG_OPERADOR}<span class="fc-op-nome">${escapar(operador)}</span></span>` : ""}
       </div>
+      ${avisoOutro ? `<div class="cx-aviso-vencido fc-aviso-outro"><span>${avisoOutro}</span></div>` : ""}
       ${mesasAbertas > 0 ? `
       <div class="fc-bloqueio">
         <div class="fc-bloqueio-txt">
@@ -6861,6 +7020,7 @@ function pdvTotal() { return pdvCart.reduce((s, l) => s + pdvPrecoLinha(l), 0); 
 
 async function carregarPdv() {
   $("pdvLock").hidden = true; $("pdvSemCaixa").hidden = true; $("pdvVencido").hidden = true; $("pdvErroRede").hidden = true; $("pdvConteudo").hidden = false; $("pdvFab").hidden = true;
+  $("pdvCaixaOutro").hidden = true;
   $("pdvGrid").innerHTML = '<p class="pdv-vazio">Carregando…</p>';
   const r = await api("GET", "/api/caixa"); // gate (403) + status do caixa, numa chamada
   if (!r) return; // 401 já redirecionou
@@ -6873,6 +7033,14 @@ async function carregarPdv() {
     const dia = new Date(data.caixa.abertoEm).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
     $("pdvVencidoSub").textContent = "Há um caixa aberto de " + dia + ". Feche-o no Caixa e abra um novo para vender hoje.";
     $("pdvConteudo").hidden = true; $("pdvVencido").hidden = false; return;
+  }
+  // Caixa com outra pessoa: comanda e entrega seguem; pagamento fica com quem
+  // está com o caixa (o servidor recusa). O aviso evita a surpresa no fim da venda.
+  if (data.caixa.souResponsavel === false) {
+    const resp = data.caixa.responsavel;
+    $("pdvCaixaOutroTxt").textContent = (resp ? "O caixa está com " + resp.nome + "." : "O caixa está sem responsável.")
+      + " Comanda e entrega continuam liberadas. Para receber pagamento, assuma o caixa.";
+    $("pdvCaixaOutro").hidden = false;
   }
   // Garante o cardápio carregado (a aba PDV pode ser a primeira a abrir).
   if (!cardapioAtual || !cardapioAtual.categorias || !cardapioAtual.categorias.length) {
@@ -10146,6 +10314,7 @@ async function trocarUsuario() {
 }
 $("btnTrocarUsuario").addEventListener("click", trocarUsuario);
 $("headerPessoa").addEventListener("click", trocarUsuario);
+if ($("btnPdvCaixaOutro")) $("btnPdvCaixaOutro").addEventListener("click", () => { const b = document.querySelector("nav button[data-aba='caixa']"); if (b) b.click(); });
 
 
 // ============================================================

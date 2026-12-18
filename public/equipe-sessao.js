@@ -163,6 +163,8 @@
     sangria: "Sangria do caixa",
     aprazo_vencido: "A Prazo com conta vencida",
     aprazo_limite: "A Prazo acima do limite",
+    assumir_caixa: "Assumir o caixa",
+    fechar_caixa_outro: "Fechar o caixa de outra pessoa",
   };
 
   // Com o alvo que o servidor manda no 403 (P-08), o texto diz qual pedido.
@@ -176,6 +178,10 @@
     const d = info || {};
     if (d.acao === "desconto") return typeof d.pct === "number" ? "Desconto de " + d.pct + "%" : "Desconto acima do limite";
     const alvo = d.alvo || {};
+    // Caixa de outra pessoa: o alvo traz o nome de quem responde por ele.
+    if (alvo.tipo === "caixa" && alvo.nome && (d.acao === "assumir_caixa" || d.acao === "fechar_caixa_outro")) {
+      return (d.acao === "assumir_caixa" ? "Assumir o caixa de " : "Fechar o caixa de ") + alvo.nome;
+    }
     const comAlvo = alvo.numero != null && TEXTO_ACAO_ALVO[d.acao + ":" + alvo.tipo];
     if (comAlvo) return comAlvo + alvo.numero;
     return TEXTO_ACAO[d.acao] || "Ação que pede autorização";
@@ -714,6 +720,8 @@
     desconto: "Autorizar desconto",
     aprazo_vencido: "Autorizar venda",
     aprazo_limite: "Autorizar venda",
+    assumir_caixa: "Autorizar e assumir",
+    fechar_caixa_outro: "Autorizar e fechar",
   };
   let aut = null; // { sessao, resolver, pessoas, rotuloBotao }
 

@@ -66,6 +66,9 @@ function montarCookie(cookie) {
 // Equipe, a pessoa identificada), para o teste mandá-los de volta em `cookie`.
 async function pedir(caminho, opcoes = {}) {
   const { base } = await subir();
+  // Preparação do teste que precisa rodar logo antes da requisição (ex.: a loja
+  // de teste passando o caixa para quem vai agir, ver equipe-loja.js).
+  if (typeof opcoes.antes === "function") await opcoes.antes();
   const cabecalhos = Object.assign({}, opcoes.cabecalhos);
   if (opcoes.token) cabecalhos.Authorization = "Bearer " + opcoes.token;
   if (opcoes.cookie) cabecalhos.Cookie = montarCookie(opcoes.cookie);

@@ -71,13 +71,13 @@ test("Supervisor com todas as permissões gravadas no papel não passa nas exclu
   assert.equal((await app.pedir("/api/conta", { token: emp.token, cookie: dora.cookie })).status, 200);
 });
 
-test("atorTem: Supervisor com as 30 permissões no papel recebe não para equipe.gerenciar", () => {
+test("atorTem: Supervisor com as 31 permissões no papel recebe não para equipe.gerenciar", () => {
   const sup = { tipo: "funcionario", admin: false, permissoes: P.CATALOGO.slice() };
   for (const p of P.EXCLUSIVAS_ADMIN) assert.equal(atorTem(sup, p), false, p);
   assert.equal(atorTem(sup, "caixa.ver"), true);
 });
 
-test("atorTem dá a resposta da tabela D-25 para os 4 papéis padrão em todas as 30 permissões", () => {
+test("atorTem dá a resposta da tabela D-25 para os 4 papéis padrão em todas as 31 permissões", () => {
   for (const [nome, papel] of Object.entries(P.PADRAO)) {
     const ator = { tipo: "funcionario", admin: papel.admin, permissoes: papel.permissoes };
     for (const p of P.CATALOGO) {

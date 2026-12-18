@@ -3613,6 +3613,14 @@ app.get("/api/caixa", exigeAuth, exigePermissao("caixa.ver"), async (req, res) =
     // regra do painel, p/ o fechamento só listar formas de pagamento reais.
     data.formasPagamento = formasPag.normalizarFormasPagamento(cfg.pagamentos);
     data.restaurante = (cfg.restaurante && cfg.restaurante.nome) || "";
+    // Caixa com responsável: a tela decide entre o caixa e a escolha (assumir,
+    // fechar, trocar de pessoa) por aqui; quem vale é a recusa no servidor.
+    if (data.caixa) {
+      const ator = rastroEquipe.rastroDe(req).ator;
+      const resp = data.caixa.responsavel;
+      data.caixa.souResponsavel = !ator || !!(resp && resp.id === ator.id);
+      data.caixa.assumeSemPin = atorTem(req.ator, "caixa.assumir");
+    }
     res.json(data);
   } catch (e) { res.status(500).json({ erro: "Falha ao ler o caixa." }); }
 });
@@ -3746,16 +3754,51 @@ app.post("/api/caixa/movimento/:id/reimprimir", exigeAuth, exigePermissao("caixa
   }
 });
 
+// Caixa com responsável (2026-12-17): o caixa de outra pessoa só se assume
+// (troca de operador, com a gaveta contada) ou se fecha com caixa.assumir, ou
+// com o PIN de quem tem. Admin e o dono do e-mail passam pelo atorTem.
+// Devolve true quando o caixa é de outra pessoa e a liberação passou; null
+// quando já respondeu.
+async function liberarCaixaDeOutro(req, res, acao) {
+  req.autorizador = null;
+  const ator = rastroEquipe.rastroDe(req).ator;
+  if (!ator) return false;
+  const cx = await caixa.caixaAberto(req.tenantDir);
+  if (!cx || (cx.responsavel_id && cx.responsavel_id === ator.id)) return false;
+  if (atorTem(req.ator, "caixa.assumir")) return true;
+  const quem = await autorizacaoNaRota(req, res, acao, { alvo: { tipo: "caixa", nome: cx.responsavel_nome || "" } });
+  if (!quem) return null;
+  req.autorizador = quem;
+  return true;
+}
+
+app.post("/api/caixa/assumir", exigeAuth, exigePermissao("caixa.abrir"), async (req, res) => {
+  if (!(await caixaComContasAnteriores(req, res))) return;
+  try {
+    if (!rastroEquipe.rastroDe(req).ator) {
+      return res.status(400).json({ erro: "Ligue a Equipe e identifique quem está no caixa para assumir." });
+    }
+    const liberado = await liberarCaixaDeOutro(req, res, "assumir_caixa");
+    if (liberado === null) return;
+    res.json(await caixa.assumirCaixa(req.tenantDir, { contado: (req.body || {}).contado, rastro: rastroEquipe.rastroDe(req) }));
+  } catch (e) {
+    const status = e.status && e.status < 500 ? e.status : 400;
+    res.status(status).json({ erro: e.message });
+  }
+});
+
 app.post("/api/caixa/fechar", exigeAuth, exigePermissao("caixa.fechar"), async (req, res) => {
   if (!(await caixaComContasAnteriores(req, res))) return;
   try {
-    const resultado = await caixa.fecharCaixa(req.tenantDir, { contado: req.body.contado, contagem: req.body.contagem, eletronico: req.body.eletronico });
+    const permitirOutro = await liberarCaixaDeOutro(req, res, "fechar_caixa_outro");
+    if (permitirOutro === null) return;
+    const resultado = await caixa.fecharCaixa(req.tenantDir, { contado: req.body.contado, contagem: req.body.contagem, eletronico: req.body.eletronico, permitirOutro });
     // Enfileira o relatório de fechamento (texto montado no servidor) p/ o agente imprimir.
     try {
       if (resultado && resultado.relatorio) await impressaoFila.enfileirar(req.tenantDir, "caixa", [resultado.relatorio]);
     } catch (e) { console.error("enfileirar impressão caixa:", e.message); }
     res.json(resultado);
-  } catch (e) { res.status(400).json({ erro: e.message }); }
+  } catch (e) { res.status(e.code === "caixa_de_outra_pessoa" ? 409 : 400).json({ erro: e.message, codigo: e.code || undefined }); }
 });
 
 // "historico" ANTES de ":id" (senão cairia no parâmetro).
@@ -3962,7 +4005,9 @@ app.post("/api/pdv/vender", exigeAuth, exigePermissao("pdv.operar"), async (req,
             pagamento, trocoPara, taxaEntrega, itens, total, observacao: obs,
             desconto, descontoAutorizadoPor, origem: "pdv",
           }, clientTx),
-          { antes: (clientTx) => caixa.travarCaixaParaVender(clientTx, req.tenantDir) }
+          // Sem pagamento não há dinheiro na gaveta: quem não é o responsável
+          // pelo caixa também lança comanda e entrega (caixa com responsável).
+          { antes: (clientTx) => caixa.travarCaixaParaVender(clientTx, req.tenantDir, { dinheiro: false }) }
         );
       } catch (e) {
         if (e.code === "ESTOQUE") return res.status(409).json({ erro: e.message });

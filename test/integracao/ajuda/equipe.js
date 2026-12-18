@@ -40,7 +40,7 @@ const PAPEIS_PADRAO = {
     permissoes: [
       "dashboard.ver", "pedidos.ver", "pedidos.editar", "pedidos.cancelar", "pdv.operar", "mesas.operar",
       "caixa.ver", "caixa.receber", "caixa.abrir", "caixa.fechar", "caixa.sangria", "caixa.estornar",
-      "cardapio.editar", "estoque.ver", "estoque.movimentar", "clientes.ver", "clientes.editar",
+      "caixa.assumir", "cardapio.editar", "estoque.ver", "estoque.movimentar", "clientes.ver", "clientes.editar",
       "receber.ver", "receber.receber", "receber.estornar", "receber.liberar_credito", "relatorios.ver",
     ],
   },
