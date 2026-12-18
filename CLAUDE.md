@@ -166,7 +166,7 @@ JWT **localmente** (`empresas.resolverPorToken` → `jose.jwtVerify` com o JWKS 
 - **Transação no banco:** código novo usa `db.comTransacao(async (client) => ...)` (`src/db.js`), dono
   único do BEGIN/COMMIT/ROLLBACK/release; não abrir `pool.connect()` + `BEGIN` à mão. Quem lança
   movimento no caixa trava a linha do caixa **dentro** da transação (`caixa.travarCaixaAberto` ou
-  `travarCaixaParaVender`), na ordem caixa → mesa/estoque → pedido. Rodada que baixa estoque passa
+  `travarCaixaParaVender`), na ordem caixa → mesa/estoque → pedido. Com a Equipe ligada essa trava exige o responsável pelo caixa; quem não mexe na gaveta passa `{ dinheiro: false }`. Rodada que baixa estoque passa
   por `lancamento.gravarComBaixa`. Desde 2026-12-01 não sobra transação à mão; `test/transacao-unica`
   reprova `BEGIN` ou `pool.connect()` fora do `src/db.js`.
 - **Valores monetários** — padrão **único** `dinheiro.js` (`window.Dinheiro`): inputs `type=text inputmode=numeric` + `Dinheiro.mascarar`/`Dinheiro.valor` (máscara "centavos primeiro"; **nunca** `type=number`/`parseFloat`); exibição via `Dinheiro.formatar`/`comPrefixo` — no `app.js` os atalhos `moedaBR`/`fmtBRn` delegam ao util → sempre `1.234,56` **com separador de milhar**; impressos dual-mode (`comanda.js`/`relatorio-caixa.js`) têm `fmtBR` que **espelha** o formato. Toda tela nova com R$ segue isso. Detalhe e exceções (% e kg) em [docs/arquitetura/design-system.md](docs/arquitetura/design-system.md). **Endereço** via `endereco-cep.js`.

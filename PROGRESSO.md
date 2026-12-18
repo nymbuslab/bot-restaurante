@@ -43,7 +43,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 | PDV                         | 2       | P2               | conferência em produção com a conta de teste     |
 | Estoque e custos            | 4       | P1               | conferência autenticada em produção             |
 | Clientes e Contas a Receber | 4       | P1               | conferência autenticada em produção             |
-| Equipe                      | 2       | P1               | conferência em produção e merge do PR #34 |
+| Equipe                      | 3       | P1               | conferência em produção e merge do PR #34 |
 | Identidade visual           | 1       | P1               | ambiente de teste integrado com Stripe          |
 | Método Expx                 | 3       | P2               | decisões do dono                                |
 | Usabilidade                 | 2       | P2               | falta conferência autenticada em produção       |
@@ -225,7 +225,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 > Itens com mais de 30 dias: [docs/progresso/](docs/progresso/) (um arquivo por trimestre).
 
-- [x] [Equipe] **Caixa com responsável e troca de operador** (2026-12-17). Origem: na `sabor-d-casa`, Nilza entrou e pegou o caixa aberto da Lorena. Agora só o responsável mexe no dinheiro; outra pessoa assume contando a gaveta (com `caixa.assumir` ou o PIN de Supervisor/Admin) ou fecha. A diferença de cada troca fica no período de quem saiu e aparece no extrato e no relatório (TROCAS DE OPERADOR, DIFERENÇA POR PERÍODO). Migração `20261218120000_caixa_responsavel.sql`. Testes: 8 puros (`test/caixa-troca-operador.test.js`, cenário 50 + 105 = 155, contado 150, falta 5, depois 52 = 202) e 5 de integração (`test/integracao/caixa-responsavel.test.js`), que falham com a regra desligada. Percurso em 1440 e 390 na homologação, prints em `design/canvas/caixa-troca-operador/implementado/`. A liberação por PIN usa o modal padrão de autorização, num segundo passo depois da contagem, e não dentro do modal da contagem como na prancheta.
+- [x] [Equipe] **Caixa com responsável e troca de operador**: origem na `sabor-d-casa`, Nilza entrou e pegou o caixa aberto da Lorena. Agora só o responsável mexe no dinheiro; outra pessoa assume contando a gaveta (com `caixa.assumir` ou o PIN de Supervisor/Admin) ou fecha. A diferença de cada troca fica no período de quem saiu e aparece no extrato e no relatório (TROCAS DE OPERADOR, DIFERENÇA POR PERÍODO). Migração `20261218120000_caixa_responsavel.sql`. Testes: 8 puros (`test/caixa-troca-operador.test.js`, cenário 50 + 105 = 155, contado 150, falta 5, depois 52 = 202) e 5 de integração (`test/integracao/caixa-responsavel.test.js`), que falham com a regra desligada. Percurso em 1440 e 390 na homologação, prints em `design/canvas/caixa-troca-operador/implementado/`. A liberação por PIN usa o modal padrão de autorização, num segundo passo depois da contagem, e não dentro do modal da contagem como na prancheta. — 2026-12-17
 - [x] [Equipe] **Removida toda a feature Gestão de equipe (funcionários, cargos, permissões,
   Atividades) e o acesso rápido do dono por usuário + senha** — decisão do dono antes de
   qualquer liberação comercial; nenhum tenant real chegou a usar (tabelas vazias em

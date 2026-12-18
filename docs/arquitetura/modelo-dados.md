@@ -194,6 +194,9 @@ máximo), `equipe_usuarios` (nome, papel, `pin_hash` bcrypt, tentativas e bloque
 transação da ação (`src/equipe-rastro.js`): `pedidos.criado_por_*`, `cancelado_por_*`,
 `cancelamento_autorizado_por_*`, `cancelado_em` e `desconto_autorizado_por_*`;
 `caixa_movimentos.ator_*` e `autorizado_por_*`; `caixas.aberto_por_*` e `fechado_por_*`;
+`caixas.responsavel_*` (quem está com o caixa agora) e o movimento `troca_operador` em
+`caixa_movimentos` (`valor` = contado, `valor_esperado`, `troca_de_*`), regras em
+[planos-e-frete.md](../planos-e-frete.md) (caixa com responsável);
 `receber_eventos.ator_nome` e `autorizado_por_*`. Cada par guarda o id e o nome copiado, para o
 histórico sobreviver à exclusão da pessoa. Regras em [docs/equipe.md](../equipe.md).
 

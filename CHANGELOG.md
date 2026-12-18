@@ -1326,3 +1326,11 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - Experimente o cardápio digital e veja como funcionam o atendimento no balcão, as mesas e o fechamento do caixa.
 - Compare os planos e simule o custo mensal das vendas diretas. A página explica quando cadastrar o cartão e quando começa a cobrança.
 - No celular, o login dá prioridade aos campos de acesso. A tela indica onde corrigir o preenchimento e evita enviar a mesma solicitação duas vezes.
+
+## [1.2.37] - O caixa fica com quem abriu - 2026-12-17
+
+- Com a Equipe ligada, só quem está com o caixa recebe, vende com pagamento, faz sangria e fecha. Outra pessoa que entrar não mexe no dinheiro de quem abriu.
+- Na troca de turno, quem chega assume o caixa contando a gaveta, com o PIN de um Supervisor ou Admin. O que faltar ou sobrar fica no período de quem saiu.
+- O extrato e o relatório de fechamento mostram cada troca e a diferença de cada pessoa.
+- Comanda, entrega e mesas continuam liberadas para toda a equipe.
+- Disponível em produção desde 17/12/2026.
