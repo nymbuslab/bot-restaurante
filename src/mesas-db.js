@@ -460,7 +460,7 @@ async function transferir(dir, origemId, destinoId, pedidoIds) {
     let movCond = `p.empresa_id = $1 AND p.mesa_id = $2 AND ${DA_SESSAO}`;
     if (filtroIds) { movParams.push(pedidoIds); movCond += " AND p.id = ANY($3::bigint[])"; }
     const mov = await client.query(
-      `SELECT p.id, p.itens, p.total, p.criado_em
+      `SELECT p.id, p.itens, p.total, p.criado_em, custos_venda_alinhados(p.itens, p.custos_venda) AS custos_venda
          FROM pedidos p JOIN mesas m ON m.id = p.mesa_id AND m.empresa_id = p.empresa_id
         WHERE ${movCond} ORDER BY p.id ASC`,
       movParams
@@ -475,7 +475,7 @@ async function transferir(dir, origemId, destinoId, pedidoIds) {
 
     // Comanda aberta do destino (alvo do merge quando o destino já está ocupado).
     const alvo = await client.query(
-      `SELECT p.id, p.itens, p.total
+      `SELECT p.id, p.itens, p.total, custos_venda_alinhados(p.itens, p.custos_venda) AS custos_venda
          FROM pedidos p JOIN mesas m ON m.id = p.mesa_id AND m.empresa_id = p.empresa_id
         WHERE p.empresa_id = $1 AND p.mesa_id = $2 AND p.status = 'novo' AND ${DA_SESSAO}
         ORDER BY p.id ASC LIMIT 1`,
@@ -486,11 +486,16 @@ async function transferir(dir, origemId, destinoId, pedidoIds) {
     if (alvoRow) {
       // JUNTAR CONTAS: funde itens+total na comanda do destino e apaga os fragmentos.
       let itens = alvoRow.itens || [];
+      let custos = alvoRow.custos_venda;
       let total = Number(alvoRow.total) || 0;
-      for (const p of mov.rows) { itens = itens.concat(p.itens || []); total += Number(p.total) || 0; }
+      for (const p of mov.rows) {
+        itens = itens.concat(p.itens || []);
+        custos = custos.concat(p.custos_venda);
+        total += Number(p.total) || 0;
+      }
       await client.query(
-        "UPDATE pedidos SET itens = $1::jsonb, total = $2 WHERE id = $3",
-        [JSON.stringify(itens), Math.round(total * 100) / 100, alvoRow.id]
+        "UPDATE pedidos SET itens = $1::jsonb, total = $2, custos_venda = $4::jsonb WHERE id = $3",
+        [JSON.stringify(itens), Math.round(total * 100) / 100, alvoRow.id, JSON.stringify(custos)]
       );
       if (movIds.length) {
         await client.query("DELETE FROM pedidos WHERE empresa_id = $1 AND id = ANY($2::bigint[])", [empId, movIds]);
@@ -584,17 +589,17 @@ async function lancarItens(dir, mesaId, { itens, total, cliente, observacao }, c
     const todosItens = [...itensAntigos, ...itens];
     const novoTotal = Number(existing.rows[0].total) + (total || 0);
     await exec(
-      "UPDATE pedidos SET itens = $1::jsonb, total = $2 WHERE id = $3",
-      [JSON.stringify(todosItens), novoTotal, existing.rows[0].id]
+      "UPDATE pedidos SET itens = $1::jsonb, total = $2, custos_venda = custos_venda_alinhados(itens, custos_venda) || fotografar_custos_venda(empresa_id, $4::jsonb) WHERE id = $3",
+      [JSON.stringify(todosItens), novoTotal, existing.rows[0].id, JSON.stringify(itens)]
     );
     pedido = { id: existing.rows[0].id, numero: existing.rows[0].numero };
   } else {
     const inserted = await exec(
       `INSERT INTO pedidos
-         (empresa_id, numero, status, cliente, tipo_entrega, itens, total, observacao, mesa_id, origem, criado_por_id, criado_por_nome)
+         (empresa_id, numero, status, cliente, tipo_entrega, itens, total, observacao, mesa_id, origem, criado_por_id, criado_por_nome, custos_venda)
        VALUES
          ($1, (SELECT COALESCE(MAX(numero), 0) + 1 FROM pedidos WHERE empresa_id = $1), 'novo',
-          $2, 'Balcão', $3::jsonb, $4, $5, $6, 'mesa', $7, $8)
+          $2, 'Balcão', $3::jsonb, $4, $5, $6, 'mesa', $7, $8, fotografar_custos_venda($1, $3::jsonb))
        RETURNING id, numero`,
       [empId, cliente || "", JSON.stringify(itens), total || 0, observacao || "", mesaId, ...rastroEquipe.valoresCriadoPor()]
     );
@@ -665,14 +670,14 @@ async function cancelarItem(dir, mesaId, pedidoId, itemIdx, { devolver = true, r
     }
     if (!itens.length) {
       await client.query(
-        "UPDATE pedidos SET itens='[]'::jsonb, total=0, status='cancelado' WHERE id=$1",
+        "UPDATE pedidos SET itens='[]'::jsonb, total=0, status='cancelado', custos_venda='[]'::jsonb WHERE id=$1",
         [pedidoId]
       );
       await rastroEquipe.gravarCancelamentoTx(client, empId, [pedidoId], rastro);
     } else {
       await client.query(
-        "UPDATE pedidos SET itens=$1::jsonb, total=$2 WHERE id=$3",
-        [JSON.stringify(itens), novoTotal, pedidoId]
+        "UPDATE pedidos SET itens=$1::jsonb, total=$2, custos_venda=custos_venda_alinhados(itens, custos_venda) - $4::int WHERE id=$3",
+        [JSON.stringify(itens), novoTotal, pedidoId, itemIdx]
       );
     }
     await rastroEquipe.auditarItemCanceladoTx(client, empId, pedidoId, itemIdx, rastro);

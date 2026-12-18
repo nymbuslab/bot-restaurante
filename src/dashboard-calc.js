@@ -111,4 +111,156 @@ function montarDashboard(raw, cardapio) {
   return { hojeBR: raw.hojeBR || null, vendas, labels, serieDia, serieMes, top10, ranking, visao };
 }
 
-module.exports = { montarDashboard };
+// A consulta retorna centavos inteiros. Em períodos incompletos, os resultados
+// conhecidos são calculados sobre a mesma parcela de receita e de custo.
+function montarLucratividade(raw) {
+  const receita = Number(raw.receita_centavos);
+  const receitaConhecida = Number(raw.receita_conhecida_centavos);
+  const custo = Number(raw.custo_conhecido_centavos);
+  const itensComCusto = Number(raw.itens_com_custo);
+  const itensSemCusto = Number(raw.itens_sem_custo);
+  const pedidosSemItens = Number(raw.pedidos_sem_itens);
+  const receitaSemCusto = receita - receitaConhecida;
+  const custoCompleto = itensSemCusto === 0 && pedidosSemItens === 0 && receitaSemCusto === 0;
+  const temCustoConhecido = itensComCusto > 0 || custoCompleto;
+  const lucroConhecido = receitaConhecida - custo;
+  const percentual = (numerador, denominador) => denominador > 0
+    ? Math.round(numerador / denominador * 10000) / 100 : null;
+
+  return {
+    vendas: receita / 100,
+    vendasComCusto: receitaConhecida / 100,
+    vendasSemCusto: receitaSemCusto / 100,
+    coberturaCustos: percentual(receitaConhecida, receita),
+    custoCompleto,
+    itensComCusto,
+    itensSemCusto,
+    pedidosSemItens,
+    custoConhecido: temCustoConhecido ? custo / 100 : null,
+    lucroBrutoConhecido: temCustoConhecido ? lucroConhecido / 100 : null,
+    margemBrutaConhecida: percentual(lucroConhecido, receitaConhecida),
+    custoTotal: custoCompleto ? custo / 100 : null,
+    lucroBruto: custoCompleto ? lucroConhecido / 100 : null,
+    margemBruta: custoCompleto ? percentual(lucroConhecido, receita) : null,
+  };
+}
+
+const DIA_MS = 86400000;
+const TZ_DASHBOARD = "America/Sao_Paulo";
+const chaveISO = (dt) => dt.toISOString().slice(0, 10);
+const somarDias = (data, dias) => new Date(data.getTime() + dias * DIA_MS);
+
+function dataISO(valor) {
+  if (typeof valor !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(valor) || Number(valor.slice(0, 4)) < 1900) return null;
+  const data = new Date(`${valor}T00:00:00Z`);
+  return Number.isFinite(data.getTime()) && chaveISO(data) === valor ? data : null;
+}
+
+function momentoLocal(agora) {
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TZ_DASHBOARD, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+  }).formatToParts(agora);
+  const p = Object.fromEntries(partes.map(({ type, value }) => [type, value]));
+  return { data: `${p.year}-${p.month}-${p.day}`, hora: `${p.hour}:${p.minute}:${p.second}.${String(agora.getUTCMilliseconds()).padStart(3, "0")}` };
+}
+
+function anoAnterior(data) {
+  const ano = data.getUTCFullYear() - 1;
+  const mes = data.getUTCMonth();
+  const ultimoDia = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(ano, mes, Math.min(data.getUTCDate(), ultimoDia)));
+}
+
+function resolverPeriodoDashboard(query = {}, agora = new Date()) {
+  const local = momentoLocal(agora);
+  const hoje = dataISO(local.data);
+  const periodo = query.periodo ?? "30dias";
+  let inicio, fim = hoje;
+  switch (periodo) {
+    case "hoje": inicio = hoje; break;
+    case "ontem": inicio = fim = somarDias(hoje, -1); break;
+    case "7dias": inicio = somarDias(hoje, -6); break;
+    case "30dias": inicio = somarDias(hoje, -29); break;
+    case "mes": inicio = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth(), 1)); break;
+    case "12meses": inicio = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth() - 11, 1)); break;
+    case "personalizado": inicio = dataISO(query.desde); fim = dataISO(query.ate); break;
+    default: throw new Error("Período inválido.");
+  }
+  if (!inicio || !fim || inicio > fim || fim > hoje || (fim - inicio) / DIA_MS >= 366) {
+    throw new Error("Escolha datas válidas de até 366 dias, sem incluir datas futuras.");
+  }
+  const dias = (fim - inicio) / DIA_MS + 1;
+  const granularidade = dias === 1 ? "hora" : dias <= 61 ? "dia" : "mes";
+  const parcial = chaveISO(fim) === local.data;
+  const janela = (de, ate) => ({
+    desde: chaveISO(de), ate: chaveISO(ate), granularidade, parcial,
+    inicioLocal: `${chaveISO(de)}T00:00:00`,
+    fimLocal: parcial ? `${chaveISO(ate)}T${local.hora}` : `${chaveISO(somarDias(ate, 1))}T00:00:00`,
+  });
+  const inicioAnterior = periodo === "12meses" ? anoAnterior(inicio) : somarDias(inicio, -dias);
+  const fimAnterior = periodo === "12meses" ? anoAnterior(fim) : somarDias(inicio, -1);
+  return { periodo, atual: janela(inicio, fim), anterior: janela(inicioAnterior, fimAnterior) };
+}
+
+function faixasDashboard(janela) {
+  const inicio = dataISO(janela.desde);
+  const fim = dataISO(janela.ate);
+  if (janela.granularidade === "hora") {
+    return Array.from({ length: 12 }, (_, i) => `${janela.desde}T${pad2(i * 2)}:00:00`);
+  }
+  const faixas = [];
+  const mensal = janela.granularidade === "mes";
+  for (let d = mensal ? new Date(Date.UTC(inicio.getUTCFullYear(), inicio.getUTCMonth(), 1)) : inicio;
+    d <= fim; d = mensal ? new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)) : somarDias(d, 1)) {
+    faixas.push(`${chaveISO(d)}T00:00:00`);
+  }
+  return faixas;
+}
+
+const AGREGADOS_VAZIOS = { receita_centavos: 0, receita_conhecida_centavos: 0, custo_conhecido_centavos: 0,
+  itens_com_custo: 0, itens_sem_custo: 0, pedidos_sem_itens: 0 };
+
+function montarDashboardPeriodo(raw, janela, { comCusto, comPagamentos, cardapio }) {
+  const total = raw.totais;
+  const vendas = Number(total.receita_centavos) / 100;
+  const pedidos = Number(total.pedidos);
+  const cancelados = Number(total.cancelados);
+  const pct = (valor, base) => base > 0 ? Math.round(valor / base * 10000) / 100 : null;
+  const indicadores = {
+    vendas, pedidos, cancelados,
+    ticketMedio: pedidos ? Math.round(Number(total.receita_centavos) / pedidos) / 100 : null,
+    taxaCancelamento: pct(cancelados, pedidos + cancelados),
+  };
+  if (comCusto) indicadores.lucratividade = montarLucratividade(total);
+  const porFaixa = new Map(raw.serie.map(r => [r.faixa, r]));
+  const serie = faixasDashboard(janela).map(faixa => {
+    const r = porFaixa.get(faixa) || AGREGADOS_VAZIOS;
+    const ponto = { faixa, vendas: Number(r.receita_centavos) / 100 };
+    if (comCusto) ponto.lucratividade = montarLucratividade(r);
+    return ponto;
+  });
+  const fotos = new Map();
+  for (const categoria of cardapio?.categorias || []) {
+    for (const item of categoria.itens || []) if (item.imagem) fotos.set(String(item.id), item.imagem);
+  }
+  const produtos = raw.produtos.map(r => {
+    const p = { itemId: r.item_id == null ? null : String(r.item_id), descricao: r.descricao,
+      unidades: Number(r.unidades), vendas: Number(r.receita_centavos) / 100,
+      imagem: r.item_id == null ? null : fotos.get(String(r.item_id)) || null };
+    if (comCusto) p.lucratividade = montarLucratividade(r);
+    return p;
+  });
+  const canais = raw.canais.map(r => ({ nome: r.nome, valor: Number(r.centavos) / 100,
+    pct: pct(Number(r.centavos), Number(total.receita_centavos)) }));
+  const recebido = raw.pagamentos.reduce((s, p) => s + Number(p.recebidos), 0);
+  const pagamentos = comPagamentos ? raw.pagamentos.map(p => ({ nome: p.nome,
+    recebido: Number(p.recebidos) / 100, deducoes: Number(p.deducoes) / 100,
+    liquido: (Number(p.recebidos) - Number(p.deducoes)) / 100, pct: pct(Number(p.recebidos), recebido) })) : null;
+  const horarios = Array.from({ length: 7 }, () => Array(12).fill(0));
+  raw.horarios.forEach(h => { horarios[h.dia - 1][h.hora / 2] = Number(h.pedidos); });
+  return { desde: janela.desde, ate: janela.ate, parcial: janela.parcial, granularidade: janela.granularidade,
+    indicadores, serie, produtos, canais, pagamentos, horarios };
+}
+
+module.exports = { montarDashboard, montarLucratividade, resolverPeriodoDashboard, montarDashboardPeriodo };

@@ -64,6 +64,7 @@ function ambientePainel(teste, producao, sistema = {}) {
     NODE_ENV: "development",
     PAINEL_HOMOLOGACAO: "1",
     CONTAS_RECEBER_TENANTS: "*",
+    DASHBOARD_LUCRATIVIDADE_TENANTS: "*",
   };
 }
 

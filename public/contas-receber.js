@@ -377,6 +377,13 @@ if (typeof document !== "undefined") (function () {
     else carregar({ foco: true });
   }
 
+  function abrirVencidas() {
+    $("receberBusca").value = "";
+    $("receberSituacao").value = "vencido";
+    estado.pagina = 1;
+    abrirCliente(null);
+  }
+
   const dialogo = $("receberDialogo");
   function abrirDialogo(titulo, html, variante) {
     dialogo.classList.toggle("receber-dialogo-form", Boolean(variante));
@@ -1110,6 +1117,6 @@ if (typeof document !== "undefined") (function () {
     renderizar();
   }
 
-  window.ContasReceber = { iniciar, carregar, abrirCliente, formasVenda, reiniciarPrazo, blocoPrazo, atualizarPrazo, dadosPrazo, montarEdicaoPagamento,
+  window.ContasReceber = { iniciar, carregar, abrirCliente, abrirVencidas, formasVenda, reiniciarPrazo, blocoPrazo, atualizarPrazo, dadosPrazo, montarEdicaoPagamento,
     visivel: () => estado.visivel };
 })();

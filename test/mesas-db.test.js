@@ -173,14 +173,16 @@ test("transferir: o destino recua a abertura mesmo estando ocupado", async () =>
 test("transferir: no merge nao recua a abertura do destino", async () => {
   await comPoolFake([
     [/SELECT nome FROM mesas/i, { rows: [{ nome: "05" }] }],
-    [/SELECT p\.id, p\.itens, p\.total, p\.criado_em/i, { rows: [{ id: 7, itens: [], total: 30, criado_em: new Date("2026-08-20T20:00:00.000Z") }] }],
+    [/SELECT p\.id, p\.itens, p\.total, p\.criado_em/i, { rows: [{ id: 7, itens: [{ id: 1 }], custos_venda: [3], total: 30, criado_em: new Date("2026-08-20T20:00:00.000Z") }] }],
     // destino JA tem comanda aberta: os itens sao fundidos nela e as linhas movidas apagadas
-    [/SELECT p\.id, p\.itens, p\.total\s+FROM pedidos p/i, { rows: [{ id: 99, itens: [], total: 10 }] }],
+    [/SELECT p\.id, p\.itens, p\.total, custos_venda_alinhados[\s\S]*?FROM pedidos p/i, { rows: [{ id: 99, itens: [{ id: 1 }], custos_venda: [5], total: 10 }] }],
   ], async (c) => {
     await mesasDb.transferir("/x/slug-merge", 1, 2, []);
     const up = c.calls.find((q) => /UPDATE mesas SET[\s\S]*aberta_em/i.test(q.sql) && /LEAST/i.test(q.sql));
     // Recuar no merge so ampliaria a janela e poderia ressuscitar sobra antiga.
     assert.equal(up.params[2], null);
+    const merge = c.calls.find(q => /UPDATE pedidos SET itens/i.test(q.sql));
+    assert.deepEqual(JSON.parse(merge.params[3]), [5, 3]);
   });
 });
 

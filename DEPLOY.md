@@ -200,6 +200,8 @@ e mantenha `.env` e `.env.test` fora da cópia. Os dados e as sessões ficam no 
 O Fly.io mantém a contagem de máquinas fora do `fly.toml`. Repita a conferência após
 qualquer alteração na frota.
 
+Para publicar o dashboard de lucratividade, siga o [plano específico](docs/dashboard-lucratividade.md#plano-de-publicação). `DASHBOARD_LUCRATIVIDADE_TENANTS` controla a liberação por slug. Vazio mantém o painel anterior e a gravação de custos, uma lista libera as empresas escolhidas e `*` libera todas. Após a primeira venda com custo gravado, a recuperação deve usar a versão que preserva as escritas de custo.
+
 ### Deploy automático pelo GitHub (CI) — opcional
 
 O deploy de produção é manual. O exemplo abaixo publica a cada push para `main`.

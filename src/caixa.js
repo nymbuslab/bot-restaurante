@@ -44,14 +44,18 @@ async function _contarAReceber(empId, abertoEm) {
 // "todos os pedidos precisam ser recebidos antes de fechar": o caixa não fecha com
 // pendência em aberto de nenhuma data. Antes (até 2026-09-12) o fechamento só
 // considerava o turno; a contagem nova é usada APENAS no gate (OC-2026-0001).
-async function _contarAReceberTotal(empId) {
+async function resumoAReceberTotal(empId) {
   const r = await db.query(
-    `SELECT COUNT(*)::int AS n FROM pedidos
+    `SELECT COUNT(*)::int AS n, MIN(criado_em) AS mais_antigo_em FROM pedidos
       WHERE empresa_id = $1 AND recebido_em IS NULL AND status <> 'cancelado'
         AND mesa_id IS NULL`,
     [empId]
   );
-  return r.rows[0].n;
+  return { quantidade: r.rows[0].n, maisAntigoEm: r.rows[0].mais_antigo_em ? new Date(r.rows[0].mais_antigo_em).toISOString() : null };
+}
+
+async function _contarAReceberTotal(empId) {
+  return (await resumoAReceberTotal(empId)).quantidade;
 }
 
 // Pedidos a receber anteriores ao turno atual aparecem no resumo (o recebimento
@@ -301,10 +305,11 @@ async function venderLocal(dir, venda) {
     const ped = await client.query(
       `INSERT INTO pedidos
          (empresa_id, numero, status, cliente, telefone, chat_id, tipo_entrega, endereco, pagamento, pagamento_resumo, taxa_entrega, itens, total, observacao, desconto, origem, recebido_em,
-          desconto_autorizado_por_id, desconto_autorizado_por_nome, criado_por_id, criado_por_nome)
+          desconto_autorizado_por_id, desconto_autorizado_por_nome, criado_por_id, criado_por_nome, custos_venda)
        VALUES
          ($1, (SELECT COALESCE(MAX(numero),0)+1 FROM pedidos WHERE empresa_id = $1), 'novo',
-          $2, $3, '', $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12, 'pdv', now(), $13, $14, $15, $16)
+          $2, $3, '', $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12, 'pdv', now(), $13, $14, $15, $16,
+          fotografar_custos_venda($1, $9::jsonb))
        RETURNING id, numero, criado_em, recebido_em`,
       [empId, cliente, telefone, tipoEntrega, endereco, pdv.formaUnica(pagamentos), pdv.resumoPagamento(pagamentos), taxaEntrega, JSON.stringify(itens), total, (venda.observacao || ""), desconto,
         venda.descontoAutorizadoPor ? venda.descontoAutorizadoPor.id : null, venda.descontoAutorizadoPor ? venda.descontoAutorizadoPor.nome : null,
@@ -972,5 +977,5 @@ module.exports = {
   resumo, lerMovimentoComprovante, fecharCaixa, listarCaixas, detalheCaixa, esquecer, porOperador,
   // Trava do caixa aberto para quem lança movimento numa transação própria (mesas).
   travarCaixaAberto: _travarCaixaAberto,
-  conferirCaixaParaVender, travarCaixaParaVender,
+  conferirCaixaParaVender, travarCaixaParaVender, resumoAReceberTotal,
 };

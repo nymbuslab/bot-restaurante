@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { montarDashboard } = require("../src/dashboard-calc");
+const { montarDashboard, montarLucratividade, resolverPeriodoDashboard, montarDashboardPeriodo } = require("../src/dashboard-calc");
 
 // hojeBR fixo → determinístico (sem Date.now). "Hoje" = 05/07/2026.
 const raw = {
@@ -112,4 +112,131 @@ test("guardas: entrada vazia não quebra (sem divisão por zero, pagamento null)
   assert.equal(d.visao.pagamento, null);
   assert.deepEqual(d.top10, []);
   assert.deepEqual(d.ranking, []);
+});
+
+const agregados = (valores = {}) => ({
+  receita_centavos: "0", receita_conhecida_centavos: "0", custo_conhecido_centavos: "0",
+  itens_com_custo: "0", itens_sem_custo: "0", pedidos_sem_itens: "0", ...valores,
+});
+
+test("lucratividade: receita líquida e custo conhecidos calculam lucro e margem", () => {
+  const d = montarLucratividade(agregados({
+    receita_centavos: "2999", receita_conhecida_centavos: "2999", custo_conhecido_centavos: "850", itens_com_custo: "3",
+  }));
+  assert.equal(d.custoTotal, 8.5);
+  assert.equal(d.lucroBruto, 21.49);
+  assert.equal(d.margemBruta, 71.66);
+  assert.equal(d.coberturaCustos, 100);
+  assert.equal(d.custoCompleto, true);
+});
+
+test("lucratividade: custo incompleto tem resultado conhecido e cobertura pela receita líquida", () => {
+  const d = montarLucratividade(agregados({
+    receita_centavos: "2999", receita_conhecida_centavos: "2000", custo_conhecido_centavos: "750",
+    itens_com_custo: "2", itens_sem_custo: "1",
+  }));
+  assert.equal(d.vendas, 29.99);
+  assert.equal(d.vendasSemCusto, 9.99);
+  assert.equal(d.coberturaCustos, 66.69);
+  assert.equal(d.custoConhecido, 7.5);
+  assert.equal(d.lucroBrutoConhecido, 12.5);
+  assert.equal(d.margemBrutaConhecida, 62.5);
+  assert.equal(d.custoCompleto, false);
+  assert.equal(d.custoTotal, null);
+  assert.equal(d.lucroBruto, null);
+  assert.equal(d.margemBruta, null);
+});
+
+test("lucratividade: vendas sem custo não geram lucro ou custo fictício", () => {
+  const d = montarLucratividade(agregados({ receita_centavos: "1000", itens_sem_custo: "1" }));
+  assert.equal(d.coberturaCustos, 0);
+  assert.equal(d.vendasSemCusto, 10);
+  assert.equal(d.custoConhecido, null);
+  assert.equal(d.lucroBrutoConhecido, null);
+  assert.equal(d.margemBrutaConhecida, null);
+});
+
+test("lucratividade: cortesia mantém o custo e prejuízo; período vazio não divide por zero", () => {
+  const d = montarLucratividade(agregados({ custo_conhecido_centavos: "350", itens_com_custo: "1" }));
+  assert.equal(d.custoTotal, 3.5);
+  assert.equal(d.lucroBruto, -3.5);
+  assert.equal(d.margemBruta, null);
+  assert.equal(d.coberturaCustos, null);
+  const vazio = montarLucratividade(agregados());
+  assert.equal(vazio.custoTotal, 0);
+  assert.equal(vazio.lucroBruto, 0);
+  assert.equal(vazio.coberturaCustos, null);
+});
+
+test("lucratividade: item grátis sem custo torna o período incompleto mesmo com cobertura de 100%", () => {
+  const d = montarLucratividade(agregados({
+    receita_centavos: "1000", receita_conhecida_centavos: "1000", custo_conhecido_centavos: "350",
+    itens_com_custo: "1", itens_sem_custo: "1",
+  }));
+  assert.equal(d.coberturaCustos, 100);
+  assert.equal(d.custoCompleto, false);
+  assert.equal(d.lucroBruto, null);
+  assert.equal(d.lucroBrutoConhecido, 6.5);
+});
+
+test("períodos do dashboard usam o dia local e comparam até a mesma hora se o dia está em curso", () => {
+  const agora = new Date("2026-12-18T02:30:10.123Z");
+  const hoje = resolverPeriodoDashboard({ periodo: "hoje" }, agora);
+  assert.deepEqual(hoje.atual, {
+    desde: "2026-12-17", ate: "2026-12-17", granularidade: "hora", parcial: true,
+    inicioLocal: "2026-12-17T00:00:00", fimLocal: "2026-12-17T23:30:10.123",
+  });
+  assert.equal(hoje.anterior.fimLocal, "2026-12-16T23:30:10.123");
+  const ontem = resolverPeriodoDashboard({ periodo: "ontem" }, agora);
+  assert.equal(ontem.atual.desde, "2026-12-16");
+  assert.equal(ontem.atual.fimLocal, "2026-12-17T00:00:00");
+  assert.equal(ontem.atual.parcial, false);
+  const sete = resolverPeriodoDashboard({ periodo: "7dias" }, agora);
+  assert.equal(sete.atual.desde, "2026-12-11");
+  assert.equal(sete.anterior.desde, "2026-12-04");
+  const trinta = resolverPeriodoDashboard({}, agora);
+  assert.equal(trinta.atual.desde, "2026-11-18");
+  assert.equal(resolverPeriodoDashboard({ periodo: "mes" }, agora).atual.desde, "2026-12-01");
+});
+
+test("12 meses comparam o ano anterior e ajustam 29 de fevereiro", () => {
+  const p = resolverPeriodoDashboard({ periodo: "12meses" }, new Date("2028-02-29T15:00:00Z"));
+  assert.equal(p.atual.desde, "2027-03-01");
+  assert.equal(p.atual.ate, "2028-02-29");
+  assert.equal(p.anterior.desde, "2026-03-01");
+  assert.equal(p.anterior.ate, "2027-02-28");
+  assert.equal(p.atual.granularidade, "mes");
+});
+
+test("datas inválidas, invertidas, futuras ou intervalos excessivos são recusados", () => {
+  const agora = new Date("2026-12-18T02:30:00Z");
+  for (const [desde, ate] of [["2026-02-30", "2026-03-01"], ["2026-11-01", "2026-10-01"],
+    ["2026-12-17", "2026-12-18"], ["2024-01-01", "2026-12-17"], [undefined, "2026-12-17"]]) {
+    assert.throws(() => resolverPeriodoDashboard({ periodo: "personalizado", desde, ate }, agora), /datas/);
+  }
+  assert.throws(() => resolverPeriodoDashboard({ periodo: ["hoje", "ontem"] }, agora), /Período/);
+});
+
+test("montagem preenche lacunas e usa denominadores distintos para vendas e recebimentos", () => {
+  const raw = {
+    totais: { ...agregados({ receita_centavos: 1000, receita_conhecida_centavos: 1000, custo_conhecido_centavos: 350, itens_com_custo: 1 }), pedidos: 1, cancelados: 1 },
+    serie: [{ faixa: "2026-12-17T12:00:00", ...agregados({ receita_centavos: 1000, receita_conhecida_centavos: 1000, custo_conhecido_centavos: 350, itens_com_custo: 1 }) }],
+    produtos: [{ item_id: 101, descricao: "A", unidades: 2, ...agregados({ receita_centavos: 1000, receita_conhecida_centavos: 1000, custo_conhecido_centavos: 350, itens_com_custo: 1 }) }],
+    canais: [{ nome: "Balcão", centavos: 1000 }], pagamentos: [{ nome: "Pix", recebidos: 2000, deducoes: 500 }, { nome: "Dinheiro", recebidos: 1000, deducoes: 0 }],
+    horarios: [{ dia: 4, hora: 12, pedidos: 1 }],
+  };
+  const janela = resolverPeriodoDashboard({ periodo: "hoje" }, new Date("2026-12-17T18:00:00Z")).atual;
+  const d = montarDashboardPeriodo(raw, janela, { comCusto: true, comPagamentos: true });
+  assert.equal(d.serie.length, 12);
+  assert.equal(d.serie[6].vendas, 10);
+  assert.equal(d.serie[6].lucratividade.lucroBruto, 6.5);
+  assert.equal(d.serie[0].vendas, 0);
+  assert.equal(d.indicadores.taxaCancelamento, 50);
+  assert.equal(d.pagamentos[0].pct, 66.67);
+  assert.equal(d.pagamentos[0].liquido, 15);
+  assert.equal(d.horarios[3][6], 1);
+  const semPermissao = montarDashboardPeriodo(raw, janela, { comCusto: false, comPagamentos: false });
+  assert.doesNotMatch(JSON.stringify(semPermissao), /lucratividade|custo|lucro|margem/i);
+  assert.equal(semPermissao.pagamentos, null);
+  assert.equal(semPermissao.indicadores.vendas, 10);
 });

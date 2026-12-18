@@ -471,6 +471,15 @@ async function listar(empresaId, { busca = "", situacao = "aberto", pagina = 1 }
   return { ...r, data: hoje() };
 }
 
+async function contarVencidas(empresaId) {
+  const { rows: [r] } = await db.query(
+    `select count(*)::int as quantidade from (select ${CAMPOS} ${RAZAO} where t.empresa_id=$1) contas
+      where not cancelado and valor>recebido and vencimento::date<(now() at time zone 'America/Sao_Paulo')::date`,
+    [empresaId],
+  );
+  return r.quantidade;
+}
+
 const CAMPOS_BUSCA = "select id,nome,tipo,documento,telefone,vencimento_tipo,vencimento_valor from clientes where empresa_id=$1";
 
 async function pesquisarClientes(empresaId, busca, apenasHabilitados) {
@@ -585,5 +594,5 @@ async function exportar(empresaId) {
 module.exports = {
   A_PRAZO, erro, hoje, vencimento, piloto, podeVender, credito, prepararVenda, gravarVenda, vendaAnterior,
   cancelarPedido, registrarCancelamentoVenda, avulsa, pedidoParaPrazo, alterarPagamento, ajustar, cancelarAvulsa, baixar, estornar, listar, buscarClientes, clientesAvulsa, extrato,
-  comprovante, temHistorico, exportar, diasContaVencida, temContaVencida,
+  comprovante, temHistorico, exportar, diasContaVencida, temContaVencida, contarVencidas,
 };

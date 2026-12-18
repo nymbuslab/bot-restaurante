@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="dashboard.css" />
 </head>
 <body>
   <div class="app-layout">
@@ -179,7 +180,127 @@
 
       <main>
     <!-- DASHBOARD -->
-    <section class="aba ativa" id="aba-dashboard">
+    <section class="aba ativa" id="aba-dashboard" aria-label="Dashboard">
+      <div id="dashboard-novo" class="dashboard-nymbus" aria-labelledby="dashTitulo">
+      <svg class="dash-sprite" width="0" height="0" aria-hidden="true">
+        <symbol id="dash-ico-calendar" viewBox="0 0 24 24">
+  <path d="M8 2v4" />
+  <path d="M16 2v4" />
+  <rect width="18" height="18" x="3" y="4" rx="2" />
+  <path d="M3 10h18" />
+  <path d="M8 14h.01" />
+  <path d="M12 14h.01" />
+  <path d="M16 14h.01" />
+  <path d="M8 18h.01" />
+  <path d="M12 18h.01" />
+  <path d="M16 18h.01" />
+</symbol>
+        <symbol id="dash-ico-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+        <symbol id="dash-ico-compare" viewBox="0 0 24 24"><path d="M3 8h17l-5-5m6 13H4l5 5"/></symbol>
+        <symbol id="dash-ico-info" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" />
+</symbol>
+        <symbol id="dash-ico-line" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 3 6-8"/></symbol>
+        <symbol id="dash-ico-bars" viewBox="0 0 24 24"><path d="M4 20V10m8 10V3m8 17v-6"/></symbol>
+        <symbol id="dash-ico-table" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 10h18M10 4v16"/></symbol>
+        <symbol id="dash-ico-x" viewBox="0 0 24 24">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</symbol>
+        <symbol id="dash-ico-wallet" viewBox="0 0 24 24">
+  <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+</symbol>
+        <symbol id="dash-ico-receipt" viewBox="0 0 24 24">
+  <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+  <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+  <path d="M12 17.5v-11" />
+</symbol>
+        <symbol id="dash-ico-percent" viewBox="0 0 24 24"><path d="M5 19 19 5M9 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0m10 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></symbol>
+        <symbol id="dash-ico-shopping-bag" viewBox="0 0 24 24">
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+        <path d="M3 6h18" />
+        <path d="M16 10a4 4 0 0 1-8 0" />
+      </symbol>
+        <symbol id="dash-ico-chevron-right" viewBox="0 0 24 24">
+  <path d="m9 18 6-6-6-6" />
+</symbol>
+        <symbol id="dash-ico-retry" viewBox="0 0 24 24">
+  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+</symbol>
+        <symbol id="dash-ico-credit-card" viewBox="0 0 24 24">
+  <rect width="20" height="14" x="2" y="5" rx="2" />
+  <line x1="2" x2="22" y1="10" y2="10" />
+</symbol>
+        <symbol id="dash-ico-estoque" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+        <symbol id="dash-ico-arrow-right" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </symbol>
+        <symbol id="dash-ico-clock" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <polyline points="12 6 12 12 16 14" />
+</symbol>
+      </svg>
+      <div class="dash-cabecalho">
+        <div><h1 id="dashTitulo">Dashboard</h1><p id="dashPeriodoLegenda" class="dash-sub">Últimos 30 dias</p></div>
+        <div class="dash-filtros">
+          <button type="button" class="secundario dash-periodo-btn" data-dash-acao="periodo" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#dash-ico-calendar"/></svg><span id="dashPeriodoTexto">Últimos 30 dias</span><svg aria-hidden="true"><use href="#dash-ico-down"/></svg></button>
+          <button type="button" id="dashComparar" data-dash-acao="comparar" aria-pressed="false"><svg aria-hidden="true"><use href="#dash-ico-compare"/></svg>Comparar</button>
+        </div>
+      </div>
+      <div id="dashEstado" class="dash-estado" role="status" aria-live="polite"><p>Carregando vendas…</p></div>
+      <div id="dashConteudo" hidden>
+        <div id="dashMetricas" class="dash-indicadores"></div>
+        <div id="dashCobertura" class="dash-aviso" role="status" hidden></div>
+        <section class="dash-painel" aria-labelledby="dashGraficoTitulo">
+          <div class="dash-linha dash-painel-cab">
+            <div class="dash-titulo-grafico"><h2 id="dashGraficoTitulo">Lucratividade</h2>
+              <button type="button" class="dash-info" data-dash-acao="info" aria-label="Como calculamos os indicadores"><svg aria-hidden="true"><use href="#dash-ico-info"/></svg></button></div>
+            <div class="dash-segmentos" role="group" aria-label="Formato do gráfico">
+              <button type="button" data-dash-grafico="linhas" aria-label="Gráfico de linhas" aria-pressed="true"><svg aria-hidden="true"><use href="#dash-ico-line"/></svg></button>
+              <button type="button" data-dash-grafico="barras" aria-label="Gráfico de barras" aria-pressed="false"><svg aria-hidden="true"><use href="#dash-ico-bars"/></svg></button>
+              <button type="button" data-dash-grafico="tabela" aria-label="Tabela de valores" aria-pressed="false"><svg aria-hidden="true"><use href="#dash-ico-table"/></svg></button>
+            </div>
+          </div>
+          <div class="dash-linha dash-legenda"><div id="dashSeries" role="group" aria-label="Séries do gráfico"></div><span id="dashUnidade" class="dash-sub"></span></div>
+          <div id="dashPlot" class="dash-plot" tabindex="0" role="group" aria-label="Evolução. Use as setas para consultar os valores ou selecione a tabela."></div>
+          <div id="dashTabelaValores" class="dash-tabela-scroll" hidden></div>
+          <div id="dashGraficoNota" class="dash-nota"></div>
+        </section>
+        <div id="dashOperacao" class="dash-operacao"></div>
+        <div class="dash-grade-inferior">
+          <section class="dash-painel dash-produtos" aria-labelledby="dashProdutosTitulo">
+            <div class="dash-linha dash-painel-cab"><h2 id="dashProdutosTitulo">Produtos</h2><select id="dashOrdenar" aria-label="Ordenar produtos"><option value="lucro">Maior lucro</option><option value="margem">Maior margem</option><option value="vendas">Maior venda em R$</option><option value="unidades">Mais unidades</option></select></div>
+            <div id="dashProdutos" class="dash-produtos-lista"></div>
+          </section>
+          <section class="dash-painel dash-origem" aria-labelledby="dashOrigemTitulo">
+            <h2 id="dashOrigemTitulo">Origem das vendas</h2>
+            <div class="dash-segmentos dash-segmentos-largos" role="group" aria-label="Origem ou recebimentos"><button type="button" data-dash-origem="canais" aria-pressed="true">Canais</button><button type="button" data-dash-origem="pagamentos" aria-pressed="false" id="dashPagamentosTab">Pagamentos</button></div>
+            <div id="dashRosca"></div>
+          </section>
+        </div>
+        <section class="dash-painel dash-horarios-painel" aria-labelledby="dashHorariosTitulo">
+          <div class="dash-linha dash-painel-cab"><h2 id="dashHorariosTitulo">Horários de movimento</h2><span class="dash-sub">Pedidos por faixa de 2 horas</span></div>
+          <p class="dash-sub dash-horarios-dica">Deslize para ver todos os horários.</p>
+          <div class="dash-horarios-scroll"><div id="dashHorarios" class="dash-horarios"></div></div>
+          <p id="dashPico" class="dash-sub" aria-live="polite"></p>
+        </section>
+      </div>
+      <section class="dash-painel dash-alertas-painel" id="dashAlertasPainel" aria-labelledby="dashAlertasTitulo" hidden>
+        <div class="dash-linha dash-painel-cab"><h2 id="dashAlertasTitulo">Atenção ao negócio</h2><span class="dash-sub">Agora</span></div>
+        <div id="dashAlertas"></div>
+      </section>
+      <dialog id="dashDialogo" class="dash-dialogo" aria-labelledby="dashDialogoTitulo">
+        <div class="dash-linha dash-painel-cab"><h2 id="dashDialogoTitulo">Período de análise</h2><button type="button" class="secundario dash-fechar" data-dash-acao="fechar" aria-label="Fechar"><svg aria-hidden="true"><use href="#dash-ico-x"/></svg></button></div>
+        <div id="dashDialogoConteudo"></div>
+      </dialog>
+      </div>
+      <div id="dashboard-legado" hidden></div>
+      <template id="dashboard-legado-template">
 
       <div class="tela-topo"><h2>Visão geral</h2><p class="sub">Resumo do seu restaurante.</p></div>
 
@@ -248,6 +369,7 @@
         </div>
       </div>
 
+          </template>
     </section>
 
     <!-- CARDÁPIO / PRODUTOS -->
@@ -2705,6 +2827,7 @@
   <script src="contas-receber.js" defer></script>
   <script src="equipe-permissoes.js" defer></script>
   <script src="equipe-sessao.js" defer></script>
+  <script src="dashboard.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

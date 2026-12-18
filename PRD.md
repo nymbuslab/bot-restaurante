@@ -103,6 +103,7 @@ Sistema de PDV tradicional é caro e engessado para restaurante pequeno.
 - Exportar CSV dos pedidos filtrados.
 - Alerta de pedido novo, escopado ao canal WhatsApp.
 - Dashboard com os números do período (vendas, ticket e itens mais vendidos).
+- Evolução aprovada e validada localmente, com publicação pendente: comparação de períodos, custos históricos, lucro bruto, margem, ranking, canais, recebimentos, horários e alertas. Custo e lucro dependem de permissão específica, e o painel indica quando não há custo conhecido. [Escopo e plano de publicação](docs/dashboard-lucratividade.md).
 
 ### 5.6 Salão e balcão (Plano Completo)
 

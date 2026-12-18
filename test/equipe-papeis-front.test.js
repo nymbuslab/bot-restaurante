@@ -9,10 +9,10 @@ const EP = require("../public/equipe-papeis");
 
 const html = fs.readFileSync(path.join(__dirname, "..", "public", "admin.html"), "utf8");
 
-test("linhasDaTabela agrupa as 27 permissões editáveis por tela e deixa as 4 do Admin de fora", () => {
+test("linhasDaTabela agrupa as 28 permissões editáveis por tela e deixa as 4 do Admin de fora", () => {
   const linhas = EP.linhasDaTabela(P);
   const ids = linhas.flatMap((l) => l.acoes.map((a) => a.id));
-  assert.equal(ids.length, 27);
+  assert.equal(ids.length, 28);
   assert.deepEqual([...ids].sort(), [...P.EDITAVEIS].sort());
   P.EXCLUSIVAS_ADMIN.forEach((p) => assert.ok(!ids.includes(p), p + " não aparece"));
   assert.deepEqual(linhas.map((l) => l.tela), [

@@ -128,11 +128,11 @@ function chaveDoIp(req) {
   return ipKeyGenerator(fly || req.ip || "");
 }
 
-function limitador(windowMin, max, msg) {
+function limitador(windowMin, max, msg, chaveDoIpOuTenant = chaveDoIp) {
   return rateLimit({
     windowMs: windowMin * 60 * 1000,
     max,
-    keyGenerator: chaveDoIp,
+    keyGenerator: chaveDoIpOuTenant,
     standardHeaders: true,
     legacyHeaders: false,
     message: { erro: msg },
@@ -3235,6 +3235,65 @@ app.get("/api/dashboard", exigeAuth, exigePermissao("dashboard.ver"), async (req
   } catch (e) {
     console.error("dashboard:", e.message);
     res.status(500).json({ erro: "Falha ao carregar o dashboard." });
+  }
+});
+
+const dashboardLimiter = limitador(1, 120, "Muitas consultas ao dashboard. Tente novamente em instantes.");
+const dashboardTenantLimiter = limitador(1, 100, "Muitas consultas ao dashboard. Tente novamente em instantes.", req => req.empresaId);
+app.get("/api/dashboard/indicadores", exigeAuth, exigePermissao("dashboard.ver"), dashboardLimiter, dashboardTenantLimiter, async (req, res) => {
+  res.set("Cache-Control", "private, no-store");
+  const empresasLiberadas = (process.env.DASHBOARD_LUCRATIVIDADE_TENANTS || "").split(",").map(slug => slug.trim());
+  if (!empresasLiberadas.includes("*") && !empresasLiberadas.includes(req.slug)) {
+    try {
+      const raw = await pedidos.dashboardRaw(req.tenantDir);
+      return res.json({ legado: true, ...dashboardCalc.montarDashboard(raw, store.getCardapio(req.tenantDir)) });
+    } catch (e) {
+      console.error("dashboard legado:", e.message);
+      return res.status(500).json({ erro: "Falha ao carregar o dashboard." });
+    }
+  }
+  let periodos;
+  try {
+    periodos = dashboardCalc.resolverPeriodoDashboard(req.query || {});
+  } catch (e) {
+    return res.status(400).json({ erro: e.message });
+  }
+  const comCusto = atorTem(req.ator, "dashboard.lucratividade");
+  const ordenar = req.query.ordenar ?? (comCusto ? "lucro" : "vendas");
+  if (!["vendas", "unidades", "lucro", "margem"].includes(ordenar)) {
+    return res.status(400).json({ erro: "Ordenação de produtos inválida." });
+  }
+  if (!comCusto && ["lucro", "margem"].includes(ordenar)) {
+    return negarPermissao(req, res, "dashboard.lucratividade");
+  }
+  try {
+    const emp = await empresas.buscarPorSlug(req.slug);
+    const completo = empresas.temPdv(emp);
+    const comPagamentos = empresas.temCaixa(emp) && atorTem(req.ator, "caixa.ver");
+    const opcoes = { comCusto, comPagamentos, ordenar };
+    const [atual, anterior, pendencias, contasVencidas] = await Promise.all([
+      pedidos.dashboardPeriodoRaw(req.tenantDir, periodos.atual, opcoes),
+      pedidos.dashboardPeriodoRaw(req.tenantDir, periodos.anterior, opcoes),
+      comPagamentos && atorTem(req.ator, "pedidos.ver") ? caixa.resumoAReceberTotal(req.empresaId) : null,
+      atorTem(req.ator, "receber.ver") ? receber.contarVencidas(req.empresaId) : null,
+    ]);
+    const alertas = { pedidosAReceber: pendencias?.quantidade ?? null,
+      pedidosAReceberDesde: pendencias?.maisAntigoEm ?? null, estoqueBaixo: null, contasVencidas };
+    if (completo && atorTem(req.ator, "estoque.ver")) {
+      alertas.estoqueBaixo = estoque.linhasDeEstoque(store.getCardapio(req.tenantDir))
+        .filter(linha => linha.baixo || linha.esgotado).length;
+    }
+    // Contas a Receber permanece acessível após downgrade se houver histórico.
+    if (contasVencidas === 0 && (!completo || !receber.piloto(req.slug)) && !await receber.temHistorico(req.empresaId)) {
+      alertas.contasVencidas = null;
+    }
+    const montagem = { ...opcoes, cardapio: store.getCardapio(req.tenantDir) };
+    return res.json({ periodo: periodos.periodo, ordenar, podeVerLucratividade: comCusto,
+      atual: dashboardCalc.montarDashboardPeriodo(atual, periodos.atual, montagem),
+      anterior: dashboardCalc.montarDashboardPeriodo(anterior, periodos.anterior, montagem), alertas });
+  } catch (e) {
+    console.error("dashboard indicadores:", e.message);
+    return res.status(500).json({ erro: "Não foi possível carregar os indicadores." });
   }
 });
 

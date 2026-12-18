@@ -80,6 +80,7 @@ O desenho abaixo resolve isso: o e-mail abre a loja, e o PIN identifica a pessoa
 - Detalhe por **tela + ação**: cada tela tem "ver" e, dentro dela, as ações críticas
   separadas (ex.: Caixa: ver, receber, abrir/fechar, sangria/suprimento, estornar).
 - O menu lateral mostra só o que a pessoa pode acessar. O servidor recusa o resto.
+- Dashboard de lucratividade: `dashboard.ver` permite consultar os indicadores de vendas. `dashboard.lucratividade` permite ver custo, lucro e margem e ordenar produtos por esses indicadores. A permissão é concedida ao Admin e pode ser dada explicitamente a outros papéis, sem alterar os padrões de Supervisor, Atendente ou Garçom. [Contrato da API](dashboard-lucratividade.md).
 - **Equipe, Assinatura e Conta** são exclusivas do Admin e não aparecem como
   permissão editável. A loja nunca fica sem um Admin ativo.
 

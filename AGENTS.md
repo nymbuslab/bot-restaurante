@@ -2,6 +2,10 @@
 
 Para qualquer tela ou componente novo ou redesenhado, leia primeiro o [padrão visual do projeto](design/PADRAO-VISUAL.md) e abra as referências da página inicial V2 e do login. A regra vale para todo o produto, inclusive painel, PDV, modais e formulários. Trabalhe uma tela por vez. Apresente o protótipo em desktop e celular e aguarde aprovação explícita antes de implementar. Respeite as exceções e a validação do guia.
 
+# Dashboard de lucratividade
+
+Consulte [docs/dashboard-lucratividade.md](docs/dashboard-lucratividade.md) antes de alterar custos históricos ou os indicadores. O custo da venda fica privado, fotografado em `pedidos.custos_venda` e projetado em `itens_venda`. Custos antigos ou incompletos permanecem desconhecidos.
+
 # Reversa
 
 > Framework de Engenharia Reversa instalado neste projeto.

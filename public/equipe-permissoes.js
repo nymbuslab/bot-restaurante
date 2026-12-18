@@ -1,10 +1,10 @@
 // ============================================================
 // EQUIPE — catálogo de permissões e papéis padrão (D-25, D-29).
 //
-// Fonte única das 31 permissões: o servidor faz require e o navegador carrega
+// Fonte única das 32 permissões: o servidor faz require e o navegador carrega
 // por <script> (window.EquipePermissoes). Qualquer permissão nova entra aqui.
 //
-// 27 permissões editáveis por papel, mais 4 exclusivas do Admin que ficam fora
+// 28 permissões editáveis por papel, mais 4 exclusivas do Admin que ficam fora
 // da edição de papéis. Admin tem tudo; o desconto nulo quer dizer livre (D-08).
 // ============================================================
 (function (root, factory) {
@@ -15,6 +15,7 @@
   // Ordem da tabela da D-25, que a tela de papéis segue.
   const ROTULOS_EDITAVEIS = [
     ["dashboard.ver", "Dashboard: ver"],
+    ["dashboard.lucratividade", "Dashboard: ver custos e lucro"],
     ["pedidos.ver", "Pedidos: ver"],
     ["pedidos.editar", "Pedidos: editar"],
     ["pedidos.cancelar", "Pedidos: cancelar"],

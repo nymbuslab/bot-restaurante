@@ -2,7 +2,7 @@
 
 Antes de compor uma tela, consulte o [padrão visual do projeto](../../design/PADRAO-VISUAL.md). Este documento detalha os tokens, componentes e restrições operacionais usados para implementar o desenho aprovado.
 
-Consulte o [padrão do site e do login](site-e-login.md) para as duas telas que usam `public/site-base.css`. A fonte local é Plus Jakarta Sans de 400 a 800. A página inicial usa `landing.css` e o login usa `login.css`. As regras de densidade e escala fixa abaixo descrevem o painel em `public/style.css`.
+Consulte o [padrão do site e do login](site-e-login.md) para as duas telas que usam `public/site-base.css`. A fonte local é Plus Jakarta Sans de 400 a 800. A página inicial usa `landing.css` e o login usa `login.css`. As regras de densidade e escala fixa abaixo descrevem o painel em `public/style.css`. O dashboard usa `public/dashboard.css`, com os mesmos tokens e a composição da prancheta aprovada.
 
 Marca: **Nymbus Pedidos**. Tema escuro fixo. Fonte: **Plus Jakarta Sans** (Google Fonts), fallback `-apple-system`.
 Base: 14px / line-height 1.5.

@@ -80,6 +80,12 @@ desabilitados até existirem de verdade.
 - Use a [V2](canvas/inicio-nymbus-v2/index.html). Abra com a operação presencial e o cardápio digital. Mantenha demonstrações locais, comparação de custos, planos, dúvidas e rodapé institucional.
 - Mostre a exigência de cartão perto da oferta dos 7 dias grátis. A mensalidade vem de `public/planos.js`.
 
+### Dashboard de lucratividade
+
+- **Construir:** [prancheta aprovada](canvas/dashboard-nymbus/index.html). Indicadores de vendas, custo, lucro bruto e margem; filtros, comparação, gráfico em linhas/barras/tabela, ranking com dados de produtos, canais e recebimentos, movimento por horário e alertas. Preservar o menu e a barra inferior reais do painel.
+- **Dados/rotas:** `GET /api/dashboard/indicadores` com permissão `dashboard.ver`. Custos e lucro requerem `dashboard.lucratividade`. Vendas antigas e custos ausentes aparecem como desconhecidos. Os alertas levam aos respectivos módulos.
+- **Estado:** implementado em `public/admin.html`, `public/dashboard.js` e `public/dashboard.css` e validado no ambiente descartável em 1440, 390 e 320 px. Ver [capturas e relatório](../docs/dashboard-lucratividade.md#etapa-4-painel-integrado). Publicação pendente de autorização.
+
 ### 1. Login
 
 - Use a [versão com hambúrguer](canvas/login-nymbus/index.html). No desktop, cena de marca à esquerda e formulário à direita. No celular, priorize o formulário.

@@ -1,6 +1,6 @@
 // ============================================================
 // Equipe: papéis e permissões (T-05.06, prancheta papeis-permissoes).
-// A tabela agrupa as 27 permissões editáveis por tela; as 4 exclusivas do Admin
+// A tabela agrupa as 28 permissões editáveis por tela; as 4 exclusivas do Admin
 // nunca aparecem. O papel Admin é só leitura. Tudo vem de /api/equipe/papeis e
 // volta para lá ao salvar: a mudança vale na próxima ação de quem já entrou (D-03).
 //
@@ -15,7 +15,7 @@
   // Ordem e rótulos da prancheta aprovada. sensivel: sem a permissão, a pessoa
   // pede autorização na hora.
   const TELAS = [
-    ["Dashboard", [["dashboard.ver", "Ver"]]],
+    ["Dashboard", [["dashboard.ver", "Ver"], ["dashboard.lucratividade", "Ver custos e lucro"]]],
     ["Pedidos", [["pedidos.ver", "Ver"], ["pedidos.editar", "Editar"], ["pedidos.cancelar", "Cancelar", 1]]],
     ["PDV e comandas", [["pdv.operar", "Vender"]]],
     ["Mesas", [["mesas.operar", "Operar"]]],

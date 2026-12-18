@@ -4,7 +4,7 @@ titulo: Progresso do Projeto
 proposito: Onde o trabalho parou e onde continuar (etapas operacionais).
 secoes: ["🔄 Em Andamento", "📋 Próximos Passos", "📌 Decisões registradas", "✅ Concluído"]
 manutencao: Skills iniciar-sessao / salvar-contexto / concluir-tarefa. Arquitetura fica no CLAUDE.md.
-atualizado: 2026-12-16
+atualizado: 2026-12-18
 relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 ---
 
@@ -17,24 +17,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 - [ ] [Equipe] Publicada na v192 em 2026-12-17. Em 2026-12-17 entrou o caixa com responsável e troca de operador (ver Concluído). Próximo: conferir em produção na `sabor-d-casa` com a cliente e integrar o PR #34 na `main`.
 
-- [ ] [Identidade visual] Revisar o [protótipo do dashboard de lucratividade](design/canvas/dashboard-nymbus/index.html) e aprovar o plano de registro do custo na venda. [Arquivo de continuidade](docs/dashboard-lucratividade.md).
-
-**Checkpoint salvo em 2026-12-16 22:26**
-
-### Feito nesta sessão
-- [Identidade visual] Protótipo offline com lucratividade, filtros, comparação e cenários, conferido em nove larguras. Dados disponíveis, lacunas e etapas registrados no arquivo de continuidade.
-
-### Em meio de edição
-- [Identidade visual] O protótipo está no workspace local, sem commit. A implementação no produto ainda não começou.
-
-### Próximo passo
-- [Identidade visual] Revisar a prancheta e apresentar o plano para registrar o custo no momento da venda com os critérios de aceite.
-
-### Decisões pendentes
-- Aprovar a prancheta e o plano. Definir a regra para vendas antigas e as permissões de acesso a custo, lucro e margem.
-
-### Documentação possivelmente afetada
-- Durante a implementação, revisar `ROADMAP.md`, estoque e custos, modelo de dados, guia visual e documentação de equipe conforme o escopo entregue.
+- [ ] [Identidade visual] Publicar o dashboard de lucratividade. Commit e deploy autorizados em 2026-12-18. Controle por empresa implementado, painel anterior preservado, validação de sintaxe e suíte unitária OK. Integração integral em andamento. Backup de 17/12 confirmado, imagem v193 identificada e dry-run lista apenas a migração de custos. [Plano](docs/dashboard-lucratividade.md#plano-de-publicação).
 
 ## 📋 Próximos Passos
 
@@ -44,7 +27,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 | Estoque e custos            | 4       | P1               | conferência autenticada em produção             |
 | Clientes e Contas a Receber | 4       | P1               | conferência autenticada em produção             |
 | Equipe                      | 3       | P1               | conferência em produção e merge do PR #34 |
-| Identidade visual           | 1       | P1               | ambiente de teste integrado com Stripe          |
+| Identidade visual           | 2       | P1               | validação pré-publicação; ambiente de teste integrado com Stripe |
 | Método Expx                 | 3       | P2               | decisões do dono                                |
 | Usabilidade                 | 2       | P2               | falta conferência autenticada em produção       |
 | WhatsApp                    | 1       | P2               | conferência pela tela do Monitoramento          |
@@ -54,6 +37,12 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 ### Identidade visual
 
+- [ ] **(P1) Dashboard de lucratividade** → [docs/dashboard-lucratividade.md](docs/dashboard-lucratividade.md)
+  - [x] Etapa 1: registrar o custo por item na venda, validado no ambiente descartável.
+  - [x] Etapa 2: calcular lucro, margem, cobertura e receita líquida por item, validado no ambiente descartável.
+  - [x] Etapa 3: integrar os cálculos à API com filtros, comparação e permissões, validado no ambiente descartável.
+  - [x] Etapa 4: painel aprovado implementado e validado localmente.
+  - [ ] Preparar ativação por empresa e rollback compatível, testar, publicar a migração e o servidor e homologar com a conta de teste em produção (em andamento). [Plano de publicação](docs/dashboard-lucratividade.md#plano-de-publicação).
 - [ ] **(P1) Conferir a integração do onboarding com Stripe em ambiente de teste**
   - [ ] Validar cadastro descartável, confirmação de cartão com autenticação, recusa e acesso ao painel com o servidor de teste.
   - Depende de: ambiente isolado com Stripe em modo de teste. As conferências da v190 simularam as APIs no navegador.
@@ -625,3 +614,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [x] [Equipe] **Sprint 06 do sprintx concluída: fechamento da Equipe**. PIN e token fora do log provados por teste, atividade 12 no [ROPA](docs/lgpd/ropa.md), documentação viva atualizada e percurso completo (ligar, criar Carla, identificar, cancelar com autorização do Supervisor, fechar o caixa com total por pessoa) em 1440 e 390 px. Corrigidos no percurso o modal de identificação que reabria por resposta atrasada (alta, com teste) e a rolagem lateral com o modal aberto. `check` OK, `test:ci` 1006/1006, `test:integracao` 305/305. [Relatório](docs/sprintx/features/equipe/RELATORIO-TESTES.md) · [prints do percurso](design/canvas/equipe/implementado/percurso/). — 2026-12-17
 - [x] [Equipe] **Correções do percurso P-03 a P-08**. Total por pessoa no fechamento líquido, com o cancelamento descontado de quem recebeu (decisão do dono, D-47, fecha o B-01). "Quem autoriza" lista só quem pode liberar a ação. Cada movimento do caixa diz quem fez e quem autorizou. A abertura do caixa vem com a pessoa identificada. O fechamento diz quem abriu e quem fecha. O modal de autorização mostra o número do pedido. `check` OK, `test:ci` 1021/1021, `test:integracao` 310/310; conferido no navegador visível em 1440 e 390 px ([relatório](docs/sprintx/features/equipe/RELATORIO-TESTES.md), prints `correcao-*`). — 2026-12-17
 - [x] [Equipe] **Equipe publicada em produção (v192)**. Commits `45b8b99` (código e testes), `6da404a` (documentação) e `b71d8d9` (prints) na `feature/equipe`, push com o pre-push verde e CI do GitHub verde; [PR #34](https://github.com/nymbuslab/bot-restaurante/pull/34) aberto para a `main`. Antes: backup diário de 17/12 ok, branch conferida como superconjunto das v190 e v191, imagem da v191 anotada para rollback (`deployment-01M9ZT811TG18J7SX4MPTFMP9G`). Migração `20261211120000_equipe.sql` aplicada pelo `supabase db push --remote` após dry-run (só ela pendente): 3 tabelas com RLS e zero grants para anon/authenticated, colunas de rastro nas 5 tabelas, `equipe_ligada` falso nas 3 empresas. Deploy por `npm run deploy:fly` a partir de cópia limpa do `b71d8d9` (imagem `sha256:df7ac777…968b`): uma máquina em gru, `/health` 200, boot sem erro, cardápio público das 3 lojas 200, `equipe-sessao.js` servido e `/api/equipe/pessoas` sem login 401. Rollback de código: `fly deploy --image` da v191; o schema novo é compatível com ela. — 2026-12-17
+- [x] [Identidade visual] **Dashboard de lucratividade, etapa 1: custo histórico por item registrado e preservado em pedidos, PDV e mesas.** Migração aplicada no ambiente descartável; check OK (306 arquivos), test:ci 1030/1030, integração de regressão 60/60 e testes focados da versão final 3/3; isolamento e restrição de acesso validados. [Relato](docs/dashboard-lucratividade.md). — 2026-12-17
+- [x] [Identidade visual] **Dashboard de lucratividade, etapa 2: cálculo de custo, lucro bruto, margem, cobertura e rateio de descontos validado.** Check OK (307 arquivos), test:ci 1035/1035, integração 6/6 e prova de falha em quatro testes. [Relato](docs/dashboard-lucratividade.md). — 2026-12-17
+- [x] [Identidade visual] **Dashboard de lucratividade, etapa 3: API de indicadores por período e permissão específica de lucratividade.** Check OK (308 arquivos), test:ci 1040/1040, integração 17/17; tabela de papéis conferida em 1440 e 390 px. [Relato](docs/dashboard-lucratividade.md). — 2026-12-18
+- [x] [Identidade visual] **Dashboard de lucratividade, etapa 4: painel aprovado integrado à API e validado localmente.** Check OK (310 arquivos), test:ci 1045/1045, integração focada 10/10; usabilidade A+B em 1440, 390 e 320 px, filtros, comparação, gráficos, ranking, alertas, teclado, vazio, erro, custo incompleto e acesso restrito conferidos. Truncamento do nome no cabeçalho móvel permanece na frente Usabilidade. [Relatório e capturas](docs/dashboard-lucratividade.md#etapa-4-painel-integrado). — 2026-12-18

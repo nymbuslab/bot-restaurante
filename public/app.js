@@ -5794,67 +5794,60 @@ $("formExcluir").addEventListener("submit", async (e) => {
   }
 });
 
-// Ícones de tendência para o comparativo do dashboard
-const ICO_TREND_UP = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>`;
-const ICO_TREND_DOWN = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>`;
 // ============================================================
 // DASHBOARD
 // ============================================================
-async function carregarDashboard() {
-  // Agora o servidor agrega tudo (GET /api/dashboard) — o front só EXIBE. Antes isto
-  // baixava o histórico inteiro e recalculava no cliente (lento e cada vez pior).
-  const r = await api("GET", "/api/dashboard");
-  if (!r) return;
-  if (!r.ok) { toast("Não foi possível carregar o Dashboard.", "erro"); return; }
-  try {
-    const d = await r.json();
-    const v = d.vendas || {}, L = d.labels || {};
+function carregarDashboard() {
+  if (!painelVeAba("dashboard")) return;
+  return window.Dashboard.carregar({ api, navegar: navegarAlertaDashboard, renderLegado: renderDashboardLegado });
+}
 
-    // ---- Vendas por janela (faturamento de produtos, sem frete) ----
-    const setVendaCard = (idVal, valor, idSub, sub) => {
-      if ($(idVal)) $(idVal).textContent = "R$ " + moedaBR(valor || 0);
-      if ($(idSub)) $(idSub).textContent = sub || "";
-    };
-    setVendaCard("dashVendasHoje", v.hoje, "dashVendasHojeSub", L.hoje);
-    setVendaCard("dashVendasOntem", v.ontem, "dashVendasOntemSub", L.ontem);
-    setVendaCard("dashVendas7", v.sete, "dashVendas7Sub", L.sete);
-    setVendaCard("dashVendaMes", v.mes, "dashVendaMesSub", L.mes);
+function renderDashboardLegado(d) {
+  const raiz = $("dashboard-legado");
+  raiz.replaceChildren($("dashboard-legado-template").content.cloneNode(true));
+  const v = d.vendas || {}, L = d.labels || {};
 
-    // ---- Gráficos (30 dias / 12 meses) ----
-    renderBarras("dashChartDia", d.serieDia || []);
-    renderBarras("dashChartMes", d.serieMes || []);
+  // ---- Vendas por janela (faturamento de produtos, sem frete) ----
+  const setVendaCard = (idVal, valor, idSub, sub) => {
+    if ($(idVal)) $(idVal).textContent = "R$ " + moedaBR(valor || 0);
+    if ($(idSub)) $(idSub).textContent = sub || "";
+  };
+  setVendaCard("dashVendasHoje", v.hoje, "dashVendasHojeSub", L.hoje);
+  setVendaCard("dashVendasOntem", v.ontem, "dashVendasOntemSub", L.ontem);
+  setVendaCard("dashVendas7", v.sete, "dashVendas7Sub", L.sete);
+  setVendaCard("dashVendaMes", v.mes, "dashVendaMesSub", L.mes);
 
-    // ---- 10 mais vendidos (por faturamento) ----
-    const top10 = d.top10 || [];
-    const elTop = $("dashTop10");
-    if (elTop) elTop.innerHTML = top10.length
-      ? top10.map((t) => `<li><span class="dash-top-nome">${escapar(t.nome)}</span><span class="dash-top-val">R$ ${moedaBR(t.valor)}</span></li>`).join("")
-      : '<li class="dash-vazio">Ainda sem vendas no mês. Seus itens campeões aparecem aqui conforme os pedidos entram.</li>';
+  // ---- Gráficos (30 dias / 12 meses) ----
+  renderBarras("dashChartDia", d.serieDia || []);
+  renderBarras("dashChartMes", d.serieMes || []);
 
-    // ---- Ranking de grupos (por quantidade) ----
-    const ranking = d.ranking || [];
-    const maxG = Math.max(1, ...ranking.map((r2) => r2.qtd));
-    const elRank = $("dashRankGrupos");
-    if (elRank) elRank.innerHTML = ranking.length
-      ? ranking.map((r2) => `<div class="dash-rank-linha"><span class="dash-rank-nome">${escapar(r2.nome)}</span><span class="dash-rank-barra"><span style="width:${Math.round((r2.qtd / maxG) * 100)}%"></span></span><span class="dash-rank-qtd">${r2.qtd}</span></div>`).join("")
-      : '<p class="dash-vazio">Ainda sem vendas no mês. O ranking por categoria aparece aqui quando as vendas começam.</p>';
+  // ---- 10 mais vendidos (por faturamento) ----
+  const top10 = d.top10 || [];
+  const elTop = $("dashTop10");
+  if (elTop) elTop.innerHTML = top10.length
+    ? top10.map((t) => `<li><span class="dash-top-nome">${escapar(t.nome)}</span><span class="dash-top-val">R$ ${moedaBR(t.valor)}</span></li>`).join("")
+    : '<li class="dash-vazio">Ainda sem vendas no mês. Seus itens campeões aparecem aqui conforme os pedidos entram.</li>';
 
-    // ---- Visão geral (qualidade/origem das vendas do mês) ----
-    const vg = d.visao || {};
-    const canaisStr = (vg.canais && vg.canais.length) ? vg.canais.map((c) => c.nome + " " + c.pct + "%").join(" · ") : "—";
-    const pagStr = vg.pagamento ? vg.pagamento.nome + " (" + vg.pagamento.pct + "%)" : "—";
-    const elVisao = $("dashVisaoGeral");
-    if (elVisao) elVisao.innerHTML = [
-      ["Ticket médio", "R$ " + moedaBR(vg.ticket || 0), false],
-      ["Taxa de cancelamento", (vg.taxaCanc || 0) + "%", false],
-      ["Canais", canaisStr, true],
-      ["Pagamento mais usado", pagStr, true],
-    ].map(([l, val, mini]) => `<div class="dash-visao-linha"><span>${l}</span><strong${mini ? ' class="dash-visao-mini"' : ""}>${escapar(val)}</strong></div>`).join("");
+  // ---- Ranking de grupos (por quantidade) ----
+  const ranking = d.ranking || [];
+  const maxG = Math.max(1, ...ranking.map((r2) => r2.qtd));
+  const elRank = $("dashRankGrupos");
+  if (elRank) elRank.innerHTML = ranking.length
+    ? ranking.map((r2) => `<div class="dash-rank-linha"><span class="dash-rank-nome">${escapar(r2.nome)}</span><span class="dash-rank-barra"><span style="width:${Math.round((r2.qtd / maxG) * 100)}%"></span></span><span class="dash-rank-qtd">${r2.qtd}</span></div>`).join("")
+    : '<p class="dash-vazio">Ainda sem vendas no mês. O ranking por categoria aparece aqui quando as vendas começam.</p>';
 
-  } catch (e) {
-    console.error("Dashboard error:", e);
-    toast("Não foi possível carregar o Dashboard.", "erro");
-  }
+  // ---- Visão geral (qualidade/origem das vendas do mês) ----
+  const vg = d.visao || {};
+  const canaisStr = (vg.canais && vg.canais.length) ? vg.canais.map((c) => c.nome + " " + c.pct + "%").join(" · ") : "—";
+  const pagStr = vg.pagamento ? vg.pagamento.nome + " (" + vg.pagamento.pct + "%)" : "—";
+  const elVisao = $("dashVisaoGeral");
+  if (elVisao) elVisao.innerHTML = [
+    ["Ticket médio", "R$ " + moedaBR(vg.ticket || 0), false],
+    ["Taxa de cancelamento", (vg.taxaCanc || 0) + "%", false],
+    ["Canais", canaisStr, true],
+    ["Pagamento mais usado", pagStr, true],
+  ].map(([l, val, mini]) => `<div class="dash-visao-linha"><span>${l}</span><strong${mini ? ' class="dash-visao-mini"' : ""}>${escapar(val)}</strong></div>`).join("");
+
 }
 
 // Mini gráfico de barras (SVG puro, sem lib). serie = array de números OU de
@@ -5917,6 +5910,26 @@ function ligarTooltipBarras(el) {
     tip.style.top = y + "px";
   });
   el.addEventListener("pointerleave", limpar);
+}
+
+function navegarAlertaDashboard(acao, alertas) {
+  if (acao === "pedidosAReceber") {
+    filtros.tipo = filtros.canal = "todos";
+    filtros.busca = "";
+    $("filtroTipo").value = "todos";
+    $("filtroCanal").value = "todos";
+    $("buscaPedido").value = "";
+    irParaPedidosAReceber({ desde: alertas.pedidosAReceberDesde });
+    return;
+  }
+  if (acao === "estoqueBaixo") {
+    estAplicarFiltro("controlados");
+    document.querySelector('.sidebar [data-aba="estoque"]')?.click();
+    return;
+  }
+  if (acao === "contasVencidas") {
+    window.ContasReceber?.abrirVencidas();
+  }
 }
 
 // ============================================================
@@ -8759,7 +8772,7 @@ async function inicial() {
     }
   }
 
-  if (pode("relatorios.ver")) carregarDashboard();
+  if (pode("dashboard.ver") && $("aba-dashboard").classList.contains("ativa")) carregarDashboard();
   if (pode("pedidos.ver")) carregarPedidos();
   atualizarStatus();   // mantém status/badge atualizados
   if (dono || pode("cardapio.editar") || pode("pdv.operar") || pode("mesas.operar")) {
@@ -10219,6 +10232,7 @@ iniciarSessao().then(async (ok) => {
 let equipeLigada = false;
 
 function definirAtorDaEquipe(eu) {
+  window.Dashboard?.limpar();
   painelAtor = equipeLigada && eu
     ? { tipo: "funcionario", nome: eu.nome, papel: eu.papel, permissoes: eu.permissoes || [], descontoMaxPct: eu.descontoMaxPct }
     : { tipo: "dono", permissoes: ["*"] };
@@ -10301,6 +10315,8 @@ async function atualizarPessoaDaEquipe() {
   if (atual && atual.hidden) {
     const primeira = Array.from(document.querySelectorAll(".sidebar nav button[data-aba]")).find((b) => !b.hidden);
     if (primeira) primeira.click();
+  } else if (atual?.dataset.aba === "dashboard") {
+    carregarDashboard();
   }
 }
 if (window.EquipeSessao) EquipeSessao.configurar({ aoIdentificar: () => { atualizarPessoaDaEquipe(); } });
@@ -10308,6 +10324,7 @@ if (window.EquipeSessao) EquipeSessao.configurar({ aoIdentificar: () => { atuali
 // Trocar usuário encerra só a pessoa; a conta da loja continua (D-15). Depois
 // do PIN a página recarrega: nada do que a pessoa anterior abriu fica na tela.
 async function trocarUsuario() {
+  window.Dashboard?.limpar();
   try { await apiDireta("POST", "/api/equipe/trocar"); } catch (_) { /* a sessão vence de qualquer jeito */ }
   EquipeSessao.configurar({ aoIdentificar: () => location.reload() });
   await EquipeSessao.pedirIdentificacao();
