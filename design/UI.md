@@ -84,7 +84,7 @@ desabilitados até existirem de verdade.
 
 - **Construir:** [prancheta aprovada](canvas/dashboard-nymbus/index.html). Indicadores de vendas, custo, lucro bruto e margem; filtros, comparação, gráfico em linhas/barras/tabela, ranking com dados de produtos, canais e recebimentos, movimento por horário e alertas. Preservar o menu e a barra inferior reais do painel.
 - **Dados/rotas:** `GET /api/dashboard/indicadores` com permissão `dashboard.ver`. Custos e lucro requerem `dashboard.lucratividade`. Vendas antigas e custos ausentes aparecem como desconhecidos. Os alertas levam aos respectivos módulos.
-- **Estado:** implementado em `public/admin.html`, `public/dashboard.js` e `public/dashboard.css` e validado no ambiente descartável em 1440, 390 e 320 px. Piloto publicado na v194, aguardando homologação autenticada para liberação geral. Ver [capturas e relatório](../docs/dashboard-lucratividade.md#etapa-4-painel-integrado).
+- **Estado:** implementado em `public/admin.html`, `public/dashboard.js` e `public/dashboard.css` e validado no ambiente descartável em 1440, 390 e 320 px. Liberado para todos os restaurantes na v196. Homologação autenticada em produção pendente. Ver [capturas e relatório](../docs/dashboard-lucratividade.md#etapa-4-painel-integrado).
 
 ### 1. Login
 

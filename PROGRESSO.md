@@ -17,7 +17,6 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 - [ ] [Equipe] Publicada na v192 em 2026-12-17. Em 2026-12-17 entrou o caixa com responsável e troca de operador (ver Concluído). Próximo: conferir em produção na `sabor-d-casa` com a cliente e integrar o PR #34 na `main`.
 
-- [ ] [Identidade visual] Dashboard de lucratividade publicado em piloto na v194 e liberado também para `sabor-d-casa` na v195 em 2026-12-18, a pedido do dono. Commit `115fabf` na `feature/equipe` e CI verde. Check 310 arquivos, test:ci 1045/1045, integração integral 326/326. Migração de custos aplicada e conferida; RLS e ausência de acesso direto confirmadas. Uma máquina em gru, health e cardápios 200, sem erro crítico novo no boot. Aguardando conferência autenticada da tela com o dono e liberação da `malvadega`. [Plano e evidências](docs/dashboard-lucratividade.md#publicação-piloto-em-18122026).
 
 ## 📋 Próximos Passos
 
@@ -44,7 +43,8 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
   - [x] Etapa 4: painel aprovado implementado e validado localmente.
   - [x] Preparar ativação por empresa e contingência compatível, rodar suíte integral e publicar migração e servidor em piloto na v194.
   - [x] Incluir `sabor-d-casa` na liberação (v195, mesma imagem) após o dono informar que via o painel anterior.
-  - [ ] Homologar o painel na `nymbus-teste` e na `sabor-d-casa` e liberar para `malvadega` após validar os indicadores e fluxos. Parado: conferência autenticada. [Plano de publicação](docs/dashboard-lucratividade.md#plano-de-publicação).
+  - [x] Liberar o novo dashboard para todos os restaurantes na v196, por solicitação do dono.
+  - [ ] Homologar os indicadores e fluxos de venda com uma sessão autenticada da conta de teste, em desktop e celular. Parado: acesso autenticado à conta de teste. [Evidências](docs/dashboard-lucratividade.md#publicação-piloto-em-18122026).
 - [ ] **(P1) Conferir a integração do onboarding com Stripe em ambiente de teste**
   - [ ] Validar cadastro descartável, confirmação de cartão com autenticação, recusa e acesso ao painel com o servidor de teste.
   - Depende de: ambiente isolado com Stripe em modo de teste. As conferências da v190 simularam as APIs no navegador.
@@ -622,3 +622,4 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [x] [Identidade visual] **Dashboard de lucratividade, etapa 4: painel aprovado integrado à API e validado localmente.** Check OK (310 arquivos), test:ci 1045/1045, integração focada 10/10; usabilidade A+B em 1440, 390 e 320 px, filtros, comparação, gráficos, ranking, alertas, teclado, vazio, erro, custo incompleto e acesso restrito conferidos. Truncamento do nome no cabeçalho móvel permanece na frente Usabilidade. [Relatório e capturas](docs/dashboard-lucratividade.md#etapa-4-painel-integrado). — 2026-12-18
 - [x] [Identidade visual] **Dashboard de lucratividade publicado em piloto (v194).** Commit `115fabf`, push e CI verde; integração completa 326/326. Migração aplicada após backup e dry-run, sem backfill; RLS, grants e colunas conferidos. Fly uma máquina em gru, health e cardápios 200, API sem autenticação 401. Liberação inicial `nymbus-teste`, contingência pelo controle de ativação. [Evidências](docs/dashboard-lucratividade.md#publicação-piloto-em-18122026). — 2026-12-18
 - [x] [Identidade visual] **Dashboard de lucratividade liberado também para `sabor-d-casa` (v195).** A configuração ampliou o piloto após o dono informar que via o painel anterior. Mesma imagem da v194, uma máquina em gru, health e cardápios 200, sem erro crítico novo. A conferência autenticada permanece pendente. — 2026-12-18
+- [x] [Identidade visual] **Dashboard de lucratividade publicado para todos os restaurantes (v196).** Liberação geral confirmada diretamente no servidor, por solicitação do dono. Mesma imagem avaliada na v194, uma máquina em gru, health, cardápios e assets 200, indicadores sem login 401, nenhum erro crítico no boot recente. Homologação autenticada permanece como próxima tarefa. — 2026-12-18

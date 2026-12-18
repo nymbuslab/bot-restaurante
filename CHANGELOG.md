@@ -4,7 +4,7 @@ titulo: Changelog
 proposito: Marcos entregues com efeito observável (mais recente por último).
 formato: '"## [versão] — título" + bullets em linguagem do usuário. Sem hashes/migrations/arquivos.'
 manutencao: Uma entrada por marco. Registro via skill concluir-tarefa.
-atualizado: 2026-12-15
+atualizado: 2026-12-18
 relacionados: [PROGRESSO.md, ROADMAP.md]
 ---
 
@@ -1334,3 +1334,11 @@ Auditoria visual completa (todas as telas) e alinhamento ao design system.
 - O extrato e o relatório de fechamento mostram cada troca e a diferença de cada pessoa.
 - Comanda, entrega e mesas continuam liberadas para toda a equipe.
 - Disponível em produção desde 17/12/2026.
+
+## [1.2.38] - Novo dashboard de vendas e lucratividade - 2026-12-18
+
+- Consulte vendas, custos, lucro bruto e margem em um período e compare com o anterior.
+- Acompanhe gráficos, produtos mais vendidos, canais, recebimentos, horários de movimento e alertas da operação.
+- Os custos são registrados no momento da venda. Quando faltam dados de custo, o painel informa a cobertura dos valores conhecidos.
+- O acesso aos indicadores de lucratividade depende da permissão configurada para cada papel da equipe.
+- Disponível para todos os restaurantes desde 18/12/2026.
