@@ -98,6 +98,11 @@ Fechar caixa **não** pede autorização: quem tem a permissão fecha.
 - Quem fez aparece nos registros: pedido, venda do PDV, comanda e movimento do caixa
   (ex.: "Cancelado por Ana às 21:14", "autorizado por Bruno").
 - Caixa por operador: quem abriu, quem fechou, e o fechamento com o total por operador.
+- Caixa com responsável (2026-12-17, depois do teste da cliente): só quem está com o caixa
+  movimenta dinheiro. Fechar o navegador e entrar com outra pessoa não dá o caixa a ela: ela
+  assume (troca de turno, contando a gaveta) com `caixa.assumir` ou o PIN de quem tem, ou fecha.
+  O Admin também segue a regra, sem precisar de outro PIN. Regras em
+  [planos-e-frete.md](planos-e-frete.md) (caixa do dia).
 - Sem tela de Atividades por enquanto; os eventos continuam gravados.
 
 **Liberação**

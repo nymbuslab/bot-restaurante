@@ -285,6 +285,22 @@ que vêm do WhatsApp.
   (fundo de troco) e **observações** (`caixas.operador`/`obs_abertura`). Com a **Equipe ligada**, o
   operador é a pessoa identificada que abriu (o texto digitado é ignorado) e o caixa grava quem abriu e
   quem fechou (`aberto_por_*`/`fechado_por_*`); cada movimento grava quem fez e quem autorizou.
+- **Caixa com responsável e troca de operador** (2026-12-17, Equipe ligada). O caixa tem um
+  responsável (`caixas.responsavel_*`), que nasce em quem abriu. Só ele movimenta dinheiro: receber,
+  vender com pagamento, sangria, suprimento, estorno, cancelar pedido pago, receber mesa/conta e
+  fechar. A regra vale no servidor (`caixa.exigirResponsavel`, chamada pela trava do caixa; erro
+  `caixa_de_outra_pessoa`, 409). Comanda e entrega sem pagamento seguem livres
+  (`travarCaixaParaVender(..., { dinheiro: false })`). Outra pessoa vê no Caixa a escolha **Assumir o
+  caixa** (troca de turno: conta a gaveta sem ver o esperado; `POST /api/caixa/assumir`), **Fechar o
+  caixa de X** ou **Trocar de pessoa**; no PDV, um aviso. Assumir ou fechar o caixa de outra pessoa
+  pede a permissão `caixa.assumir` (Admin e Supervisor padrão) ou o PIN de quem tem (ações
+  `assumir_caixa` e `fechar_caixa_outro`). A troca grava um movimento `troca_operador` (valor =
+  contado, `valor_esperado`, `troca_de_*`, quem assumiu e quem autorizou): a diferença até ali fica no
+  período de quem saiu, e a gaveta passa a partir do contado (`caixa-calc`: `ajusteTrocas`,
+  `periodoAtual`, `trocasDoCaixa`, `periodosCaixa`). No fechamento, `diferenca` devolvida é a do
+  período final, `caixas.diferenca` guarda a do dia, e o relatório ganha **TROCAS DE OPERADOR** e
+  **DIFERENÇA POR PERÍODO** (sem troca, sai igual). Fechar o caixa de outra pessoa grava
+  `fechadoNoLugarDe` e `fechamentoAutorizadoPor` no detalhe. Equipe desligada: nada muda.
 - **Tela do caixa aberto:** as ações (**Suprimento**, **Sangria**, **Caixas anteriores** e **Fechar caixa**)
   ficam no cabeçalho da aba, ao lado do título. Abaixo: faixa da sessão (aberto em, operador, fundo de
   troco); **Vendas do dia** com o total líquido do dia, uma barra de divisão e **um card por forma**

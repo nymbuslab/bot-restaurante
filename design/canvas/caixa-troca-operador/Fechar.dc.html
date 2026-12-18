@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fechar o caixa de outra pessoa</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1117}
+a{color:#A589EA}a:hover{color:#F0F2FA}
+th{font-size:11px;letter-spacing:.06em;color:#9AA1BF;font-weight:700;padding:14px 16px;text-align:right}
+td{padding:12px 16px;border-top:1px solid #2E3247;font-size:14px;text-align:right}
+</style>
+</helmet>
+<div style="position:relative;width:1440px;height:900px;background:#0F1117;color:#F0F2FA;font-family:'Plus Jakarta Sans',sans-serif;overflow:hidden">
+  <div aria-hidden="true" style="position:absolute;inset:0;display:flex">
+    <div style="width:240px;border-right:1px solid #242738"></div>
+    <div style="flex:1;padding:88px 32px;display:flex;flex-direction:column;gap:20px">
+      <div style="width:260px;height:44px;border-radius:12px;background:#1A1D27"></div>
+      <div style="height:72px;border-radius:14px;background:#1A1D27"></div>
+      <div style="display:flex;gap:12px"><div style="flex:1;height:120px;border-radius:14px;background:#1A1D27"></div><div style="flex:1;height:120px;border-radius:14px;background:#1A1D27"></div></div>
+    </div>
+  </div>
+  <div style="position:absolute;inset:0;background:rgba(15,17,23,.72);display:grid;place-items:center">
+    <section role="dialog" aria-labelledby="t-fech" style="width:680px;box-sizing:border-box;background:#2A2E3F;border:1px solid #2E3247;border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 8px 32px rgba(0,0,0,.6)">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px">
+        <div><h2 id="t-fech" style="margin:0;font-size:12px;letter-spacing:.06em;font-weight:700">FECHAMENTO DE CAIXA</h2><p style="margin:10px 0 0;font-size:14px;color:#9AA1BF">Confira o que está em caixa por forma de pagamento</p></div>
+        <span style="font-size:13px;font-weight:600;color:#A589EA;border:1px solid #6344BC;background:rgba(99,68,188,.16);border-radius:999px;padding:8px 14px;white-space:nowrap">Aberto por Dora, fechado por Ana</span>
+      </div>
+      <div role="note" style="display:flex;gap:12px;align-items:flex-start;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.4);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EAB308" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        <span>Você está fechando o caixa que a <b>Dora</b> abriu às 10:22. A diferença da contagem fica no período dela.</span>
+      </div>
+      <table style="width:100%;border-collapse:collapse;background:#1A1D27;border-radius:10px;font-variant-numeric:tabular-nums">
+        <thead><tr><th style="text-align:left">FORMA DE PAGAMENTO</th><th>ESPERADO</th><th>EM CAIXA</th><th>DIFERENÇA</th></tr></thead>
+        <tbody>
+          <tr><td style="text-align:left;font-weight:600">Dinheiro</td><td style="color:#9AA1BF">R$ 155,00</td><td><span style="display:inline-block;width:120px;border:1px solid #6344BC;border-radius:8px;padding:8px 10px;background:#0F1117;font-size:15px">150,00</span></td><td style="color:#F87171;font-weight:600">- R$ 5,00</td></tr>
+          <tr><td style="text-align:left;font-weight:600">PIX</td><td style="color:#9AA1BF">R$ 32,00</td><td><span style="display:inline-block;width:120px;border:1px solid #2E3247;border-radius:8px;padding:8px 10px;background:#0F1117;font-size:15px">32,00</span></td><td style="font-weight:600">R$ 0,00</td></tr>
+          <tr><td style="text-align:left;font-weight:700">Total</td><td style="font-weight:700">R$ 187,00</td><td style="font-weight:700">R$ 182,00</td><td style="color:#F87171;font-weight:700">- R$ 5,00</td></tr>
+        </tbody>
+      </table>
+      <div style="display:flex;gap:16px;align-items:flex-end;background:#1A1D27;border-radius:10px;padding:16px">
+        <div style="display:flex;flex-direction:column;gap:8px;width:200px"><label for="q" style="font-size:13px;font-weight:700">Quem autoriza</label><select id="q" style="height:44px;border:1px solid #4A5068;border-radius:10px;background:#0F1117;color:#F0F2FA;font:inherit;font-size:14px;padding:0 12px"><option>Bruno · Supervisor</option></select></div>
+        <div style="display:flex;flex-direction:column;gap:8px;flex:1"><label for="p" style="font-size:13px;font-weight:700">PIN de quem autoriza</label>
+          <div id="p" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">
+            <span style="height:44px;border-radius:10px;background:#0F1117;border:1px solid #4A5068;display:grid;place-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#F0F2FA"></span></span>
+            <span style="height:44px;border-radius:10px;background:#0F1117;border:1px solid #4A5068;display:grid;place-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#F0F2FA"></span></span>
+            <span style="height:44px;border-radius:10px;background:#0F1117;border:1px solid #4A5068;display:grid;place-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#F0F2FA"></span></span>
+            <span style="height:44px;border-radius:10px;background:#0F1117;border:1px solid #A589EA"></span>
+            <span style="height:44px;border-radius:10px;background:#0F1117;border:1px solid #4A5068"></span>
+            <span style="height:44px;border-radius:10px;background:#0F1117;border:1px solid #4A5068"></span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #2E3247;padding-top:16px">
+        <a href="Main.dc.html" style="height:40px;padding:0 16px;display:grid;place-items:center;color:#F0F2FA;text-decoration:none;font-weight:600;font-size:15px">Cancelar</a>
+        <button type="button" style="height:40px;padding:0 18px;border:0;border-radius:10px;background:#6344BC;color:#fff;font:inherit;font-weight:700;font-size:15px">Fechar o caixa da Dora</button>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

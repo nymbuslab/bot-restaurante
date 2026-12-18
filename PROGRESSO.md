@@ -15,7 +15,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 ## 🔄 Em Andamento
 
-- [ ] [Equipe] Publicada na v192 em 2026-12-17, desligada nas 3 empresas. Próximo: ligar na loja de teste em produção e conferir o percurso (identificar, autorizar, caixa); depois integrar o PR #34 na `main`.
+- [ ] [Equipe] Publicada na v192 em 2026-12-17. Em 2026-12-17 entrou o caixa com responsável e troca de operador (ver Concluído). Próximo: conferir em produção na `sabor-d-casa` com a cliente e integrar o PR #34 na `main`.
 
 - [ ] [Identidade visual] Revisar o [protótipo do dashboard de lucratividade](design/canvas/dashboard-nymbus/index.html) e aprovar o plano de registro do custo na venda. [Arquivo de continuidade](docs/dashboard-lucratividade.md).
 
@@ -123,6 +123,8 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [ ] **(P1) Conferir a Equipe em produção e integrar na `main`**
   - [ ] Ligar a Equipe na loja de teste (`nymbus-teste`) e conferir identificar, trocar de pessoa, autorização por PIN e fechamento do caixa por pessoa, em 1440 e 390 px. As 3 empresas seguem com a Equipe desligada.
   - [ ] Integrar o [PR #34](https://github.com/nymbuslab/bot-restaurante/pull/34) na `main` (traz também o código das v190/v191, que não estava nela).
+- [ ] **(P2) Caixa com responsável: conferir com a cliente**
+  - [ ] Na `sabor-d-casa`, conferir a passagem de turno real (Lorena para Nilza) e o relatório com as trocas. Papel criado ou renomeado pelo dono não recebe `caixa.assumir` sozinho: marcar em Equipe > Papéis se for o caso.
 - [ ] **(P3) Ajustes pequenos**
   - [ ] Receber: total de "Vencidas" com o rótulo da prancheta; coluna "Último acesso" em Pessoas; papel na lista de identificação.
 
@@ -223,6 +225,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 > Itens com mais de 30 dias: [docs/progresso/](docs/progresso/) (um arquivo por trimestre).
 
+- [x] [Equipe] **Caixa com responsável e troca de operador** (2026-12-17). Origem: na `sabor-d-casa`, Nilza entrou e pegou o caixa aberto da Lorena. Agora só o responsável mexe no dinheiro; outra pessoa assume contando a gaveta (com `caixa.assumir` ou o PIN de Supervisor/Admin) ou fecha. A diferença de cada troca fica no período de quem saiu e aparece no extrato e no relatório (TROCAS DE OPERADOR, DIFERENÇA POR PERÍODO). Migração `20261218120000_caixa_responsavel.sql`. Testes: 8 puros (`test/caixa-troca-operador.test.js`, cenário 50 + 105 = 155, contado 150, falta 5, depois 52 = 202) e 5 de integração (`test/integracao/caixa-responsavel.test.js`), que falham com a regra desligada. Percurso em 1440 e 390 na homologação, prints em `design/canvas/caixa-troca-operador/implementado/`. A liberação por PIN usa o modal padrão de autorização, num segundo passo depois da contagem, e não dentro do modal da contagem como na prancheta.
 - [x] [Equipe] **Removida toda a feature Gestão de equipe (funcionários, cargos, permissões,
   Atividades) e o acesso rápido do dono por usuário + senha** — decisão do dono antes de
   qualquer liberação comercial; nenhum tenant real chegou a usar (tabelas vazias em
