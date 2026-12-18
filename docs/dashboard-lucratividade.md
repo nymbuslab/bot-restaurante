@@ -119,8 +119,15 @@ Etapas 1 a 4 concluídas localmente. Commit e deploy autorizados em 18/12/2026. 
 
 Antes de gravar novos custos, a versão anterior pode voltar com a migration aditiva aplicada. Depois que um pedido recebe `custos_venda`, uma edição pela versão antiga pode falhar na constraint de alinhamento ou alterar itens sem preservar seus custos. Por isso, após o início da fotografia, desativar o painel novo pelo gate e, se necessário, publicar a versão de contingência testada que preserva as escritas de custo. Não remover colunas nem apagar fotografias; corrigir o schema para frente se necessário. Restaurar backup só em incidente de perda/corrupção, com impacto e autorização específicos.
 
+## Publicação piloto em 18/12/2026
+
+- Commit de implementação `115fabf` na `feature/equipe`, push concluído com pre-push verde; CI do GitHub `50275229970` concluído com sucesso. Check de 310 arquivos, 1.045 testes unitários e 326 testes de integração contra o banco descartável (suite completa, 71 arquivos).
+- Backup diário de 17/12 confirmado (workflow `50069153069`, 13:55 UTC). RPO/RTO e restauração de referência estão nas [decisões de estoque e custos](estoque-e-custos/02-DECISOES-PENDENTES.md#recuperação). A versão anterior era v193, imagem `deployment-01MA3CSVR4QY01N77QWCJC4ZN9`, saudável antes e após a migration.
+- Dry-run retornou apenas `20261218130000_dashboard_custos_venda.sql`; migration aplicada e registrada. Conferidas as três colunas, constraint de alinhamento, RLS de `pedidos` e `itens_venda` e ausência de acesso direto `SELECT` para anon/authenticated. Execução de `fotografar_custos_venda` negada aos dois papéis. Havia zero fotografias após a aplicação e antes da publicação, conforme esperado para o histórico sem backfill.
+- Imagem construída a partir do commit isolado, digest `sha256:96cb11dda1d9af50d434ce55bdad91fefc36b4ef2af6b5487af0095e7f33ceaf`. Release v194 concluída às 10:37 UTC; uma máquina em `gru`, health 200, cardápios públicos das três lojas e novos arquivos 200, indicadores sem autenticação 401. Nenhum erro crítico novo nas linhas recentes de boot. Configuração inicial libera `nymbus-teste`, e demais empresas continuam com o painel anterior. Após a primeira venda fotografada, manter a v194 e desativar somente a interface pelo controle de ativação em caso de problema visual, ou corrigir o código mantendo as escritas de custo.
+
 ## Ponto de retomada
 
-Controle de ativação implementado e publicação autorizada. Integração integral, commit, aplicação da migração, publicação e homologação autenticada estão em andamento.
+Publicação piloto concluída. Falta conferir com a conta de teste autenticada, incluindo os cenários financeiros e a tela em desktop/celular, observar os resultados e liberar as demais empresas. O navegador foi aberto no login; a sessão ainda não estava autenticada durante a conferência pública. Nenhuma operação de venda real foi criada para esses testes de produção.
 
 Quando a implementação avançar, revisar `PROGRESSO.md`, `ROADMAP.md`, os documentos de estoque e custos, o modelo de dados, o guia visual e a documentação de equipe conforme o escopo efetivo.

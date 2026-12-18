@@ -17,7 +17,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 - [ ] [Equipe] Publicada na v192 em 2026-12-17. Em 2026-12-17 entrou o caixa com responsável e troca de operador (ver Concluído). Próximo: conferir em produção na `sabor-d-casa` com a cliente e integrar o PR #34 na `main`.
 
-- [ ] [Identidade visual] Publicar o dashboard de lucratividade. Commit e deploy autorizados em 2026-12-18. Controle por empresa implementado, painel anterior preservado, validação de sintaxe e suíte unitária OK. Integração integral em andamento. Backup de 17/12 confirmado, imagem v193 identificada e dry-run lista apenas a migração de custos. [Plano](docs/dashboard-lucratividade.md#plano-de-publicação).
+- [ ] [Identidade visual] Dashboard de lucratividade publicado em piloto na v194 em 2026-12-18, commit `115fabf` na `feature/equipe` e CI verde. Check 310 arquivos, test:ci 1045/1045, integração integral 326/326. Backup de 17/12 confirmado, migração de custos aplicada e conferida; RLS das duas tabelas e ausência de acesso direto das funções para anon/authenticated confirmadas. Uma máquina em gru, health 200, três cardápios e assets 200, indicadores sem login 401, sem erro crítico novo no boot. Novo painel liberado em `nymbus-teste`; a homologação autenticada e a liberação das demais empresas aguardam login de teste. [Plano e evidências](docs/dashboard-lucratividade.md#publicação-piloto-em-18122026).
 
 ## 📋 Próximos Passos
 
@@ -27,7 +27,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 | Estoque e custos            | 4       | P1               | conferência autenticada em produção             |
 | Clientes e Contas a Receber | 4       | P1               | conferência autenticada em produção             |
 | Equipe                      | 3       | P1               | conferência em produção e merge do PR #34 |
-| Identidade visual           | 2       | P1               | validação pré-publicação; ambiente de teste integrado com Stripe |
+| Identidade visual           | 2       | P1               | login da conta de teste para homologação; ambiente de teste integrado com Stripe |
 | Método Expx                 | 3       | P2               | decisões do dono                                |
 | Usabilidade                 | 2       | P2               | falta conferência autenticada em produção       |
 | WhatsApp                    | 1       | P2               | conferência pela tela do Monitoramento          |
@@ -42,7 +42,8 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
   - [x] Etapa 2: calcular lucro, margem, cobertura e receita líquida por item, validado no ambiente descartável.
   - [x] Etapa 3: integrar os cálculos à API com filtros, comparação e permissões, validado no ambiente descartável.
   - [x] Etapa 4: painel aprovado implementado e validado localmente.
-  - [ ] Preparar ativação por empresa e rollback compatível, testar, publicar a migração e o servidor e homologar com a conta de teste em produção (em andamento). [Plano de publicação](docs/dashboard-lucratividade.md#plano-de-publicação).
+  - [x] Preparar ativação por empresa e contingência compatível, rodar suíte integral e publicar migração e servidor em piloto na v194.
+  - [ ] Homologar o painel na `nymbus-teste` e liberar para as demais empresas após validar indicadores e fluxos de venda. Parado: login autenticado da conta de teste. [Plano de publicação](docs/dashboard-lucratividade.md#plano-de-publicação).
 - [ ] **(P1) Conferir a integração do onboarding com Stripe em ambiente de teste**
   - [ ] Validar cadastro descartável, confirmação de cartão com autenticação, recusa e acesso ao painel com o servidor de teste.
   - Depende de: ambiente isolado com Stripe em modo de teste. As conferências da v190 simularam as APIs no navegador.
@@ -618,3 +619,4 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 - [x] [Identidade visual] **Dashboard de lucratividade, etapa 2: cálculo de custo, lucro bruto, margem, cobertura e rateio de descontos validado.** Check OK (307 arquivos), test:ci 1035/1035, integração 6/6 e prova de falha em quatro testes. [Relato](docs/dashboard-lucratividade.md). — 2026-12-17
 - [x] [Identidade visual] **Dashboard de lucratividade, etapa 3: API de indicadores por período e permissão específica de lucratividade.** Check OK (308 arquivos), test:ci 1040/1040, integração 17/17; tabela de papéis conferida em 1440 e 390 px. [Relato](docs/dashboard-lucratividade.md). — 2026-12-18
 - [x] [Identidade visual] **Dashboard de lucratividade, etapa 4: painel aprovado integrado à API e validado localmente.** Check OK (310 arquivos), test:ci 1045/1045, integração focada 10/10; usabilidade A+B em 1440, 390 e 320 px, filtros, comparação, gráficos, ranking, alertas, teclado, vazio, erro, custo incompleto e acesso restrito conferidos. Truncamento do nome no cabeçalho móvel permanece na frente Usabilidade. [Relatório e capturas](docs/dashboard-lucratividade.md#etapa-4-painel-integrado). — 2026-12-18
+- [x] [Identidade visual] **Dashboard de lucratividade publicado em piloto (v194).** Commit `115fabf`, push e CI verde; integração completa 326/326. Migração aplicada após backup e dry-run, sem backfill; RLS, grants e colunas conferidos. Fly uma máquina em gru, health e cardápios 200, API sem autenticação 401. Liberação inicial `nymbus-teste`, contingência pelo controle de ativação. [Evidências](docs/dashboard-lucratividade.md#publicação-piloto-em-18122026). — 2026-12-18

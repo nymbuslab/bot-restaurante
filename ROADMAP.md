@@ -33,7 +33,7 @@ restaurante.
 
 - **Revisão visual do produto por etapas.** A página inicial V2 e o login já estão publicados e servem de referência. Toda nova tela ou componente segue o [padrão visual da Nymbus](design/PADRAO-VISUAL.md) desde o primeiro desenho. As telas existentes serão revistas por fluxo, com protótipo, aprovação, implementação e validação antes de avançar. A ordem dos módulos será definida com o dono do produto.
 
-- **Dashboard de lucratividade:** protótipo aprovado, registro histórico, cálculo de lucro e margem, API de períodos e painel integrado validados no ambiente descartável. Próxima etapa: publicar mediante autorização e conferir a tela em produção com a conta de teste. Ver [docs/dashboard-lucratividade.md](docs/dashboard-lucratividade.md).
+- **Dashboard de lucratividade:** registro histórico, cálculo, API e painel validados; piloto publicado na v194 para `nymbus-teste`. Próxima etapa: homologação autenticada e liberação geral. Ver [docs/dashboard-lucratividade.md](docs/dashboard-lucratividade.md).
 
 - **Equipe:** usuários com PIN, papéis e permissões por tela e ação, autorização do supervisor em ações sensíveis e nome de quem fez nas operações. Modelo decidido em 2026-12-11, em execução pelo sprintx (2 de 6 sprints concluídas em 2026-12-16). Ver [docs/equipe.md](docs/equipe.md).
 - **Compras e custos:** Sprint 05, compras com confirmação que atualiza estoque, custo e financeiro de uma vez. Depois, Insumos e ficha técnica (Split de Produtos 4/4). Ver [docs/estoque-e-custos/](docs/estoque-e-custos/README.md).
