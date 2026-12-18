@@ -12,6 +12,8 @@ raio** por km). Sem pagar / em atraso, o painel trava na aba **Assinatura** e o 
 desconecta (o login segue funcionando para reativar). A gestão de todos os tenants é feita pelo
 super-admin (`/admin-master`).
 
+**Antes de criar ou redesenhar uma interface**, leia o [padrão visual da Nymbus](design/PADRAO-VISUAL.md). O guia vale para todo o projeto e inclui uma instrução curta para ferramentas sem leitura automática. A [página inicial e o login](docs/arquitetura/site-e-login.md) e o [dashboard de lucratividade](docs/dashboard-lucratividade.md) são as referências aprovadas. Cada nova tela passa por protótipo, aprovação e validação próprios. Consulte a branch e as tarefas mais recentes em [PROGRESSO.md](PROGRESSO.md).
+
 > Documentos do projeto: **PRD.md** (requisitos), **CLAUDE.md** (guia técnico),
 > **DEPLOY.md** (produção) e **ROADMAP.md** (direção).
 
@@ -31,10 +33,13 @@ super-admin (`/admin-master`).
 
 **Painel do restaurante:**
 
+- **Dashboard:** vendas, custos históricos, lucro bruto, margem, períodos e comparação, gráficos, ranking, canais, recebimentos, horários e alertas. Indicadores de lucratividade requerem a permissão específica. [Documentação](docs/dashboard-lucratividade.md).
 - **Conexão**: conectar/desconectar o WhatsApp; gerar novo QR se travar.
 - **Cardápio**: itens, preços, ativar/desativar, composição e opcionais — valem na hora.
 - **Pedidos**: métricas por período + lista com itens, opcionais, observação, total, entrega e
   telefone; **exportar CSV** dos pedidos filtrados.
+- **PDV, Mesas / Comandas e Caixa** (Plano Completo): vendas presenciais, recebimentos, fechamento e impressão térmica. **Contas a Receber** acompanha vendas a prazo e baixas quando habilitada.
+- **Equipe** (ambos os planos, ativação opcional pelo dono): pessoas, papéis, identificação por PIN, permissões, autorização de ações sensíveis e rastreio de quem operou. [Documentação](docs/equipe.md).
 - **Configurações** (sub-abas **Empresa**, **Bot** e **Entrega**): dados do restaurante, **conta de
   acesso** (trocar e-mail/senha), mensagens, horário por dia, formas de pagamento, abrir/fechar
   manualmente; **Privacidade e dados** (exportar/excluir conta — LGPD). Em **Entrega**: **frete
@@ -107,6 +112,8 @@ ficam desativados. Para testar telas que gravam dados, use sempre `npm run dev`.
 Para homologar Contas a Receber, aplique a migração `20261205160000_contas_receber.sql`
 e depois `20261205193000_receber_avulsas_parceladas.sql` no Supabase descartável antes
 de iniciar o painel. [Roteiro da homologação](docs/sprintx/features/clientes-contas-receber/RECEBER.md).
+
+Para homologar o dashboard, aplique também as migrações de Equipe e custos da venda (`20261211120000_equipe.sql` e `20261218130000_dashboard_custos_venda.sql`) no banco descartável. `npm run dev` libera o novo painel por padrão nesse ambiente. Consulte o [contrato do dashboard](docs/dashboard-lucratividade.md).
 
 **Primeiro acesso:** acesse `/cadastro.html` e crie a primeira empresa (nome, e-mail e
 senha). O tenant nasce limpo e o login é feito automaticamente. A conta é criada no
@@ -219,6 +226,7 @@ npm test        # suíte de testes
 npm run check   # varredura de sintaxe (node --check) em src/, scripts/, public/, test/ e index.js
 npm run test:ci # a suíte na condição EXATA do runner do GitHub (ver abaixo)
 npm run test:integracao # bateria contra banco REAL (exige .env.test — ver abaixo)
+npm run test:integracao -- equipe # só os arquivos de integração com "equipe" no nome
 ```
 
 ### Bateria de integração (banco de verdade)
@@ -342,10 +350,13 @@ bot-restaurante/
 │   ├── check-syntax.js       → varredura de sintaxe (npm run check)
 │   └── test-ci.js            → a suite na condicao do runner, sem .env (npm run test:ci)
 ├── public/                   → painel web (HTML/CSS/JS puro, sem framework)
-│   ├── index.html            → landing pública (apresentação + preço)
+│   ├── index.html            → página inicial, demonstrações e planos
+│   ├── site-base.css         → cores e fonte da página inicial e do login
+│   ├── landing.css / login.css → estilos específicos de cada tela
 │   ├── login.html / cadastro.html → login e wizard de onboarding (4 etapas)
 │   ├── checkout.html         → checkout próprio (Stripe Elements) do trial
 │   ├── admin.html / app.js   → painel do restaurante (inclui aba Assinatura)
+│   ├── dashboard.js / dashboard.css → dashboard de lucratividade
 │   ├── admin-master.html / app-admin.js → painel super-admin
 │   ├── termos.html / privacidade.html   → páginas legais (LGPD)
 │   └── footer.js, style.css, dinheiro.js, endereco-cep.js (+ js por página)
@@ -362,6 +373,7 @@ bot-restaurante/
     ├── fluxo.js              → máquina de estados do atendimento
     ├── store.js              → config/cardápio (jsonb) com cache em memória
     ├── pedidos.js            → tabela `pedidos` no Postgres, por empresa_id
+    ├── dashboard-calc.js     → cálculo de indicadores por período, custo, lucro e margem
     └── sessoes.js            → estado de conversa por cliente (memória, 30min)
 
 App stateless: nada é gravado em disco (sessões no Postgres, imagens no Storage).

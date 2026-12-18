@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Caixa depois da troca</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1117}
+a{color:#A589EA}a:hover{color:#F0F2FA}
+th{font-size:11px;letter-spacing:.06em;color:#8B92B3;font-weight:700;text-align:left;padding:10px 0;border-bottom:1px solid #2E3247}
+td{padding:14px 0;border-bottom:1px solid #242738;font-size:14px;vertical-align:middle}
+</style>
+</helmet>
+<div style="width:1440px;height:980px;display:flex;background:#0F1117;color:#F0F2FA;font-family:'Plus Jakarta Sans',sans-serif;overflow:hidden">
+  <nav aria-label="Menu" style="width:240px;flex:none;border-right:1px solid #242738;display:flex;flex-direction:column;padding:18px 12px;box-sizing:border-box">
+    <div style="padding:0 8px 22px;font-weight:700;font-size:15px">Nymbus Pedidos</div>
+    <div style="display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:500;color:#8B92B3">
+      <span style="padding:10px 12px">Dashboard</span><span style="padding:10px 12px">Pedidos</span><span style="padding:10px 12px">PDV</span><span style="padding:10px 12px">Mesas / Comandas</span>
+      <span style="padding:10px 12px;background:#222533;border-radius:10px;color:#A589EA">Caixa</span>
+      <span style="padding:10px 12px">Produtos</span><span style="padding:10px 12px">Clientes</span>
+    </div>
+    <div style="margin-top:auto;border:1px solid #2E3247;border-radius:14px;padding:12px;display:flex;align-items:center;gap:10px"><span style="width:36px;height:36px;border-radius:50%;background:rgba(99,68,188,.16);color:#A589EA;display:grid;place-items:center;font-weight:700;font-size:13px">A</span><div><div style="font-weight:700;font-size:14px">Ana</div><div style="font-size:12px;color:#8B92B3">Atendente</div></div></div>
+  </nav>
+  <main style="flex:1;min-width:0;padding:32px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box">
+    <div style="display:flex;align-items:center;gap:16px">
+      <span style="width:48px;height:48px;border-radius:12px;background:#222533;display:grid;place-items:center;color:#A589EA"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v11H3zM8 9V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M3 14h18"/></svg></span>
+      <div style="flex:1"><h1 style="margin:0;font-size:22px;font-weight:700">Caixa do dia</h1><p style="margin:4px 0 0;font-size:14px;color:#8B92B3">Abra o caixa, receba e confira o dinheiro.</p></div>
+      <button type="button" style="height:40px;padding:0 16px;border:1px solid #2E3247;border-radius:10px;background:transparent;color:#F0F2FA;font:inherit;font-weight:600;font-size:14px">Suprimento</button>
+      <button type="button" style="height:40px;padding:0 16px;border:1px solid #2E3247;border-radius:10px;background:transparent;color:#F0F2FA;font:inherit;font-weight:600;font-size:14px">Sangria</button>
+      <button type="button" style="height:40px;padding:0 16px;border:1px solid #2E3247;border-radius:10px;background:transparent;color:#F0F2FA;font:inherit;font-weight:600;font-size:14px">Caixas anteriores</button>
+      <button type="button" style="height:40px;padding:0 16px;border:0;border-radius:10px;background:#6344BC;color:#fff;font:inherit;font-weight:700;font-size:14px">Fechar caixa</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;background:#1A1D27;border:1px solid #2E3247;border-radius:14px;padding:14px 20px">
+      <span style="font-size:11px;font-weight:700;color:#22C55E;background:rgba(34,197,94,.12);border-radius:999px;padding:6px 12px">CAIXA ABERTO</span>
+      <div style="display:flex;flex-direction:column;gap:2px;font-size:13px"><span style="font-size:12px;color:#8B92B3">Aberto em</span><b style="font-weight:600">17/12, 10:22 por Dora</b></div>
+      <div style="display:flex;flex-direction:column;gap:2px;font-size:13px"><span style="font-size:12px;color:#8B92B3">Responsável agora</span><b style="font-weight:600;color:#A589EA">Ana, desde 18:30</b></div>
+      <div style="display:flex;flex-direction:column;gap:2px;font-size:13px"><span style="font-size:12px;color:#8B92B3">Fundo de troco</span><b style="font-weight:600">R$ 50,00</b></div>
+    </div>
+    <div style="display:flex;gap:20px;flex:1;min-height:0">
+      <section style="flex:1;min-width:0;background:#1A1D27;border:1px solid #2E3247;border-radius:14px;padding:22px">
+        <h3 style="margin:0;font-size:16px;font-weight:700">Movimentos do caixa</h3>
+        <p style="margin:4px 0 14px;font-size:14px;color:#8B92B3">Vendas recebidas, sangrias, suprimentos e trocas de operador deste caixa.</p>
+        <table style="width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums">
+          <thead><tr><th style="width:70px">HORA</th><th style="width:70px">Nº</th><th>TIPO E CLIENTE</th><th style="width:120px">FORMA</th><th style="width:110px;text-align:right">VALOR</th></tr></thead>
+          <tbody>
+            <tr><td style="color:#8B92B3">18:42</td><td style="color:#8B92B3">#61</td><td><b style="font-weight:600">Venda</b><span style="display:block;color:#8B92B3">Balcão</span><span style="display:block;margin-top:2px;font-size:11px;color:#8B92B3">por Ana</span></td><td>Dinheiro</td><td style="text-align:right;font-weight:600">R$ 12,00</td></tr>
+            <tr style="background:rgba(99,68,188,.10)"><td style="color:#A589EA;padding-left:10px">18:30</td><td style="color:#8B92B3">-</td><td><b style="font-weight:700;color:#A589EA">Troca de operador: Dora para Ana</b><span style="display:block;color:#9AA1BF">Contado R$ 150,00 de R$ 155,00 esperados</span><span style="display:block;margin-top:2px;font-size:11px;color:#8B92B3">autorizado por Bruno</span></td><td>Dinheiro</td><td style="text-align:right;font-weight:700;color:#F87171">Falta R$ 5,00</td></tr>
+            <tr><td style="color:#8B92B3">18:10</td><td style="color:#8B92B3">#58</td><td><b style="font-weight:600">Venda</b><span style="display:block;color:#8B92B3">Balcão</span><span style="display:block;margin-top:2px;font-size:11px;color:#8B92B3">por Dora</span></td><td>PIX</td><td style="text-align:right;font-weight:600">R$ 32,00</td></tr>
+            <tr><td style="color:#8B92B3">17:55</td><td style="color:#8B92B3">#57</td><td><b style="font-weight:600">Venda</b><span style="display:block;color:#8B92B3">Mesa 4</span><span style="display:block;margin-top:2px;font-size:11px;color:#8B92B3">por Dora</span></td><td>Dinheiro</td><td style="text-align:right;font-weight:600">R$ 45,00</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <aside style="width:320px;flex:none;background:#1A1D27;border:1px solid #2E3247;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px;font-size:14px;font-variant-numeric:tabular-nums;box-sizing:border-box;align-self:flex-start">
+        <h3 style="margin:0;font-size:16px;font-weight:700">Esperado na gaveta</h3>
+        <p style="margin:0;font-size:13px;line-height:1.5;color:#8B92B3">Seu período, desde a troca das 18:30. Só dinheiro.</p>
+        <div style="display:flex;justify-content:space-between"><span style="color:#8B92B3">Contado na troca</span><span>R$ 150,00</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:#8B92B3">Vendas em dinheiro</span><span>+ R$ 12,00</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:#8B92B3">Suprimentos</span><span>+ R$ 0,00</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:#8B92B3">Sangrias</span><span style="color:#F87171">- R$ 0,00</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid #F0F2FA;padding-top:12px"><b>Dinheiro na gaveta</b><b style="font-size:22px">R$ 162,00</b></div>
+        <div style="background:#0F1117;border:1px solid #2E3247;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;color:#9AA1BF">Período da Dora (10:22 a 18:30): <b style="color:#F87171">falta R$ 5,00</b>, registrada na troca.</div>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

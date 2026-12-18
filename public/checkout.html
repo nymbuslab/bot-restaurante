@@ -5,28 +5,59 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ativar teste grátis · Nymbus Pedidos</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="/favicon.svg" />
+  <link rel="preload" href="assets/inicio/jakarta.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="site-base.css" />
+  <link rel="stylesheet" href="login.css" />
+  <link rel="stylesheet" href="onboarding.css" />
   <script src="https://js.stripe.com/v3/"></script>
 </head>
-<body class="tela-auth">
-  <div class="co-wrap">
-    <div class="co-card">
-      <div class="co-marca">
-        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
-          <path d="M7 2v20"/>
-          <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h1"/>
-          <path d="M21 15v7"/>
-        </svg>
-        <span class="co-marca-nome">Nymbus Pedidos</span>
-      </div>
+<body>
+  <svg hidden aria-hidden="true" style="display:none"><symbol id="ico-utensils" viewBox="0 0 24 24">
+        <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+        <path d="M7 2v20" />
+        <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+      </symbol>
+<symbol id="ico-arrow-right" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </symbol>
+<symbol id="ico-store" viewBox="0 0 24 24">
+        <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+        <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+        <path d="M2 7h20" />
+        <path
+          d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"
+        />
+      </symbol>
+<symbol id="ico-bike" viewBox="0 0 24 24">
+        <circle cx="18.5" cy="17.5" r="3.5" />
+        <circle cx="5.5" cy="17.5" r="3.5" />
+        <circle cx="15" cy="5" r="1" />
+        <path d="M12 17.5V14l-3-3 4-3 2 3h2" />
+      </symbol>
+<symbol id="ico-clock" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <polyline points="12 6 12 12 16 14" />
+</symbol>
+<symbol id="ico-map-pin" viewBox="0 0 24 24">
+  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" />
+</symbol>
+<symbol id="ico-circle-check" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <path d="m9 12 2 2 4-4" />
+</symbol></svg>
+  <header class="largura">
+    <a class="marca" href="/"><svg aria-hidden="true"><use href="#ico-utensils"/></svg>Nymbus Pedidos</a>
+    <a class="voltar" href="admin.html"><svg aria-hidden="true"><use href="#ico-arrow-right"/></svg>Painel</a>
+  </header>
+  <main class="largura">
 
-      <h1 class="co-titulo">Ative seu teste grátis</h1>
-      <p class="sub co-sub">7 dias grátis. Você só é cobrado a partir do 8º dia. Pode cancelar antes sem nenhum custo.</p>
-
+    <section class="planos">
+      <div class="slogan">Escolha<br><span>seu plano.<svg viewBox="0 0 500 28" preserveAspectRatio="none"><path d="M5 22 Q215 -5 493 12 Q393 8 330 19"/></svg></span></div>
+<p class="sub">Mensalidade fixa, sem comissão por pedido.</p>
       <div class="co-planos" id="coPlanos">
         <label class="co-plano-opt ativo" data-plano="essencial">
           <input type="radio" name="coPlano" value="essencial" checked />
@@ -39,28 +70,49 @@
           <span class="co-plano-opt-desc">Tudo do Essencial, mais <strong>PDV, mesas, caixa, estoque, frete avançado e impressão térmica</strong>. Inclui <strong>Venda A Prazo e Contas a Receber</strong>.</span>
         </label>
       </div>
+    </section>
+    <section class="painel">
+      <h1 class="co-titulo">Ative seu teste grátis</h1>
+      <p class="sub co-sub">O cartão é obrigatório. A primeira cobrança será no 8º dia se você não cancelar antes.</p>
+
       <div class="co-plano">
         <div class="co-plano-linha co-plano-trial">
-          <span>7 dias grátis</span>
+          <span><span id="planoAtual">Essencial</span> · 7 dias grátis</span>
           <span class="co-plano-hoje">R$ 0,00 hoje</span>
         </div>
       </div>
 
       <form id="co-form">
         <div id="payment-element" class="co-payment"><!-- Stripe injeta o Payment Element aqui --></div>
-        <p id="co-erro" class="erro co-erro"></p>
-        <button id="co-btn" class="auth-btn" type="submit" disabled>Carregando…</button>
+        <p id="co-erro" role="alert" class="erro co-erro"></p>
+        <button type="button" class="acao" id="recarregar" hidden>Tentar novamente</button>
+        <button id="co-btn" class="acao" type="submit" disabled>Carregando…</button>
       </form>
 
       <p class="co-seguro">
         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        Pagamento seguro processado pelo Stripe. O cartão é cobrado só após os 7 dias.
+        Pagamento processado pela Stripe.
       </p>
       <a href="admin.html" class="co-voltar">Voltar ao painel</a>
-    </div>
-  </div>
-
-  <div id="toast-container"></div>
+    </section>
+  </main>
+  <main class="largura" id="ativado" hidden>
+    <aside class="marca-visual" aria-hidden="true">
+<div class="slogan"><b id="frase">Tudo pronto</b><br><span><b id="destaque">pra começar.</b><svg viewBox="0 0 500 28" preserveAspectRatio="none"><path d="M5 22 Q215 -5 493 12 Q393 8 330 19"/></svg></span></div>
+<div class="arte"><div class="disco"></div>
+<img id="foto" decoding="async" src="assets/onboarding/restaurante.webp" alt="" width="360" height="360">
+<svg class="tracos" viewBox="0 0 560 360"><path d="M120 78l-30 -13m43 -2 -18 -32m36 21 -3 -20M437 258l33 6m-42 10 23 18m-42 -8 8 24"/><path class="rota" d="M80 219C33 198 30 140 64 144S52 197 35 168Q21 135 63 104M466 214q75 -48 18 -97"/></svg>
+<div class="aviso"><i id="sinal"><svg><use href="#ico-circle-check"/></svg></i><div><span id="loja">Nymbus Pedidos</span><small id="resumo">Teste de 7 dias</small></div></div>
+<div class="papel"><strong id="cupom">Assinatura</strong><p id="itens"></p><strong id="total">Hoje R$ 0,00</strong></div>
+</div></aside>
+    <section class="painel">
+      <h1 tabindex="-1">Seu teste começou!</h1>
+      <p class="sub">Você tem 7 dias para explorar o painel. Que tal começar pelo cardápio?</p>
+      <div class="dica"><strong>Cardápio digital</strong><p>Crie uma categoria e adicione seus produtos na aba Cardápio.</p></div>
+      <a class="acao" href="admin.html?assinatura=ok">Acessar meu painel →</a>
+    </section>
+  </main>
+  <footer class="largura"><span>© 2026 Nymbus Lab</span><a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></footer>
 
   <script src="planos.js"></script>
   <script src="checkout.js"></script>

@@ -1,8 +1,8 @@
 ﻿// ============================================================
 // CLIENTES + ENDERECOS - cadastro do cliente por empresa.
 //
-// Alimentado pelo checkout do cardapio web (best-effort: nunca bloqueia o
-// pedido - se falhar, o pedido ja foi salvo). Tambem usado pelo painel admin
+// Alimentado pelo checkout do cardapio web e pela venda de Entrega do PDV
+// (best-effort: nunca bloqueia o pedido - se falhar, o pedido ja foi salvo). Tambem usado pelo painel admin
 // para cadastro manual (etapa 1 clientes-contas-receber).
 //
 // Isolado por empresa_id (basename do `dir` = slug), igual a pedidos.js.

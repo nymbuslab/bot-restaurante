@@ -3,7 +3,7 @@ doc: prd
 titulo: PRD — Nymbus Pedidos
 proposito: Requisitos do produto: visão, público, escopo atual e o que fica de fora.
 manutencao: Revisar quando um módulo entrar ou sair do produto. Escopo detalhado por área fica em docs/; o que está em curso fica no PROGRESSO.md.
-atualizado: 2026-12-06
+atualizado: 2026-12-15
 relacionados: [CLAUDE.md, ROADMAP.md, PROGRESSO.md, CHANGELOG.md]
 ---
 
@@ -16,13 +16,11 @@ Versão do sistema: ver `CHANGELOG.md`.
 
 ## 1. Visão
 
-O restaurante recebe pedido pelo WhatsApp sem ninguém digitar cardápio: o bot manda o link do
-cardápio web, o cliente monta o pedido sozinho ali e o pedido cai no painel. O dono muda cardápio,
-preço e horário na hora, sem depender de programador.
+Bares, restaurantes e lanchonetes recebem pedidos pelo cardápio digital, acessível por link ou QR Code. O WhatsApp pode enviar o link e confirmar o pedido. O próprio estabelecimento mantém produtos, preços e horários. No Completo, a equipe também vende no balcão, atende mesas, imprime comandas e fecha o caixa.
 
-A cobrança é **valor fixo por mês, sem comissão por pedido** — o mecanismo central de
-posicionamento do produto. No Plano Completo, o restaurante também opera o salão de ponta a ponta:
-PDV, mesas, caixa do dia e comanda impressa na térmica, no mesmo sistema que recebe o pedido.
+A assinatura tem preço fixo por mês, sem comissão por pedido. A página inicial apresenta primeiro as formas de atendimento e mostra o custo no simulador e nos planos. Consulte o [padrão do site e do login](docs/arquitetura/site-e-login.md).
+
+Todas as telas novas e as revisões de telas existentes seguem o [padrão visual da Nymbus](design/PADRAO-VISUAL.md). A aplicação é gradual e preserva as funções e os limites de cada plano. A aprovação visual ocorre por tela, antes da implementação.
 
 Qualquer restaurante se cadastra sozinho e começa no mesmo dia. Não instala nada para vender pelo
 WhatsApp. O app de impressão é opcional e só existe no Completo.
@@ -65,7 +63,7 @@ Sistema de PDV tradicional é caro e engessado para restaurante pequeno.
 
 ### 5.2 Planos e cobrança
 
-- **Essencial R$ 79/mês** e **Completo R$ 99/mês**. **7 dias grátis**, sem cartão para criar a conta.
+- **Essencial R$ 79/mês** e **Completo R$ 99/mês**. A criação da conta dispensa cartão. **A ativação dos 7 dias grátis exige cartão.** A primeira cobrança ocorre a partir do 8º dia se o cliente não cancelar durante o teste.
 - Checkout próprio (Stripe Elements) para ativar o trial com cartão. Portal de faturas e troca de
   cartão pelo painel.
 - Upgrade e downgrade de plano com proration.
@@ -105,6 +103,13 @@ Sistema de PDV tradicional é caro e engessado para restaurante pequeno.
 - Exportar CSV dos pedidos filtrados.
 - Alerta de pedido novo, escopado ao canal WhatsApp.
 - Dashboard com os números do período (vendas, ticket e itens mais vendidos).
+- Publicado para todos os restaurantes na v196: comparação de períodos, custos históricos, lucro bruto, margem, ranking, canais, recebimentos, horários e alertas. Custo e lucro dependem de permissão específica, e o painel indica quando não há custo conhecido. [Escopo e plano de publicação](docs/dashboard-lucratividade.md).
+
+#### Equipe (ambos os planos)
+
+- Ativação opcional pelo dono, com pessoas, papéis e identificação por PIN de seis dígitos.
+- Permissões por tela e ação, autorização por PIN de quem pode realizar ações sensíveis e registro de quem fez e autorizou operações. O acesso à lucratividade depende da permissão `dashboard.lucratividade`.
+- Com a Equipe ligada, quem fica responsável pelo caixa movimenta o dinheiro. A transferência de responsabilidade exige contagem da gaveta e permissão de assumir ou autorização por PIN. [Regras da Equipe](docs/equipe.md).
 
 ### 5.6 Salão e balcão (Plano Completo)
 

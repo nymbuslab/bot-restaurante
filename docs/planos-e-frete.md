@@ -282,7 +282,25 @@ que vêm do WhatsApp.
   pedido** (exige caixa aberto; cria o movimento de recebimento no caixa). A aba **Pedidos** mostra um
   **selo** "A receber"/"Recebido" + **filtro** por pagamento (só no Completo) pra achar os pendentes.
 - **Abertura:** informa **operador** (pré-preenchido com o nome do painel, editável), **saldo inicial**
-  (fundo de troco) e **observações** (`caixas.operador`/`obs_abertura`).
+  (fundo de troco) e **observações** (`caixas.operador`/`obs_abertura`). Com a **Equipe ligada**, o
+  operador é a pessoa identificada que abriu (o texto digitado é ignorado) e o caixa grava quem abriu e
+  quem fechou (`aberto_por_*`/`fechado_por_*`); cada movimento grava quem fez e quem autorizou.
+- **Caixa com responsável e troca de operador** (2026-12-17, Equipe ligada). O caixa tem um
+  responsável (`caixas.responsavel_*`), que nasce em quem abriu. Só ele movimenta dinheiro: receber,
+  vender com pagamento, sangria, suprimento, estorno, cancelar pedido pago, receber mesa/conta e
+  fechar. A regra vale no servidor (`caixa.exigirResponsavel`, chamada pela trava do caixa; erro
+  `caixa_de_outra_pessoa`, 409). Comanda e entrega sem pagamento seguem livres
+  (`travarCaixaParaVender(..., { dinheiro: false })`). Outra pessoa vê no Caixa a escolha **Assumir o
+  caixa** (troca de turno: conta a gaveta sem ver o esperado; `POST /api/caixa/assumir`), **Fechar o
+  caixa de X** ou **Trocar de pessoa**; no PDV, um aviso. Assumir ou fechar o caixa de outra pessoa
+  pede a permissão `caixa.assumir` (Admin e Supervisor padrão) ou o PIN de quem tem (ações
+  `assumir_caixa` e `fechar_caixa_outro`). A troca grava um movimento `troca_operador` (valor =
+  contado, `valor_esperado`, `troca_de_*`, quem assumiu e quem autorizou): a diferença até ali fica no
+  período de quem saiu, e a gaveta passa a partir do contado (`caixa-calc`: `ajusteTrocas`,
+  `periodoAtual`, `trocasDoCaixa`, `periodosCaixa`). No fechamento, `diferenca` devolvida é a do
+  período final, `caixas.diferenca` guarda a do dia, e o relatório ganha **TROCAS DE OPERADOR** e
+  **DIFERENÇA POR PERÍODO** (sem troca, sai igual). Fechar o caixa de outra pessoa grava
+  `fechadoNoLugarDe` e `fechamentoAutorizadoPor` no detalhe. Equipe desligada: nada muda.
 - **Tela do caixa aberto:** as ações (**Suprimento**, **Sangria**, **Caixas anteriores** e **Fechar caixa**)
   ficam no cabeçalho da aba, ao lado do título. Abaixo: faixa da sessão (aberto em, operador, fundo de
   troco); **Vendas do dia** com o total líquido do dia, uma barra de divisão e **um card por forma**
@@ -311,7 +329,9 @@ que vêm do WhatsApp.
   configurada (Dinheiro, PIX, Crédito, Débito etc.); a diferença calcula ao vivo por linha e no total.
   Ao fechar, o servidor recalcula tudo, **monta o relatório 80mm** (fonte única; vendas líquidas por
   forma, movimentos, dinheiro em caixa, total para conferência e diferença global), enfileira para o
-  agente e guarda em `detalhe_fechamento` p/ reimpressão.
+  agente e guarda em `detalhe_fechamento` p/ reimpressão. Com a Equipe ligada, o fechamento devolve
+  `porOperador` (recebido por pessoa no turno) e o relatório imprime a seção **Recebido por pessoa**;
+  desligada, a lista vem vazia e a seção não sai.
 - **Regra:** **não fecha com consumo em aberto** (guarda no servidor). Bloqueios separados:
   **mesas abertas** → atalho pra aba **Mesas** (recebe na mesa); **pedidos de delivery/local a receber**
   de QUALQUER data (`mesa_id` nulo, ainda não recebidos) → atalho pra aba **Pedidos** em "A receber".
@@ -322,7 +342,7 @@ que vêm do WhatsApp.
 - **Caixas anteriores:** os **3 últimos** fechamentos com resumo na linha (operador · total para
   conferência · Fechado · diferença), clicável p/ **reabrir o relatório** (toggle).
 - **Regras gerais:** **1 caixa aberto por vez** (índice único parcial `caixas_um_aberto_por_empresa`);
-  receber/estornar exigem caixa aberto; **1 operador** (a conta do tenant); sangria/suprimento imutáveis.
+  receber/estornar exigem caixa aberto; **1 operador** (a conta do tenant; com a Equipe ligada, cada pessoa identificada); sangria/suprimento imutáveis. Sangria sem permissão aceita o PIN de quem pode; suprimento, não.
   Em mesa, pagamento parcial trava cancelamento da mesa inteira, e cancelar item só passa se o total
   restante ainda cobrir o valor já recebido no caixa.
 - **Caixa vencido (virou o dia):** o caixa deve ser fechado ao fim do expediente / ao virar o dia.
@@ -359,9 +379,13 @@ valor abaixo do total passa a venda para o modo dividir com o restante em outra 
 **Retirada não existe no PDV** (segue como opção do cardápio web e no histórico); nos modos Mesa e
 Acrescentar à Comanda o seletor e o fechamento somem (o tipo é fixo e a cobrança é depois).
 
-**Entrega no PDV:** o tile **Entrega** abre o modal **Dados da entrega** no mesmo clique (nome e
-telefone obrigatórios, CEP que autopreenche via `window.EnderecoCep`, rua, número, complemento,
-bairro e ponto de referência, que vai no fim do endereço). Cancelar sem dados volta ao tipo anterior.
+**Entrega no PDV:** o tile **Entrega** abre o modal **Dados da entrega** no mesmo clique (telefone e
+nome obrigatórios, CEP que autopreenche via `window.EnderecoCep` com aviso na tela, rua, número,
+complemento, bairro e ponto de referência, que vai no fim do endereço). O **telefone vem primeiro**:
+completo, busca o cliente da empresa (`POST /api/pdv/cliente`, `pdv.operar`, `clientes.buscarParaPdv`)
+e preenche nome e último endereço (o de `enderecos`; sem ele, o do cadastro do painel), sem apagar o
+que o operador digitou. Cliente novo é cadastrado quando a venda de Entrega é registrada
+(`clientes.registrarDoPedido`, best-effort, igual ao cardápio web). Cancelar sem dados volta ao tipo anterior.
 Salvo, o carrinho mostra o cartão do endereço (lápis para editar) e a escolha **Pagar agora** /
 **Pagar na entrega**. O **frete** é
 **calculado pelo servidor** (`POST /api/pdv/frete`, autenticada: fixo = `taxaFixa` da config; raio =
@@ -369,7 +393,9 @@ geocode + Haversine + faixa) e entra como linha **Frete** no RESUMO (`Total = Su
 Frete`), na linha **Entrega** do rodapé do carrinho, com **lixeira** para zerar (cortesia) em endereço **dentro** da área. **"Fora da área"
 bloqueia** (front mantém o overlay aberto + aviso; servidor responde 400) — o operador decide
 Balcão ou ajusta o endereço, em vez de cobrar 0 em silêncio; `incompleto` (CEP/número)
-também avisa. O servidor é a fonte de verdade
+também avisa. Raio sem endereço da loja ou sem faixas, e bairro sem bairros, voltam com
+`naoConfigurado`: o aviso é "Entrega não configurada. Configure em Configurações > Entrega.",
+e não "fora da área". O servidor é a fonte de verdade
 do frete: aceita do cliente **apenas** 0 (cortesia) ou o valor calculado (`pdv.freteEfetivo`).
 
 Ao finalizar (`POST /api/pdv/vender`): o servidor **recalcula** a venda pelo cardápio (`src/pdv.js`,

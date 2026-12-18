@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Assumir o caixa</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1117}
+a{color:#A589EA}a:hover{color:#F0F2FA}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #A589EA;outline-offset:2px}
+</style>
+</helmet>
+<div style="position:relative;width:1440px;height:900px;background:#0F1117;color:#F0F2FA;font-family:'Plus Jakarta Sans',sans-serif;overflow:hidden">
+  <div aria-hidden="true" style="position:absolute;inset:0;display:flex">
+    <div style="width:240px;border-right:1px solid #242738"></div>
+    <div style="flex:1;padding:88px 32px;display:flex;flex-direction:column;gap:20px">
+      <div style="width:260px;height:44px;border-radius:12px;background:#1A1D27"></div>
+      <div style="height:72px;border-radius:14px;background:#1A1D27"></div>
+      <div style="display:flex;gap:12px"><div style="flex:1;height:120px;border-radius:14px;background:#1A1D27"></div><div style="flex:1;height:120px;border-radius:14px;background:#1A1D27"></div><div style="flex:1;height:120px;border-radius:14px;background:#1A1D27"></div></div>
+    </div>
+  </div>
+  <div style="position:absolute;inset:0;background:rgba(15,17,23,.72);display:grid;place-items:center">
+    <sc-if value="{{ contando }}" hint-placeholder-val="{{ true }}">
+      <form role="dialog" aria-labelledby="t-pass" style="width:480px;box-sizing:border-box;background:#1A1D27;border:1px solid #2E3247;border-radius:18px;padding:36px 40px;box-shadow:0 8px 32px rgba(0,0,0,.6);display:flex;flex-direction:column">
+        <span style="width:44px;height:44px;border-radius:12px;background:rgba(99,68,188,.16);color:#A589EA;display:grid;place-items:center;margin-bottom:16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span>
+        <h2 id="t-pass" style="margin:0;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.04em">Assumir o caixa da Dora</h2>
+        <p style="margin:8px 0 20px;font-size:15px;line-height:1.55;color:#9AA1BF">Conte o dinheiro da gaveta antes de assumir. O que faltar ou sobrar até agora fica no período da Dora.</p>
+        <label for="contado" style="font-size:14px;font-weight:700;margin-bottom:10px">Dinheiro contado na gaveta</label>
+        <div style="display:flex;align-items:center;height:52px;border:1px solid #4A5068;border-radius:10px;background:#0F1117;padding:0 14px;gap:8px">
+          <span style="color:#9AA1BF;font-weight:600">R$</span>
+          <input id="contado" type="text" inputmode="numeric" value="150,00" style="flex:1;min-width:0;border:0;background:transparent;color:#F0F2FA;font:inherit;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums">
+        </div>
+        <p style="margin:8px 0 0;font-size:13px;color:#9AA1BF">Só dinheiro. PIX e cartão não passam pela gaveta.</p>
+        <label for="quem" style="font-size:14px;font-weight:700;margin:20px 0 10px">Quem autoriza</label>
+        <select id="quem" style="height:52px;border:1px solid #4A5068;border-radius:10px;background:#0F1117;color:#F0F2FA;font:inherit;font-size:15px;padding:0 14px">
+          <option>Bruno · Supervisor</option>
+          <option>Dora · Admin</option>
+        </select>
+        <label for="pin" style="font-size:14px;font-weight:700;margin:20px 0 10px">PIN de quem autoriza</label>
+        <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px">
+          <sc-for list="{{ casas }}" as="c" hint-placeholder-count="6">
+            <span style="height:56px;border-radius:10px;background:#0F1117;border:1px solid {{ c.borda }};display:grid;place-items:center"><span style="width:12px;height:12px;border-radius:50%;background:{{ c.ponto }}"></span></span>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:24px">
+          <a href="Main.dc.html" style="flex:1;height:52px;border:1px solid #2E3247;border-radius:10px;display:grid;place-items:center;color:#F0F2FA;text-decoration:none;font-weight:700;font-size:15px">Voltar</a>
+          <button type="button" onClick="{{ assumir }}" style="flex:2;height:52px;border:0;border-radius:10px;background:#6344BC;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer">Assumir o caixa</button>
+        </div>
+        <p style="margin:16px 0 0;font-size:13px;color:#9AA1BF">Fica gravado quem assumiu, quem autorizou e a contagem. Esc fecha sem assumir.</p>
+      </form>
+    </sc-if>
+    <sc-if value="{{ feito }}" hint-placeholder-val="{{ false }}">
+      <section role="dialog" aria-labelledby="t-ok" style="width:480px;box-sizing:border-box;background:#1A1D27;border:1px solid #2E3247;border-radius:18px;padding:36px 40px;box-shadow:0 8px 32px rgba(0,0,0,.6);display:flex;flex-direction:column">
+        <span style="width:44px;height:44px;border-radius:12px;background:rgba(34,197,94,.12);color:#22C55E;display:grid;place-items:center;margin-bottom:16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span>
+        <h2 id="t-ok" style="margin:0;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.04em">O caixa agora está com você</h2>
+        <p style="margin:8px 0 20px;font-size:15px;line-height:1.55;color:#9AA1BF">Passagem gravada às 18:30, autorizada por Bruno. A partir de agora, o dinheiro da gaveta é conferido no seu período.</p>
+        <dl style="margin:0;padding:6px 16px;background:#0F1117;border:1px solid #2E3247;border-radius:10px;font-size:14px;font-variant-numeric:tabular-nums">
+          <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #242738"><dt style="color:#9AA1BF">Esperado na gaveta</dt><dd style="margin:0;font-weight:600">R$ 155,00</dd></div>
+          <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #242738"><dt style="color:#9AA1BF">Contado</dt><dd style="margin:0;font-weight:600">R$ 150,00</dd></div>
+          <div style="display:flex;justify-content:space-between;padding:9px 0"><dt style="color:#9AA1BF">Diferença no período da Dora</dt><dd style="margin:0;font-weight:700;color:#F87171">Falta R$ 5,00</dd></div>
+        </dl>
+        <a href="Extrato.dc.html" style="margin-top:24px;height:52px;border-radius:10px;background:#6344BC;color:#fff;display:grid;place-items:center;text-decoration:none;font-weight:700;font-size:16px">Continuar no caixa</a>
+        <button type="button" onClick="{{ voltar }}" style="margin-top:12px;height:40px;border:0;background:transparent;color:#A589EA;font:inherit;font-size:14px;font-weight:600;cursor:pointer">Ver a contagem de novo</button>
+      </section>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { feito: false }; }
+  renderVals() {
+    const casas = [0,1,2,3,4,5].map((i) => ({
+      borda: i === 4 ? '#A589EA' : '#4A5068',
+      ponto: i < 4 ? '#F0F2FA' : 'transparent'
+    }));
+    return {
+      casas,
+      contando: !this.state.feito,
+      feito: this.state.feito,
+      assumir: () => this.setState({ feito: true }),
+      voltar: () => this.setState({ feito: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

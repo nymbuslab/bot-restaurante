@@ -4,7 +4,7 @@ titulo: Progresso do Projeto
 proposito: Onde o trabalho parou e onde continuar (etapas operacionais).
 secoes: ["🔄 Em Andamento", "📋 Próximos Passos", "📌 Decisões registradas", "✅ Concluído"]
 manutencao: Skills iniciar-sessao / salvar-contexto / concluir-tarefa. Arquitetura fica no CLAUDE.md.
-atualizado: 2026-12-09
+atualizado: 2026-12-18
 relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 ---
 
@@ -12,39 +12,56 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 > Detalhes de arquitetura e stack ficam em `CLAUDE.md`. Aqui entram apenas etapas: fazendo, próximos passos e concluído.
 > Formato: Próximos Passos agrupados por frente, com subtarefas; Concluído só com os últimos 30 dias, cada linha com `[Frente]`. Regra completa na seção 6 do `references/docs-vivos.md` das skills do ciclo.
+> Continuidade em 18/12/2026: as entregas recentes estão na branch `feature/equipe` ([PR #34](https://github.com/nymbuslab/bot-restaurante/pull/34), ainda aberto para `main`). O dashboard está publicado na v196. Para retomar o redesign em outra sessão ou conta, abra [o padrão visual](design/PADRAO-VISUAL.md) e as três referências aprovadas antes de escolher a próxima tela.
 
 ## 🔄 Em Andamento
 
-_(nada no momento)_
+- [ ] [Equipe] Publicada na v192 em 2026-12-17. Em 2026-12-17 entrou o caixa com responsável e troca de operador (ver Concluído). Próximo: conferir em produção na `sabor-d-casa` com a cliente e integrar o PR #34 na `main`.
+
 
 ## 📋 Próximos Passos
 
 | Frente                      | Abertas | Maior prioridade | Bloqueio                                        |
 |-----------------------------|---------|------------------|-------------------------------------------------|
-| PDV                         | 4       | P1               | deploy e conferência em produção                |
+| PDV                         | 2       | P2               | conferência em produção com a conta de teste     |
 | Estoque e custos            | 4       | P1               | conferência autenticada em produção             |
 | Clientes e Contas a Receber | 4       | P1               | conferência autenticada em produção             |
+| Equipe                      | 3       | P1               | conferência em produção e merge do PR #34 |
+| Identidade visual           | 2       | P1               | conferência autenticada do dashboard; ambiente de teste integrado com Stripe |
+| Método Expx                 | 3       | P2               | decisões do dono                                |
 | Usabilidade                 | 2       | P2               | falta conferência autenticada em produção       |
 | WhatsApp                    | 1       | P2               | conferência pela tela do Monitoramento          |
 | Agente de impressão         | 4       | P2               | falta impressora de rede para testar            |
-| Segurança e conta           | 1       | P2               | validar os autenticadores do super-admin        |
+| Segurança e conta           | 3       | P2               | validar os autenticadores do super-admin        |
 | Documentação                | 1       | P2               | decisão do dono                                 |
+
+### Identidade visual
+
+- [ ] **(P1) Dashboard de lucratividade** → [docs/dashboard-lucratividade.md](docs/dashboard-lucratividade.md)
+  - [x] Etapa 1: registrar o custo por item na venda, validado no ambiente descartável.
+  - [x] Etapa 2: calcular lucro, margem, cobertura e receita líquida por item, validado no ambiente descartável.
+  - [x] Etapa 3: integrar os cálculos à API com filtros, comparação e permissões, validado no ambiente descartável.
+  - [x] Etapa 4: painel aprovado implementado e validado localmente.
+  - [x] Preparar ativação por empresa e contingência compatível, rodar suíte integral e publicar migração e servidor em piloto na v194.
+  - [x] Incluir `sabor-d-casa` na liberação (v195, mesma imagem) após o dono informar que via o painel anterior.
+  - [x] Liberar o novo dashboard para todos os restaurantes na v196, por solicitação do dono.
+  - [ ] Homologar os indicadores e fluxos de venda com uma sessão autenticada da conta de teste, em desktop e celular. Parado: acesso autenticado à conta de teste. [Evidências](docs/dashboard-lucratividade.md#publicação-piloto-em-18122026).
+- [ ] **(P1) Conferir a integração do onboarding com Stripe em ambiente de teste**
+  - [ ] Validar cadastro descartável, confirmação de cartão com autenticação, recusa e acesso ao painel com o servidor de teste.
+  - Depende de: ambiente isolado com Stripe em modo de teste. As conferências da v190 simularam as APIs no navegador.
 
 ### PDV
 > Contexto: [docs/planos-e-frete.md](docs/planos-e-frete.md) (seção PDV) · fechamento no carrinho no padrão elprato desde 2026-12-09, prints em [design/canvas/pdv-elprato/](design/canvas/pdv-elprato/).
 
-- [ ] **(P1) Publicar o PDV novo e conferir em produção**
-  - [ ] Deploy do commit, anotando o digest atual para rollback. Sem migração.
-  - [ ] Conferir no painel de produção, com a conta de teste: Balcão com troco, Entrega com "Pagar agora" (entra no caixa) e "Pagar na entrega" (fica a receber com forma e troco), Comanda e A Prazo.
-  - [ ] Na conferência em produção, ver a linha do item do carrinho com −/+ na mesma linha.
-  - Parado: falta o deploy. Na homologação o caixa estava vencido e a loja sem entrega configurada, então caixa, frete e cliente A Prazo foram simulados no navegador.
-- [ ] **(P2) Provar que os testes de integração novos da Entrega falham com a regra quebrada**
-  - [ ] Trocar a condição `pagaAgora` em `src/servidor.js`, rodar `test/integracao/pdv.test.js` e ver os 3 casos novos falharem.
-  - Parado: o comando direto com `PERMITIR_BANCO_EM_TESTE=1` foi bloqueado pela permissão automática. Pelo `npm run test:integracao` roda a bateria inteira (cerca de 6 minutos).
-- [ ] **(P2) Modal Venda A Prazo com Limite, Em aberto e Disponível, como no protótipo**
-  - Hoje mostra só "Crédito disponível", que vem do bloco do `contas-receber.js`.
-- [ ] **(P2) Aviso claro quando a loja não tem entrega configurada**
-  - O servidor responde "fora da área" (`entrega_disponivel: false`) e o PDV diz "Endereço fora da área de entrega". Deveria dizer que a entrega não está configurada e apontar para Configurações.
+- [ ] **(P2) Conferir em produção a hotfix do caixa vencido (v185)**
+  - [ ] Com a conta de teste: comanda aberta com caixa de outro dia recebe e o caixa fecha; "Ver pedido a receber" abre desde a abertura do caixa; telefone do PDV mascarado em Pedidos; "Vendas do dia" contando o A Prazo.
+  - Cenário montado em 2026-12-15: caixa aberto às 00:24 de 15/12 (fundo R$ 0,00) com a **Comanda #39** ("Comanda Teste v186", 1 Coca, R$ 3,00) aberta. A partir de 16/12 o caixa fica vencido: receber a #39, fechar o caixa e conferir "Ver pedido a receber". Não cancelar a #39 antes disso.
+  - Por quê: na produção só foi conferido que o `/health` responde e que o `app.js` servido tem as correções. O fluxo foi visto rodando na homologação.
+- [ ] **(P2) Conferir o aviso de entrega não configurada**
+  - [ ] Ver na tela o aviso "Entrega não configurada" numa loja sem bairros ou sem faixas (a nymbus-teste tem o bairro Parque das Gaivotas; não vale apagar para testar).
+  - [ ] (P3) Teste automático do aviso de entrega não configurada. Parado: `calcularFretePdv` não é exportado; pede um teste de integração com a loja sem bairros.
+  - [ ] (P3) Ver o "Sem limite" do bloco A Prazo na produção. Parado: precisa de cliente com A Prazo ligado e sem limite.
+  - [ ] (P3) Data/hora antiga sai cortada na lista de Pedidos ("13/12/2026, …"): a coluna tem 112 px e o texto pede cerca de 140 px. "Ontem, 22:10" cabe. Visto em 1100, 1280 e 1440 px.
 
 ### WhatsApp
 
@@ -60,7 +77,7 @@ _(nada no momento)_
   - [ ] Conferir no painel de produção, com a conta de teste, a página do produto, uma entrada com preço, a aba Entradas e custo e o editor com Custo e Margem nas variações.
   - Parado: falta abrir o painel de produção com a conta de teste. Migração e deploy feitos em 2026-12-09 (v177).
 - [ ] **(P2) Acertar o histórico de migrações do banco descartável**
-  - O `supabase db push` no projeto de teste recusa: seis migrações (`20260916110000` a `20261205193000`) foram aplicadas à mão e não constam no registro. A de 2026-12-09 também entrou à mão (SQL idempotente).
+  - O `supabase db push` no projeto de teste recusa: seis migrações (`20260916110000` a `20261205193000`) foram aplicadas à mão e não constam no registro. A de 2026-12-09 também entrou à mão (SQL idempotente), assim como a `20261120110000_remover_equipe.sql` em 2026-12-16.
   - [ ] Registrar essas versões com `supabase migration repair --status applied` no projeto de teste, para o próximo `db push` voltar a funcionar.
 - [ ] **(P1) Sprint 05: Compras e confirmação atômica** → `docs/estoque-e-custos/sprint-05/`
   - Rascunho, rateio, parcelas e confirmação que atualiza estoque, custo e financeiro num único commit.
@@ -91,6 +108,17 @@ _(nada no momento)_
 
 - [ ] **(P2) Mostrar o vencimento anterior no ajuste do Histórico ("de 15/12 para 20/01")**
   - Parado: o evento de ajuste guarda só a data nova. Precisa de decisão do dono sobre gravar a anterior.
+
+### Equipe
+> Contexto: [docs/equipe.md](docs/equipe.md) · [design/UI.md](design/UI.md) (tela 14) · plano e fechamento em [docs/sprintx/features/equipe/](docs/sprintx/features/equipe/FECHAMENTO.md) · [relatório de testes](docs/sprintx/features/equipe/RELATORIO-TESTES.md). Publicada na v192 em 2026-12-17 (PR #34 aberto para a `main`).
+
+- [ ] **(P1) Conferir a Equipe em produção e integrar na `main`**
+  - [ ] Ligar a Equipe na loja de teste (`nymbus-teste`) e conferir identificar, trocar de pessoa, autorização por PIN e fechamento do caixa por pessoa, em 1440 e 390 px. As 3 empresas seguem com a Equipe desligada.
+  - [ ] Integrar o [PR #34](https://github.com/nymbuslab/bot-restaurante/pull/34) na `main` (traz também o código das v190/v191, que não estava nela).
+- [ ] **(P2) Caixa com responsável: conferir com a cliente**
+  - [ ] Na `sabor-d-casa`, conferir a passagem de turno real (Lorena para Nilza) e o relatório com as trocas. Papel criado ou renomeado pelo dono não recebe `caixa.assumir` sozinho: marcar em Equipe > Papéis se for o caso.
+- [ ] **(P3) Ajustes pequenos**
+  - [ ] Receber: total de "Vencidas" com o rótulo da prancheta; coluna "Último acesso" em Pessoas; papel na lista de identificação.
 
 ### Usabilidade
 
@@ -126,6 +154,13 @@ _(nada no momento)_
   - [ ] Cadastrar e validar os autenticadores da conta master.
   - [ ] Ativar a obrigatoriedade e conferir o login conforme o [DEPLOY.md](DEPLOY.md#ativar-mfa-do-super-admin-e-reaceite-dos-termos).
   - Parado: a conta master ainda precisa de autenticadores validados.
+- [ ] **(P2) Validar o login com conta de teste após a v189**
+  - [ ] Conferir entrada e sessão com conta de homologação e testar a entrega do link de recuperação em caixa de teste autorizada.
+  - Parado: o painel local desativa e-mails. As respostas foram simuladas e nenhuma conta real foi usada.
+- [ ] **(P2) Trocar as chaves dos dois projetos Supabase descartáveis**
+  - As imagens do Fly até a v183 guardam o `.env.test` e o `.env.restore` (banco, service role e anon dos projetos de teste e de ensaio de restauração). A produção não está nesses arquivos.
+  - [ ] Gerar chaves novas nos dois projetos e atualizar os arquivos locais.
+  - Parado: decisão do dono. Risco baixo: só quem acessa a conta do Fly vê as imagens.
 
 ### Documentação
 
@@ -133,6 +168,23 @@ _(nada no momento)_
   - O `RECEBER.md` (Contas a Receber) e o `ORQUESTRADOR.md` (comandas abertas) ficam em `docs/sprintx/`, que as regras do ciclo tratam como pasta histórica. Mesmo assim, o `CLAUDE.md` aponta para eles como referência e as entregas seguem atualizando os dois. A varredura de fechamento pode pular esses arquivos.
   - [ ] Escolher: mover os dois para `docs/` (ex.: `docs/contas-receber.md`) e corrigir os links, ou registrar em 📌 Decisões que são exceção viva dentro da pasta histórica.
   - Parado: decisão do dono. Levantado na revisão de contexto de 2026-12-09.
+
+### Método Expx
+> Contexto: [docs/stack/CONVENCOES.md](docs/stack/CONVENCOES.md), [docs/stack/LACUNAS.md](docs/stack/LACUNAS.md) e [docs/design-system/DESIGN-SYSTEM.md](docs/design-system/DESIGN-SYSTEM.md), gerados no onboarding de 2026-12-11.
+
+- [ ] **(P2) Fechar as duas lacunas ALTAS do stackx**
+  - [ ] L-01: comando seguro de aplicar migração. Hoje só o README cita `npx supabase db push`, que a partir da raiz aplica no projeto do `.env` (produção).
+  - [ ] L-07: log sem redaction. Decidir entre manter a disciplina documentada no §6 do CONVENCOES ou adotar logger com máscara. Pesa na Equipe, que lida com PIN.
+  - Parado: decisão do dono.
+- [ ] **(P2) Decidir as quatro regras do designx que o painel não segue**
+  - [ ] Gaveta lateral para mesa, comanda e complementos (regra B2 pede modal).
+  - [ ] Abas segmentadas em Configurações, Receber e editor (regra B3 pede rail).
+  - [ ] "Carregar mais" com 30 + 20 fixos em Pedidos (regra B1 pede adaptativa).
+  - [ ] Confirmação destrutiva sem o nome do item (regra B5).
+  - Parado: decisão do dono. Sem ela, o auditor do designx reprova telas que seguem o padrão atual do projeto. Detalhe na seção "Divergências" do DESIGN-SYSTEM.md.
+- [ ] **(P2) Atualizar o perfil de legado e os artefatos antigos do sprintx**
+  - [ ] `docs/legado/PERFIL.md` é de 2026-09-05 e está atrasado (versões, 162 rotas, transações à mão já migradas, script `migrar-convenios` removido). O legadox não está instalado; atualizar à mão ou reinstalar.
+  - [ ] 8 arquivos antigos (`00-DECISOES.md` e `ORQUESTRADOR.md` de features passadas em `docs/sprintx/` e `docs/estoque-e-custos/`) ficaram fora do índice do memox por não terem o frontmatter `expx-schema v1`. Só vale se o histórico deles fizer falta nas consultas.
 
 ## 📌 Decisões registradas
 
@@ -147,6 +199,8 @@ _(nada no momento)_
 - **Item fora do cardápio segue respondendo 409, não 400** — a rota `POST /api/c/:slug/pedido` trata o que `recalcularItens` lança (item inexistente, opcional inválido, variação inválida) como um único conflito de disponibilidade. Dá para argumentar que item inexistente é corpo malformado (400), mas o dono decidiu manter o comportamento atual: zero risco de quebrar quem já integrou com o cardápio web. O teste de integração continua travando o 409 nos três casos, de propósito. Decidido em 02/09/2026.
 
 - **No celular, a aba Caixa não mostra o extrato de movimentos** — decisão do dono no protótipo, em 09/12/2026: o celular mostra o resumo (sessão, vendas por forma, esperado na gaveta e total para conferência). Consequência aceita: reimprimir comprovante do caixa fica só no desktop.
+- **Comanda com caixa de outro dia recebe no caixa antigo, como a mesa** — revisão da D-09 das comandas abertas, decidida pelo dono em 14/12/2026. Só o acréscimo de produtos espera o caixa novo. A alternativa descartada foi deixar o caixa fechar com a comanda passando para o dia seguinte, porque mexeria na trava do fechamento que corrigiu o incidente de 12/09 (OC-2026-0001).
+- **A senha da conta de teste `nymbus-teste` não será trocada** — ela ficou escrita no chat da sessão de 14/12/2026, e o dono decidiu manter assim (risco aceito, conta só de teste). Decidido em 14/12/2026.
 
 ### Revisões de tela encerradas
 
@@ -163,70 +217,7 @@ _(nada no momento)_
 
 > Itens com mais de 30 dias: [docs/progresso/](docs/progresso/) (um arquivo por trimestre).
 
-- [x] [Segurança e conta] **Correção de escalonamento de privilégio na delegação de perfil em Equipe** — `PUT /api/equipe/:id`
-  sem o campo `perfil` pulava a validação de delegação; um gerente podia restaurar uma permissão de
-  administrador que ele mesmo não possui. Validação movida pra dentro da transação de
-  `atualizarFuncionario`, sob o lock de linha, comparando o conjunto efetivo real de permissões
-  (perfil + regras de perfil da empresa + ajustes persistidos) do estado atual e do resultante, não só
-  o perfil isolado; `ajustes` normalizado uma única vez, usado tanto na validação quanto na gravação.
-  CI 784/784, sintaxe OK. Suíte de integração não rodou (projeto Supabase de teste excluído — não é
-  pendência). — 2026-11-11
-
-- [x] [Design] **Padronização visual: tokens, contraste e redesign da seção Vantagens da landing** — criados
-  `PRODUCT.md`/`DESIGN.md` (contexto do Impeccable); consolidados 20 valores de `border-radius` soltos
-  e 1 cor duplicada pros tokens reais no `style.css`; corrigido contraste quase invisível no hover de
-  botões/aba ativa e texto abaixo do piso de 11px no `admin.html`; removidos kickers e faixa lateral
-  decorativa (achados de "AI slop"); seção "Vantagens" da landing redesenhada — "Sem taxa por pedido"
-  virou destaque isolado ecoando a faixa de estatísticas do hero, ícones foram de empilhados pra lado
-  a lado nos demais cards. Validado ao vivo em produção via Playwright pra landing. — 2026-11-11
-  (admin.html sem validação visual ao vivo — extensão do Chrome não alcança localhost neste ambiente)
-
-- [x] [Documentação] **Correções de documentação achadas na revisão ampla do projeto** — `package.json` tinha
-  `engines.node: >=20`, desatualizado desde que o Node 22 virou requisito real (WebSocket nativo
-  do `supabase-js`, documentado só no `README.md` desde o commit 609ba14); corrigido pra `>=22`.
-  `PRD.md` ainda abria com o posicionamento antigo ("SaaS de pedidos no WhatsApp"); reescrito pro
-  posicionamento atual (ERP de gestão, WhatsApp é canal), alinhado com `CLAUDE.md`/`PRODUCT.md`.
-  Buscando o valor antigo em todos os `.md` do projeto, achou-se mais um ponto com a mesma
-  defasagem: `docs/legado/PERFIL.md` também citava `>=20`; corrigido. `npm run check` 199 arquivos
-  sem erro, `npm test` 784/784. — 2026-11-11
-
-- [x] [Mesas e Comandas] **Comandas abertas em Mesas / Comandas (entrega parcial)** — as comandas criadas no PDV
-  passaram a aparecer na tela Mesas / Comandas, em seção própria acima das mesas físicas, com
-  número, duração, quantidade de itens e total, sem filtro de data e com as mais antigas primeiro.
-  O detalhe permite acrescentar produtos, imprimir a pré-conta, receber e cancelar conforme a
-  permissão de cada ação (`pdv.operar`, `caixa.movimentar`, `pedidos.cancelar`) e continua visível
-  com o caixa fechado ou vencido: nesse estado só o acréscimo e o recebimento ficam bloqueados. Ao
-  finalizar uma venda de tipo Comanda, o painel vai para a tela, destaca o card e abre o detalhe do
-  registro criado, sem repetir o POST se a navegação falhar. Suíte 806/806 e `npm run check` OK.
-  **Ressalva:** a interface não foi validada em navegador real desktop e mobile (ver Próximos
-  Passos). — 2026-11-12
-
-- [x] [Mesas e Comandas] **Code review da entrega "Comandas abertas em Mesas / Comandas"** — revisão pós-entrega
-  (convergência com D-01 a D-15 + revisão de bugs) achou 1 lacuna de risco financeiro e 3 bugs de
-  UI, todos corrigidos: (1) D-09 — `receberPedido` (`src/caixa.js`) não checava caixa vencido, só a
-  UI desabilitava o botão "Receber"; uma chamada direta à rota recebia a Comanda normalmente com
-  caixa de outro dia aberto. Corrigido com a trava no servidor (bloqueia só Comanda, não o
-  a-receber comum de Entrega/Retirada). (2) Cancelar "Adicionar produtos" numa Comanda jogava o
-  operador pra aba Pedidos em vez de voltar pro detalhe da Comanda. (3) Erro de rede em Mesas/
-  Comandas não mostrava mais o painel de "não deu para carregar" (`mesasErroRede`), só um toast que
-  passava. (4) `abrirComandaNaTela` antecipava o aviso de "não abriu aqui" antes de tentar abrir,
-  piscando um banner de falha falsa no caminho normal. Suíte 808/808, `npm run check` OK em 205
-  arquivos. **Ressalva à época:** os 12 casos de integração de `/api/comandas/*` ainda não tinham
-  rodado por falta de `.env.test` — resolvido em 2026-11-14 (ver entrada abaixo). — 2026-11-12
-
-- [x] [Mesas e Comandas] **Bateria de integração de "Comandas abertas" rodada contra banco real (1ª vez)** — o
-  projeto Supabase descartável de `.env.test` estava pausado (não excluído, como a memória antiga
-  registrava); o dono reativou e a bateria `npm run test:integracao` rodou pela primeira vez contra
-  as rotas `/api/comandas/*`. Achou 3 problemas reais, todos corrigidos: (1) `src/servidor.js` — 3
-  respostas 404 de comanda ("Comanda aberta nao encontrada.") sem acento, inconsistentes com toda
-  outra mensagem equivalente do arquivo; (2) `test/integracao/comandas-abertas.test.js` — o teste de
-  histórico assumia `GET /api/pedidos` devolvendo `{ pedidos: [...] }`, mas a rota sempre devolveu
-  array direto (os outros testes de integração já tratam os dois formatos; esse não tratava); (3)
-  mesmo arquivo — a fixture do item "Bebida" nunca setou `estoque` inicial, então a baixa de estoque
-  não tinha nada pra decrementar e o teste comparava contra `NaN`. Depois das 3 correções: 136/137
-  (1 skip esperado, Stripe test-mode sem chave de teste configurada). Fecha de verdade a ressalva de
-  integração deixada em aberto nas duas entradas anteriores. — 2026-11-14
-
+- [x] [Equipe] **Caixa com responsável e troca de operador**: origem na `sabor-d-casa`, Nilza entrou e pegou o caixa aberto da Lorena. Agora só o responsável mexe no dinheiro; outra pessoa assume contando a gaveta (com `caixa.assumir` ou o PIN de Supervisor/Admin) ou fecha. A diferença de cada troca fica no período de quem saiu e aparece no extrato e no relatório (TROCAS DE OPERADOR, DIFERENÇA POR PERÍODO). Migração `20261218120000_caixa_responsavel.sql`. Testes: 8 puros (`test/caixa-troca-operador.test.js`, cenário 50 + 105 = 155, contado 150, falta 5, depois 52 = 202) e 5 de integração (`test/integracao/caixa-responsavel.test.js`), que falham com a regra desligada. Percurso em 1440 e 390 na homologação, prints em `design/canvas/caixa-troca-operador/implementado/`. A liberação por PIN usa o modal padrão de autorização, num segundo passo depois da contagem, e não dentro do modal da contagem como na prancheta. — 2026-12-17
 - [x] [Equipe] **Removida toda a feature Gestão de equipe (funcionários, cargos, permissões,
   Atividades) e o acesso rápido do dono por usuário + senha** — decisão do dono antes de
   qualquer liberação comercial; nenhum tenant real chegou a usar (tabelas vazias em
@@ -593,3 +584,43 @@ _(nada no momento)_
 - [x] [PDV] **Item com escolha obrigatória pendente responde no botão**. O botão do modal do item diz "Escolha os obrigatórios" e leva ao primeiro grupo que falta, como no elprato. Teste novo `test/pdv-item-obrigatorio.test.js`, quebrado de propósito antes. — 2026-12-09
 - [x] [PDV] **Fechamento da venda no carrinho, no padrão elprato**. Tipo de venda em tiles, pagamento em tiles, valor recebido com troco, dividir pagamento, desconto e CPF no próprio carrinho, sem o modal "Finalizar venda". Entrega abre "Dados da entrega" num clique e escolhe "Pagar agora" (entra no caixa, `pagarAgora: true`) ou "Pagar na entrega" (a receber, com forma prevista e troco, `pdv.pagamentoPrevisto`). A Prazo abre o modal "Venda A Prazo". No celular o carrinho passou a cobrir a barra inferior, que escondia o botão de registrar. Testes: 21 unitários novos (fechamento quebrado de propósito antes) e 3 de integração da Entrega; `npm run check` OK, `test:ci` 851/851, `test:integracao` 178/178. Navegador visível em 1440 e 390 px com caixa, frete e cliente A Prazo simulados. Usabilidade: corrigidos na hora o botão escondido no celular (alto), os tiles estourando a largura (médio) e o nome da forma cortado (baixo). [Protótipo e prints](design/canvas/pdv-elprato/). — 2026-12-09
 - [x] [PDV] **Item do carrinho em uma linha, como no protótipo**. O nome, os complementos e a observação ficam à esquerda, com "unitário · total" embaixo. Na mesma linha, à direita, ficam −, a quantidade, + e a lixeira, sem quebrar para baixo. No celular os botões ficam maiores, com 40 px. Os botões agora dizem o nome do item para leitor de tela ("Aumentar Coca"). `npm run check` OK e `test:ci` 851/851. Conferido no navegador em 1440 e 390 px: o + soma 1, o − para em 1 e o nome comprido quebra sem empurrar os botões. — 2026-12-10
+- [x] [Equipe] **Tela Equipe no padrão elprato, só layout**. Item "Equipe" no menu abaixo de Clientes, com topo com ícone como a aba Caixa e dois cartões: Funcionários (estado vazio e formulário Nome e PIN com Adicionar) e Aparelhos do app do garçom (Conectar aparelho e estado vazio). Os botões ainda não fazem nada, como o dono pediu. Protótipo aprovado no Claude Design com lista preenchida, estado vazio, modal de QR e celular ([pranchetas e prints](design/canvas/equipe/)). `npm run check` OK e `test:ci` 851/851. Conferido no navegador visível em 1440 e 390 px na homologação, sem rolagem lateral. — 2026-12-10 (só layout, sem teste de funcionalidade porque não há lógica)
+- [x] [Equipe] **Comportamentos da tela Equipe iguais ao elprato, só na tela (sem salvar)**. Chave Ativo/Inativo, "Editar funcionário" (PIN vazio mantém o atual), Excluir e Desconectar com confirmação, "Renomear aparelho", validação do formulário (nome, PIN de 4 a 6 números, nome repetido) com PIN só numérico e olho, e Conectar aparelho com código e contagem de 10:00. A lista vive na memória (`public/equipe.js`) e some ao recarregar. Mapeado no elprato com as gravações bloqueadas no navegador (dados do dono conferidos intactos). Protótipo aprovado no Claude Design. Testes: `test/equipe.test.js` com 10 casos (filtro do PIN e chave quebrados de propósito antes); `npm run check` OK, `test:ci` 861/861. Percurso completo no navegador visível em 1440 e 390 px; corrigido na hora o olho do PIN esticado no celular. [Prints](design/canvas/equipe/implementado/). — 2026-12-10
+- [x] [Equipe] **Modelo da Equipe decidido com o dono, por entrevista**. Login pelo e-mail do dono e modal com nome e PIN de 6 dígitos (painel desfocado até identificar), dono como Admin, papéis prontos e editáveis com permissão por tela e ação, autorização do supervisor por PIN em seis ações sensíveis, nome de quem fez nos registros e caixa por operador, Equipe opcional nos dois planos. Premissas em [docs/equipe.md](docs/equipe.md). Nenhum código alterado. — 2026-12-11
+- [x] [Método Expx] **Expx reinstalado no projeto e onboarding feito**. `npx expxdev init` (plugin 0.9.0 travado em `.expx/expx-lock.json`, pacote em `.expx/marketplace`, hooks em `.claude/hooks/`). stackx gerou `docs/stack/CONVENCOES.md` e `LACUNAS.md` (12 lacunas, 2 ALTAS; 6 decisões do dono: erro com `.status`, módulo sem sufixo `-db`, dinheiro em `numeric` reais, título de teste `função: frase`, dado literal, apoio em `test/integracao/ajuda/`). designx gerou `docs/design-system/DESIGN-SYSTEM.md` (tom denso-operacional, 14 categorias de drift, 6 pares sem contraste AA). memox indexou 11 trabalhos (índice fora do git). O `python3` da máquina passou a apontar para o Python instalado, para os hooks do memox funcionarem. — 2026-12-11
+- [x] [PDV] **Entrega do PDV busca o cliente pelo telefone e cadastra o novo, publicada na v184**. No modal Dados da entrega o Telefone vem primeiro. Com o telefone completo, a busca (`POST /api/pdv/cliente`, permissão `pdv.operar`, presa à empresa da sessão) traz o nome e o último endereço. Cliente novo fica cadastrado ao registrar a venda de Entrega (`registrarDoPedido`, best-effort, como no cardápio web). A busca de CEP passa a mostrar o aviso na tela (buscando, preenchido, não encontrado). Testes: 2 unitários (`fichaPdv`) e 4 de integração, entre eles o de isolamento entre empresas; o de cadastro foi quebrado de propósito antes. `npm run check` OK, `test:ci` 853/853 na base publicada e 863/863 na `feature/equipe`, `test:integracao` 182/182. Navegador visível em 1440 e 390 px: cliente cadastrado, cliente novo, venda registrada, recadastro reconhecido e CEP inexistente. Deploy pela branch `hotfix/pdv-cliente-telefone` (`5f845e9`), feita a partir da `origin/main` para a tela Equipe não ir junto. A v184 levou também o `b15dd27` (item do carrinho em uma linha), que ainda não tinha ido ao ar. Uma máquina em gru, `/health` OK. — 2026-12-11
+- [x] [Segurança e conta] **Arquivos `.env.*` fora da imagem de produção**. O Dockerfile copia a pasta inteira e o `.dockerignore` só barrava o `.env`, então `.env.test` e `.env.restore` (chaves de dois projetos Supabase descartáveis) entravam na imagem. Linha `.env.*` no `.dockerignore` (`46eb82f`), valendo desde a v184; produção não lê nenhum deles. — 2026-12-11
+- [x] [PDV] **Hotfix da entrega por telefone integrada na `main` do GitHub**. PR #31 (`hotfix/pdv-cliente-telefone`, commits `5f845e9` e `46eb82f`) integrado por merge commit (`fff343a`), com os testes do GitHub e o GitGuardian verdes. A `origin/main` agora tem o mesmo código da v184: um deploy feito a partir dela mantém a busca por telefone e deixa os `.env.*` fora da imagem. Sem deploy, porque a produção já rodava esse código. — 2026-12-14
+- [x] [PDV] **PDV novo conferido em produção (v184) com a conta de teste**. Balcão com troco (R$ 10,00 por R$ 3,00, troco R$ 7,00); Entrega "Pagar agora" no PIX entrou no caixa com a taxa do bairro (R$ 12,00); Entrega "Pagar na entrega" ficou a receber com Dinheiro e "Troco para R$ 50,00 · levar R$ 35,00"; Comanda abriu e voltou para Mesas com o card; A Prazo lançou o título com vencimento no próximo dia 10 e ficou fora das formas no caixa (gaveta R$ 53,00 e conferência R$ 68,00 bateram). A busca por telefone trouxe o nome do cliente cadastrado, cadastrou o cliente novo com endereço, e o CEP mostrou os três avisos (não encontrado, preenchido, fora da área). Linha do item do carrinho com −, + e lixeira na mesma linha no desktop e no celular. Para liberar o PDV foi preciso cancelar a comanda de teste #37 e fechar o caixa de 09/12, que ficaram assim; os dados da conferência (5 pedidos, cliente novo, título, movimentos e estoque) foram apagados depois, conferidos contra uma foto do banco tirada antes. Achados viraram itens na frente PDV, o maior deles a comanda que trava o caixa vencido. [Prints](design/canvas/pdv-elprato/producao/). — 2026-12-14
+- [x] [PDV] **Caixa de outro dia com comanda aberta não trava mais a loja, publicado na v185**. A comanda recebe no caixa antigo, como a mesa, e o caixa então fecha; adicionar produtos segue bloqueado até abrir o caixa novo (D-09 revista, ver 📌). No mesmo PR #32 (`cb4fb8b`, merge `7c1e709`): "Ver pedido a receber" do fechamento abre Pedidos desde a abertura do caixa, e não em Hoje; o telefone gravado pelo PDV (sem 55) sai mascarado em Pedidos; "Vendas do dia" conta a venda A Prazo, cujo valor já entrava no total. Um teste para cada correção, visto falhando antes; `npm run check` OK, `test:ci` 860/860, `test:integracao` 183/183 com o caso do incidente de ponta a ponta (recebe no caixa vencido, o dinheiro entra nele e o caixa fecha). Navegador visível na homologação, 1440 e 390 px: comanda recebida no caixa de 13/12, Pedidos aberto desde 13/12, `(11) 98888-7777` e "2 vendas · R$ 6,00". Regra atualizada em `docs/planos-e-frete.md` e `design/UI.md`. Deploy pela cópia isolada da `origin/main`; uma máquina em gru, `/health` 200, `app.js` servido com as correções. Conferência do fluxo em produção ficou em Próximos Passos. — 2026-12-14
+- [x] [PDV] **Testes de integração da Entrega provados contra a regra quebrada**. Com a condição `pagaAgora` invertida em `src/servidor.js`, `test/integracao/pdv.test.js` reprovou os 3 casos novos (recebido ficou falso, venda sem pagamento passou com 200, forma prevista sumiu) e mais 1 em cascata; com a regra de volta, 20/20. Rodado pelo opencode contra o `.env.test`; a alteração foi revertida, e o `git diff` de `src/servidor.js` foi conferido depois. — 2026-12-14
+- [x] [PDV] **Comanda com selo próprio na lista de Pedidos** (`ddf9719`). `tipoPedido` e `canalPedido` em `public/app.js` reconhecem `tipoEntrega` "Comanda", em vez de cair em "Balcão · Local". Navegador visível na homologação, 1440 e 390 px: Comanda #35 com os selos Comanda, #32 e #33 seguem "Balcão · Local". Sem deploy. — 2026-12-14
+- [x] [PDV] **Aviso de entrega não configurada** (`3015375`). `calcularFretePdv` devolve `naoConfigurado` para frete por raio sem endereço da loja ou sem faixas e para frete por bairro sem bairros; `/api/pdv/frete` repassa, e o modal da entrega e `/api/pdv/vender` dizem "Entrega não configurada. Configure em Configurações > Entrega." no lugar de "fora da área". Conferido por HTTP no servidor novo: bairro cadastrado cobra R$ 12,00, bairro desconhecido segue "fora da área" com `naoConfigurado: false`. O caso sem configuração não foi visto na tela (a loja de teste tem um bairro) e não ganhou teste automático, porque `calcularFretePdv` não é exportado. Sem deploy. — 2026-12-14
+- [x] [Clientes e Contas a Receber] **Bloco A Prazo com Limite, Em aberto e Disponível** (`48a856e`). Três cartões no lugar da linha "Crédito disponível", como na prancheta `design/canvas/pdv-elprato/Main.dc.html`, com os tokens de `public/style.css`; Disponível em verde, vermelho acima do limite, "Sem limite" quando o cliente não tem limite. A primeira versão, feita pelo opencode, salvou o `contas-receber.js` com acentos em dupla codificação e BOM ("NÃ£o", "Â·"), o que também quebrava a comparação da mensagem de limite na conta avulsa; o arquivo voltou do git e a mudança foi refeita. `npm run check` OK, `test:ci` 870/870. Navegador visível na homologação pelo modal Receber pagamento de Pedidos (mesmo bloco do PDV, que estava travado pelo caixa vencido): R$ 500,00 / R$ 3,00 / R$ 497,00, cabe em 390 px, acentos certos em Contas a Receber e no extrato. A validação achou o Disponível verde acima do limite; a especificidade do CSS foi corrigida depois, sem nova passada na tela. Sem deploy. — 2026-12-14
+- [x] [PDV] **Selo da Comanda, aviso de entrega e bloco A Prazo publicados na v186**. Branch `hotfix/pdv-selo-aprazo` feita a partir da `origin/main` com os três commits (`d5c43d6`, `08b30bc`, `2de969b`), PR #33 aberto para a `main`. Na cópia isolada: `npm run check` OK, `test:ci` 860/860. Imagem `hotfix-pdv-selo-aprazo-2de969b` publicada por digest; uma máquina em gru, `/health` 200, e `app.js`, `contas-receber.js` e `style.css` servidos com as correções. Navegador visível em produção com a conta de teste: comandas #30, #31, #33 e #37 com os selos Comanda, #35 e #36 seguem "Balcão · Local". A conferência do A Prazo no PDV ficou em Próximos Passos. [Prints](design/canvas/pdv-elprato/producao/) com prefixo `2026-12-15-` (o da lista de Pedidos no desktop ficou fora do repositório por mostrar nome e telefone de um pedido real). — 2026-12-15
+- [x] [PDV] **Endereço pela busca por telefone conferido em produção**. Entrega #38 para o telefone fictício (11) 90000-0186, bairro Parque das Gaivotas, R$ 15,00 no PIX; na segunda Entrega do mesmo telefone, nome, rua, número e bairro vieram preenchidos sozinhos (essa não foi registrada). O cliente "Teste Conferencia v186" ficou cadastrado. A #38 foi cancelada pelo painel, e o caixa registrou o cancelamento; o modal de cancelamento não tem campo de motivo. Ficam na conta de teste: a #38 cancelada, o cliente de teste, a Comanda #39 e o caixa aberto, os dois últimos para a conferência da hotfix do caixa vencido. — 2026-12-15
+- [x] [PDV] **Bloco A Prazo conferido no PDV de produção (v186)**. O cliente de teste "Teste Conferencia v186" ganhou A Prazo com limite de R$ 50,00 em modo avisar só para a conferência. Com 1 Coca: Limite R$ 50,00, Em aberto R$ 0,00 e Disponível R$ 50,00 em verde (`rgb(34, 197, 94)`), sem a linha antiga. Com 17 Cocas (R$ 51,00): Disponível em vermelho (`rgb(248, 113, 113)`), "O valor A Prazo supera o crédito disponível." e a caixa "Confirmo a venda acima do limite". Cabe em 390 px. Nada foi finalizado, e o cliente voltou ao estado anterior (A Prazo desligado, limite 0,00). O "Sem limite" não foi visto em produção. Prints `2026-12-15-aprazo-v186-*` em [design/canvas/pdv-elprato/producao/](design/canvas/pdv-elprato/producao/). — 2026-12-15
+- [x] [PDV] **Coluna Tipo da lista de Pedidos sem selo cortado**. Em `public/style.css` a coluna passou de 98 px para 126 px, a mesma largura do Canal; o espaço sai da coluna Cliente, que é a flexível. Navegador visível na homologação em 1440, 1280 e 1100 px: "Comanda", "Retirada" e "Local" inteiros, Nº e Total sem corte; em 1280 px a coluna Cliente fica com 189 px e nomes longos seguem com reticências, como antes. Entrega não foi vista (sem pedido no período). Publicado na v187 (`261bbe2`, no PR #33): uma máquina em gru, `/health` 200 e `style.css` servido com a coluna nova; não foi vista na tela da produção, porque a lista da nymbus-teste mostra dado pessoal de um pedido real. — 2026-12-15
+- [x] [PDV] **PR #33 integrado na `main`**. Merge commit `3295bd4`, com os testes do GitHub e o GitGuardian verdes; a `origin/main` tem o mesmo código da v187 que está no ar, então um deploy a partir dela mantém as correções. `main` local avançada para o mesmo commit e a `origin/main` juntada na `feature/equipe` (`9a783ad`, sem mudança de conteúdo); `test:ci` 870/870. — 2026-12-15
+- [x] [Site] [Página inicial V2](design/canvas/inicio-nymbus-v2/index.html) publicada no Fly v188. Commit ce61bae, isolado como 48e01aa sobre 3295bd4 na branch local feat/inicio-nymbus. Cardápio, mesas, balcão, condição do cartão e preços do checkout. Testes locais 873/873 e base publicada 863/863. Domínio conferido em 390 e 1440 px com seis fotos, fonte, simulação, login, cadastro e saúde HTTP 200. — 2026-12-15
+- [x] [Site] [Login](design/canvas/login-nymbus/implementado-1440.png) publicado no Fly v189. Commit d4e407d, isolado como ef64281 sobre a v188 na branch local feat/login-nymbus. Estilos compartilhados, erros por campo e prevenção de envio duplicado. Suíte local 876/876, base publicada 866/866. Sessão, cadastro, master, limites e recuperação simulados. Domínio validado em 390 e 1440 px, foto e fonte carregadas, navegação de ida e volta, senha visível e saúde HTTP 200. — 2026-12-15
+- [x] [Site] [Padrão da página inicial e do login](docs/arquitetura/site-e-login.md) documentado com telas de referência, regras de marca, condições do teste, comportamento no celular e validação. — 2026-12-15
+- [x] [Identidade visual] **Padrão geral de interface** registrado no [guia visual](design/PADRAO-VISUAL.md) e nos pontos de entrada dos agentes. Página inicial V2 e login são referências de toda tela nova e de cada revisão aprovada por etapa. — 2026-12-15
+- [x] [Identidade visual] [Protótipo do onboarding](design/canvas/onboarding-nymbus/Onboarding-Nymbus.html) aprovado com fotos de serviço à mesa, salão e cozinha. [Galeria de 15 telas e estados](design/canvas/onboarding-nymbus/galeria.html) conferida em 1440 e 390 px. Cadastro, retomada, aceite, plano, recusa e nova tentativa com cartão e ativação simulados localmente. — 2026-12-16
+- [x] [Identidade visual] [Onboarding do estabelecimento](docs/arquitetura/site-e-login.md) publicado no Fly v190, commit 4faeea8 em feat/onboarding-nymbus. Sintaxe de 228 arquivos, CI 866/866 e [percurso local](scripts/test-onboarding.js) em 320, 360, 390, 540, 768, 901, 1024, 1280 e 1440 px. Conferidos erros por campo, aceite, retomada, CEP, horários, entrega de R$ 7,50, PIX, planos, cartão recusado, nova tentativa, ativação e acesso pendente. Domínio público em 390 e 1440 px com APIs e Stripe simulados. Saúde HTTP 200. — 2026-12-16
+- [x] [Identidade visual] [Termos, Privacidade e redefinição de senha](docs/arquitetura/site-e-login.md) publicados no Fly v191, commit 044d6e0 em feat/documentos-acesso. Conteúdo jurídico preservado, índice com 14 e 11 seções, leitura e troca de documento no cadastro. Sintaxe de 230 arquivos, CI 866/866, 15 testes focados em limites e revogação. [Percurso](scripts/test-documentos-acesso.js) e onboarding em nove larguras de 320 a 1440 px. Domínio conferido em 390 e 1440 px com APIs simuladas, inclusive link inválido, falha de rede, reenvio, limite de tentativas e sucesso com retorno ao login. Saúde e páginas HTTP 200. Sem troca de senha real. — 2026-12-16
+- [x] [Equipe] **Pranchetas aprovadas e sprint 01 do sprintx concluída**: base de testes da Equipe (filtro `npm run test:integracao -- <termo>`, migração `20261211120000_equipe.sql` aplicada só no banco de teste, cookie no apoio HTTP e apoio da Equipe). `test:ci` 885/885, `test:integracao` 191/191. — 2026-12-16
+- [x] [Equipe] **Sprint 02 do sprintx concluída: domínio da Equipe, ainda sem rota**. Catálogo de 30 permissões, autorização na hora, bloqueio do PIN, conta vencida no Contas a Receber, papéis, pessoas, identificar, sessão de 12 h, ligar/desligar e desbloquear, cada teste provado por mutação. `check` OK, `test:ci` 931/931, `test:integracao` 229/229. — 2026-12-16 (build OK, UI não validada)
+- [x] [Equipe] **Sprint 03 do sprintx concluída: rotas da Equipe no servidor**. Identificação por cookie com 428 quando falta a pessoa, rotas `/api/equipe/*` (pessoas, identificar, trocar, usuários, papéis, ligar/desligar, recuperar PIN), logout que encerra a pessoa, mapa de permissões nas rotas e isolamento entre empresas provado por mutação. `check` OK, `test:ci` 939/939, `test:integracao` 264/264. — 2026-12-17 (build OK, UI não validada)
+- [x] [Equipe] **Sprint 04 do sprintx concluída: autorização por PIN e rastro de quem fez**: cancelar, estornar, sangria, desconto acima do limite do papel e A Prazo vencido ou acima do limite pedem o PIN de quem pode; ator e autorizador em todo movimento de caixa, quem criou o pedido, caixa aberto e fechado por quem e recebido por pessoa no fechamento. `check` OK, `test:ci` 943/943, `test:integracao` 301/301. — 2026-12-17
+- [x] [Equipe] **Sprint 05 do sprintx concluída: telas da Equipe ligadas ao servidor**. Modal de identificação com "Esqueci meu PIN", rodapé do menu com Trocar usuário, modal de autorização, ligar e desligar, Pessoas e Papéis e permissões, cartão Aparelhos em breve, dias de conta vencida no Receber e rastro visível no pedido e na comanda. `check` OK, `test:ci` 1002/1002, `test:integracao` 304/304; navegador visível em 1440 e 390 px. [Prints](design/canvas/equipe/implementado/). — 2026-12-17
+- [x] [Equipe] **Sprint 06 do sprintx concluída: fechamento da Equipe**. PIN e token fora do log provados por teste, atividade 12 no [ROPA](docs/lgpd/ropa.md), documentação viva atualizada e percurso completo (ligar, criar Carla, identificar, cancelar com autorização do Supervisor, fechar o caixa com total por pessoa) em 1440 e 390 px. Corrigidos no percurso o modal de identificação que reabria por resposta atrasada (alta, com teste) e a rolagem lateral com o modal aberto. `check` OK, `test:ci` 1006/1006, `test:integracao` 305/305. [Relatório](docs/sprintx/features/equipe/RELATORIO-TESTES.md) · [prints do percurso](design/canvas/equipe/implementado/percurso/). — 2026-12-17
+- [x] [Equipe] **Correções do percurso P-03 a P-08**. Total por pessoa no fechamento líquido, com o cancelamento descontado de quem recebeu (decisão do dono, D-47, fecha o B-01). "Quem autoriza" lista só quem pode liberar a ação. Cada movimento do caixa diz quem fez e quem autorizou. A abertura do caixa vem com a pessoa identificada. O fechamento diz quem abriu e quem fecha. O modal de autorização mostra o número do pedido. `check` OK, `test:ci` 1021/1021, `test:integracao` 310/310; conferido no navegador visível em 1440 e 390 px ([relatório](docs/sprintx/features/equipe/RELATORIO-TESTES.md), prints `correcao-*`). — 2026-12-17
+- [x] [Equipe] **Equipe publicada em produção (v192)**. Commits `45b8b99` (código e testes), `6da404a` (documentação) e `b71d8d9` (prints) na `feature/equipe`, push com o pre-push verde e CI do GitHub verde; [PR #34](https://github.com/nymbuslab/bot-restaurante/pull/34) aberto para a `main`. Antes: backup diário de 17/12 ok, branch conferida como superconjunto das v190 e v191, imagem da v191 anotada para rollback (`deployment-01M9ZT811TG18J7SX4MPTFMP9G`). Migração `20261211120000_equipe.sql` aplicada pelo `supabase db push --remote` após dry-run (só ela pendente): 3 tabelas com RLS e zero grants para anon/authenticated, colunas de rastro nas 5 tabelas, `equipe_ligada` falso nas 3 empresas. Deploy por `npm run deploy:fly` a partir de cópia limpa do `b71d8d9` (imagem `sha256:df7ac777…968b`): uma máquina em gru, `/health` 200, boot sem erro, cardápio público das 3 lojas 200, `equipe-sessao.js` servido e `/api/equipe/pessoas` sem login 401. Rollback de código: `fly deploy --image` da v191; o schema novo é compatível com ela. — 2026-12-17
+- [x] [Identidade visual] **Dashboard de lucratividade, etapa 1: custo histórico por item registrado e preservado em pedidos, PDV e mesas.** Migração aplicada no ambiente descartável; check OK (306 arquivos), test:ci 1030/1030, integração de regressão 60/60 e testes focados da versão final 3/3; isolamento e restrição de acesso validados. [Relato](docs/dashboard-lucratividade.md). — 2026-12-17
+- [x] [Identidade visual] **Dashboard de lucratividade, etapa 2: cálculo de custo, lucro bruto, margem, cobertura e rateio de descontos validado.** Check OK (307 arquivos), test:ci 1035/1035, integração 6/6 e prova de falha em quatro testes. [Relato](docs/dashboard-lucratividade.md). — 2026-12-17
+- [x] [Identidade visual] **Dashboard de lucratividade, etapa 3: API de indicadores por período e permissão específica de lucratividade.** Check OK (308 arquivos), test:ci 1040/1040, integração 17/17; tabela de papéis conferida em 1440 e 390 px. [Relato](docs/dashboard-lucratividade.md). — 2026-12-18
+- [x] [Identidade visual] **Dashboard de lucratividade, etapa 4: painel aprovado integrado à API e validado localmente.** Check OK (310 arquivos), test:ci 1045/1045, integração focada 10/10; usabilidade A+B em 1440, 390 e 320 px, filtros, comparação, gráficos, ranking, alertas, teclado, vazio, erro, custo incompleto e acesso restrito conferidos. Truncamento do nome no cabeçalho móvel permanece na frente Usabilidade. [Relatório e capturas](docs/dashboard-lucratividade.md#etapa-4-painel-integrado). — 2026-12-18
+- [x] [Identidade visual] **Dashboard de lucratividade publicado em piloto (v194).** Commit `115fabf`, push e CI verde; integração completa 326/326. Migração aplicada após backup e dry-run, sem backfill; RLS, grants e colunas conferidos. Fly uma máquina em gru, health e cardápios 200, API sem autenticação 401. Liberação inicial `nymbus-teste`, contingência pelo controle de ativação. [Evidências](docs/dashboard-lucratividade.md#publicação-piloto-em-18122026). — 2026-12-18
+- [x] [Identidade visual] **Dashboard de lucratividade liberado também para `sabor-d-casa` (v195).** A configuração ampliou o piloto após o dono informar que via o painel anterior. Mesma imagem da v194, uma máquina em gru, health e cardápios 200, sem erro crítico novo. A conferência autenticada permanece pendente. — 2026-12-18
+- [x] [Identidade visual] **Dashboard de lucratividade publicado para todos os restaurantes (v196).** Liberação geral confirmada diretamente no servidor, por solicitação do dono. Mesma imagem avaliada na v194, uma máquina em gru, health, cardápios e assets 200, indicadores sem login 401, nenhum erro crítico no boot recente. Homologação autenticada permanece como próxima tarefa. — 2026-12-18

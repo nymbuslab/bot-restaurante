@@ -117,6 +117,14 @@ components:
 
 # Design System: Nymbus Pedidos
 
+## Direção visual de todo o produto
+
+Siga o [padrão visual da Nymbus](design/PADRAO-VISUAL.md) ao criar ou redesenhar telas e componentes. Use a página inicial V2 e o login como referências de hierarquia, tipografia, cor e acabamento, e o dashboard publicado como referência de gestão. No painel, aplique esses princípios à tarefa e à densidade de dados de cada módulo. Prototipe e aguarde aprovação por tela.
+
+## Site e acesso
+
+Na página inicial e no login, siga o [padrão do site e do login](docs/arquitetura/site-e-login.md). A fotografia, a comanda e a notificação ilustram um pedido de lanchonete. A cena sai do login em telas de até 860 px. A densidade e a escala operacional descritas abaixo orientam o painel.
+
 ## Overview
 
 **Creative North Star: "The Night Shift Console"**
@@ -144,7 +152,7 @@ Paleta deliberadamente contida: um acento de marca para ação, um secundário p
 - **Deep Operator Purple, texto** (`#A589EA`): a mesma família, mas clara — é a ÚNICA forma correta de usar o roxo como cor de texto/ícone sobre fundo escuro. O roxo cheio (`#6344BC`) como texto cai para 4,0:1 em letras pequenas; esta variante sobe para 5,27:1+.
 
 ### Secondary
-- **Service Cyan** (`#73D2E6`): acento secundário — links, gradiente de marca (ao lado do roxo). Nunca usado como substituto do roxo em botão de ação primária.
+- **Service Cyan** (`#73D2E6`): acento secundário — links e detalhes da ilustração. Nunca usado como substituto do roxo em botão de ação primária.
 
 ### Semantic (fixas — nunca reaproveitadas como cor de marca)
 - **Success Green** (`#22C55E`): status aberto, confirmação, tag retirada.
@@ -178,7 +186,7 @@ Fonte única em todo o produto — sem segunda família para títulos ou número
 **Character:** Geométrica, legível em alta densidade, numerais levemente estreitos — por isso toda coluna de número (valor, total, preço, quantidade) usa `font-variant-numeric: tabular-nums`, senão a coluna "dança" linha a linha.
 
 ### Hierarchy
-- **Display** (700, 48px, line-height 1.1): número de métrica em destaque, headline da landing. Fora da operação diária — aparece só onde o número É o conteúdo.
+- **Display** (700, 48px, line-height 1.1): número de métrica em destaque no painel. Fora da operação diária — aparece só onde o número É o conteúdo.
 - **Headline** (700, 20px, tracking -0.3px): título de tela no painel redesenhado (`.cardapio-titulo`, `.cfg-titulo`).
 - **Title** (700, 16px): cabeçalho de seção redesenhado, com ícone `accent-fg` ao lado.
 - **Body** (400, 14px, line-height 1.5): texto corrido, valor de célula, conteúdo padrão.
@@ -206,7 +214,7 @@ Sistema de três sombras neutras (`--shadow-sm/md/lg`), nunca coloridas. Sombra 
 
 ### Shadow Vocabulary
 - **sm** (`0 1px 2px rgba(0,0,0,0.4)`): elevação de card no nível base.
-- **md** (`0 4px 16px rgba(0,0,0,0.5), 0 1px 3px rgba(0,0,0,0.3)`): card de login, toast.
+- **md** (`0 4px 16px rgba(0,0,0,0.5), 0 1px 3px rgba(0,0,0,0.3)`): toast e elementos flutuantes.
 - **lg** (`0 8px 32px rgba(0,0,0,0.6)`): modal — a camada mais alta do sistema.
 
 ### Named Rules

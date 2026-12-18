@@ -19,6 +19,8 @@ automaticamente. O andamento do pedido é feito por um sistema externo — este 
 
 Idioma do projeto: **português (Brasil)**. Mensagens, comentários e UI em pt-BR.
 
+**Toda interface nova ou redesenhada** segue o [padrão visual do projeto](design/PADRAO-VISUAL.md). Abra as referências da página inicial V2, do login e do dashboard publicado, adapte ao módulo e trabalhe uma tela por vez. Apresente desktop e celular e aguarde aprovação explícita do protótipo antes de implementar. Consulte no guia as exceções e os critérios de aceite.
+
 ## Stack
 
 - Node.js (CommonJS, `require`). O **Baileys é ESM-only** → carregado via `import()`
@@ -35,7 +37,7 @@ Idioma do projeto: **português (Brasil)**. Mensagens, comentários e UI em pt-B
 - `qrcode` / `qrcode-terminal` (QR de conexão — data URL no painel + impressão no terminal)
 - `stripe` (assinatura — ver [docs/assinatura-stripe.md](docs/assinatura-stripe.md))
 - Front-end em HTML/CSS/JS puro (sem framework)
-- **Claude Design** — protótipo de tela (ferramenta padrão desde 25/11/2026, no lugar do Google Stitch). **Sempre** que for criar tela nova, seção visual ou alterar o layout de uma tela existente, desenhar antes e mostrar ao dono, salvo quando a mudança for puramente estrutural (ex.: mover blocos de HTML existentes, renomear classes). **Semear a prancheta com os tokens REAIS de `public/style.css`** (o design system do projeto é aquele arquivo, não um cadastro na ferramenta). Pranchetas versionadas em `design/canvas/` (`.dc.html`). Os protótipos feitos no Stitch (projeto `7236747227852373120`) são histórico; não precisam ser refeitos.
+- **Claude Design** para protótipos. Se indisponível, use HTML navegável. Versione as pranchetas em `design/canvas/` com os tokens reais do contexto. Os estudos antigos do Stitch são históricos.
 
 > **App stateless — NADA é gravado em disco.** Tudo no Supabase: dados em Postgres (`empresas`,
 > `pedidos`, `config`/`cardapio` jsonb), contas no Auth, **sessões do WhatsApp** na tabela
@@ -164,7 +166,7 @@ JWT **localmente** (`empresas.resolverPorToken` → `jose.jwtVerify` com o JWKS 
 - **Transação no banco:** código novo usa `db.comTransacao(async (client) => ...)` (`src/db.js`), dono
   único do BEGIN/COMMIT/ROLLBACK/release; não abrir `pool.connect()` + `BEGIN` à mão. Quem lança
   movimento no caixa trava a linha do caixa **dentro** da transação (`caixa.travarCaixaAberto` ou
-  `travarCaixaParaVender`), na ordem caixa → mesa/estoque → pedido. Rodada que baixa estoque passa
+  `travarCaixaParaVender`), na ordem caixa → mesa/estoque → pedido. Com a Equipe ligada essa trava exige o responsável pelo caixa; quem não mexe na gaveta passa `{ dinheiro: false }`. Rodada que baixa estoque passa
   por `lancamento.gravarComBaixa`. Desde 2026-12-01 não sobra transação à mão; `test/transacao-unica`
   reprova `BEGIN` ou `pool.connect()` fora do `src/db.js`.
 - **Valores monetários** — padrão **único** `dinheiro.js` (`window.Dinheiro`): inputs `type=text inputmode=numeric` + `Dinheiro.mascarar`/`Dinheiro.valor` (máscara "centavos primeiro"; **nunca** `type=number`/`parseFloat`); exibição via `Dinheiro.formatar`/`comPrefixo` — no `app.js` os atalhos `moedaBR`/`fmtBRn` delegam ao util → sempre `1.234,56` **com separador de milhar**; impressos dual-mode (`comanda.js`/`relatorio-caixa.js`) têm `fmtBR` que **espelha** o formato. Toda tela nova com R$ segue isso. Detalhe e exceções (% e kg) em [docs/arquitetura/design-system.md](docs/arquitetura/design-system.md). **Endereço** via `endereco-cep.js`.
@@ -191,11 +193,24 @@ relevante ao mexer na área):
 - [docs/arquitetura/modelo-dados.md](docs/arquitetura/modelo-dados.md) — schema (`empresas` + coluna `plano`, `pedidos`, **`itens_venda`** — projeção relacional dos itens via trigger, item do cardápio, `config.frete`, `geo_cache`) + **biblioteca de complementos** (`cardapio.grupos` + `item.grupos`: opção com id estável, regra efetiva por produto, saída do pedido no formato antigo, conversão reversível) + **cardápio web** (API pública, recálculo no servidor, frete por raio/bairro, link limpo com token legado aceito) + estados enxutos do bot (`fluxo.js`).
 - [docs/estoque-e-custos/](docs/estoque-e-custos/README.md) — programa de evolução de Compras, Insumos, Estoque, ficha técnica e custos; contém auditoria de baseline, ordem P0/P1, gates de rollout e decisões que precisam ser fechadas antes da arquitetura nova.
 - [docs/features.md](docs/features.md) — onboarding (wizard 4 etapas), utils de formulário (`endereco-cep.js`/`dinheiro.js`) e horário de funcionamento.
-- [docs/sprintx/features/comandas-abertas-mesas/ORQUESTRADOR.md](docs/sprintx/features/comandas-abertas-mesas/ORQUESTRADOR.md) — **comandas abertas do PDV em Mesas / Comandas**: seção sem filtro de data (mais antigas primeiro), contador, drawer com acrescentar/receber/cancelar/pré-conta, gates por permissão (`pdv.operar`, `caixa.movimentar`, `pedidos.cancelar`) e caixa fechado/vencido, e retorno do PDV para o card criado. Rotas `/api/comandas/*`; bateria de integração das rotas rodada contra banco real (`npm run test:integracao`).
+- [docs/sprintx/features/comandas-abertas-mesas/ORQUESTRADOR.md](docs/sprintx/features/comandas-abertas-mesas/ORQUESTRADOR.md) — **comandas abertas do PDV em Mesas / Comandas**: seção sem filtro de data (mais antigas primeiro), contador, drawer com acrescentar/receber/cancelar/pré-conta, gates por permissão (`pdv.operar`, `caixa.receber`, `pedidos.cancelar`) e caixa fechado/vencido, e retorno do PDV para o card criado. Rotas `/api/comandas/*`; bateria de integração das rotas rodada contra banco real (`npm run test:integracao`).
 - [docs/arquitetura/arquitetura.md](docs/arquitetura/arquitetura.md) — árvore completa de `src/` e `public/`, papel de cada arquivo, um por um.
 - [docs/gotchas.md](docs/gotchas.md) — pontos de atenção: anti-massa, conexão manual, sessão `wa_auth`, avisar cliente, segurança, backup, pooler.
 - [docs/testar-bot.md](docs/testar-bot.md) — simulador de conversa (terminal + painel).
+- [padrão do site e do login](docs/arquitetura/site-e-login.md) com pranchetas, estilos compartilhados, conteúdo comercial e testes.
 - [docs/arquitetura/design-system.md](docs/arquitetura/design-system.md) — tokens de cor/forma, componentes, tipografia, padrões de layout. (Referência visual por tela: `design/UI.md`.)
+- [docs/equipe.md](docs/equipe.md) — **Equipe**, publicada na v192 em 17/12/2026: pessoas, papéis, PIN, permissões nas rotas, autorização na hora, rastro de quem fez e caixa com responsável (v193). Confira a homologação pendente e o PR #34 em `PROGRESSO.md`. Plano histórico em `docs/sprintx/features/equipe/`.
+- [docs/dashboard-lucratividade.md](docs/dashboard-lucratividade.md) — **Dashboard**, publicado para todos na v196: filtros, comparação, custo histórico privado por item, cálculo de lucro e margem, permissão `dashboard.lucratividade`, contrato da API, prancheta e validações.
+- [docs/stack/CONVENCOES.md](docs/stack/CONVENCOES.md) — convenções técnicas com evidência (stackx): comandos reais, forma do teste, isolamento do banco, onde entra código novo, erro/log/config. Vale para **arquivo novo**; arquivo existente segue o próprio dialeto. Lacunas em [docs/stack/LACUNAS.md](docs/stack/LACUNAS.md).
+- [docs/design-system/DESIGN-SYSTEM.md](docs/design-system/DESIGN-SYSTEM.md) — cartografia do visual (designx): tokens, componentes, contraste e drift medidos no código.
+
+## Método Expx
+
+Skills do método Expx instaladas no projeto (`npx expxdev init`, versão travada em `.expx/expx-lock.json`,
+pacote em `.expx/marketplace`): `/expx:sprintx` para feature, `/expx:runx` para defeito, `/expx:mergex`
+para levar à revisão, mais as camadas stackx, designx e memox (índice em `.expx/memoria/`, fora do git).
+Os hooks em `.claude/hooks/` usam `python3`. No Windows, ele precisa ser o Python real, não o atalho
+da Microsoft Store.
 
 ## Reversa
 

@@ -1,0 +1,590 @@
+/* Tokens de public/style.css usados na página pública, sem os estilos do painel. */
+:root {
+  --bg-primary: #0f1117;
+  --bg-surface: #1a1d27;
+  --bg-elevated: #222533;
+  --bg-overlay: #2a2e3f;
+  --border: #2e3247;
+  --border-subtle: #242738;
+  --text-primary: #f0f2fa;
+  --text-secondary: #8b92b3;
+  --text-disabled: #4a5068;
+  --text-secondary-fg: #9aa1bf;
+  --accent: #6344bc;
+  --accent-hover: #7150d0;
+  --accent-fg: #a589ea;
+  --accent-subtle: rgba(99, 68, 188, 0.16);
+  --secondary: #73d2e6;
+  --secondary-subtle: rgba(115, 210, 230, 0.14);
+  --fonte-mono: ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Code", Consolas, Menlo, monospace;
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.6);
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --space-3: 12px;
+}
+@font-face {
+  font-family: Jakarta;
+  src: url(../../../public/assets/inicio/jakarta.woff2);
+  font-weight: 400 800;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  color-scheme: dark;
+}
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  margin: 0;
+  font:
+    500 16px/1.5 Jakarta,
+    sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.largura {
+  width: min(1180px, 89%);
+  margin-inline: auto;
+}
+p,
+h1 {
+  margin: 0;
+}
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+button,
+input {
+  font: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+a,
+button {
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--accent-fg);
+  font-weight: 700;
+  transition:
+    color 0.18s,
+    background-color 0.18s,
+    transform 0.18s;
+  touch-action: manipulation;
+}
+button:hover,
+a:hover {
+  color: var(--secondary);
+}
+a:focus-visible,
+button:focus-visible,
+input[type="checkbox"]:focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+header,
+footer,
+.rotulo,
+.papel strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  min-height: 88px;
+}
+.marca,
+.voltar,
+.acao,
+.lembrar,
+.campo,
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.marca {
+  color: var(--text-primary);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.055em;
+}
+.marca svg {
+  width: 28px;
+  height: 28px;
+  color: var(--accent-fg);
+}
+.voltar {
+  font-size: 14px;
+  color: var(--text-secondary-fg);
+  min-height: 44px;
+}
+.voltar svg {
+  rotate: 180deg;
+  width: 18px;
+}
+main {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  align-items: center;
+  gap: 8%;
+  flex: 1;
+  padding: 36px 0 48px;
+}
+.marca-visual {
+  container-type: inline-size;
+}
+.slogan {
+  font-size: min(13.5cqw, 76px);
+  letter-spacing: -0.065em;
+  font-weight: 800;
+  line-height: 1.09;
+  white-space: nowrap;
+}
+.slogan span {
+  color: var(--accent-fg);
+  position: relative;
+}
+.slogan svg {
+  position: absolute;
+  top: 99%;
+  left: 1%;
+  width: 98%;
+  height: 0.32em;
+  stroke-width: 5;
+  stroke-dasharray: 700;
+  animation: desenhar 0.8s 0.15s both;
+}
+.arte {
+  position: relative;
+  aspect-ratio: 560/360;
+  margin-top: 9%;
+  font-size: 1cqw;
+  isolation: isolate;
+}
+.disco,
+.arte img {
+  position: absolute;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  width: 56%;
+  height: auto;
+  top: 6%;
+  left: 21%;
+}
+.disco {
+  background: var(--accent);
+  left: 25%;
+  top: 10%;
+}
+.disco:before,
+.disco:after {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  z-index: -1;
+}
+.disco:after {
+  inset: -15%;
+  border-color: var(--border-subtle);
+}
+.arte img {
+  object-fit: cover;
+  animation: servir 0.8s both;
+}
+.tracos {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke-width: 4;
+  color: var(--secondary);
+}
+.rota {
+  stroke-dasharray: 5 8;
+  stroke-width: 2;
+}
+.aviso,
+.papel {
+  position: absolute;
+  box-shadow: var(--shadow-lg);
+  animation: entrar 0.5s 0.45s both;
+}
+.aviso {
+  right: 1%;
+  top: 14%;
+  padding: 0.85em 1.1em;
+  gap: 0.75em;
+  font-weight: 700;
+  font-size: 2.65em;
+  border: 1px solid var(--text-disabled);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+}
+.aviso small {
+  display: block;
+  color: var(--text-secondary-fg);
+  font-weight: 500;
+}
+.aviso i {
+  display: grid;
+  place-items: center;
+  width: 2.5em;
+  height: 2.5em;
+  background: var(--secondary-subtle);
+  color: var(--secondary);
+  border-radius: 50%;
+}
+.aviso svg {
+  width: 1.4em;
+  height: 1.4em;
+}
+.papel {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  font: 600 2.4em/1.5 var(--fonte-mono);
+  left: 1%;
+  bottom: 11%;
+  padding: 1.2em;
+  width: 16em;
+  border-radius: 0.5em 0.5em 0 0;
+  rotate: -7deg;
+  animation-delay: 0.7s;
+}
+.papel p {
+  padding: 0.6em 0;
+  margin: 0.6em 0;
+  border-block: 1px dashed var(--text-secondary);
+}
+.papel b {
+  font-size: 1.18em;
+}
+.papel:after {
+  content: "";
+  position: absolute;
+  inset: 99% 0 auto;
+  background: inherit;
+  height: 0.7em;
+  clip-path: polygon(
+    0% 0%,
+    3.125% 100%,
+    6.25% 0%,
+    9.375% 100%,
+    12.5% 0%,
+    15.625% 100%,
+    18.75% 0%,
+    21.875% 100%,
+    25% 0%,
+    28.125% 100%,
+    31.25% 0%,
+    34.375% 100%,
+    37.5% 0%,
+    40.625% 100%,
+    43.75% 0%,
+    46.875% 100%,
+    50% 0%,
+    53.125% 100%,
+    56.25% 0%,
+    59.375% 100%,
+    62.5% 0%,
+    65.625% 100%,
+    68.75% 0%,
+    71.875% 100%,
+    75% 0%,
+    78.125% 100%,
+    81.25% 0%,
+    84.375% 100%,
+    87.5% 0%,
+    90.625% 100%,
+    93.75% 0%,
+    96.875% 100%,
+    100% 0%
+  );
+}
+.painel {
+  width: min(100%, 480px);
+  justify-self: end;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 44px;
+}
+h1 {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1.2;
+}
+.sub,
+.cadastro,
+footer {
+  color: var(--text-secondary-fg);
+}
+h1 svg {
+  display: none;
+}
+.sub {
+  margin: 10px 0 32px;
+}
+label,
+.rotulo button,
+.cadastro,
+.lembrar {
+  font-size: 14px;
+}
+label {
+  font-weight: 700;
+  display: block;
+}
+.rotulo {
+  margin-top: 12px;
+  min-height: 44px;
+}
+.rotulo button {
+  min-height: 44px;
+}
+.campo {
+  padding: 0 0 0 16px;
+  gap: 12px;
+  background: var(--bg-primary);
+  border: 1px solid var(--text-disabled);
+  border-radius: var(--radius);
+  color: var(--text-secondary-fg);
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s;
+}
+form > label:first-child {
+  margin-bottom: 10px;
+}
+.campo:focus-within {
+  border-color: var(--accent-fg);
+  box-shadow: 0 0 0 3px var(--accent-subtle);
+  color: var(--accent-fg);
+}
+.campo:has([aria-invalid="true"]) {
+  border-color: #f87171;
+}
+.campo input {
+  height: 52px;
+  width: 100%;
+  min-width: 0;
+  outline: none;
+  color: var(--text-primary);
+}
+.campo input::placeholder {
+  color: var(--text-secondary);
+}
+#olho {
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary-fg);
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+#olho:hover {
+  color: var(--text-primary);
+}
+#olho svg path {
+  display: none;
+}
+#olho.visivel svg path {
+  display: block;
+}
+.lembrar {
+  margin: 10px 0 18px;
+  min-height: 44px;
+  width: fit-content;
+  font-weight: 500;
+  cursor: pointer;
+}
+input[type="checkbox"] {
+  margin: 0;
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+}
+.acao {
+  font-size: 16px;
+  justify-content: center;
+  background: var(--accent);
+  border-radius: var(--radius);
+  width: 100%;
+  min-height: 52px;
+  color: white;
+}
+.acao:hover {
+  background: var(--accent-hover);
+  color: white;
+  transform: translateY(-1px);
+}
+.acao:disabled {
+  cursor: wait;
+  background: var(--bg-overlay);
+}
+.acao svg {
+  transition: transform 0.2s;
+}
+.acao:hover svg {
+  transform: translateX(4px);
+}
+.cadastro {
+  margin-top: 28px;
+  padding-top: 24px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+.cadastro a {
+  margin-left: 4px;
+}
+.erro:not(:empty),
+#aviso:not(:empty) {
+  margin-top: 10px;
+  color: #f87171;
+  font-size: 14px;
+}
+#aviso:not(:empty) {
+  color: var(--secondary);
+}
+footer {
+  min-height: 72px;
+  font-size: 13px;
+  border-top: 1px solid var(--border-subtle);
+}
+footer button {
+  min-height: 44px;
+}
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes servir {
+  from {
+    opacity: 0;
+    transform: rotate(-15deg) scale(0.94);
+  }
+}
+@keyframes desenhar {
+  from {
+    stroke-dashoffset: 700;
+  }
+}
+@media (max-width: 1080px) {
+  main {
+    gap: 5%;
+    grid-template-columns: 1fr 1fr;
+  }
+  .painel {
+    padding: 32px;
+  }
+}
+@media (max-width: 860px) {
+  .largura {
+    width: min(90%, 480px);
+  }
+  .marca-visual {
+    display: none;
+  }
+  main {
+    display: flex;
+    padding-block: 24px;
+  }
+  .painel {
+    padding: 32px;
+  }
+}
+@media (max-width: 540px) {
+  header {
+    min-height: 76px;
+  }
+  .marca {
+    font-size: 16px;
+    gap: 6px;
+  }
+  .marca svg {
+    width: 22px;
+  }
+  .voltar {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .painel {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .campo {
+    background: var(--bg-surface);
+  }
+  h1 {
+    font-size: 32px;
+  }
+  h1 span {
+    color: var(--accent-fg);
+    position: relative;
+  }
+  h1 svg {
+    display: block;
+    position: absolute;
+    top: 105%;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    stroke-width: 10;
+    stroke-dasharray: 700;
+    animation: desenhar 0.8s both;
+  }
+  .sub {
+    margin: 22px 0 28px;
+    font-size: 15px;
+  }
+  footer {
+    font-size: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 16px;
+    padding: 12px 0;
+  }
+}
+@media (max-width: 370px) {
+  .voltar svg {
+    display: none;
+  }
+  .marca {
+    font-size: 15px;
+  }
+  .rotulo button {
+    font-size: 13px;
+  }
+  footer {
+    flex-direction: column-reverse;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

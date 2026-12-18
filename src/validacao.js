@@ -26,6 +26,14 @@ function validarConfig(body) {
       return "Preferência de visibilidade do cardápio inválida.";
     }
   }
+  // Dias de atraso que tornam a conta vencida no A Prazo (D-09, D-21, D-30).
+  // Sem a chave, vale o padrão de 30 (contas-receber.diasContaVencida).
+  const cr = body.contasReceber;
+  if (cr !== undefined && !ehObjetoSimples(cr)) return "Configuração de Contas a Receber inválida.";
+  if (cr && cr.diasVencida !== undefined) {
+    const d = cr.diasVencida;
+    if (!Number.isInteger(d) || d < 1 || d > 365) return "Os dias para conta vencida vão de 1 a 365.";
+  }
   return null;
 }
 

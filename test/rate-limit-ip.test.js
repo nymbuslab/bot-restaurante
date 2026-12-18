@@ -32,12 +32,19 @@ function corpoDaRota(marcador) {
   return servidor.slice(i, fim === -1 ? undefined : fim);
 }
 
-test("todo limitador usa o IP real como chave, não o padrão", () => {
+test("limitadores usam o IP real por padrão e aceitam uma chave autenticada", () => {
   const i = servidor.indexOf("function limitador(");
   assert.ok(i > -1);
   const corpo = servidor.slice(i, servidor.indexOf("\n}", i));
-  assert.match(corpo, /keyGenerator:\s*chaveDoIp/,
+  assert.match(corpo, /chaveDoIpOuTenant\s*=\s*chaveDoIp/,
+    "os limitadores de IP devem usar a chave real por padrão");
+  assert.match(corpo, /keyGenerator:\s*chaveDoIpOuTenant/,
     "sem chave própria, req.ip cai no proxy e um restaurante trava o outro");
+});
+
+test("dashboard limita consultas por IP e por empresa autenticada", () => {
+  assert.match(servidor, /const dashboardTenantLimiter = limitador\([^\n]+req => req\.empresaId\)/);
+  assert.match(servidor, /app\.get\("\/api\/dashboard\/indicadores", exigeAuth, exigePermissao\("dashboard\.ver"\), dashboardLimiter, dashboardTenantLimiter/);
 });
 
 test("a chave prefere o IP que o Fly manda, e cai no req.ip fora do Fly", () => {

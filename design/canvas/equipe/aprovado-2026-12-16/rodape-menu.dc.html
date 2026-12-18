@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Rodapé do menu por papel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0F1117}</style>
+</helmet>
+<div style="width:1440px;height:1000px;box-sizing:border-box;padding:40px 48px;background:#0F1117;font-family:'Plus Jakarta Sans',sans-serif;color:#F0F2FA;display:flex;gap:32px">
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div style="height:44px"><div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#9AA1BF">Equipe desligada</div><div style="font-size:14px;margin-top:4px">Como é hoje</div></div>
+    <div style="border-radius:10px;overflow:hidden;border:1px solid #242738"><dc-import name="Menu" ativo="dashboard" perfil="desligada" altura="{{ altura }}" hint-size="240px,822px"></dc-import></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div style="height:44px"><div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#A589EA">Admin</div><div style="font-size:14px;margin-top:4px">Vê tudo, inclusive Equipe</div></div>
+    <div style="border-radius:10px;overflow:hidden;border:1px solid #242738"><dc-import name="Menu" ativo="equipe" perfil="admin" nome="Marina Souza" papel="Admin" altura="{{ altura }}" hint-size="240px,822px"></dc-import></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div style="height:44px"><div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#A589EA">Atendente</div><div style="font-size:14px;margin-top:4px">Balcão, caixa e clientes</div></div>
+    <div style="border-radius:10px;overflow:hidden;border:1px solid #242738"><dc-import name="Menu" ativo="caixa" perfil="atendente" nome="Carla Mendes" papel="Atendente" altura="{{ altura }}" hint-size="240px,822px"></dc-import></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div style="height:44px"><div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#A589EA">Garçom</div><div style="font-size:14px;margin-top:4px">Só pedidos, PDV e mesas</div></div>
+    <div style="border-radius:10px;overflow:hidden;border:1px solid #242738"><dc-import name="Menu" ativo="mesas" perfil="garcom" nome="Diego Rocha" papel="Garçom" altura="{{ altura }}" hint-size="240px,822px"></dc-import></div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;gap:18px;padding-top:56px">
+    <h2 style="margin:0;font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-0.055em">Quem está no painel fica à vista.</h2>
+    <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px;font-size:14px;line-height:1.55;color:#9AA1BF">
+      <li><strong style="color:#F0F2FA">Nome e papel</strong> no rodapé do menu, sempre na mesma posição.</li>
+      <li><strong style="color:#F0F2FA">Trocar usuário</strong> abre a identificação sem sair da conta da loja.</li>
+      <li><strong style="color:#F0F2FA">Sair</strong> encerra a conta da loja e a pessoa identificada.</li>
+      <li>Telas sem permissão <strong style="color:#F0F2FA">somem do menu</strong>, e o servidor recusa o acesso direto.</li>
+      <li>Com a Equipe desligada, o rodapé continua como hoje.</li>
+    </ul>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() { return { altura: 822 }; }
+}
+</script>
+</body>
+</html>

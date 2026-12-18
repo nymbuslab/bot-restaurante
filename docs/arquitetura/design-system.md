@@ -1,4 +1,8 @@
-# Design System (`public/style.css`)
+# Design system da Nymbus Pedidos
+
+Antes de compor uma tela, consulte o [padrão visual do projeto](../../design/PADRAO-VISUAL.md). Este documento detalha os tokens, componentes e restrições operacionais usados para implementar o desenho aprovado.
+
+Consulte o [padrão do site e do login](site-e-login.md) para as duas telas que usam `public/site-base.css`. A fonte local é Plus Jakarta Sans de 400 a 800. A página inicial usa `landing.css` e o login usa `login.css`. As regras de densidade e escala fixa abaixo descrevem o painel em `public/style.css`. O dashboard publicado usa `public/dashboard.css`, com os mesmos tokens e a [composição aprovada](../../design/canvas/dashboard-nymbus/index.html). Use suas [capturas implementadas](../dashboard-lucratividade.md#etapa-4-painel-integrado) como referência de gestão, preservando os componentes de cada módulo.
 
 Marca: **Nymbus Pedidos**. Tema escuro fixo. Fonte: **Plus Jakarta Sans** (Google Fonts), fallback `-apple-system`.
 Base: 14px / line-height 1.5.
@@ -22,7 +26,7 @@ Base: 14px / line-height 1.5.
 | `--accent-hover` | `#7150D0` | hover do botão primário |
 | `--accent-fg` | `#A589EA` | roxo CLARO — TEXTO/ÍCONE roxo sobre fundo escuro (preserva contraste) |
 | `--accent-subtle` | `rgba(99,68,188,0.16)` | fundo de destaque suave |
-| `--secondary` | `#73D2E6` | ciano — acento secundário, links, gradiente de marca |
+| `--secondary` | `#73D2E6` | ciano para links e detalhes secundários |
 | `--secondary-hover` | `#5BC2D8` | hover do ciano (texto escuro em cima) |
 | `--secondary-subtle` | `rgba(115,210,230,0.14)` | fundo ciano suave |
 | `--success` | `#22C55E` | verde — status aberto, tag retirada |
@@ -116,7 +120,7 @@ circular pequeno (dot, avatar) normalmente usa `50%`, não um valor fixo.
 | Faixa | Valores | Onde vive |
 | --- | --- | --- |
 | Interface | 10 · 11 · 12 · 13 · 14 · 15 · 16 | rótulo, label, corpo, linha de tabela, botão, título de tela |
-| Destaque | 18 · 20 · 24 · 32 · 40 · 48 · 56 | número de métrica, total, título de card grande, headline da landing |
+| Destaque | 18 · 20 · 24 · 32 · 40 · 48 · 56 | número de métrica, total, título de card grande |
 
 > **Tamanho novo em tela sai desta lista.** Não existe meio pixel (13,5px), não existe
 > `rem` e não existe valor intermediário "só nesta seção". De 24 para cima a escala é
@@ -140,14 +144,13 @@ layout, mata o espaço em branco, não é tipografia) e `2.5mm` no `.cupom-print
 `.cupom-preview` (amarra a letra ao papel térmico de 80mm, mesma razão do `Courier New`).
 
 Quando a tela tem versão para celular, o par desce um ou dois degraus **da mesma lista**,
-nunca para um valor fora dela. Os quatro pares que existem hoje:
+nunca para um valor fora dela. Pares da escala fixa:
 
 | Elemento | Desktop | Intermediário | Celular |
 | --- | --- | --- | --- |
-| Headline da landing (`.lp-hero h1`) | 48 | 40 | 32 |
 | Número em destaque (`.metrica-card.destaque .metrica-valor`) | 48 | 40 | 32 |
 | Título do painel master (`.am-dash-topo .am-titulo`) | 24 | | 20 |
-| Título das páginas legais (`.lp-termos h1`) | 32 | | 24 |
+| Título dos [documentos públicos](site-e-login.md) (`.capa h1`) | 40 a 68 | 40 a 68 | 32 a 48 |
 
 Ao mexer num desses, mexer no par junto: encostar os dois no mesmo degrau apaga a
 diferença entre desktop e celular sem que nada quebre, então o erro passa despercebido.
@@ -166,8 +169,7 @@ linha. Existe **uma regra única** no topo do `style.css` com a lista de classes
 recebem `font-variant-numeric: tabular-nums` (valor, total, preço, quantidade do painel).
 
 > **Número novo em tela: acrescente a classe NAQUELA regra**, nunca repita a propriedade
-> na classe do componente. A landing (`.lp-*`) fica de fora de propósito: lá o número é
-> texto de leitura, não coluna de conferência.
+> na classe do componente. Na página inicial, `landing.css` aplica numerais tabulares ao painel de demonstração, ao simulador e à comanda.
 
 ### Fonte monoespaçada
 
@@ -224,7 +226,7 @@ Padrões consolidados no redesign do painel. Reaproveitar nas próximas telas �
 - **Faixa de métricas:** `.metrica-card` (label + ícone no topo, número grande embaixo). Grids: cardápio `repeat(3,1fr)`, pedidos `1.6fr 1fr 1fr` (1º card domina).
 - **Switch (toggle):** `.switch > input[type=checkbox]` — 40×22px, roxo quando on. Para status/flags (atendimento, fechado por dia). Não confundir com `.toggle .itDisp` (toggle do cardápio).
 - **Pills removíveis:** `.pag-pill` (texto + ×) + botão tracejado `.pag-add` "Adicionar" com input inline. Para listas editáveis (formas de pagamento).
-- **Moldura gradiente:** `padding:4px; background: linear-gradient(135deg, var(--accent), var(--secondary))` envolvendo conteúdo (QR da Conexão).
+- **Moldura existente no QR da Conexão (legado, sem uso no site ou login)** `padding:4px; background: linear-gradient(135deg, var(--accent), var(--secondary))` envolvendo conteúdo (QR da Conexão).
 - **Painel lateral de leitura:** card com título uppercase + linhas label/valor (`.sim-ctx-*`) — para dados de contexto reais.
 
 ### Grid responsivo de cards
@@ -274,7 +276,7 @@ Regras consolidadas na padronização visual da plataforma. Seguir em toda UI no
 - **Estado "selecionado" — 2 variantes conscientes** (não inventar uma 3ª): **preenchido** (`--accent` + `#fff`) para controles segmentados/abas/chips/rail (`.filtro-chip`, `.cfg-subnav`, `.receber-abas`, `.pag-btn`, `.editor-tab`, `.pdv-cat`, toggle R$/%); **card suave** (borda `--accent` + fundo `--accent-subtle`) para grades de tiles/cartões (`.co-plano-opt`, `.cfg-frete-modo`, `.pdv-forma`, `.pdv-tve`). Exceções documentadas: `nav button` (pill suave persistente) e `.mesa-card` (outline, para não atropelar a cor de status da mesa).
 - **Foco de teclado:** `:focus-visible` global (contorno `--accent-fg`); inputs mantêm o halo `--accent-subtle`. Nunca `outline:none` sem substituto (acessibilidade WCAG 2.4.7).
 - **Foco de modal (automático):** `public/a11y.js` cuida do foco dos overlays. Ao **abrir** um modal, o foco entra sozinho no 1º campo focável visível; o Tab fica preso dentro (focus-trap). **Não** escrever `.focus()` na mão ao abrir modal, nem tratar o Tab — é retrabalho e conflita com o util. Só é preciso garantir que o overlay case com a lista `SEL` do `a11y.js` (as classes padrão `.modal-overlay`/`.pdv-modal`/`.cd-modal`/`.cd-sheet`/`.mesa-painel` já casam). Cuidado ao usar o **primeiro** foco-possível na mão: um botão de fechar `display:none` (os "X" removidos) não recebe foco.
-- **Cores:** zero hex fora de token no CSS (exceções pontuais: `#fff`/`#000` em impressão/QR/preenchimento de marca, verde do WhatsApp `#25D366`, gradiente de marca do login). Sem laranja — a marca é roxo + ciano; status em cores semânticas.
+- **Cores:** zero hex fora de token no CSS (exceções pontuais: `#fff`/`#000` em impressão/QR/preenchimento de marca, verde do WhatsApp `#25D366`). Sem laranja — a marca é roxo + ciano; status em cores semânticas.
 
 ### Tokens acrescentados na padronização
 

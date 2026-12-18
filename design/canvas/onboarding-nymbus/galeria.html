@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisão de cadastro · Nymbus Pedidos</title>
+<link rel="stylesheet" href="marca.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-primary);color:var(--text-primary);font:500 15px/1.5 Jakarta,sans-serif;color-scheme:dark}
+main{width:min(94%,1540px);margin:auto}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:26px 0;border-bottom:1px solid var(--border)}
+h1{font-size:24px;letter-spacing:-.05em;margin:0}
+h1 span{color:var(--accent-fg)}
+button,a,select{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:var(--radius);background:var(--bg-surface);color:inherit;border:1px solid var(--border);cursor:pointer;font:700 14px Jakarta,sans-serif;padding:0 16px;text-decoration:none}
+a{background:var(--accent);color:white}
+button:hover,a:hover,select:hover{border-color:var(--accent-fg)}
+nav{padding:22px 0}
+nav div{display:flex;align-items:center;gap:12px}
+small{color:var(--text-secondary-fg)}
+select{max-width:100%;font-size:16px}
+section{display:grid;grid-template-columns:1440fr 390fr;gap:20px;align-items:start}
+figure{margin:0}
+img{display:block;width:100%;border-radius:var(--radius-lg);border:1px solid var(--border);cursor:zoom-in}
+figcaption{color:var(--text-secondary-fg);margin-bottom:10px;font-size:14px}
+dialog{position:fixed;inset:0;border:none;background:var(--bg-primary);max-width:98vw;max-height:98vh;padding:0}
+dialog img{width:auto;max-width:100%;max-height:96vh;cursor:zoom-out}
+dialog::backdrop{background:#000c}
+dialog button{position:fixed;right:18px;top:16px}
+@media(max-width:750px){section{display:flex;flex-direction:column-reverse}figure{width:100%}section figure:last-child{max-width:390px;margin:auto}nav div{width:100%;justify-content:space-between}select{width:100%}h1{font-size:20px}}
+</style></head>
+<body><main>
+<header><h1><span>Nymbus Pedidos</span> / Cadastro</h1><a href="Onboarding-Nymbus.html">Abrir protótipo</a></header>
+<nav aria-label="Escolher tela"><select aria-label="Tela"></select><div><button id="antes">Anterior</button><small aria-live="polite"></small><button id="depois">Próxima</button></div></nav>
+<section><figure><figcaption>Desktop · 1440 px</figcaption><img alt="" tabindex="0" role="button"></figure><figure><figcaption>Celular · 390 px</figcaption><img alt="" tabindex="0" role="button"></figure></section>
+</main>
+<dialog><button>Fechar</button><img alt="Prévia ampliada"></dialog>
+<script>
+const nomes=['Criar conta','Dados do estabelecimento','Horário de funcionamento','Entrega e pagamento','Plano e cartão','Primeiro acesso','Ativação pendente','Retomar cadastro','Novo aceite','Termos de Uso','Política de Privacidade','Campos obrigatórios','Cartão recusado','Resumo da simulação','Navegação do protótipo'];
+const escolha=document.querySelector('select'), zoom=document.querySelector('dialog');
+const fotos=[...document.querySelectorAll('figure img')];
+nomes.forEach((nome,i)=>escolha.add(new Option(nome,i+1)));
+function abrir(n){
+  if(!Number.isInteger(n)||n<1||n>nomes.length)n=1;
+  escolha.value=n;
+  document.querySelector('small').textContent=n+' de '+nomes.length;
+  fotos.forEach((img,i)=>{
+    img.src='tela-'+n+'-'+(i?390:1440)+'.png';
+    img.alt='Ampliar '+nomes[n-1]+(i?' no celular':' no desktop');
+  });
+  location.hash=n;
+}
+for(const foto of fotos){
+  foto.onclick=()=>{zoom.querySelector('img').src=foto.src;zoom.showModal()};
+  foto.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();foto.click()}};
+}
+zoom.onclick=()=>zoom.close();
+document.querySelector('#antes').onclick=()=>abrir(Number(escolha.value)===1?nomes.length:Number(escolha.value)-1);
+document.querySelector('#depois').onclick=()=>abrir(Number(escolha.value)%nomes.length+1);
+escolha.onchange=()=>abrir(Number(escolha.value));
+window.onhashchange=()=>abrir(Number(location.hash.slice(1)));
+abrir(Number(location.hash.slice(1)));
+</script></body></html>

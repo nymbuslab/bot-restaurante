@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Equipe: visão geral das pranchetas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1117}
+a{color:#A589EA;text-decoration:none}a:hover{color:#F0F2FA}
+</style>
+</helmet>
+<div style="width:1440px;height:560px;box-sizing:border-box;padding:64px 80px;background:#0F1117;color:#F0F2FA;font-family:'Plus Jakarta Sans',sans-serif;display:flex;gap:72px">
+  <div style="flex:0 0 520px;display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;align-items:center;gap:10px;color:#A589EA">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h1"/><path d="M21 15v7"/></svg>
+      <span style="font-weight:800;letter-spacing:-0.03em;color:#F0F2FA;font-size:18px">Nymbus Pedidos</span>
+    </div>
+    <h1 style="margin:8px 0 0;font-size:56px;line-height:1.05;font-weight:800;letter-spacing:-0.055em">Cada venda com <span style="color:#A589EA">nome e hora.</span></h1>
+    <svg width="360" height="14" viewBox="0 0 360 14" fill="none" aria-hidden="true"><path d="M4 9c70-6 160-7 352-3" stroke="#A589EA" stroke-width="4" stroke-linecap="round"/></svg>
+    <p style="margin:0;font-size:17px;line-height:1.6;color:#9AA1BF">O e-mail do dono abre a loja. O PIN de 6 dígitos diz quem está usando. Ações sensíveis pedem o PIN de quem pode liberar, e o nome fica gravado no pedido e no caixa.</p>
+    <p style="margin:0;font-size:13px;color:#8B92B3">Pessoas, loja e valores são fictícios. Tokens reais de public/style.css e public/login.css.</p>
+  </div>
+  <div style="flex:1 1 auto;display:flex;flex-direction:column;gap:12px;justify-content:center">
+    <a href="identificacao.dc.html" style="display:flex;gap:20px;align-items:center;padding:14px 22px;background:#1A1D27;border:1px solid #2E3247;border-radius:14px;color:#F0F2FA">
+      <span style="font-weight:800;font-size:22px;color:#A589EA;width:28px">1</span>
+      <span style="display:flex;flex-direction:column;gap:4px"><span style="font-weight:700;font-size:16px">identificacao</span><span style="font-size:14px;color:#9AA1BF">Modal com o painel desfocado: nome, PIN, erro, bloqueio e Esqueci meu PIN.</span></span>
+    </a>
+    <a href="rodape-menu.dc.html" style="display:flex;gap:20px;align-items:center;padding:14px 22px;background:#1A1D27;border:1px solid #2E3247;border-radius:14px;color:#F0F2FA">
+      <span style="font-weight:800;font-size:22px;color:#A589EA;width:28px">2</span>
+      <span style="display:flex;flex-direction:column;gap:4px"><span style="font-weight:700;font-size:16px">rodape-menu</span><span style="font-size:14px;color:#9AA1BF">Quem está no painel, Trocar usuário e o menu só com as telas permitidas.</span></span>
+    </a>
+    <a href="autorizacao.dc.html" style="display:flex;gap:20px;align-items:center;padding:14px 22px;background:#1A1D27;border:1px solid #2E3247;border-radius:14px;color:#F0F2FA">
+      <span style="font-weight:800;font-size:22px;color:#A589EA;width:28px">3</span>
+      <span style="display:flex;flex-direction:column;gap:4px"><span style="font-weight:700;font-size:16px">autorizacao</span><span style="font-size:14px;color:#9AA1BF">Cancelar, estornar, sangria, desconto e A Prazo liberados com o PIN do supervisor.</span></span>
+    </a>
+    <a href="papeis-permissoes.dc.html" style="display:flex;gap:20px;align-items:center;padding:14px 22px;background:#1A1D27;border:1px solid #2E3247;border-radius:14px;color:#F0F2FA">
+      <span style="font-weight:800;font-size:22px;color:#A589EA;width:28px">4</span>
+      <span style="display:flex;flex-direction:column;gap:4px"><span style="font-weight:700;font-size:16px">papeis-permissoes</span><span style="font-size:14px;color:#9AA1BF">Tela Equipe: ligar, pessoas, papéis com permissão por tela e ação.</span></span>
+    </a>
+    <a href="dias-vencido.dc.html" style="display:flex;gap:20px;align-items:center;padding:14px 22px;background:#1A1D27;border:1px solid #2E3247;border-radius:14px;color:#F0F2FA">
+      <span style="font-weight:800;font-size:22px;color:#A589EA;width:28px">5</span>
+      <span style="display:flex;flex-direction:column;gap:4px"><span style="font-weight:700;font-size:16px">dias-vencido</span><span style="font-size:14px;color:#9AA1BF">Quantos dias de atraso deixam a conta vencida no Contas a Receber.</span></span>
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":560}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

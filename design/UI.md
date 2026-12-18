@@ -1,11 +1,12 @@
 # UI.md — Referência de UI (Redesign Nymbus Pedidos)
 
-Documento que o Claude Code consulta **antes de redesenhar qualquer tela**.
+Referência funcional por tela para pessoas e agentes. Antes de criar ou repaginar uma interface, leia o [padrão visual do projeto](PADRAO-VISUAL.md). Ele orienta as novas decisões visuais, inclusive quando os estudos antigos abaixo mostram outra composição.
+
+Para a página inicial e o login, consulte as [referências aprovadas e os critérios de revisão](../docs/arquitetura/site-e-login.md).
 
 ## Princípio
 
-Redesign **fiel aos protótipos** (`design/prototipos/`), em **modo feature** — pode construir
-HTML, CSS, JS e rotas novas quando fizer sentido pro produto. A régua:
+Trabalhe uma tela por vez. Mostre o protótipo em desktop e celular e aguarde a aprovação explícita antes de implementar. Use a última prancheta aprovada para o módulo. Novas funções ou rotas exigem escopo próprio.
 
 - **Visual e layout:** igual ao protótipo — cards, modais, hierarquia, capricho. É um produto
   para vender; a aparência importa.
@@ -19,7 +20,7 @@ HTML, CSS, JS e rotas novas quando fizer sentido pro produto. A régua:
   dado falso/inventado**.
 
 Os protótipos são referência **visual**, não código. A ferramenta atual é o
-**Claude Design** (desde 25/11/2026), semeado com os tokens reais de `public/style.css`.
+**Claude Design** ou, na ausência dele, HTML estático navegável com os tokens reais do módulo.
 As pranchetas ficam versionadas em `design/canvas/` e não viram código do produto.
 Os protótipos feitos no Google Stitch (projeto `7236747227852373120`) são histórico. O stack continua HTML/CSS/JS puro, sem framework.
 As aprovações atuais de Compras/Financeiro estão em
@@ -33,7 +34,7 @@ Fonte única dos tokens: [docs/arquitetura/design-system.md](../docs/arquitetura
 Regras que valem em TODAS as telas:
 
 - **Sem laranja.** Marca = roxo `--accent #6344BC` (preenchimento, texto branco em cima) +
-  ciano `--secondary #73D2E6` (acento, links, gradiente).
+  ciano `--secondary #73D2E6` (acento, links e traços sobre fundo escuro).
 - **Roxo claro** `--accent-fg #A589EA` para texto/ícone roxo sobre fundo escuro — nunca usar
   `#6344BC` como texto no escuro (perde contraste).
 - **Tags de status são semânticas:** Entrega = azul `--info`, Retirada = verde `--success`.
@@ -44,12 +45,11 @@ Regras que valem em TODAS as telas:
 ## Navegação (estado atual)
 
 O painel cresceu além do redesign inicial. Hoje a navegação desktop é por sidebar com itens reais do
-produto: **Dashboard**, **Pedidos**, **PDV**, **Mesas**, **Caixa**, **Cadastros/Produtos**
-(Categorias, Complementos, Controle de estoque e Insumos em construção), **Configurações**,
-**Prévia**, **Assinatura** e o acordeão **Relatórios** (com o item real **Estoque** — extrato
-geral, ver tela 12 — ao lado de Vendas Geral/Vendas por Item/Compras/DRE, ainda "Em breve").
-Itens planejados como Fornecedores e Financeiro podem aparecer bloqueados/
-desabilitados até existirem de verdade.
+produto: **Dashboard**, **Pedidos**, **PDV**, **Mesas / Comandas**, **Caixa**, **Produtos**
+(Categorias, Complementos e Controle de estoque), **Clientes**, **Equipe**, **Financeiro**
+(Contas a Receber, quando habilitada), **Relatórios** (Estoque, extrato geral, tela 12),
+**Configurações**, **Prévia**, **Assinatura** e **Ajuda**. A visibilidade e o acesso a cada
+item dependem do plano e das permissões. Compras, Insumos e os relatórios detalhados seguem o planejamento.
 
 - Desktop: sidebar fixa à esquerda; item ativo em roxo (`--accent-fg` + indicador).
 - Mobile: bottom-nav de atalhos para o uso diário (**Dashboard**, **Pedidos**, **PDV**, **Caixa**)
@@ -62,8 +62,7 @@ desabilitados até existirem de verdade.
 
 - **pt-BR** em tudo (sem "DELIVERY", "All rights reserved", etc.).
 - **Horário em 24h** (`18:00`, `23:30`) — não AM/PM.
-- **Um único logo/marca** em todas as telas e um único avatar. **Decisão aberta:** hexágono
-  OU garfo-e-faca (trava Login/Cadastro — ver "Decisões abertas").
+- Use o símbolo de garfo e faca junto ao nome Nymbus Pedidos na marca da plataforma.
 - Ano correto no rodapé; sem "versão" inventada.
 - Avatar de cliente = ícone neutro, nunca foto realista de rosto.
 - Conteúdo de exemplo do público real (restaurante popular/marmita), não alta gastronomia.
@@ -75,23 +74,31 @@ desabilitados até existirem de verdade.
 > Formato: **Construir** (visual fiel ao protótipo) · **Dados/rotas** (a que se liga) ·
 > **Limites de escopo** (o que o protótipo inventou e NÃO entra, ou vira decisão).
 
+### Página inicial
+
+- Use a [V2](canvas/inicio-nymbus-v2/index.html). Abra com a operação presencial e o cardápio digital. Mantenha demonstrações locais, comparação de custos, planos, dúvidas e rodapé institucional.
+- Mostre a exigência de cartão perto da oferta dos 7 dias grátis. A mensalidade vem de `public/planos.js`.
+
+### Dashboard de lucratividade
+
+- **Construir:** [prancheta aprovada](canvas/dashboard-nymbus/index.html). Indicadores de vendas, custo, lucro bruto e margem; filtros, comparação, gráfico em linhas/barras/tabela, ranking com dados de produtos, canais e recebimentos, movimento por horário e alertas. Preservar o menu e a barra inferior reais do painel.
+- **Dados/rotas:** `GET /api/dashboard/indicadores` com permissão `dashboard.ver`. Custos e lucro requerem `dashboard.lucratividade`. Vendas antigas e custos ausentes aparecem como desconhecidos. Os alertas levam aos respectivos módulos.
+- **Estado:** implementado em `public/admin.html`, `public/dashboard.js` e `public/dashboard.css` e validado no ambiente descartável em 1440, 390 e 320 px. Liberado para todos os restaurantes na v196. Homologação autenticada em produção pendente. Ver [capturas e relatório](../docs/dashboard-lucratividade.md#etapa-4-painel-integrado).
+
 ### 1. Login
-- **Construir:** painel de marca com gradiente roxo->ciano + logo; formulário e-mail/senha,
-  "Entrar", links. Responsivo (painel ao lado no desktop, topo no mobile).
-- **Dados/rotas:** `POST /api/login { email, senha }` cria sessão Supabase, devolve access token
-  Bearer e usa refresh cookie `httpOnly`.
-- **Limites:** texto honesto — sem "analytics/performance/IA". Titulo consistente entre
-  desktop e mobile. Usar o logo definido.
+
+- Use a [versão com hambúrguer](canvas/login-nymbus/index.html). No desktop, cena de marca à esquerda e formulário à direita. No celular, priorize o formulário.
+- `public/login.js` trata o envio por clique ou Enter, a retomada de sessão, o acesso do restaurante e do master, o cadastro pendente e a recuperação de senha. Preserve o preenchimento automático, o foco e os erros junto aos campos.
 
 ### 2. Cadastro
-- **Construir:** mesmo painel de marca; campos nome do restaurante, e-mail, senha; "Criar conta".
+- **Construir:** painel de marca próprio do cadastro em `public/style.css`; campos nome do restaurante, e-mail, senha; "Criar conta".
 - **Dados/rotas:** onboarding atual (cria empresa + login automatico).
 - **Limites:** sem "IA especializada/inteligencia artificial" — nao ha IA. Valor honesto:
   receber pedidos pelo WhatsApp, editar cardapio sozinho, sem programador.
 
 ### 3. Pedidos (historico + metricas leves) — CONCLUIDO
 - **Construir:** lista cronologica — tabela no desktop, cards no mobile; tag de tipo
-  (Entrega azul / Retirada verde); abrir detalhe. Topo com **metricas leves** do periodo:
+  (Entrega azul / Retirada verde / Local e Comanda roxo); abrir detalhe. Topo com **metricas leves** do periodo:
   total de pedidos, media diaria, ticket medio (**calculo real** a partir do Postgres),
   nunca numero decorativo). Busca (nome/telefone) e filtro (periodo/tipo).
 - **Dados/rotas:** tabela `pedidos`. Metricas calculadas sobre o periodo selecionado.
@@ -115,7 +122,9 @@ desabilitados até existirem de verdade.
 - PDV, Receber pagamento em Pedidos e Fechar conta em Mesas usam o mesmo bloco de cliente.
   A busca mostra a lista no próprio formulário e recolhe após a seleção.
 - O cliente selecionado e o vencimento dividem a linha quando o modal comporta os dois.
-  Em largura menor, a data fica abaixo. O crédito aparece após esse grupo.
+  Em largura menor, a data fica abaixo. O crédito aparece após esse grupo, em três cartões:
+  Limite, Em aberto e Disponível. O Disponível fica verde e passa a vermelho quando o valor
+  A Prazo supera o limite; cliente sem limite mostra "Sem limite".
 - No PDV estreito, o resumo do pedido fica recolhível durante a venda A Prazo. Os três
   modais mantêm as ações acessíveis no rodapé enquanto o bloco está aberto.
 - Em Pedidos, **Alterar pagamento** fica logo abaixo da forma atual. A edição usa a
@@ -256,7 +265,7 @@ desabilitados até existirem de verdade.
 - **Detalhe:** gaveta no desktop e sheet de tela cheia no celular (mesma estrutura do painel de
   mesa, sem oferecer recurso exclusivo de mesa). Acoes por contrato: acrescentar usa
   `POST /api/comandas/:id/itens` (permissao `pdv.operar` + caixa), receber usa
-  `/api/caixa/receber/:id` (`caixa.movimentar`), pre-conta usa
+  `/api/caixa/receber/:id` (`caixa.receber`), pre-conta usa
   `POST /api/comandas/:id/imprimir-pre-conta` (`pdv.operar`, so a via da pre-conta) e cancelar usa
   as rotas de Pedidos (`pedidos.cancelar`).
 - **Retorno do PDV:** ao fechar a venda de tipo Comanda, a tela Mesas e acionada, o card nasce
@@ -268,6 +277,33 @@ desabilitados até existirem de verdade.
 - **Limites:** sem taxa de servico, pessoas, pagamento parcial ou transferencia (isso e Mesa, nao
   Comanda); recebida ou cancelada sai da secao e o historico fica em Pedidos.
 - **No celular:** breakpoint de 560px; o card ocupa a largura e a gaveta vira sheet de tela cheia.
+
+---
+
+### 14. Equipe — publicada na v192 (2026-12-17)
+- **Atual:** a aba tem as abas **Pessoas** e **Papéis**. Pessoas lista do servidor (iniciais,
+  papel, selo Ativa/Inativa/Bloqueada, ação Desativar/Excluir/Ativar/Liberar e Editar); o único
+  Admin ativo não tem ação. Papéis mostra a tabela tela × ação com caixas de marcar e o desconto
+  máximo; Admin não é editável. Aparelhos do garçom com o selo **Em breve** e o botão travado.
+  Modal de identificação (nome + PIN de 6 dígitos, "Esqueci meu PIN"), rodapé do menu com nome,
+  papel e Trocar, e modal de autorização com o PIN de quem pode. Prints do implementado em
+  [design/canvas/equipe/implementado/](canvas/equipe/implementado/). O texto abaixo é o
+  histórico da primeira versão, só na tela.
+- **Feito (2026-12-10):** item **Equipe** no menu, abaixo de Clientes (`data-aba="equipe"`, seção
+  `#aba-equipe`). Topo com ícone, como a aba Caixa. Dois cartões: **Funcionários** e **Aparelhos
+  do app do garçom**. Classes `eq-*` no `style.css`; comportamento em `public/equipe.js`.
+- **Comportamentos copiados do elprato:** funcionário com chave Ativo/Inativo (alterna na hora,
+  sem confirmação), lápis abre "Editar funcionário" (nome selecionado, "Novo PIN" vazio mantém o
+  atual) e lixeira pede confirmação (modal `confirmar` do painel, botão vermelho). Formulário:
+  PIN só com números e até 6, olho para mostrar, erros "Informe o nome." e "O PIN tem de 4 a 6
+  números." embaixo do campo, nome repetido recusado. Aparelho em duas linhas (nome, selo
+  Online/Offline, sistema, notificações, visto), lápis abre "Renomear aparelho" e Desconectar
+  pede confirmação. Conectar aparelho abre o QR com código de 8 caracteres e contagem de 10:00.
+- **Sem servidor (histórico, até 2026-12-16):** a lista vivia na memória e sumia ao recarregar; o aparelho "Android 34" era
+  exemplo e o QR era ilustrativo. A versão publicada integrou Pessoas e Papéis ao servidor, com o cartão de aparelhos desabilitado.
+  Protótipo e referências em [design/canvas/equipe/](canvas/equipe/).
+- **No celular:** abaixo de 1100px os cartões empilham; abaixo de 580px o formulário vira coluna e
+  os botões ocupam a largura, com 44px.
 
 ---
 

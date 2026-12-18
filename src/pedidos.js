@@ -10,6 +10,7 @@
 const path = require("path");
 const db = require("./db");
 const store = require("./store"); // devolverEstoqueTx/sincronizarCardapio (cancelamento devolve ao estoque)
+const rastroEquipe = require("./equipe-rastro"); // quem fez e quem autorizou (D-17)
 
 const slugDe = (dir) => path.basename(dir);
 const idCache = {}; // slug -> empresa_id (uuid)
@@ -50,6 +51,13 @@ function mapRow(r) {
     origem: r.origem || "web",
     // Cardápio web, dinheiro: valor que o cliente vai entregar. null = não pediu troco.
     trocoPara: r.troco_para == null ? null : Number(r.troco_para),
+    // Pessoa da Equipe que lançou (D-14); null no cardápio web e sem Equipe.
+    criadoPor: r.criado_por_id ? { id: r.criado_por_id, nome: r.criado_por_nome || "" } : null,
+    // Quem cancelou, quem autorizou e quando (D-17); null sem Equipe.
+    canceladoPor: r.cancelado_por_id ? { id: r.cancelado_por_id, nome: r.cancelado_por_nome || "" } : null,
+    cancelamentoAutorizadoPor: r.cancelamento_autorizado_por_id
+      ? { id: r.cancelamento_autorizado_por_id, nome: r.cancelamento_autorizado_por_nome || "" } : null,
+    canceladoEm: r.cancelado_em ? new Date(r.cancelado_em).toISOString() : null,
   };
 }
 
@@ -61,10 +69,12 @@ async function salvarPedido(dir, pedido, client) {
   const exec = client ? (sql, p) => client.query(sql, p) : (sql, p) => db.query(sql, p);
   const r = await exec(
     `INSERT INTO pedidos
-       (empresa_id, numero, status, cliente, telefone, chat_id, tipo_entrega, endereco, pagamento, taxa_entrega, itens, total, observacao, mesa_id, desconto, origem, troco_para)
+       (empresa_id, numero, status, cliente, telefone, chat_id, tipo_entrega, endereco, pagamento, taxa_entrega, itens, total, observacao, mesa_id, desconto, origem, troco_para,
+        desconto_autorizado_por_id, desconto_autorizado_por_nome, criado_por_id, criado_por_nome, custos_venda)
      VALUES
        ($1, (SELECT COALESCE(MAX(numero),0)+1 FROM pedidos WHERE empresa_id = $1), 'novo',
-        $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12, $13, $14, $15)
+        $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19,
+        fotografar_custos_venda($1, $9::jsonb))
      RETURNING id, numero, criado_em`,
     [
       empId,
@@ -82,6 +92,9 @@ async function salvarPedido(dir, pedido, client) {
       pedido.desconto || 0,
       pedido.origem || "web",
       pedido.trocoPara == null ? null : pedido.trocoPara,
+      pedido.descontoAutorizadoPor ? pedido.descontoAutorizadoPor.id : null,
+      pedido.descontoAutorizadoPor ? pedido.descontoAutorizadoPor.nome : null,
+      ...rastroEquipe.valoresCriadoPor(),
     ]
   );
   const row = r.rows[0];
@@ -293,7 +306,7 @@ async function anonimizarAntigos(meses = 12) {
 // de marcar status='cancelado', na MESMA transação: nunca pode existir pedido
 // cancelado com o estoque ainda baixado. `devolver: false` pula a devolução
 // (ex.: quando quem chama já devolveu por outro caminho) mas cancela do mesmo jeito.
-async function cancelarPedido(dir, pedidoId, { devolver = true } = {}) {
+async function cancelarPedido(dir, pedidoId, { devolver = true, rastro = null } = {}) {
   const empId = await empresaId(dir);
   const cardapioNovo = await db.comTransacao(async (client) => {
     const r = await client.query(
@@ -309,6 +322,7 @@ async function cancelarPedido(dir, pedidoId, { devolver = true } = {}) {
       });
     }
     await client.query("UPDATE pedidos SET status = 'cancelado' WHERE id = $1", [pedidoId]);
+    await rastroEquipe.gravarCancelamentoTx(client, empId, [pedidoId], rastro);
     return novo;
   });
   // Cache só depois do COMMIT: nunca reflete uma devolução desfeita.
@@ -318,7 +332,7 @@ async function cancelarPedido(dir, pedidoId, { devolver = true } = {}) {
 // Remove um item de um pedido (não recebido), recalcula total e devolve ao
 // estoque SÓ o item removido — mesma transação, antes de regravar o pedido.
 // Se ficar sem itens, cancela o pedido inteiro.
-async function cancelarItemPedido(dir, pedidoId, itemIdx, { devolver = true } = {}) {
+async function cancelarItemPedido(dir, pedidoId, itemIdx, { devolver = true, rastro = null } = {}) {
   const empId = await empresaId(dir);
   const cardapioNovo = await db.comTransacao(async (client) => {
     const r = await client.query(
@@ -338,9 +352,10 @@ async function cancelarItemPedido(dir, pedidoId, itemIdx, { devolver = true } = 
     }
     if (!itens.length) {
       await client.query(
-        "UPDATE pedidos SET itens='[]'::jsonb, total=0, status='cancelado' WHERE id=$1",
+        "UPDATE pedidos SET itens='[]'::jsonb, total=0, status='cancelado', custos_venda='[]'::jsonb WHERE id=$1",
         [pedidoId]
       );
+      await rastroEquipe.gravarCancelamentoTx(client, empId, [pedidoId], rastro);
     } else {
       // Recalcula o total a partir dos itens restantes, mantendo a taxa de entrega
       // (frete não pertence a nenhum item) e ABATENDO o desconto do pedido (PDV) —
@@ -353,10 +368,11 @@ async function cancelarItemPedido(dir, pedidoId, itemIdx, { devolver = true } = 
         return s + ((i.preco || 0) + extras) * (i.qtd || 1);
       }, 0) + taxa - desconto) * 100) / 100;
       await client.query(
-        "UPDATE pedidos SET itens=$1::jsonb, total=$2 WHERE id=$3",
-        [JSON.stringify(itens), novoTotal, pedidoId]
+        "UPDATE pedidos SET itens=$1::jsonb, total=$2, custos_venda=custos_venda_alinhados(itens, custos_venda) - $4::int WHERE id=$3",
+        [JSON.stringify(itens), novoTotal, pedidoId, itemIdx]
       );
     }
+    await rastroEquipe.auditarItemCanceladoTx(client, empId, pedidoId, itemIdx, rastro);
     return novo;
   });
   if (cardapioNovo) store.sincronizarCardapio(dir, cardapioNovo);
@@ -402,8 +418,8 @@ async function acrescentarItens(dir, pedidoId, { itens = [], subtotal = 0 } = {}
     const itensAntigos = Array.isArray(r.rows[0].itens) ? [...r.rows[0].itens] : [];
     const todosItens = [...itensAntigos, ...(itens || [])];
     const novoTotal = Math.round((Number(r.rows[0].total) + Number(subtotal || 0)) * 100) / 100;
-    await handle.query("UPDATE pedidos SET itens = $1::jsonb, total = $2 WHERE id = $3", [
-      JSON.stringify(todosItens), novoTotal, pedidoId,
+    await handle.query("UPDATE pedidos SET itens = $1::jsonb, total = $2, custos_venda = custos_venda_alinhados(itens, custos_venda) || fotografar_custos_venda(empresa_id, $4::jsonb) WHERE id = $3", [
+      JSON.stringify(todosItens), novoTotal, pedidoId, JSON.stringify(itens || []),
     ]);
     return {
       id: r.rows[0].id,
@@ -511,4 +527,129 @@ async function dashboardRaw(dir) {
   };
 }
 
-module.exports = { salvarPedido, lerTodos, intervaloDentroDoLimite, ultimo, lerPorId, listarComandasAbertas, lerComandaAberta, avisarPedido, pendentes, marcarImpresso, contarNoMes, anonimizarAntigos, fecharConexao, esquecer, contarVendasDoItem, cancelarPedido, cancelarItemPedido, acrescentarItens, dashboardRaw };
+// Agregados privados de lucratividade. O intervalo é [inicio, fim), em instantes
+// absolutos. A API definirá as janelas no fuso do negócio e as permissões.
+// Rateia o valor de produtos efetivamente cobrado (total menos frete), já líquido
+// dos descontos. A diferença de arredondamentos acumulados preserva cada centavo.
+const DASHBOARD_RATEIO = `periodo AS (
+       SELECT id, empresa_id, status,
+              criado_em AT TIME ZONE 'America/Sao_Paulo' AS data_local,
+              round((total - COALESCE(taxa_entrega, 0)) * 100) AS receita,
+              CASE WHEN origem='mesa' THEN 'Mesas'
+                   WHEN origem='pdv' THEN 'Balcão'
+                   WHEN origem='web' THEN 'WhatsApp / digital'
+                   WHEN mesa_id IS NOT NULL THEN 'Mesas'
+                   WHEN tipo_entrega='Balcão' THEN 'Balcão'
+                   ELSE 'WhatsApp / digital' END AS canal
+         FROM pedidos, limites
+        WHERE empresa_id = $1 AND criado_em >= limites.inicio AND criado_em < limites.fim
+     ), vendas AS (
+       SELECT *, CASE $5::text
+         WHEN 'hora' THEN date_trunc('day', data_local) + floor(extract(hour FROM data_local) / 2) * interval '2 hours'
+         WHEN 'mes' THEN date_trunc('month', data_local)
+         ELSE date_trunc('day', data_local) END AS faixa
+         FROM periodo WHERE status <> 'cancelado'
+     ), linhas AS (
+       SELECT v.id AS pedido_id, iv.id AS linha_id, v.receita, v.faixa, v.data_local,
+              iv.item_id, iv.descricao, iv.qtd,
+              GREATEST(COALESCE(round(iv.subtotal * 100), 0), 0) AS bruto,
+              CASE WHEN $4::boolean THEN iv.custo_total END AS custo_total
+         FROM vendas v
+         LEFT JOIN itens_venda iv ON iv.pedido_id = v.id AND iv.empresa_id = v.empresa_id
+     ), acumuladas AS (
+       SELECT *, SUM(bruto) OVER (PARTITION BY pedido_id) AS bruto_pedido,
+              SUM(bruto) OVER (PARTITION BY pedido_id ORDER BY linha_id) AS bruto_acumulado
+         FROM linhas
+     ), rateadas AS (
+       SELECT custo_total, linha_id, faixa, data_local, item_id, descricao, qtd,
+              CASE WHEN bruto_pedido > 0 THEN
+                round(receita * bruto_acumulado / bruto_pedido)
+                - round(receita * (bruto_acumulado - bruto) / bruto_pedido)
+              ELSE 0 END AS receita_liquida
+         FROM acumuladas
+     )`;
+
+const DASHBOARD_AGREGADOS = `COALESCE(SUM(receita_liquida) FILTER (WHERE custo_total IS NOT NULL), 0) AS receita_conhecida_centavos,
+            COALESCE(SUM(round(custo_total * 100)), 0) AS custo_conhecido_centavos,
+            COUNT(*) FILTER (WHERE custo_total IS NOT NULL) AS itens_com_custo,
+            COUNT(*) FILTER (WHERE custo_total IS NULL AND linha_id IS NOT NULL) AS itens_sem_custo,
+            COUNT(*) FILTER (WHERE linha_id IS NULL) AS pedidos_sem_itens`;
+
+async function dashboardLucratividadeRaw(dir, inicio, fim) {
+  const de = new Date(inicio);
+  const ate = new Date(fim);
+  if (inicio == null || fim == null || !Number.isFinite(de.getTime()) || !Number.isFinite(ate.getTime()) || de >= ate) {
+    throw new Error("Intervalo de lucratividade inválido.");
+  }
+  const empId = await empresaId(dir);
+  const r = await db.query(
+    `WITH limites AS (SELECT $2::timestamptz AS inicio, $3::timestamptz AS fim), ${DASHBOARD_RATEIO}
+     SELECT (SELECT COALESCE(SUM(receita), 0) FROM vendas) AS receita_centavos,
+            ${DASHBOARD_AGREGADOS}
+       FROM rateadas`,
+    [empId, de.toISOString(), ate.toISOString(), true, "dia"]
+  );
+  return r.rows[0];
+}
+
+// Uma consulta agregada por período. Os itens privados são anulados já na consulta
+// quando o ator não tem a permissão; o formatador também omite os campos da resposta.
+async function dashboardPeriodoRaw(dir, janela, { comCusto, comPagamentos, ordenar }) {
+  const empId = await empresaId(dir);
+  const r = await db.query(
+    `WITH limites AS (
+       SELECT $2::timestamp AT TIME ZONE 'America/Sao_Paulo' AS inicio,
+              $3::timestamp AT TIME ZONE 'America/Sao_Paulo' AS fim
+     ), ${DASHBOARD_RATEIO},
+     totais AS (
+       SELECT (SELECT COALESCE(SUM(receita), 0) FROM vendas) AS receita_centavos,
+              (SELECT COUNT(*) FROM vendas) AS pedidos,
+              (SELECT COUNT(*) FROM periodo WHERE status='cancelado') AS cancelados,
+              ${DASHBOARD_AGREGADOS} FROM rateadas
+     ), series AS (
+       SELECT to_char(v.faixa, 'YYYY-MM-DD"T"HH24:MI:SS') AS faixa, v.receita_centavos,
+              r.receita_conhecida_centavos, r.custo_conhecido_centavos, r.itens_com_custo,
+              r.itens_sem_custo, r.pedidos_sem_itens
+         FROM (SELECT faixa, SUM(receita) AS receita_centavos FROM vendas GROUP BY faixa) v
+         JOIN (SELECT faixa, ${DASHBOARD_AGREGADOS} FROM rateadas GROUP BY faixa) r USING (faixa)
+     ), produtos AS (
+       SELECT item_id::text AS item_id, (array_agg(descricao ORDER BY data_local DESC, linha_id DESC))[1] AS descricao,
+              SUM(qtd) AS unidades, SUM(receita_liquida) AS receita_centavos,
+              ${DASHBOARD_AGREGADOS}
+         FROM rateadas WHERE linha_id IS NOT NULL GROUP BY item_id, CASE WHEN item_id IS NULL THEN descricao END
+     ), ranking AS (
+       SELECT *, CASE $6::text
+         WHEN 'unidades' THEN unidades
+         WHEN 'lucro' THEN CASE WHEN itens_sem_custo=0 THEN receita_centavos-custo_conhecido_centavos END
+         WHEN 'margem' THEN CASE WHEN itens_sem_custo=0 AND receita_centavos>0 THEN (receita_centavos-custo_conhecido_centavos)/receita_centavos END
+         ELSE receita_centavos END AS ordem FROM produtos
+       ORDER BY ordem DESC NULLS LAST, descricao, item_id
+       LIMIT 10
+     ), canais AS (
+       SELECT canal AS nome, SUM(receita) AS centavos FROM vendas GROUP BY canal
+     ), horarios AS (
+       SELECT extract(isodow FROM data_local)::int AS dia,
+              (floor(extract(hour FROM data_local)/2)*2)::int AS hora,
+              COUNT(*) AS pedidos FROM vendas GROUP BY 1,2
+     ), pagamentos AS (
+       SELECT trim(m.forma_pagamento) AS nome,
+              COALESCE(SUM(round(m.valor*100)) FILTER (WHERE m.tipo IN ('recebimento','recebimento_conta')),0) AS recebidos,
+              COALESCE(SUM(round(m.valor*100)) FILTER (WHERE m.tipo IN ('estorno','cancelamento','estorno_conta')),0) AS deducoes
+         FROM caixas c JOIN caixa_movimentos m ON m.caixa_id=c.id AND m.empresa_id=c.empresa_id, limites
+        WHERE $7::boolean AND c.empresa_id=$1 AND m.criado_em>=limites.inicio AND m.criado_em<limites.fim
+          AND m.tipo IN ('recebimento','recebimento_conta','estorno','cancelamento','estorno_conta')
+          AND NULLIF(trim(m.forma_pagamento),'') IS NOT NULL
+        GROUP BY trim(m.forma_pagamento)
+     )
+     SELECT (SELECT row_to_json(t) FROM totais t) AS totais,
+            COALESCE((SELECT json_agg(s ORDER BY faixa) FROM series s),'[]') AS serie,
+            COALESCE((SELECT json_agg(p ORDER BY ordem DESC NULLS LAST, descricao, item_id) FROM ranking p),'[]') AS produtos,
+            COALESCE((SELECT json_agg(c ORDER BY centavos DESC, nome) FROM canais c),'[]') AS canais,
+            COALESCE((SELECT json_agg(h) FROM horarios h),'[]') AS horarios,
+            COALESCE((SELECT json_agg(p ORDER BY recebidos DESC, nome) FROM pagamentos p),'[]') AS pagamentos`,
+    [empId, janela.inicioLocal, janela.fimLocal, comCusto, janela.granularidade, ordenar, comPagamentos]
+  );
+  return r.rows[0];
+}
+
+module.exports = { mapRow, salvarPedido, lerTodos, intervaloDentroDoLimite, ultimo, lerPorId, listarComandasAbertas, lerComandaAberta, avisarPedido, pendentes, marcarImpresso, contarNoMes, anonimizarAntigos, fecharConexao, esquecer, contarVendasDoItem, cancelarPedido, cancelarItemPedido, acrescentarItens, dashboardRaw, dashboardLucratividadeRaw, dashboardPeriodoRaw };

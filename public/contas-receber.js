@@ -1,4 +1,23 @@
-(function () {
+// Botões das ações sensíveis do Receber (D-26, D-44). Com a Equipe ligada, quem
+// vê o Receber vê Estornar, Editar conta e Cancelar conta: sem a permissão, o
+// servidor pede a autorização na hora. Com ela desligada, só receber.estornar.
+// Pura e testável no Node (module.exports); o resto do arquivo só roda no navegador.
+function botoesReceber({ permissoes = [], equipeLigada = false } = {}) {
+  const tem = (p) => permissoes.includes("*") || permissoes.includes(p);
+  const pode = tem("receber.estornar") || (!!equipeLigada && tem("receber.ver"));
+  return { estornar: pode, editarConta: pode, cancelarConta: pode };
+}
+// Dias de atraso que tornam a conta vencida (D-09, D-30): inteiro de 1 a 365.
+// null quando o texto não serve; o servidor confere de novo (validarConfig).
+function valorDiasVencida(texto) {
+  const t = String(texto == null ? "" : texto).trim();
+  if (!/^\d{1,3}$/.test(t)) return null;
+  const n = Number(t);
+  return n >= 1 && n <= 365 ? n : null;
+}
+if (typeof module !== "undefined" && module.exports) module.exports = { botoesReceber, valorDiasVencida };
+
+if (typeof document !== "undefined") (function () {
   const $ = (id) => document.getElementById(id);
   const rota = "/api/receber";
   const formaPrazo = "A Prazo";
@@ -16,6 +35,10 @@
   const cel = (rotulo, valor, classe = "") => `<td data-label="${rotulo}" class="${classe}">${valor}</td>`;
   const semAcao = '<span class="sr-only">Ações</span>';
   const erroOperacao = (mensagem) => new Error(mensagem);
+  const regrasBotoes = () => botoesReceber({
+    permissoes: painelAtor && painelAtor.tipo === "funcionario" ? painelAtor.permissoes : ["*"],
+    equipeLigada: typeof equipeLigada !== "undefined" && equipeLigada,
+  });
 
   async function requisitar(metodo, sufixo, corpo) {
     const r = await api(metodo, rota + sufixo, corpo);
@@ -41,8 +64,10 @@
     const detalhe = Boolean(estado.cliente);
     $("receberVoltar").hidden = !detalhe;
     $("receberFiltros").hidden = detalhe;
-    $("receberEditarCliente").hidden = !detalhe || !podeClientes();
+    $("receberEditarCliente").hidden = !detalhe || !painelPode("clientes.editar");
     $("receberAvulsa").hidden = !estado.novasVendas;
+    $("btnReceberRegra").hidden = detalhe || !painelPode("configuracoes.editar");
+    if (!detalhe && !$("btnReceberRegra").hidden) mostrarRegra();
     if (!detalhe) {
       $("receberTitulo").textContent = "Contas a Receber";
       $("receberSub").textContent = "Acompanhe os vencimentos e registre os pagamentos dos clientes.";
@@ -50,6 +75,89 @@
     $("receberEstado").hidden = false;
     $("receberEstado").textContent = "Carregando contas…";
     $("receberDados").setAttribute("aria-busy", "true");
+  }
+
+  // ---------- Regra de conta vencida (T-05.09, prancheta dias-vencido) ----------
+  const DIAS_PADRAO = 30;
+  let diasSalvos = DIAS_PADRAO;
+
+  async function lerConfig() {
+    const r = await api("GET", "/api/config");
+    const dados = await r?.json().catch(() => null);
+    if (!r?.ok || !dados) throw new Error(dados?.erro || "Não foi possível ler a configuração. Tente de novo.");
+    return dados;
+  }
+
+  async function mostrarRegra() {
+    try {
+      const cfg = await lerConfig();
+      const d = cfg.contasReceber && cfg.contasReceber.diasVencida;
+      diasSalvos = Number.isInteger(d) && d >= 1 && d <= 365 ? d : DIAS_PADRAO;
+    } catch { diasSalvos = DIAS_PADRAO; }
+    $("btnReceberRegraTexto").textContent = "Vence com " + diasSalvos + " dias";
+  }
+
+  function regraErro(msg) {
+    $("receberRegraErro").textContent = msg || "Entre 1 e 365 dias. O padrão é 30.";
+    $("receberRegraErro").classList.toggle("erro", !!msg);
+    $("receberRegraCampo").classList.toggle("invalido", !!msg);
+    if (msg) $("receberRegraDias").setAttribute("aria-invalid", "true"); else $("receberRegraDias").removeAttribute("aria-invalid");
+  }
+
+  function abrirRegra() {
+    $("receberRegraDias").value = String(diasSalvos);
+    regraErro("");
+    $("receberRegraOverlay").showModal();
+    $("receberRegraDias").focus();
+    $("receberRegraDias").select();
+  }
+
+  function passoRegra(delta) {
+    const atual = valorDiasVencida($("receberRegraDias").value) || diasSalvos;
+    $("receberRegraDias").value = String(Math.min(365, Math.max(1, atual + delta)));
+    regraErro("");
+  }
+
+  async function salvarRegra() {
+    const dias = valorDiasVencida($("receberRegraDias").value);
+    if (dias === null) { regraErro("Use um número de 1 a 365."); $("receberRegraDias").focus(); return; }
+    const botao = $("receberRegraSalvar");
+    botao.disabled = true;
+    botao.textContent = "Salvando…";
+    try {
+      // A config é salva inteira: lê a atual na hora e troca só os dias.
+      const cfg = await lerConfig();
+      cfg.contasReceber = Object.assign({}, cfg.contasReceber, { diasVencida: dias });
+      const r = await api("PUT", "/api/config", cfg);
+      const dados = await r?.json().catch(() => null);
+      if (!r?.ok) throw new Error(dados?.erro || "Não foi possível salvar a regra. Tente de novo.");
+      diasSalvos = dias;
+      $("btnReceberRegraTexto").textContent = "Vence com " + dias + " dias";
+      $("receberRegraOverlay").close();
+      toast("Regra salva. A conta vence depois de " + dias + " dias de atraso.");
+    } catch (e) {
+      regraErro(e.message);
+    } finally {
+      botao.disabled = false;
+      botao.textContent = "Salvar regra";
+    }
+  }
+
+  function ligarRegra() {
+    $("btnReceberRegra").addEventListener("click", abrirRegra);
+    $("receberRegraMenos").addEventListener("click", () => passoRegra(-1));
+    $("receberRegraMais").addEventListener("click", () => passoRegra(1));
+    $("receberRegraDias").addEventListener("input", function () {
+      const limpo = this.value.replace(/\D/g, "").slice(0, 3);
+      if (limpo !== this.value) this.value = limpo;
+      if ($("receberRegraErro").classList.contains("erro")) regraErro("");
+    });
+    $("receberRegraDias").addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); passoRegra(e.key === "ArrowUp" ? 1 : -1); }
+    });
+    $("receberRegraForm").addEventListener("submit", (e) => { e.preventDefault(); salvarRegra(); });
+    $("receberRegraCancelar").addEventListener("click", () => $("receberRegraOverlay").close());
+    $("receberRegraOverlay").addEventListener("close", () => $("btnReceberRegra").focus());
   }
 
   function metricas(r) {
@@ -120,7 +228,7 @@
       detalhe: [contasDe(b.titulos), b.forma, b.estornado ? "Estornado" : ""].filter(Boolean).join(" · "),
       valor: m(b.valor),
       acoes: botao("comprovante", "Reimprimir comprovante", b.id) +
-        (!b.estornado && podeClientes() ? botao("estorno", "Estornar", b.id, "perigo mini") : ""),
+        (!b.estornado && regrasBotoes().estornar ? botao("estorno", "Estornar", b.id, "perigo mini") : ""),
     }));
     const estornos = new Map();
     for (const e of eventos.filter((ev) => ev.tipo === "estorno")) {
@@ -186,8 +294,8 @@
           ${cel("Valor", m(t.valor), "num")}${cel("Recebido", m(t.recebido), "num")}${cel("Saldo", m(t.saldo), "num")}
           ${cel("Ações", `<div class="receber-acoes">
             ${t.saldo ? botao("individual", "Receber", t.id) : ""}
-            ${t.saldo && podeClientes() ? botao("ajustar", "Editar conta", t.id) : ""}
-            ${t.origem === "avulsa" && !t.pedidos.length && t.saldo && podeClientes() ? botao("cancelar", "Cancelar conta", t.id, "perigo mini") : ""}
+            ${t.saldo && regrasBotoes().editarConta ? botao("ajustar", "Editar conta", t.id) : ""}
+            ${t.origem === "avulsa" && !t.pedidos.length && t.saldo && regrasBotoes().cancelarConta ? botao("cancelar", "Cancelar conta", t.id, "perigo mini") : ""}
           </div>`, "cli-col-acoes")}</tr>`;
       });
       painel = `<div class="receber-barra">
@@ -267,6 +375,13 @@
     selecionarCliente(id);
     if (!$("aba-receber").classList.contains("ativa")) $("navReceber").click();
     else carregar({ foco: true });
+  }
+
+  function abrirVencidas() {
+    $("receberBusca").value = "";
+    $("receberSituacao").value = "vencido";
+    estado.pagina = 1;
+    abrirCliente(null);
   }
 
   const dialogo = $("receberDialogo");
@@ -472,7 +587,7 @@
     let cliente = null;
     let enviada = null;
     let pedidoVinculado = null;
-    const permiteVincular = painelPode("pedidos.editar") && painelPode("caixa.movimentar");
+    const permiteVincular = painelPode("pedidos.editar") && painelPode("caixa.receber");
     const conteudo = `<section class="receber-avulsa-secao" aria-labelledby="receberAvulsaClienteTitulo">
       <h4 id="receberAvulsaClienteTitulo">Cliente</h4>
       <div id="receberAvulsaBuscaArea">
@@ -752,6 +867,7 @@
   $("receberSituacao").addEventListener("change", () => { estado.pagina = 1; carregar(); });
   $("receberVoltar").addEventListener("click", () => abrirCliente(null));
   $("receberAvulsa").addEventListener("click", avulsa);
+  ligarRegra();
   $("receberEditarCliente").addEventListener("click", () => { if (estado.cliente) abrirModalCliente(estado.cliente); });
   $("receberDialogoFechar").addEventListener("click", () => dialogo.close());
   dialogo.addEventListener("cancel", (e) => {
@@ -1001,6 +1117,6 @@
     renderizar();
   }
 
-  window.ContasReceber = { iniciar, carregar, abrirCliente, formasVenda, reiniciarPrazo, blocoPrazo, atualizarPrazo, dadosPrazo, montarEdicaoPagamento,
+  window.ContasReceber = { iniciar, carregar, abrirCliente, abrirVencidas, formasVenda, reiniciarPrazo, blocoPrazo, atualizarPrazo, dadosPrazo, montarEdicaoPagamento,
     visivel: () => estado.visivel };
 })();

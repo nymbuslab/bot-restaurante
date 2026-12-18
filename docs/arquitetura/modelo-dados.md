@@ -140,7 +140,8 @@ id (bigint), empresa_id (uuid→empresas), pedido_id (bigint→pedidos ON DELETE
 numero (nº do pedido, conveniência), origem, item_id (referência SOLTA ao cardápio, SEM FK),
 descricao (nome COMO VENDIDO — snapshot), unidade ('un'|'kg'), qtd (numeric, decimal p/ kg),
 preco_unit (base), adicionais (opcionais+variações por unidade), subtotal ((preco_unit+adicionais)×qtd),
-opcionais/variacoes/composicao (jsonb — extras de display), observacao, criado_em (= do pedido)
+opcionais/variacoes/composicao (jsonb — extras de display), observacao, criado_em (= do pedido),
+custo_unitario (numeric, anulável), custo_total (numeric, anulável)
 ```
 
 Cada item vendido em **colunas** (indexável/agregável: `GROUP BY descricao`, etc.) para
@@ -152,6 +153,8 @@ o jsonb segue como snapshot operacional (impressão/recálculo). `descricao`/`pr
 `item_id` não tem FK (o cardápio é jsonb em `empresas.cardapio`, editável/arquivável). Migração
 `20260704120000_itens_venda.sql` (tabela + função + trigger + backfill). Reporte de vendas líquidas
 filtra cancelados por join em `pedidos.status`.
+
+A migração `20261218130000_dashboard_custos_venda.sql`, aplicada em produção em 18/12/2026, acrescenta a fotografia privada `pedidos.custos_venda`, um array JSONB de custos unitários alinhado aos itens. O servidor chama `fotografar_custos_venda` na inserção do pedido, calculando os custos no catálogo do próprio estabelecimento. Mantém o alinhamento ao incluir ou cancelar itens e ao juntar contas de mesas. A projeção relacional copia o custo unitário e calcula o total por quantidade. Custos desconhecidos e registros antigos permanecem nulos. As tabelas têm acesso direto negado a `anon` e `authenticated`. Consulte [dashboard de lucratividade](../dashboard-lucratividade.md).
 
 **Tabela `empresas`** (Postgres/Supabase):
 
@@ -185,6 +188,20 @@ ver `PROGRESSO.md`. As tabelas `equipe_perfis`, `equipe_perfil_permissoes`,
 `equipe_funcionarios`, `equipe_funcionario_permissoes`, `equipe_sessoes` e as
 colunas de flag/acesso rápido em `empresas` saem via
 `20261120110000_remover_equipe.sql`.
+
+**Equipe (2026-12, `20261211120000_equipe.sql`):** desenho novo, em que o e-mail do dono abre
+a loja e o PIN identifica a pessoa. Tabelas `equipe_papeis` (nome, `permissoes`, desconto
+máximo), `equipe_usuarios` (nome, papel, `pin_hash` bcrypt, tentativas e bloqueio) e
+`equipe_sessoes` (`token_hash`, expira em 12 horas), todas com `on delete cascade` a partir de
+`empresas` e RLS deny-all. `empresas.equipe_ligada` liga a feature. Rastro gravado na mesma
+transação da ação (`src/equipe-rastro.js`): `pedidos.criado_por_*`, `cancelado_por_*`,
+`cancelamento_autorizado_por_*`, `cancelado_em` e `desconto_autorizado_por_*`;
+`caixa_movimentos.ator_*` e `autorizado_por_*`; `caixas.aberto_por_*` e `fechado_por_*`;
+`caixas.responsavel_*` (quem está com o caixa agora) e o movimento `troca_operador` em
+`caixa_movimentos` (`valor` = contado, `valor_esperado`, `troca_de_*`), regras em
+[planos-e-frete.md](../planos-e-frete.md) (caixa com responsável);
+`receber_eventos.ator_nome` e `autorizado_por_*`. Cada par guarda o id e o nome copiado, para o
+histórico sobreviver à exclusão da pessoa. Regras em [docs/equipe.md](../equipe.md).
 
 **Auditoria operacional:** `auditoria_operacional`, criada por
 `20260915100000_auditoria_operacional.sql`, guarda tenant, tipo/ID do ator,

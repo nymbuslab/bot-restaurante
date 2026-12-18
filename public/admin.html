@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="dashboard.css" />
 </head>
 <body>
   <div class="app-layout">
@@ -81,6 +82,10 @@
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           <span>Clientes</span>
         </button>
+        <button data-aba="equipe">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
+          <span>Equipe</span>
+        </button>
 
 
         <!-- Grupo Financeiro (acordeão) -->
@@ -128,6 +133,16 @@
       </nav>
 
       <div class="sidebar-rodape">
+        <div class="sidebar-pessoa" id="sidebarPessoa" hidden>
+          <div class="sidebar-pessoa-id">
+            <span class="sidebar-pessoa-iniciais" id="sidebarPessoaIniciais" aria-hidden="true"></span>
+            <span class="sidebar-pessoa-texto">
+              <span class="sidebar-pessoa-nome" id="sidebarPessoaNome"></span>
+              <span class="sidebar-pessoa-papel" id="sidebarPessoaPapel"></span>
+            </span>
+          </div>
+          <button type="button" class="sidebar-trocar" id="btnTrocarUsuario"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg>Trocar usuário</button>
+        </div>
         <button type="button" class="ajuda-btn abre-ajuda" id="btnAjuda">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           <span>Ajuda</span>
@@ -155,13 +170,137 @@
           <button type="button" class="btn-som" id="btnSomPedido" title="Som de novo pedido" aria-pressed="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
           <button type="button" class="header-trial" id="headerTrial" style="display:none" title="Ver assinatura"></button>
           <button type="button" class="btn-som abre-ajuda" id="btnAjudaTopo" title="Ajuda" aria-label="Ajuda"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button>
+          <button type="button" class="header-pessoa" id="headerPessoa" hidden aria-label="Trocar usuário">
+            <span class="header-pessoa-iniciais" id="headerPessoaIniciais" aria-hidden="true"></span>
+            <span id="headerPessoaNome"></span>
+          </button>
           <button class="secundario mini btn-sair header-sair" id="btnSairTopo">Sair</button>
         </div>
       </header>
 
       <main>
     <!-- DASHBOARD -->
-    <section class="aba ativa" id="aba-dashboard">
+    <section class="aba ativa" id="aba-dashboard" aria-label="Dashboard">
+      <div id="dashboard-novo" class="dashboard-nymbus" aria-labelledby="dashTitulo">
+      <svg class="dash-sprite" width="0" height="0" aria-hidden="true">
+        <symbol id="dash-ico-calendar" viewBox="0 0 24 24">
+  <path d="M8 2v4" />
+  <path d="M16 2v4" />
+  <rect width="18" height="18" x="3" y="4" rx="2" />
+  <path d="M3 10h18" />
+  <path d="M8 14h.01" />
+  <path d="M12 14h.01" />
+  <path d="M16 14h.01" />
+  <path d="M8 18h.01" />
+  <path d="M12 18h.01" />
+  <path d="M16 18h.01" />
+</symbol>
+        <symbol id="dash-ico-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+        <symbol id="dash-ico-compare" viewBox="0 0 24 24"><path d="M3 8h17l-5-5m6 13H4l5 5"/></symbol>
+        <symbol id="dash-ico-info" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" />
+</symbol>
+        <symbol id="dash-ico-line" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 3 6-8"/></symbol>
+        <symbol id="dash-ico-bars" viewBox="0 0 24 24"><path d="M4 20V10m8 10V3m8 17v-6"/></symbol>
+        <symbol id="dash-ico-table" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 10h18M10 4v16"/></symbol>
+        <symbol id="dash-ico-x" viewBox="0 0 24 24">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</symbol>
+        <symbol id="dash-ico-wallet" viewBox="0 0 24 24">
+  <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+</symbol>
+        <symbol id="dash-ico-receipt" viewBox="0 0 24 24">
+  <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+  <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+  <path d="M12 17.5v-11" />
+</symbol>
+        <symbol id="dash-ico-percent" viewBox="0 0 24 24"><path d="M5 19 19 5M9 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0m10 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></symbol>
+        <symbol id="dash-ico-shopping-bag" viewBox="0 0 24 24">
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+        <path d="M3 6h18" />
+        <path d="M16 10a4 4 0 0 1-8 0" />
+      </symbol>
+        <symbol id="dash-ico-chevron-right" viewBox="0 0 24 24">
+  <path d="m9 18 6-6-6-6" />
+</symbol>
+        <symbol id="dash-ico-retry" viewBox="0 0 24 24">
+  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+</symbol>
+        <symbol id="dash-ico-credit-card" viewBox="0 0 24 24">
+  <rect width="20" height="14" x="2" y="5" rx="2" />
+  <line x1="2" x2="22" y1="10" y2="10" />
+</symbol>
+        <symbol id="dash-ico-estoque" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+        <symbol id="dash-ico-arrow-right" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </symbol>
+        <symbol id="dash-ico-clock" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <polyline points="12 6 12 12 16 14" />
+</symbol>
+      </svg>
+      <div class="dash-cabecalho">
+        <div><h1 id="dashTitulo">Dashboard</h1><p id="dashPeriodoLegenda" class="dash-sub">Últimos 30 dias</p></div>
+        <div class="dash-filtros">
+          <button type="button" class="secundario dash-periodo-btn" data-dash-acao="periodo" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#dash-ico-calendar"/></svg><span id="dashPeriodoTexto">Últimos 30 dias</span><svg aria-hidden="true"><use href="#dash-ico-down"/></svg></button>
+          <button type="button" id="dashComparar" data-dash-acao="comparar" aria-pressed="false"><svg aria-hidden="true"><use href="#dash-ico-compare"/></svg>Comparar</button>
+        </div>
+      </div>
+      <div id="dashEstado" class="dash-estado" role="status" aria-live="polite"><p>Carregando vendas…</p></div>
+      <div id="dashConteudo" hidden>
+        <div id="dashMetricas" class="dash-indicadores"></div>
+        <div id="dashCobertura" class="dash-aviso" role="status" hidden></div>
+        <section class="dash-painel" aria-labelledby="dashGraficoTitulo">
+          <div class="dash-linha dash-painel-cab">
+            <div class="dash-titulo-grafico"><h2 id="dashGraficoTitulo">Lucratividade</h2>
+              <button type="button" class="dash-info" data-dash-acao="info" aria-label="Como calculamos os indicadores"><svg aria-hidden="true"><use href="#dash-ico-info"/></svg></button></div>
+            <div class="dash-segmentos" role="group" aria-label="Formato do gráfico">
+              <button type="button" data-dash-grafico="linhas" aria-label="Gráfico de linhas" aria-pressed="true"><svg aria-hidden="true"><use href="#dash-ico-line"/></svg></button>
+              <button type="button" data-dash-grafico="barras" aria-label="Gráfico de barras" aria-pressed="false"><svg aria-hidden="true"><use href="#dash-ico-bars"/></svg></button>
+              <button type="button" data-dash-grafico="tabela" aria-label="Tabela de valores" aria-pressed="false"><svg aria-hidden="true"><use href="#dash-ico-table"/></svg></button>
+            </div>
+          </div>
+          <div class="dash-linha dash-legenda"><div id="dashSeries" role="group" aria-label="Séries do gráfico"></div><span id="dashUnidade" class="dash-sub"></span></div>
+          <div id="dashPlot" class="dash-plot" tabindex="0" role="group" aria-label="Evolução. Use as setas para consultar os valores ou selecione a tabela."></div>
+          <div id="dashTabelaValores" class="dash-tabela-scroll" hidden></div>
+          <div id="dashGraficoNota" class="dash-nota"></div>
+        </section>
+        <div id="dashOperacao" class="dash-operacao"></div>
+        <div class="dash-grade-inferior">
+          <section class="dash-painel dash-produtos" aria-labelledby="dashProdutosTitulo">
+            <div class="dash-linha dash-painel-cab"><h2 id="dashProdutosTitulo">Produtos</h2><select id="dashOrdenar" aria-label="Ordenar produtos"><option value="lucro">Maior lucro</option><option value="margem">Maior margem</option><option value="vendas">Maior venda em R$</option><option value="unidades">Mais unidades</option></select></div>
+            <div id="dashProdutos" class="dash-produtos-lista"></div>
+          </section>
+          <section class="dash-painel dash-origem" aria-labelledby="dashOrigemTitulo">
+            <h2 id="dashOrigemTitulo">Origem das vendas</h2>
+            <div class="dash-segmentos dash-segmentos-largos" role="group" aria-label="Origem ou recebimentos"><button type="button" data-dash-origem="canais" aria-pressed="true">Canais</button><button type="button" data-dash-origem="pagamentos" aria-pressed="false" id="dashPagamentosTab">Pagamentos</button></div>
+            <div id="dashRosca"></div>
+          </section>
+        </div>
+        <section class="dash-painel dash-horarios-painel" aria-labelledby="dashHorariosTitulo">
+          <div class="dash-linha dash-painel-cab"><h2 id="dashHorariosTitulo">Horários de movimento</h2><span class="dash-sub">Pedidos por faixa de 2 horas</span></div>
+          <p class="dash-sub dash-horarios-dica">Deslize para ver todos os horários.</p>
+          <div class="dash-horarios-scroll"><div id="dashHorarios" class="dash-horarios"></div></div>
+          <p id="dashPico" class="dash-sub" aria-live="polite"></p>
+        </section>
+      </div>
+      <section class="dash-painel dash-alertas-painel" id="dashAlertasPainel" aria-labelledby="dashAlertasTitulo" hidden>
+        <div class="dash-linha dash-painel-cab"><h2 id="dashAlertasTitulo">Atenção ao negócio</h2><span class="dash-sub">Agora</span></div>
+        <div id="dashAlertas"></div>
+      </section>
+      <dialog id="dashDialogo" class="dash-dialogo" aria-labelledby="dashDialogoTitulo">
+        <div class="dash-linha dash-painel-cab"><h2 id="dashDialogoTitulo">Período de análise</h2><button type="button" class="secundario dash-fechar" data-dash-acao="fechar" aria-label="Fechar"><svg aria-hidden="true"><use href="#dash-ico-x"/></svg></button></div>
+        <div id="dashDialogoConteudo"></div>
+      </dialog>
+      </div>
+      <div id="dashboard-legado" hidden></div>
+      <template id="dashboard-legado-template">
 
       <div class="tela-topo"><h2>Visão geral</h2><p class="sub">Resumo do seu restaurante.</p></div>
 
@@ -230,6 +369,7 @@
         </div>
       </div>
 
+          </template>
     </section>
 
     <!-- CARDÁPIO / PRODUTOS -->
@@ -959,6 +1099,11 @@
         <button type="button" class="primario" id="btnPdvErroRede">Tentar de novo</button>
       </div>
 
+      <div class="cx-aviso-vencido pdv-aviso-caixa" id="pdvCaixaOutro" role="status" hidden>
+        <span id="pdvCaixaOutroTxt"></span>
+        <button type="button" class="secundario" id="btnPdvCaixaOutro">Ir para o Caixa</button>
+      </div>
+
       <div class="pdv" id="pdvConteudo" hidden>
         <div class="pdv-cats" id="pdvCats" role="tablist" aria-label="Categorias"></div>
         <div class="pdv-produtos">
@@ -1435,6 +1580,7 @@
         </div>
         <div class="cardapio-topo-acoes">
           <button type="button" class="secundario" id="receberEditarCliente" hidden>Ver cadastro</button>
+          <button type="button" class="secundario" id="btnReceberRegra" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="btnReceberRegraTexto">Vence com 30 dias</span></button>
           <button type="button" class="secundario" id="receberAvulsa" hidden>Lançar conta avulsa</button>
         </div>
       </div>
@@ -1499,6 +1645,128 @@
             <button type="button" class="secundario mini" id="cliNext">Próxima</button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- EQUIPE (padrão elprato). Por ora SÓ NA TELA: equipe.js guarda a lista na memória e
+         nada é salvo (some ao recarregar). Protótipo em design/canvas/equipe/. -->
+    <section class="aba" id="aba-equipe">
+      <div class="tela-topo eq-topo">
+        <span class="eq-topo-icone" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <div class="eq-topo-texto"><h2>Equipe</h2><p class="sub">Cada pessoa entra com o próprio PIN. O nome fica gravado em pedidos, comandas e caixa.</p></div>
+        <button type="button" class="eq-interruptor" id="eqInterruptor" role="switch" aria-checked="false" hidden>
+          <span class="eq-interruptor-trilho" aria-hidden="true"><span></span></span>
+          <span id="eqInterruptorTexto">Equipe desligada</span>
+        </button>
+      </div>
+      <p class="sub eq-carregando" id="eqCarregando" role="status">Carregando a Equipe…</p>
+
+      <section class="card eq-ligar" id="eqLigarCard" aria-labelledby="eqLigarTitulo" hidden>
+        <h3 id="eqLigarTitulo">Saiba quem fez cada venda.</h3>
+        <p class="sub">Com a Equipe ligada, cada pessoa entra com o próprio PIN e o nome fica gravado em pedidos, comandas e caixa. Desligada, o painel funciona como hoje.</p>
+        <form id="eqLigarForm" class="eq-ligar-form" novalidate autocomplete="off">
+          <div id="eqLigarCampos">
+            <div class="campo">
+              <label for="eqLigarNome">Seu nome</label>
+              <input type="text" id="eqLigarNome" maxlength="40" placeholder="Ex.: Marina Souza" aria-describedby="eqLigarNomeErro" />
+              <p class="campo-erro" id="eqLigarNomeErro" aria-live="polite"></p>
+            </div>
+            <div class="campo">
+              <label for="eqLigarPin">Seu PIN de Admin, com 6 dígitos</label>
+              <input type="password" id="eqLigarPin" inputmode="numeric" maxlength="6" autocomplete="new-password" aria-describedby="eqLigarPinErro" />
+              <p class="campo-erro" id="eqLigarPinErro" aria-live="polite"></p>
+            </div>
+          </div>
+          <p class="sub" id="eqLigarReligar" hidden>Pessoas, papéis e histórico voltam como estavam.</p>
+          <button type="submit" id="btnEqLigar">Ligar a Equipe</button>
+          <p class="sub eq-ligar-nota">Ao ligar, todos os aparelhos pedem identificação na próxima ação.</p>
+        </form>
+      </section>
+
+      <div id="eqLigada" hidden>
+
+      <div class="eq-abas" role="tablist" aria-label="Equipe">
+        <button type="button" role="tab" id="eqAbaPessoas" aria-controls="eqPainelPessoas" aria-selected="true">Pessoas</button>
+        <button type="button" role="tab" id="eqAbaPapeis" aria-controls="eqPainelPapeis" aria-selected="false" tabindex="-1">Papéis e permissões</button>
+      </div>
+
+      <div id="eqPainelPessoas" role="tabpanel" aria-labelledby="eqAbaPessoas">
+      <div class="eq-grade">
+        <section class="card eq-card eq-pessoas" aria-labelledby="eqFuncTitulo">
+          <div class="eq-card-cab">
+            <div>
+              <h3 id="eqFuncTitulo">Pessoas</h3>
+              <p class="sub" id="eqFuncResumo" aria-live="polite"></p>
+            </div>
+            <button type="button" id="btnEqAdicionar">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Adicionar pessoa
+            </button>
+          </div>
+          <div class="eq-tabela-cab" aria-hidden="true"><span>Nome</span><span>Papel</span><span>Situação</span><span></span></div>
+          <ul class="eq-lista eq-pessoas-lista" id="eqFuncLista" aria-label="Pessoas da equipe" hidden></ul>
+          <div class="eq-vazio" id="eqFuncVazio" hidden>
+            <span class="eq-vazio-icone" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg></span>
+            <p class="eq-vazio-titulo">Só você por enquanto</p>
+            <p class="sub">Adicione quem atende no balcão, no caixa e nas mesas. Cada pessoa entra com o próprio PIN de 6 números.</p>
+          </div>
+        </section>
+
+        <section class="card eq-card eq-aparelhos" aria-labelledby="eqApTitulo">
+          <div class="eq-card-cab">
+            <div>
+              <h3 id="eqApTitulo">Aparelhos do app do garçom <span class="eq-selo-breve" id="eqApEmBreve">Em breve</span></h3>
+              <p class="sub">Por enquanto, cada pessoa usa o painel com o próprio PIN.</p>
+            </div>
+            <button type="button" class="secundario" id="btnEqConectar" disabled aria-describedby="eqApTitulo">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3"/><path d="M21 21h-4"/><path d="M21 14v.01"/></svg>
+              Conectar aparelho
+            </button>
+          </div>
+          <ul class="eq-lista" id="eqApLista" aria-label="Aparelhos conectados" hidden></ul>
+          <div class="eq-vazio" id="eqApVazio" hidden>
+            <span class="eq-vazio-icone" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></span>
+            <p class="eq-vazio-titulo">Nenhum aparelho conectado</p>
+            <p class="sub">Quando o app do garçom chegar, os celulares conectados aparecem aqui.</p>
+          </div>
+        </section>
+      </div>
+      </div>
+
+      <div id="eqPainelPapeis" role="tabpanel" aria-labelledby="eqAbaPapeis" hidden>
+        <div class="eq-papeis">
+          <div class="eq-papeis-col">
+            <div class="eq-papeis-lista" id="eqPapeisLista" aria-label="Papéis"></div>
+            <button type="button" class="eq-papel-novo" id="btnEqNovoPapel">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Novo papel
+            </button>
+          </div>
+          <section class="card eq-papel-detalhe" aria-labelledby="eqPapelNome">
+            <div class="eq-papel-cab">
+              <div class="eq-papel-titulo">
+                <h3><span id="eqPapelNome"></span> <span class="eq-papel-sujo" id="eqPapelSujo" hidden>Alterações não salvas</span></h3>
+                <p class="sub" id="eqPapelDesc"></p>
+              </div>
+              <div class="eq-desconto" id="eqPapelDescontoCampo">
+                <label for="eqPapelDesconto">Desconto máximo sem autorização</label>
+                <span class="eq-desconto-campo"><input type="text" id="eqPapelDesconto" inputmode="decimal" maxlength="6" aria-describedby="eqPapelDescontoErro" /><span aria-hidden="true">%</span></span>
+                <p class="campo-erro" id="eqPapelDescontoErro" aria-live="polite"></p>
+              </div>
+            </div>
+            <div class="eq-perm-tabela" id="eqPapelTabela"></div>
+            <div class="eq-papel-rodape" id="eqPapelRodape">
+              <span class="eq-papel-legenda"><span class="eq-perm-sens" aria-hidden="true">*</span> Ação sensível: sem a permissão, a pessoa pede autorização na hora.</span>
+              <button type="button" class="secundario" id="btnEqPapelDescartar" disabled>Descartar</button>
+              <button type="button" id="btnEqPapelSalvar" disabled>Salvar alterações</button>
+            </div>
+            <div class="eq-papel-admin" id="eqPapelAdmin" hidden>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+              <p><strong>O Admin tem acesso total e não pode ser editado.</strong><br /><span>Só ele gerencia Equipe, Assinatura e a conta da loja. A loja sempre tem um Admin ativo.</span></p>
+            </div>
+          </section>
+        </div>
+      </div>
       </div>
     </section>
 
@@ -1807,6 +2075,118 @@
     </div>
   </div>
 
+  <!-- Equipe: editar funcionário, renomear aparelho e conectar aparelho (equipe.js) -->
+  <div id="eqEditarOverlay" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="eqEditTitulo">
+    <div class="modal-caixa eq-modal">
+      <div class="cli-modal-topo">
+        <div>
+          <h3 id="eqEditTitulo">Editar pessoa</h3>
+          <p class="sub" id="eqEditSub">Trocar o PIN encerra a sessão da pessoa nos aparelhos.</p>
+        </div>
+        <button type="button" class="gaveta-fechar cli-modal-fechar" data-eq-fechar="eqEditarOverlay" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="eqEditForm" novalidate autocomplete="off">
+        <div class="campo">
+          <label for="eqEditNome">Nome</label>
+          <input type="text" id="eqEditNome" maxlength="40" aria-describedby="eqEditNomeErro" />
+          <p class="campo-erro" id="eqEditNomeErro" aria-live="polite"></p>
+        </div>
+        <div class="campo">
+          <label for="eqEditPapel">Papel</label>
+          <select id="eqEditPapel" aria-describedby="eqEditPapelErro"></select>
+          <p class="campo-erro" id="eqEditPapelErro" aria-live="polite"></p>
+        </div>
+        <div class="campo">
+          <label for="eqEditPin" id="eqEditPinRotulo">Novo PIN</label>
+          <div class="eq-pin">
+            <input type="password" id="eqEditPin" placeholder="Deixe vazio para manter" inputmode="numeric" maxlength="6" aria-describedby="eqEditPinNota eqEditPinErro" />
+            <button type="button" class="eq-pin-ver" id="eqEditPinVer" aria-label="Mostrar PIN" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+          <p class="campo-nota" id="eqEditPinNota">6 números. Deixe vazio para manter o atual.</p>
+          <p class="campo-erro" id="eqEditPinErro" aria-live="polite"></p>
+        </div>
+        <div class="cli-modal-acoes eq-modal-acoes">
+          <button type="button" class="secundario" data-eq-fechar="eqEditarOverlay">Cancelar</button>
+          <button type="submit" id="eqEditSalvar">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="eqNovoPapelOverlay" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="eqNovoPapelTitulo">
+    <div class="modal-caixa eq-modal">
+      <div class="cli-modal-topo">
+        <div>
+          <h3 id="eqNovoPapelTitulo">Novo papel</h3>
+          <p class="sub">Ele nasce sem permissões. Depois marque o que pode fazer.</p>
+        </div>
+        <button type="button" class="gaveta-fechar cli-modal-fechar" data-eq-fechar="eqNovoPapelOverlay" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="eqNovoPapelForm" novalidate autocomplete="off">
+        <div class="campo">
+          <label for="eqNovoPapelNome">Nome do papel</label>
+          <input type="text" id="eqNovoPapelNome" maxlength="40" placeholder="Ex.: Caixa da noite" aria-describedby="eqNovoPapelNomeErro" />
+          <p class="campo-erro" id="eqNovoPapelNomeErro" aria-live="polite"></p>
+        </div>
+        <div class="cli-modal-acoes eq-modal-acoes">
+          <button type="button" class="secundario" data-eq-fechar="eqNovoPapelOverlay">Cancelar</button>
+          <button type="submit" id="eqNovoPapelSalvar">Criar papel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="eqRenomearOverlay" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="eqRenTitulo">
+    <div class="modal-caixa eq-modal">
+      <div class="cli-modal-topo">
+        <h3 id="eqRenTitulo">Renomear aparelho</h3>
+        <button type="button" class="gaveta-fechar cli-modal-fechar" data-eq-fechar="eqRenomearOverlay" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="eqRenForm" novalidate autocomplete="off">
+        <div class="campo">
+          <label for="eqRenNome">Nome</label>
+          <input type="text" id="eqRenNome" maxlength="40" aria-describedby="eqRenNomeErro" />
+          <p class="campo-erro" id="eqRenNomeErro" aria-live="polite"></p>
+        </div>
+        <div class="cli-modal-acoes eq-modal-acoes">
+          <button type="button" class="secundario" data-eq-fechar="eqRenomearOverlay">Cancelar</button>
+          <button type="submit">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="eqConectarOverlay" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="eqConTitulo">
+    <div class="modal-caixa eq-modal eq-conectar">
+      <div class="cli-modal-topo">
+        <div>
+          <h3 id="eqConTitulo">Conectar aparelho</h3>
+          <p class="sub">Conecte o celular do garçom à sua loja pelo QR code.</p>
+        </div>
+        <button type="button" class="gaveta-fechar cli-modal-fechar" data-eq-fechar="eqConectarOverlay" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <ol class="eq-passos">
+        <li>Instale o app <strong>Nymbus Garçom</strong> no celular.</li>
+        <li>Abra e toque em <strong>Conectar</strong>.</li>
+        <li>Aponte a câmera para este QR.</li>
+      </ol>
+      <div class="eq-qr">
+        <svg role="img" aria-label="QR code para conectar o aparelho (exemplo)" width="180" height="180" viewBox="0 0 21 21" shape-rendering="crispEdges"><path fill="#0F1117" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"/><path fill="#FFFFFF" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"/><path fill="#0F1117" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM8 0h1v2H8zM10 1h2v1h-2zM9 3h1v3H9zM11 4h2v2h-2zM8 8h3v1H8zM12 8h1v3h-1zM14 8h2v1h-2zM17 9h3v1h-3zM0 8h2v1H0zM3 9h3v1H3zM1 11h2v2H1zM5 11h2v1H5zM8 10h2v3H8zM10 12h2v1h-2zM14 11h1v3h-1zM16 12h3v1h-3zM19 11h2v1h-2zM8 14h2v2H8zM11 15h3v1h-3zM9 17h1v4H9zM11 18h2v2h-2zM15 15h2v2h-2zM18 14h2v2h-2zM14 18h1v3h-1zM16 19h3v1h-3zM20 17h1v4h-1z"/></svg>
+      </div>
+      <p class="eq-con-rotulo">Ou digite o código no app:</p>
+      <p class="eq-con-codigo" id="eqConCodigo"></p>
+      <p class="eq-con-rotulo">Vale por <span class="eq-con-tempo" id="eqConValidade">10:00</span></p>
+    </div>
+  </div>
+
   <!-- Modal: cliente (cadastro/edição) -->
   <div id="cliModalOverlay" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="cliModalTitulo">
     <div class="modal-caixa cli-modal-caixa">
@@ -1943,6 +2323,23 @@
   </div>
 
   <!-- Toast container -->
+  <dialog id="receberRegraOverlay" class="modal-caixa receber-regra" aria-labelledby="receberRegraTitulo" aria-describedby="receberRegraSub">
+    <form id="receberRegraForm" novalidate autocomplete="off">
+      <h3 id="receberRegraTitulo">Quando a conta vence</h3>
+      <p class="sub" id="receberRegraSub">A conta fica vencida depois desses dias de atraso. Vender A Prazo para cliente com conta vencida pede autorização do supervisor.</p>
+      <label for="receberRegraDias" class="receber-regra-rotulo">Dias de atraso</label>
+      <div class="receber-regra-campo" id="receberRegraCampo">
+        <button type="button" class="secundario receber-regra-passo" id="receberRegraMenos" aria-label="Um dia a menos">&minus;</button>
+        <span class="receber-regra-valor"><input type="text" id="receberRegraDias" inputmode="numeric" maxlength="3" aria-describedby="receberRegraErro" /><span aria-hidden="true">dias</span></span>
+        <button type="button" class="secundario receber-regra-passo" id="receberRegraMais" aria-label="Um dia a mais">+</button>
+      </div>
+      <p class="receber-regra-ajuda" id="receberRegraErro" aria-live="polite">Entre 1 e 365 dias. O padrão é 30.</p>
+      <div class="cli-modal-acoes">
+        <button type="button" class="secundario" id="receberRegraCancelar">Cancelar</button>
+        <button type="submit" id="receberRegraSalvar">Salvar regra</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="receberDialogo" class="modal-caixa receber-dialogo" aria-labelledby="receberDialogoTitulo" aria-modal="true">
     <div class="cli-modal-topo">
       <h3 id="receberDialogoTitulo"></h3>
@@ -1954,13 +2351,14 @@
 
   <!-- Gate de assinatura: cobre o painel quando não há acesso (sem trial/assinatura ativa) -->
   <div id="gate-overlay" class="gate-overlay" style="display:none">
-    <div class="gate-caixa">
+    <div class="acesso-marca" aria-hidden="true">Só falta<br><span>um passo.</span></div>
+    <div class="gate-caixa" role="dialog" aria-labelledby="gate-titulo" aria-describedby="gate-mensagem">
       <div class="gate-icone">
         <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       </div>
       <h2 id="gate-titulo">Ative seu teste grátis</h2>
-      <p id="gate-mensagem" class="sub">Comece com 7 dias grátis. A cobrança só acontece a partir do 8º dia, e você pode cancelar antes sem custo nenhum.</p>
-      <button id="gate-acao" class="gate-btn">Iniciar teste grátis de 7 dias</button>
+      <p id="gate-mensagem" class="sub">Escolha o plano e cadastre um cartão para liberar o painel. São 7 dias grátis. A cobrança começa no 8º dia se você não cancelar antes.</p>
+      <button id="gate-acao" class="gate-btn">Escolher meu plano</button>
       <button id="gate-sair" class="secundario mini">Sair</button>
     </div>
   </div>
@@ -2009,7 +2407,78 @@
 
   <!-- Modal de pré-visualização de impressão (cozinha / cupom) -->
   <!-- Visualização do relatório de fechamento (o agente imprime; aqui é só conferência) -->
+  <dialog id="eqIdent" class="eq-ident" aria-labelledby="eqIdentTitulo" aria-describedby="eqIdentSub">
+    <form id="eqIdentForm" class="eq-ident-caixa" autocomplete="off" novalidate>
+      <p class="eq-ident-loja"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h1"/><path d="M21 15v7"/></svg><span id="eqIdentLoja"></span></p>
+      <h2 id="eqIdentTitulo">Quem está usando?</h2>
+      <p id="eqIdentSub" class="eq-ident-sub">Digite seu nome e seu PIN para continuar.</p>
+      <label for="eqIdentNome" class="eq-ident-rotulo">Nome</label>
+      <div class="eq-ident-combo">
+        <svg class="eq-ident-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></svg>
+        <input id="eqIdentNome" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="eqIdentLista" placeholder="Digite ou escolha seu nome" autocomplete="off" spellcheck="false">
+        <svg class="eq-ident-seta" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        <ul id="eqIdentLista" class="eq-ident-lista" role="listbox" aria-label="Pessoas da equipe" hidden></ul>
+      </div>
+      <div class="eq-ident-linha-pin">
+        <label for="eqIdentPin" class="eq-ident-rotulo">PIN</label>
+        <button type="button" id="eqIdentEsqueci" class="eq-ident-link">Esqueci meu PIN</button>
+      </div>
+      <div class="pin-celulas" id="eqIdentCelulas">
+        <input id="eqIdentPin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-describedby="eqIdentErro eqIdentBloqueio">
+        <span class="pin-cel" aria-hidden="true"></span><span class="pin-cel" aria-hidden="true"></span><span class="pin-cel" aria-hidden="true"></span><span class="pin-cel" aria-hidden="true"></span><span class="pin-cel" aria-hidden="true"></span><span class="pin-cel" aria-hidden="true"></span>
+      </div>
+      <p id="eqIdentErro" class="eq-ident-erro" role="alert" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v4M12 16h.01"/></svg><span></span></p>
+      <div id="eqIdentBloqueio" class="eq-ident-bloqueio" role="alert" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg><span></span></div>
+      <button type="submit" id="eqIdentEntrar" class="eq-ident-entrar" disabled>Entrar</button>
+      <p class="eq-ident-nota">Você fica identificado neste aparelho por até 12 horas.</p>
+      <p class="eq-ident-rodape">Não é esta loja? <button type="button" id="eqIdentSair" class="eq-ident-link">Sair da conta</button></p>
+    </form>
+    <form id="eqRecForm" class="eq-ident-caixa eq-rec" autocomplete="off" novalidate hidden>
+      <h2 id="eqRecTitulo">Criar um PIN novo</h2>
+      <p id="eqRecSub" class="eq-ident-sub">O Admin confirma com a senha da conta da loja. Se você não é Admin, peça a ele um PIN novo na tela Equipe.</p>
+      <p id="eqRecPara" class="eq-rec-para"></p>
+      <label for="eqRecSenha" class="eq-ident-rotulo">Senha da conta da loja</label>
+      <input id="eqRecSenha" class="eq-rec-senha" type="password" autocomplete="current-password" aria-describedby="eqRecSenhaErro">
+      <p id="eqRecSenhaErro" class="eq-rec-campo-erro" aria-live="polite" hidden></p>
+      <label for="eqRecPin" class="eq-ident-rotulo eq-rec-rotulo-pin">Novo PIN de 6 dígitos</label>
+      <div class="pin-celulas" id="eqRecCelulas">
+        <input id="eqRecPin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-describedby="eqRecPinErro">
+        <span class="pin-cel" aria-hidden="true"></span><span class="pin-cel" aria-hidden="true"></span><span class="pin-cel" aria-hidden="true"></span><span class="pin-cel" aria-hidden="true"></span><span class="pin-cel" aria-hidden="true"></span><span class="pin-cel" aria-hidden="true"></span>
+      </div>
+      <p id="eqRecPinErro" class="eq-rec-campo-erro" aria-live="polite" hidden></p>
+      <p id="eqRecErro" class="eq-ident-erro" role="alert" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v4M12 16h.01"/></svg><span></span></p>
+      <button type="submit" id="eqRecSalvar" class="eq-ident-entrar">Salvar PIN novo</button>
+      <button type="button" id="eqRecVoltar" class="eq-ident-link eq-rec-voltar">Voltar</button>
+    </form>
+  </dialog>
+  <dialog id="eqAut" class="eq-ident eq-aut" aria-labelledby="eqAutTitulo" aria-describedby="eqAutSub">
+    <form id="eqAutForm" class="eq-ident-caixa" autocomplete="off" novalidate>
+      <span class="eq-aut-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4"/></svg></span>
+      <h2 id="eqAutTitulo">Precisa de autorização</h2>
+      <p id="eqAutSub" class="eq-ident-sub"></p>
+      <dl class="eq-aut-resumo" id="eqAutResumo"></dl>
+      <label for="eqAutQuem" class="eq-ident-rotulo eq-aut-rotulo">Quem autoriza</label>
+      <div class="eq-aut-select">
+        <select id="eqAutQuem"></select>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <label for="eqAutPin" class="eq-ident-rotulo eq-aut-rotulo" id="eqAutPinRotulo">PIN de quem autoriza</label>
+      <div class="pin-celulas" id="eqAutCelulas">
+        <input id="eqAutPin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-describedby="eqAutErro eqAutBloqueio">
+        <span class="pin-cel" aria-hidden="true"></span><span class="pin-cel" aria-hidden="true"></span><span class="pin-cel" aria-hidden="true"></span><span class="pin-cel" aria-hidden="true"></span><span class="pin-cel" aria-hidden="true"></span><span class="pin-cel" aria-hidden="true"></span>
+      </div>
+      <p id="eqAutErro" class="eq-ident-erro" role="alert" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v4M12 16h.01"/></svg><span></span></p>
+      <div id="eqAutBloqueio" class="eq-ident-bloqueio" role="alert" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg><span></span></div>
+      <div class="eq-aut-acoes">
+        <button type="button" id="eqAutVoltar" class="eq-aut-voltar">Voltar</button>
+        <button type="submit" id="eqAutEnviar" class="eq-ident-entrar" disabled>Autorizar</button>
+      </div>
+      <p class="eq-ident-nota">Fica gravado quem pediu e quem autorizou. Esc fecha sem enviar.</p>
+    </form>
+  </dialog>
   <dialog id="termosReaceite" class="modal-caixa termos-reaceite" aria-labelledby="termosReaceiteTitulo">
+    <div class="acesso-marca" aria-hidden="true">Antes de<br><span>continuar.</span></div>
+    <div class="aceite-painel">
     <h3 id="termosReaceiteTitulo">Os Termos de Uso mudaram</h3>
     <p>Leia a versão atual para continuar usando o painel.</p>
     <p><a href="/termos.html" target="_blank" rel="noopener">Ler Termos de Uso</a></p>
@@ -2022,6 +2491,7 @@
         <button type="submit" id="termosReaceiteEnviar" disabled>Aceitar e continuar</button>
       </div>
     </form>
+    </div>
   </dialog>
   <div id="relatorio-overlay" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="relatorio-titulo">
     <div class="modal-caixa impressao-caixa">
@@ -2347,12 +2817,17 @@
   <script src="comprovante-caixa.js" defer></script>
   <script src="busca.js" defer></script>
   <script src="estoque.js" defer></script>
+  <script src="equipe-papeis.js" defer></script>
+  <script src="equipe.js" defer></script>
   <script src="extrato-estoque.js" defer></script>
   <script src="variacoes.js" defer></script>
   <script src="grupos.js" defer></script>
   <script src="a11y.js" defer></script>
   <script src="paginacao-pedidos.js" defer></script>
   <script src="contas-receber.js" defer></script>
+  <script src="equipe-permissoes.js" defer></script>
+  <script src="equipe-sessao.js" defer></script>
+  <script src="dashboard.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Menu lateral do painel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<aside style="width:240px;height:{{ altura }}px;box-sizing:border-box;background:#161922;border-right:1px solid #242738;display:flex;flex-direction:column;font-family:'Plus Jakarta Sans',sans-serif;color:#F0F2FA">
+  <div style="display:flex;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid #242738">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A589EA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h1"/><path d="M21 15v7"/></svg>
+    <span style="display:flex;flex-direction:column"><span style="font-weight:800;font-size:15px;letter-spacing:-0.02em">Nymbus Pedidos</span><span style="font-size:11px;color:#9AA1BF;text-transform:uppercase;letter-spacing:0.06em">Painel</span></span>
+  </div>
+  <nav style="flex:1 1 auto;display:flex;flex-direction:column;gap:2px;padding:16px 12px">
+    <sc-for list="{{ itens }}" as="item" hint-placeholder-count="8">
+      <sc-if value="{{ item.ativo }}" hint-placeholder-val="{{ false }}">
+        <span style="position:relative;display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:6px;background:rgba(99,68,188,0.16);color:#A589EA;font-size:14.5px;font-weight:600">
+          <span style="position:absolute;left:-12px;top:8px;width:3px;height:24px;border-radius:2px;background:#6344BC"></span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ item.d }}"/></svg>{{ item.rotulo }}
+        </span>
+      </sc-if>
+      <sc-if value="{{ item.inativo }}" hint-placeholder-val="{{ true }}">
+        <span style="display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:6px;color:#9AA1BF;font-size:14.5px;font-weight:500">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ item.d }}"/></svg>{{ item.rotulo }}
+        </span>
+      </sc-if>
+    </sc-for>
+  </nav>
+  <div style="padding:12px 12px 14px;border-top:1px solid #242738;display:flex;flex-direction:column;gap:8px">
+    <sc-if value="{{ comPessoa }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:10px;padding:12px;background:#1A1D27;border:1px solid #2E3247;border-radius:10px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="flex:none;width:36px;height:36px;border-radius:50%;background:rgba(99,68,188,0.16);color:#A589EA;display:grid;place-items:center;font-weight:800;font-size:13px">{{ iniciais }}</span>
+          <span style="display:flex;flex-direction:column;min-width:0">
+            <span style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ nome }}</span>
+            <span style="font-size:12px;color:#9AA1BF">{{ papel }}</span>
+          </span>
+        </div>
+        <button type="button" style="height:36px;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:1px solid #2E3247;border-radius:6px;color:#F0F2FA;font:600 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg>Trocar usuário
+        </button>
+      </div>
+    </sc-if>
+    <div style="display:flex;gap:6px">
+      <button type="button" style="flex:1;height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;background:none;border:0;border-radius:6px;color:#9AA1BF;font:500 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>Ajuda
+      </button>
+      <button type="button" style="height:36px;display:flex;align-items:center;gap:8px;padding:0 12px;background:none;border:1px solid #2E3247;border-radius:6px;color:#9AA1BF;font:600 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sair
+      </button>
+    </div>
+  </div>
+</aside>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"ativo":{"editor":"enum","options":["dashboard","pedidos","pdv","mesas","caixa","clientes","equipe","financeiro"],"default":"dashboard"},"perfil":{"editor":"enum","options":["desligada","admin","supervisor","atendente","garcom"],"default":"admin"},"nome":{"editor":null,"default":"Marina Souza"},"papel":{"editor":null,"default":"Admin"},"altura":{"editor":null,"default":900},"$preview":{"width":240,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const ativo = this.props.ativo ?? 'dashboard';
+const perfil = this.props.perfil ?? 'admin';
+const nome = this.props.nome ?? 'Marina Souza';
+const todos = [
+['dashboard','Dashboard','M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z'],
+['pedidos','Pedidos','M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5'],
+['pdv','PDV','M3 4h18v12H3zM8 20h8M12 16v4'],
+['mesas','Mesas / Comandas','M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z'],
+['caixa','Caixa','M3 7h18v13H3zM3 7l3-4h12l3 4M16 13h2'],
+['produtos','Produtos','M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'],
+['clientes','Clientes','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'],
+['equipe','Equipe','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6'],
+['financeiro','Financeiro','M2 5h20v14H2zM2 10h20'],
+['relatorios','Relatórios','M3 3v18h18M8 17v-5M13 17V8M18 17v-9'],
+['config','Configurações','M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'],
+['previa','Prévia','M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],
+['assinatura','Assinatura','M2 5h20v14H2zM2 10h20M6 15h4']
+];
+const permitidas = {
+supervisor: ['dashboard','pedidos','pdv','mesas','caixa','produtos','clientes','relatorios'],
+atendente: ['pedidos','pdv','mesas','caixa','produtos','clientes'],
+garcom: ['pedidos','pdv','mesas']
+}[perfil];
+const itens = todos.filter(([id]) => !permitidas || permitidas.includes(id)).map(([id, rotulo, d]) => ({ rotulo, d, ativo: id === ativo, inativo: id !== ativo }));
+const iniciais = nome.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+return { altura: this.props.altura ?? 900, itens, comPessoa: perfil !== 'desligada', nome, papel: this.props.papel ?? 'Admin', iniciais };
+}
+}
+</script>
+</body>
+</html>

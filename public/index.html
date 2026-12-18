@@ -1,386 +1,459 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Nymbus Pedidos · O sistema completo do seu restaurante</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <meta name="description" content="O sistema completo de gestão pro seu restaurante: cardápio, pedidos, PDV, mesas e caixa num lugar só. 7 dias grátis, a partir de R$ 79/mês, sem comissão por pedido." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body class="lp-body">
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nymbus Pedidos | Gestão para bares, restaurantes e lanchonetes</title>
+    <meta
+      name="description"
+      content="Atenda nas mesas e no balcão, receba pedidos pelo cardápio digital e gerencie o caixa com a Nymbus Pedidos. Teste por 7 dias com cartão."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="font" type="font/woff2" href="assets/inicio/jakarta.woff2" crossorigin />
+    <link rel="stylesheet" href="site-base.css" />
+    <link rel="stylesheet" href="landing.css" />
+    <script defer src="planos.js"></script>
+    <script defer src="landing.js"></script>
+    <script defer src="footer.js"></script>
+  </head>
+  <body id="inicio">
+    <svg style="display: none" aria-hidden="true">
+      <symbol id="ico-utensils" viewBox="0 0 24 24">
+        <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+        <path d="M7 2v20" />
+        <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+      </symbol>
+      <symbol id="ico-arrow-right" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </symbol>
+      <symbol id="ico-play" viewBox="0 0 24 24">
+        <polygon points="6 3 20 12 6 21 6 3" />
+      </symbol>
+      <symbol id="ico-check" viewBox="0 0 24 24">
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+      <symbol id="ico-bell-ring" viewBox="0 0 24 24">
+        <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+        <path d="M22 8c0-2.3-.8-4.3-2-6" />
+        <path
+          d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+        />
+        <path d="M4 2C2.8 3.7 2 5.7 2 8" />
+      </symbol>
+      <symbol id="ico-shopping-bag" viewBox="0 0 24 24">
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+        <path d="M3 6h18" />
+        <path d="M16 10a4 4 0 0 1-8 0" />
+      </symbol>
+      <symbol id="ico-plus" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+        <path d="M12 5v14" />
+      </symbol>
+      <symbol id="ico-minus" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+      </symbol>
+      <symbol id="ico-menu" viewBox="0 0 24 24">
+        <line x1="4" x2="20" y1="12" y2="12" />
+        <line x1="4" x2="20" y1="6" y2="6" />
+        <line x1="4" x2="20" y1="18" y2="18" />
+      </symbol>
 
-  <!-- NAV -->
-  <header class="lp-nav">
-    <div class="lp-container lp-nav-inner">
-      <a class="lp-logo" href="/">
-        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h1"/><path d="M21 15v7"/>
-        </svg>
-        <span>Nymbus Pedidos</span>
-      </a>
-      <nav class="lp-nav-links">
-        <a href="#vantagens">Vantagens</a>
-        <a href="#como">Como funciona</a>
-        <a href="#preco">Preço</a>
-      </nav>
-      <div class="lp-nav-acoes">
-        <a href="login.html" class="lp-btn lp-btn-ghost">Entrar</a>
-        <a href="cadastro.html" class="lp-btn lp-btn-primary"><span class="lp-cta-longo">Quero testar grátis</span><span class="lp-cta-curto">Testar grátis</span></a>
-      </div>
-    </div>
-  </header>
+      <symbol id="ico-store" viewBox="0 0 24 24">
+        <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+        <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+        <path d="M2 7h20" />
+        <path
+          d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"
+        />
+      </symbol>
+      <symbol id="ico-bike" viewBox="0 0 24 24">
+        <circle cx="18.5" cy="17.5" r="3.5" />
+        <circle cx="5.5" cy="17.5" r="3.5" />
+        <circle cx="15" cy="5" r="1" />
+        <path d="M12 17.5V14l-3-3 4-3 2 3h2" />
+      </symbol>
 
-  <!-- HERO -->
-  <section class="lp-hero">
-    <div class="lp-container lp-hero-grid">
-      <div class="lp-hero-texto">
-        <div class="lp-hero-badges">
-          <span class="lp-badge">Sem comissão por pedido</span>
-          <span class="lp-badge">Preço fixo por mês</span>
-          <span class="lp-badge">Sem fidelidade</span>
-          <span class="lp-badge">7 dias grátis, sem cartão</span>
-        </div>
-        <h1>O sistema completo do seu restaurante. <span class="lp-grad">Sem comissão por pedido.</span></h1>
-        <p class="lp-hero-sub">Cardápio, pedidos, PDV, mesas e caixa num lugar só. Preço fixo por mês, no ar em minutos.</p>
-        <div class="lp-hero-ctas">
-          <a href="cadastro.html" class="lp-btn lp-btn-primary lp-btn-lg">Quero testar grátis</a>
-          <a href="login.html" class="lp-btn lp-btn-ghost lp-btn-lg">Já tenho conta</a>
-        </div>
-      </div>
-
-      <div class="lp-hero-visual">
-        <div class="lp-phone">
-          <div class="lp-phone-topo">
-            <span class="lp-phone-dot">
-              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
-            </span>
-            <span class="lp-phone-nome">Cantinho da Brasa</span>
-            <span class="lp-phone-online">online</span>
-          </div>
-          <div class="lp-chat">
-            <div class="lp-bubble bot">Olá! Bem-vindo ao <b>Cantinho da Brasa</b>.<br>1 · Fazer pedido &nbsp; 2 · Falar com atendente</div>
-            <div class="lp-bubble user">1</div>
-            <div class="lp-bubble bot">Continue seu pedido no nosso cardápio<br><b>cardapio.cantinhodabrasa.com</b></div>
-            <div class="lp-bubble bot"><b>Pedido confirmado!</b> Nº <b>#042</b><br>Total: R$ 44,00 · Saindo em ~35 min</div>
-            <div class="lp-bubble bot lp-bubble-typing" aria-hidden="true"><span></span><span></span><span></span></div>
-          </div>
-        </div>
-        <!-- Cartão flutuante: dá camada/profundidade ao mockup -->
-        <div class="lp-float-card" aria-hidden="true">
-          <span class="lp-float-icone">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          </span>
-          <div class="lp-float-txt">
-            <span class="lp-float-tit">Pedido #042 confirmado</span>
-            <span class="lp-float-sub">R$ 44,00 · registrado no painel</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAIXA DE NÚMEROS -->
-  <section class="lp-stats">
-    <div class="lp-container lp-stats-grid lp-reveal">
-      <div class="lp-stat">
-        <span class="lp-stat-num">24/7</span>
-        <span class="lp-stat-label">Sempre atendendo</span>
-      </div>
-      <div class="lp-stat">
-        <span class="lp-stat-num">0%</span>
-        <span class="lp-stat-label">De comissão por pedido</span>
-      </div>
-      <div class="lp-stat">
-        <span class="lp-stat-num">∞</span>
-        <span class="lp-stat-label">Pedidos e itens no cardápio</span>
-      </div>
-      <div class="lp-stat">
-        <span class="lp-stat-num">Minutos</span>
-        <span class="lp-stat-label">Pra colocar no ar</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- VANTAGENS -->
-  <section class="lp-secao" id="vantagens">
-    <div class="lp-container">
-      <div class="lp-secao-cabeca lp-reveal">
-        <h2>Do primeiro "oi" à comanda na cozinha</h2>
-        <p class="lp-secao-sub">Recebe, organiza e imprime seus pedidos num só lugar. E o lucro continua todo seu.</p>
-      </div>
-      <div class="lp-destaque lp-reveal">
-        <div class="lp-destaque-num">0%</div>
-        <div class="lp-destaque-texto">
-          <h3>Sem taxa por pedido</h3>
-          <p>Você paga um valor fixo por mês. Vendeu mais? O lucro é todo seu. Zero comissão sobre as vendas.</p>
-        </div>
-      </div>
-
-      <div class="lp-cards lp-reveal">
-
-        <div class="lp-card">
-          <div class="lp-card-cabeca">
-            <div class="lp-card-icone">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            </div>
-            <h3>Atende na hora, sempre</h3>
-          </div>
-          <p>Todo cliente é respondido na mesma hora, até no pico do almoço. Chega de pedido perdido por demora.</p>
-        </div>
-
-        <div class="lp-card">
-          <div class="lp-card-cabeca">
-            <div class="lp-card-icone">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
-            <h3>Menos custo com atendente</h3>
-          </div>
-          <p>O cliente monta o pedido sozinho no cardápio: itens, opcionais, endereço e pagamento. Sua equipe foca na cozinha.</p>
-        </div>
-
-        <div class="lp-card">
-          <div class="lp-card-cabeca">
-            <div class="lp-card-icone">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h1"/><path d="M21 15v7"/></svg>
-            </div>
-            <h3>Cardápio que dá vontade</h3>
-          </div>
-          <p>Fotos e opcionais bem montados aumentam o ticket, e a vitrine de destaques põe seus carros-chefe na frente. Editou, vale já no próximo pedido.</p>
-        </div>
-
-        <div class="lp-card">
-          <div class="lp-card-cabeca">
-            <div class="lp-card-icone">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
-            </div>
-            <h3>Sem app pra baixar</h3>
-          </div>
-          <p>O cliente fala no WhatsApp que já tem aberto, clica no link e finaliza no cardápio. Nada pra instalar, nada pra explicar.</p>
-        </div>
-
-        <div class="lp-card">
-          <div class="lp-card-cabeca">
-            <div class="lp-card-icone">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg>
-            </div>
-            <h3>Você no controle pelo painel</h3>
-          </div>
-          <p>Acompanhe os pedidos do dia, métricas reais por período e avise o cliente com um clique quando o pedido fica pronto.</p>
-        </div>
-
-        <div class="lp-card">
-          <div class="lp-card-cabeca">
-            <div class="lp-card-icone">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            </div>
-            <h3>A comanda do pedido, impressa</h3>
-          </div>
-          <p>No Completo, cada pedido sai na impressora térmica 80mm: uma via pra cozinha, sem preços, e o cupom. Compatível com Elgin, Epson e similares.</p>
-        </div>
-
-        <div class="lp-card">
-          <div class="lp-card-cabeca">
-            <div class="lp-card-icone">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            </div>
-            <h3>Frete do seu jeito</h3>
-          </div>
-          <p>No Completo, o frete sai automático pela distância até o cliente, calculado pelo CEP. Ou defina um valor fixo por bairro que você atende.</p>
-        </div>
-
-        <div class="lp-card">
-          <div class="lp-card-cabeca">
-            <div class="lp-card-icone">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="10" width="18" height="11" rx="1.5"/><path d="M5 10V6a2 2 0 0 1 2-2h7l3 3v3"/><line x1="7" y1="14" x2="9" y2="14"/><line x1="11.5" y1="14" x2="13.5" y2="14"/><line x1="16" y1="14" x2="18" y2="14"/><line x1="7" y1="17.5" x2="9" y2="17.5"/></svg>
-            </div>
-            <h3>O caixa do dia fechado certo</h3>
-          </div>
-          <p>No Completo, registre recebimentos, sangrias e suprimentos. O relatório do fechamento mostra o total por forma de pagamento e a diferença do caixa.</p>
-        </div>
-
-        <div class="lp-card">
-          <div class="lp-card-cabeca">
-            <div class="lp-card-icone">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="13" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg>
-            </div>
-            <h3>PDV pra vender no balcão</h3>
-          </div>
-          <p>No Completo, venda no balcão por unidade ou por kg, aplique desconto e divida o pagamento. Quando A Prazo estiver liberado, a parte a prazo entra em Contas a Receber.</p>
-        </div>
-
-        <div class="lp-card">
-          <div class="lp-card-cabeca">
-            <div class="lp-card-icone">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-            </div>
-            <h3>Mesas e comandas no salão</h3>
-          </div>
-          <p>No Completo, abra a mesa, lance as rodadas e junte ou transfira comandas. Imprima a conta por pessoa e feche com pagamento dividido.</p>
-        </div>
-
-        <div class="lp-card">
-          <div class="lp-card-cabeca">
-            <div class="lp-card-icone">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-            </div>
-            <h3>Saber o que está acabando</h3>
-          </div>
-          <p>No Completo, uma tela mostra o que esgotou e o que está no fim, e cada produto tem histórico: venda, entrada, perda e devolução, com o saldo que ficou. Cancelou o pedido? O estoque volta.</p>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- COMO FUNCIONA -->
-  <section class="lp-secao lp-como" id="como">
-    <div class="lp-container">
-      <div class="lp-secao-cabeca lp-reveal">
-        <h2>Comece em 3 passos</h2>
-        <p class="lp-secao-sub">Do cadastro ao primeiro pedido, em minutos.</p>
-      </div>
-      <div class="lp-passos lp-reveal">
-        <div class="lp-passo">
-          <span class="lp-passo-num">1</span>
-          <h3>Crie sua conta</h3>
-          <p>Cadastre o restaurante e monte o cardápio no onboarding guiado.</p>
-        </div>
-        <div class="lp-passo">
-          <span class="lp-passo-num">2</span>
-          <h3>Conecte o WhatsApp</h3>
-          <p>Escaneie o QR code uma vez na aba Conexão. Seu número fica pronto pra atender.</p>
-        </div>
-        <div class="lp-passo">
-          <span class="lp-passo-num">3</span>
-          <h3>Receba e organize</h3>
-          <p>O bot atende, envia o cardápio e o pedido cai no painel. Você imprime a comanda, prepara e entrega.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PREÇO -->
-  <section class="lp-secao" id="preco">
-    <div class="lp-container lp-preco-wrap">
-      <div class="lp-secao-cabeca lp-reveal">
-        <h2>Escolha o seu plano.</h2>
-        <p class="lp-secao-sub">Sem taxa por pedido, sem comissão. 7 dias grátis em qualquer plano.</p>
-      </div>
-      <div class="lp-planos lp-reveal">
-        <div class="lp-preco-card">
-          <div class="lp-plano-nome">Essencial</div>
-          <div class="lp-preco-valor">
-            <span class="lp-preco-cifra">R$</span>
-            <span class="lp-preco-num">79</span>
-            <span class="lp-preco-por">/mês</span>
-          </div>
-          <p class="lp-preco-desc">Tudo para receber e organizar seus pedidos pelo WhatsApp, sem comissão.</p>
-          <ul class="lp-preco-lista">
-            <li>Pedidos ilimitados no WhatsApp</li>
-            <li>Cardápio e categorias ilimitados</li>
-            <li>Painel de pedidos e métricas</li>
-            <li>Cadastro de clientes</li>
-            <li>Avisar o cliente quando o pedido fica pronto</li>
-            <li>Frete fixo (taxa de entrega)</li>
-            <li>Sem comissão sobre as vendas</li>
-            <li class="lp-li-no">Mesas e comandas</li>
-            <li class="lp-li-no">PDV de balcão</li>
-            <li class="lp-li-no">Caixa do dia</li>
-            <li class="lp-li-no">Controle de estoque com histórico</li>
-            <li class="lp-li-no">Impressão de pedidos (80mm)</li>
-            <li class="lp-li-no">Frete por raio e por bairro</li>
-            <li class="lp-li-no">Venda A Prazo e Contas a Receber</li>
-          </ul>
-          <a href="cadastro.html" class="lp-btn lp-btn-ghost lp-btn-lg lp-btn-bloco">Quero testar grátis</a>
-        </div>
-        <div class="lp-preco-card lp-preco-destaque">
-          <div class="lp-preco-selo">Mais completo</div>
-          <div class="lp-plano-nome">Completo</div>
-          <div class="lp-preco-valor">
-            <span class="lp-preco-cifra">R$</span>
-            <span class="lp-preco-num">99</span>
-            <span class="lp-preco-por">/mês</span>
-          </div>
-          <p class="lp-preco-desc">Para quem controla mesas e estoque, vende no balcão, entrega por distância ou bairro, imprime a comanda e fecha o caixa.</p>
-          <ul class="lp-preco-lista">
-            <li>Pedidos ilimitados no WhatsApp</li>
-            <li>Cardápio e categorias ilimitados</li>
-            <li>Painel de pedidos e métricas</li>
-            <li>Cadastro de clientes</li>
-            <li>Avisar o cliente quando o pedido fica pronto</li>
-            <li>Frete fixo (taxa de entrega)</li>
-            <li>Sem comissão sobre as vendas</li>
-            <li><strong>Mesas e comandas</strong></li>
-            <li><strong>PDV de balcão</strong></li>
-            <li><strong>Caixa do dia</strong></li>
-            <li><strong>Controle de estoque</strong> com histórico</li>
-            <li><strong>Impressão de pedidos</strong> (80mm)</li>
-            <li><strong>Frete por raio e por bairro</strong></li>
-            <li><strong>Venda A Prazo e Contas a Receber</strong></li>
-          </ul>
-          <a href="cadastro.html" class="lp-btn lp-btn-primary lp-btn-lg lp-btn-bloco">Quero testar grátis</a>
-        </div>
-      </div>
-      <p class="lp-preco-nota lp-reveal">7 dias grátis. Não pedimos cartão para criar a conta. Você escolhe o plano ao ativar o teste.</p>
-    </div>
-  </section>
-
-  <!-- CTA FINAL -->
-  <section class="lp-cta-final">
-    <div class="lp-container lp-reveal">
-      <h2>Pronto pra organizar seu restaurante num lugar só?</h2>
-      <p>Crie sua conta e comece a vender ainda hoje.</p>
-      <a href="cadastro.html" class="lp-btn lp-btn-primary lp-btn-lg">Quero testar grátis</a>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="lp-footer">
-    <div class="lp-container">
-      <div class="lp-footer-grid">
-        <div class="lp-footer-brand">
-          <a class="lp-logo lp-footer-marca" href="/">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h1"/><path d="M21 15v7"/></svg>
-            <span id="lp-footer-nome">Nymbus Pedidos</span>
-          </a>
-          <p class="lp-footer-tag">O sistema completo do seu restaurante.</p>
-        </div>
-        <nav class="lp-footer-col">
-          <h4>Plataforma</h4>
-          <a href="index.html">Início</a>
-          <a href="index.html#vantagens">Vantagens</a>
-          <a href="index.html#como">Como funciona</a>
-          <a href="index.html#preco">Preço</a>
+      <symbol id="ico-smartphone" viewBox="0 0 24 24">
+        <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+        <path d="M12 18h.01" />
+      </symbol>
+    </svg>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <header>
+      <div class="largura linha">
+        <a class="marca" href="#inicio"
+          ><svg aria-hidden="true"><use href="#ico-utensils" /></svg>Nymbus Pedidos</a
+        >
+        <nav id="links">
+          <a href="#como">Cardápio digital</a><a href="#recursos">Atendimento</a><a href="#planos">Planos</a
+          ><a href="#duvidas">Dúvidas</a>
         </nav>
-        <nav class="lp-footer-col">
-          <h4>Conta</h4>
-          <a href="login.html">Entrar</a>
-          <a href="cadastro.html">Criar conta</a>
-        </nav>
-        <nav class="lp-footer-col">
-          <h4>Legal</h4>
-          <a href="termos.html">Termos de Uso</a>
-          <a href="privacidade.html">Política de Privacidade</a>
-        </nav>
-        <div class="lp-footer-col" id="lp-footer-contato">
-          <div class="lp-footer-bloco" id="lp-footer-redes-bloco">
-            <h4>Redes sociais</h4>
-            <div id="lp-footer-social" class="lp-footer-social"><!-- redes (se preenchidas) --></div>
-          </div>
-          <div id="lp-footer-info"><!-- endereço/telefone (se preenchidos) --></div>
+        <div class="linha acessos">
+          <a href="login.html">Entrar</a
+          ><a class="acao" href="cadastro.html"
+            >Testar grátis <svg aria-hidden="true"><use href="#ico-arrow-right" /></svg></a
+          ><button id="menu" aria-label="Menu" aria-controls="links" aria-expanded="false">
+            <svg aria-hidden="true"><use href="#ico-menu" /></svg>
+          </button>
         </div>
+      </div>
+    </header>
+    <main id="conteudo">
+      <section class="largura hero">
+        <div class="texto">
+          <h1>
+            Casa cheia.<br /><span
+              >Pedidos em dia.<svg viewBox="0 0 500 28" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M5 22 Q215 -5 493 12 Q393 8 330 19" /></svg
+            ></span>
+          </h1>
+          <p>
+            Atenda nas mesas e no balcão, receba pedidos pelo <strong>cardápio digital</strong> e gerencie o
+            caixa do seu bar, restaurante ou lanchonete.
+          </p>
+          <div class="botoes">
+            <a class="acao" href="cadastro.html"
+              >Testar grátis por 7 dias <svg aria-hidden="true"><use href="#ico-arrow-right" /></svg></a
+            ><a class="ver" href="#como"
+              ><svg aria-hidden="true"><use href="#ico-play" /></svg>Ver demonstração</a
+            >
+          </div>
+          <div class="notas">
+            <svg aria-hidden="true"><use href="#ico-check" /></svg> Cartão obrigatório. Cobrança só após 7
+            dias.
+          </div>
+        </div>
+        <div class="palco" id="palco">
+          <div class="arte">
+            <div class="disco"></div>
+            <svg class="rabisco" viewBox="0 0 560 560" aria-hidden="true">
+              <path d="M95 129l-29 -14m41 1L89 83m35 26 -3 -22 M470 396l29 7m-35 10 24 23m-40 -13 10 28" />
+              <path class="rota" d="M91 364C-50 267 182 127 90 235S40 297 69 267 M408 474q117 -40 108 -176" />
+            </svg>
+            <div class="celular">
+              <div class="status">19:42 <b></b><span>▮▮▮ ◼</span></div>
+              <div class="loja">
+                <svg aria-hidden="true"><use href="#ico-store" /></svg><span id="loja">Brasa Burger</span
+                ><svg aria-hidden="true"><use href="#ico-shopping-bag" /></svg>
+              </div>
+              <div class="foto">
+                <img
+                  id="prato"
+                  width="300"
+                  height="240"
+                  fetchpriority="high"
+                  src="assets/inicio/1568901346375-23c9450c58cd.jpg"
+                  alt="Hambúrguer artesanal"
+                />
+              </div>
+              <div class="produto">
+                <h3 id="nome">Duplo da casa</h3>
+                <p id="descricao">Dois hambúrgueres, cheddar, cebola roxa e molho da casa.</p>
+                <div class="linha">
+                  <strong id="valor">R$ 34,90</strong>
+                  <div class="quantidade">
+                    <button id="menos" aria-label="Diminuir quantidade">
+                      <svg aria-hidden="true"><use href="#ico-minus" /></svg></button
+                    ><b id="qtd">1</b
+                    ><button id="mais" aria-label="Aumentar quantidade">
+                      <svg aria-hidden="true"><use href="#ico-plus" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <button class="acao" id="adicionar">
+                  <svg aria-hidden="true"><use href="#ico-shopping-bag" /></svg> Montar pedido
+                </button>
+              </div>
+            </div>
+            <a href="#como" class="aviso" aria-live="polite"
+              ><i
+                ><svg aria-hidden="true"><use href="#ico-bell-ring" /></svg
+              ></i>
+              <div><b id="aviso">Novo pedido #042</b><small id="origem">Cardápio digital</small></div></a
+            >
+            <div class="papel">
+              <div class="linha"><b id="numero">Pedido #042</b><span>19:42</span></div>
+              <p id="item">1x Duplo da casa</p>
+              <div class="linha">Total <b id="total">R$ 34,90</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="segmentos">
+          <strong>Escolha seu negócio</strong>
+          <div id="opcoes" role="group" aria-label="Tipo de estabelecimento"></div>
+        </div>
+      </section>
+      <section class="faixa" id="como">
+        <div class="largura secao dupla">
+          <div>
+            <h2>Seu cardápio no celular do cliente.</h2>
+            <p>
+              Compartilhe o link nas redes sociais ou imprima o QR Code. O cliente escolhe os itens, inclui
+              adicionais e envia o pedido pelo navegador.
+            </p>
+            <ul>
+              <li>
+                <svg aria-hidden="true"><use href="#ico-check" /></svg>Fotos, preços e categorias
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#ico-check" /></svg>Observações em cada pedido
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#ico-check" /></svg>Entrega ou retirada, conforme sua
+                configuração
+              </li>
+            </ul>
+          </div>
+          <div class="pedido painel">
+            <div class="linha"><strong id="casa"></strong><small>Demonstração</small></div>
+            <div class="linha escolhido">
+              <img id="imagem" width="80" height="80" alt="" />
+              <div>
+                <h3 id="produto"></h3>
+                <p id="unitario"></p>
+              </div>
+              <div class="quantidade">
+                <button id="reduzir" aria-label="Remover uma unidade">
+                  <svg aria-hidden="true"><use href="#ico-minus" /></svg></button
+                ><b id="unidades"></b
+                ><button id="aumentar" aria-label="Adicionar uma unidade">
+                  <svg aria-hidden="true"><use href="#ico-plus" /></svg>
+                </button>
+              </div>
+            </div>
+            <label class="extra"
+              ><input type="checkbox" id="extra" name="extra" /><span id="adicional"></span
+              ><b>+ R$ 4,00</b></label
+            >
+            <div class="formas" role="group" aria-label="Como receber">
+              <button aria-pressed="true">
+                <svg aria-hidden="true"><use href="#ico-store" /></svg>Retirada</button
+              ><button aria-pressed="false">
+                <svg aria-hidden="true"><use href="#ico-bike" /></svg>Entrega
+              </button>
+            </div>
+            <div class="linha resumo">
+              <span id="frete">Retirada no balcão</span><b id="soma" aria-live="polite"></b>
+            </div>
+            <button class="acao" id="enviar">
+              Simular pedido <svg aria-hidden="true"><use href="#ico-arrow-right" /></svg>
+            </button>
+            <div id="confirmado" role="status"></div>
+          </div>
+        </div>
+      </section>
+      <section class="largura secao" id="recursos">
+        <span id="vantagens"></span>
+        <h2>Do balcão ao fechamento do caixa.</h2>
+        <p>Veja como a equipe atende no salão e no balcão com o plano Completo.</p>
+        <div class="operacao">
+          <div id="passos">
+            <button aria-pressed="true"><span>01</span>Balcão</button
+            ><button aria-pressed="false"><span>02</span>Mesas e comandas</button
+            ><button aria-pressed="false"><span>03</span>Caixa</button
+            ><button aria-pressed="false"><span>04</span>Estoque</button
+            ><button aria-pressed="false"><span>05</span>Contas a receber</button>
+          </div>
+          <div class="painel turno">
+            <div id="cena" aria-live="polite"></div>
+            <button class="ver" id="avancar">
+              <span></span><svg aria-hidden="true"><use href="#ico-arrow-right" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="faixa">
+        <div class="largura secao dupla" id="conversa">
+          <div class="salao">
+            <img
+              loading="lazy"
+              width="520"
+              height="430"
+              src="assets/inicio/1517248135467-4c7edcad34c4.jpg"
+              alt="Mesas de um restaurante prontas para o atendimento"
+            />
+            <div class="mensagens lp-reveal">
+              <p>Oi, posso ver o cardápio?</p>
+              <a href="#como"
+                >Claro! Veja o cardápio digital <svg aria-hidden="true"><use href="#ico-arrow-right" /></svg
+              ></a>
+            </div>
+          </div>
+          <div>
+            <h2>Também atende pelo WhatsApp?</h2>
+            <p>
+              Conecte o WhatsApp do seu negócio. O assistente envia o link do cardápio na conversa e confirma
+              o pedido depois que o cliente finaliza pelo site.
+            </p>
+            <a href="#como" class="ver"
+              ><svg aria-hidden="true"><use href="#ico-smartphone" /></svg>Experimentar o cardápio</a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="faixa">
+        <div class="largura secao dupla">
+          <div>
+            <h2>Quanto você paga de comissão?</h2>
+            <p>
+              A Nymbus não cobra comissão por pedido. Compare a mensalidade com a comissão que você paga hoje
+              sobre as vendas que pretende trazer para o seu cardápio digital.
+            </p>
+          </div>
+          <div class="simulador">
+            <label
+              >Vendas mensais <b id="volume"></b
+              ><input
+                type="range"
+                min="0"
+                max="50000"
+                value="10000"
+                step="500"
+                id="vendas"
+                name="vendas" /></label
+            ><label
+              >Comissão atual <b id="taxa"></b
+              ><input type="range" min="0" max="30" value="12" id="percentual" name="percentual"
+            /></label>
+            <output id="resultado" aria-live="polite"></output
+            ><small
+              >Estimativa com o plano Completo de R$ <span data-mensalidade="completo"></span>/mês. Exclui
+              taxas de pagamento, entrega e outros custos.</small
+            >
+          </div>
+        </div>
+      </section>
+
+      <section id="planos" class="largura secao">
+        <span id="preco"></span>
+        <h2>Qual plano combina com a sua rotina?</h2>
+        <div class="dupla">
+          <div class="plano">
+            <h3>Essencial</h3>
+            <p>Para receber pedidos online.</p>
+            <div>R$ <b data-mensalidade="essencial"></b>/mês</div>
+            <ul>
+              <li>
+                <svg aria-hidden="true"><use href="#ico-check" /></svg>Cardápio digital por link e QR Code
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#ico-check" /></svg>Atendimento pelo WhatsApp
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#ico-check" /></svg>Cadastro de clientes
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#ico-check" /></svg>Taxa de entrega fixa
+              </li>
+            </ul>
+            <a class="acao" href="cadastro.html"
+              >Testar grátis por 7 dias <svg aria-hidden="true"><use href="#ico-arrow-right" /></svg
+            ></a>
+          </div>
+          <div class="plano">
+            <h3>Completo</h3>
+            <p>Para atender online e presencialmente.</p>
+            <div>R$ <b data-mensalidade="completo"></b>/mês</div>
+            <ul>
+              <li>
+                <svg aria-hidden="true"><use href="#ico-check" /></svg>Tudo do plano Essencial
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#ico-check" /></svg>PDV, mesas, comandas e caixa
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#ico-check" /></svg>Estoque e impressão térmica
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#ico-check" /></svg>Frete por raio ou bairro
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#ico-check" /></svg>Vendas a prazo e contas a receber
+              </li>
+            </ul>
+            <a class="acao" href="cadastro.html"
+              >Testar grátis por 7 dias <svg aria-hidden="true"><use href="#ico-arrow-right" /></svg
+            ></a>
+          </div>
+        </div>
+        <p class="condicao">
+          Cadastre um cartão para ativar o teste. A primeira mensalidade é cobrada a partir do 8º dia. Cancele
+          antes disso sem custo.
+        </p>
+      </section>
+      <section id="duvidas" class="largura secao dupla">
+        <h2>Ficou alguma dúvida?</h2>
+        <div>
+          <details>
+            <summary>
+              Preciso de cartão para testar?<svg aria-hidden="true"><use href="#ico-plus" /></svg>
+            </summary>
+            <p>
+              Sim. Depois de cadastrar a empresa, escolha o plano e informe o cartão. Você tem 7 dias grátis.
+              Se não cancelar durante o teste, a cobrança mensal começa no 8º dia.
+            </p>
+          </details>
+          <details>
+            <summary>
+              O cliente precisa pedir pelo WhatsApp?<svg aria-hidden="true"><use href="#ico-plus" /></svg>
+            </summary>
+            <p>
+              Não. Ele pode abrir o cardápio pelo link ou QR Code e enviar o pedido pelo navegador. Sua equipe
+              também pode registrar vendas no balcão e nas mesas com o plano Completo.
+            </p>
+          </details>
+          <details>
+            <summary>
+              A Nymbus cobra comissão por pedido?<svg aria-hidden="true"><use href="#ico-plus" /></svg>
+            </summary>
+            <p>
+              Não. Você paga a mensalidade do plano escolhido. Taxas de meios de pagamento e custos de entrega
+              são separados.
+            </p>
+          </details>
+          <details>
+            <summary>
+              Como funciona a impressão de comandas?<svg aria-hidden="true"><use href="#ico-plus" /></svg>
+            </summary>
+            <p>
+              No plano Completo, configure o agente de impressão e uma impressora térmica compatível para
+              imprimir as comandas.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section class="fim secao">
+        <h2>Monte seu primeiro cardápio digital.</h2>
+        <a class="acao" href="cadastro.html"
+          >Testar grátis por 7 dias <svg aria-hidden="true"><use href="#ico-arrow-right" /></svg
+        ></a>
+        <p class="condicao">Cartão obrigatório. Cancele durante o teste sem custo.</p>
+      </section>
+    </main>
+    <footer class="largura">
+      <div class="linha">
+        <a class="marca" href="#inicio"
+          ><svg aria-hidden="true"><use href="#ico-utensils" /></svg
+          ><span id="lp-footer-nome">Nymbus Pedidos</span></a
+        ><a href="#inicio">Voltar ao topo ↑</a>
+      </div>
+      <div class="legal">
+        <a href="termos.html">Termos de Uso</a><a href="privacidade.html">Política de Privacidade</a>
+      </div>
+      <div class="lp-footer-col" id="lp-footer-contato">
+        <div class="lp-footer-bloco" id="lp-footer-redes-bloco">
+          <h4>Redes sociais</h4>
+          <div id="lp-footer-social" class="lp-footer-social"><!-- redes (se preenchidas) --></div>
+        </div>
+        <div id="lp-footer-info"><!-- endereço/telefone (se preenchidos) --></div>
       </div>
       <div class="lp-footer-base">
-        <span class="lp-footer-copy" id="lp-footer-copy">© 2026 Nymbus Lab · Todos os direitos reservados.</span>
+        <span class="lp-footer-copy" id="lp-footer-copy"
+          >© 2026 Nymbus Lab · Todos os direitos reservados.</span
+        >
       </div>
-    </div>
-  </footer>
-  <script src="footer.js"></script>
-
-  <script src="landing.js"></script>
-</body>
+    </footer>
+  </body>
 </html>

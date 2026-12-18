@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatório de fechamento com troca</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#2A2E3F}
+</style>
+</helmet>
+<div style="width:420px;height:720px;box-sizing:border-box;padding:40px 32px;background:#2A2E3F;font-family:'Plus Jakarta Sans',sans-serif">
+  <div style="width:356px;box-sizing:border-box;background:#FFFFFF;color:#000000;padding:18px 12px;box-shadow:0 4px 16px rgba(0,0,0,.5)">
+    <pre style="margin:0;font-family:'Courier New',monospace;font-size:10.5px;line-height:1.45;white-space:pre">                 *NYMBUS TESTE*
+              FECHAMENTO DE CAIXA
+         17/12, 10:22  -&gt;  17/12, 23:10
+        Aberto por Dora, fechado por Ana
+================================================
+VENDAS
+Dinheiro                               R$ 157,00
+PIX                                     R$ 32,00
+Cartão de Crédito                        R$ 0,00
+Cartão de Débito                         R$ 0,00
+------------------------------------------------
+Saldo Inicial                           R$ 50,00
+Suprimento                               R$ 0,00
+Retirada                               - R$ 0,00
+------------------------------------------------
+Total de Vendas                        R$ 189,00
+Dinheiro em Caixa                      R$ 202,00
+Total Conferencia                      R$ 234,00
+================================================
+TROCAS DE OPERADOR
+18:30  Dora -&gt; Ana
+  Esperado                             R$ 155,00
+  Contado                              R$ 150,00
+  Diferença (Dora)                     - R$ 5,00
+  Autorizado por                           Bruno
+================================================
+DIFERENÇA POR PERÍODO
+Dora  10:22 a 18:30                    - R$ 5,00
+Ana   18:30 a 23:10                      R$ 0,00
+================================================
+RECEBIDO POR PESSOA
+Dora                                   R$ 137,00
+Ana                                     R$ 52,00
+================================================</pre>
+  </div>
+  <p style="margin:20px 0 0;font-size:13px;line-height:1.5;color:#9AA1BF;width:356px">Sem troca no dia, o relatório sai exatamente como hoje, sem os dois blocos novos.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":420,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -29,9 +29,9 @@ Sucesso para o dono é: parar de digitar cardápio manualmente no WhatsApp, ter 
 
 ## Positioning
 
-**Preço fixo por mês, sem comissão por pedido** — Essencial R$79 e Completo R$99, com 7 dias grátis sem cartão. Isso é o mecanismo que um concorrente não pode copiar sem abandonar o próprio modelo: marketplaces de pedido cobram comissão por venda e ficam com o relacionamento do cliente; sistemas de PDV tradicionais são caros e engessados para restaurante pequeno. A Nymbus cobra o mesmo valor independente do volume vendido, e o cliente final continua sendo do restaurante.
+A primeira mensagem apresenta a gestão de mesas, balcão, cardápio digital e caixa para bares, restaurantes e lanchonetes. A comunicação visual prioriza lanchonetes. O WhatsApp complementa o atendimento pelo cardápio.
 
-A operação completa do salão (PDV + Mesas + Caixa + impressão térmica automática) no Plano Completo é diferencial secundário: reforça a tese de "um sistema só" contra a fragmentação entre bot de pedido e PDV separado, mas o argumento comercial primário é o preço fixo sem comissão.
+Mostre a mensalidade fixa e a ausência de comissão no comparativo de custos e nas dúvidas. Ao oferecer o teste, informe que é preciso cadastrar o cartão. Confira a apresentação no [padrão do site e do login](docs/arquitetura/site-e-login.md).
 
 ## Operating Context
 
@@ -48,7 +48,7 @@ A operação completa do salão (PDV + Mesas + Caixa + impressão térmica autom
 - WhatsApp via **Baileys** (biblioteca não-oficial, WebSocket, sem Chromium) — não é a API Oficial do WhatsApp; o bot só responde quem fala com ele primeiro, nunca dispara em massa.
 - **Servidor é fonte única de verdade do pedido**: preço e total são sempre recalculados a partir do cardápio real no backend, nunca aceitos do cliente.
 - **Isolamento multi-tenant garantido no backend** (por `empresa_id`); RLS no Postgres é defesa em profundidade, não o mecanismo primário.
-- Sem comissão por pedido em nenhum plano; cobrança por assinatura fixa via Stripe (checkout próprio, trial de 7 dias sem cartão).
+- Sem comissão por pedido em nenhum plano; cobrança por assinatura fixa via Stripe (checkout próprio, 7 dias grátis com cartão e primeira cobrança a partir do 8º dia se não houver cancelamento).
 - Front-end **sem framework** (HTML/CSS/JS puros) — decisão deliberada de manter leve e simples.
 - **Contas a Receber:** o cadastro de clientes é compartilhado pelos dois planos. A venda A Prazo é uma operação interna do Plano Completo. O módulo está disponível em produção para todos os restaurantes desse plano.
 - **Fora de escopo deliberado**: não é KDS, não gerencia o ciclo de preparo/entrega do pedido, não processa pagamento online do cliente final e não tem app próprio para o cliente.
@@ -56,8 +56,10 @@ A operação completa do salão (PDV + Mesas + Caixa + impressão térmica autom
 
 ## Brand Commitments
 
+O [padrão visual da Nymbus](design/PADRAO-VISUAL.md) vale para todas as interfaces. A identidade aprovada no site e no login se adapta ao contexto de cada tarefa. No atendimento, preserve a rapidez e a leitura dos valores. No cardápio público, preserve a marca do estabelecimento.
+
 - Nome do produto: **Nymbus Pedidos**.
-- Tema escuro fixo, fonte **Plus Jakarta Sans** (Google Fonts); tokens de cor e forma documentados em `docs/arquitetura/design-system.md` (fonte de verdade visual existente do projeto — não reescrever do zero).
+- Tema escuro fixo, fonte **Plus Jakarta Sans** (arquivo local na página inicial e no login, Google Fonts no painel); tokens de cor e forma documentados em `docs/arquitetura/design-system.md` (fonte de verdade visual existente do projeto — não reescrever do zero).
 - Roxo (`#6344BC`) como cor de marca (preenchimento), ciano como acento secundário; vermelho/amarelo/verde/azul são sempre semânticos (erro/aviso/sucesso/info), nunca usados como cor de marca.
 - Voz de texto e regras anti-"cara de IA" definidas na skill de marca do projeto (`copy-nymbus`): benefício antes de recurso, frase curta, **sem travessão como conector**, sem emoji na UI (ícones SVG de biblioteca).
 - Idioma de interface, banco e identificadores de domínio: português (Brasil).
@@ -65,9 +67,9 @@ A operação completa do salão (PDV + Mesas + Caixa + impressão térmica autom
 
 ## Evidence on Hand
 
-- Planos e preço reais: Essencial R$79/mês, Completo R$99/mês, 7 dias grátis sem cartão (fonte: `PRD.md`, `docs/assinatura-stripe.md`).
-- Módulos já entregues e em produção: pedidos via cardápio web, cardápio com composição/opcionais/variações/estoque, dashboard de pedidos, PDV, Mesas, Caixa do dia, impressão térmica automática via agente desktop, super-admin, conformidade LGPD (exportar/excluir, retenção, auditoria).
-- O Programa Compras e Custos está em implementação parcial, não liberado comercialmente em produção (depende de backup restaurável e piloto) — não tratar como feature geral ainda. A Gestão de equipe que abria esse programa foi removida em 2026-11-20, antes de qualquer liberação comercial.
+- Os preços vêm de [planos.js](public/planos.js). Confira a [ativação com cartão](docs/assinatura-stripe.md) e os [recursos de cada plano](docs/planos-e-frete.md).
+- Módulos já entregues e em produção: pedidos via cardápio web, cardápio com composição/opcionais/variações/estoque, [dashboard de vendas e lucratividade](docs/dashboard-lucratividade.md), PDV, Mesas, Caixa do dia, Contas a Receber, [Equipe com PIN e permissões](docs/equipe.md), impressão térmica automática via agente desktop, super-admin, conformidade LGPD (exportar/excluir, retenção, auditoria).
+- O programa Compras e Custos segue em implementação parcial. A versão original de Gestão de equipe foi removida em 20/11/2026 antes da liberação comercial. A nova Equipe foi publicada na v192 em dezembro, e o registro de custos da venda e o dashboard de lucratividade na v196. Compras, Insumos e ficha técnica seguem o [planejamento próprio de estoque e custos](docs/estoque-e-custos/README.md).
 - Nenhum case, depoimento ou benchmark de cliente real está registrado para uso em marketing; **não inventar** testemunhos, números de clientes ou comparativos de concorrente além do que está em `PRD.md`.
 
 ## Product Principles

@@ -19,6 +19,8 @@ sprint que fechar.
 
 ## Estado até 2026-09-16 (Sprints 01 a 04 concluídas)
 
+Este recorte registra a implementação original do programa naquela data. A primeira Equipe foi removida em 20/11/2026. Para o estado atual da nova Equipe e da fotografia de custos da venda, publicada em dezembro, consulte o [índice atualizado do programa](README.md) e os documentos [Equipe](../equipe.md) e [Dashboard de lucratividade](../dashboard-lucratividade.md).
+
 ### Entregue e em homologação
 
 - **Gestão de equipe** (Sprints 01-03): perfis (administrador, gerente, caixa, atendimento,

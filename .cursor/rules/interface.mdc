@@ -1,0 +1,6 @@
+---
+description: Padrão de interface da Nymbus Pedidos
+alwaysApply: true
+---
+
+Para criar ou redesenhar qualquer interface, consulte [AGENTS.md](../../AGENTS.md) e o [padrão visual da Nymbus](../../design/PADRAO-VISUAL.md). Use as referências da página inicial V2 e do login. Apresente o protótipo de cada tela em desktop e celular e aguarde aprovação explícita antes de implementar.

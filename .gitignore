@@ -40,6 +40,8 @@ skill-observations/
 # indice derivado do memox: reconstruivel, nao versionado
 .expx/memoria/
 .expx/estado.json
+# cache de bytecode dos hooks do Expx (python3)
+__pycache__/
 
 # Reversa
 .reversa/config.user.toml
