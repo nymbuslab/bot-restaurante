@@ -1,6 +1,6 @@
 # Continuidade do dashboard de lucratividade
 
-Registro de 17 de dezembro de 2026. O usuário aprovou o protótipo, o tratamento das vendas antigas, a restrição de acesso aos custos e a primeira etapa de implementação.
+Registro iniciado em 17 de dezembro de 2026. As quatro etapas da feature foram implementadas e aprovadas, da gravação de custos à interface. O dashboard foi liberado para todos os restaurantes na v196 de 18/12/2026. A homologação autenticada em produção permanece aberta no `PROGRESSO.md`. O protótipo e as capturas do painel publicado são referências para o redesign das demais telas.
 
 ## Protótipo disponível
 
@@ -15,22 +15,24 @@ Abaixo estão pedidos, ticket médio, cancelamentos, ranking por lucro, margem, 
 
 O protótipo foi conferido em 320, 360, 390, 540, 768, 901, 1024, 1280 e 1440 px. Foram verificados o fechamento dos valores simulados, filtros, comparação, interação dos gráficos, ranking, recuperação de erro e funcionamento offline. A prancheta está versionada no commit `4134dc1`.
 
-## Dados atuais e trabalho necessário
+## Dados e funcionalidades entregues
 
 | Informação | Situação no código |
 | --- | --- |
-| Vendas e evolução | O dashboard já agrega hoje, ontem, últimos 7 dias e mês, com séries de 30 dias e 12 meses. As vendas excluem frete e pedidos cancelados e seguem o fuso usado pelo negócio. |
-| Pedidos, ticket médio e cancelamentos | A consulta tem contagens de pedidos. O dashboard já calcula ticket e taxa de cancelamento do mês. É preciso expor e recalcular os indicadores para cada intervalo escolhido. |
-| Produtos e categorias | Há quantidade e subtotal por item em `itens_venda`. O dashboard já mostra ranking de produtos por faturamento e de categorias por quantidade. Faltam a alternância e os filtros. |
-| Canais | A consulta já agrega valor e a API entrega participação percentual. A classificação atual inclui pedidos de origem `web` em WhatsApp. Confirmar se existe identificação confiável antes de separar cardápio digital. |
-| Pagamentos | A consulta usa recebimentos do caixa e hoje retorna a forma mais usada por frequência. A rosca por valor exige somar recebimentos por forma e tratar pagamentos divididos, baixas e estornos. Vendas e recebimentos podem ter totais diferentes no mesmo período. |
-| Horários e comparativos | Datas de pedidos permitem montar o mapa por dia da semana e hora. Filtros personalizados, séries por intervalo e comparação precisam de agregações na API e regras para períodos incompletos. |
-| Alertas | Integrar os módulos de pedidos, estoque e Contas a Receber. Confirmar quais status operacionais contam como pedido pendente e quais alertas aparecem por plano e permissão. |
-| Custos e lucro | Produtos e variações têm custo atual. A etapa 1 registra o custo vigente por item vendido e prepara a projeção para o cálculo de lucro e margem históricos. A consulta e a interface de lucratividade entram nas etapas seguintes. |
+| Vendas e evolução | Filtros por período, inclusive datas personalizadas, comparação e gráfico em linhas, barras ou tabela. As vendas excluem frete e pedidos cancelados e seguem o fuso do negócio. |
+| Pedidos, ticket médio e cancelamentos | Recalculados para cada intervalo escolhido. |
+| Produtos | Ranking de produtos por vendas, unidades, lucro ou margem, com filtros e foto do catálogo quando disponível. Lucro e margem exigem permissão. |
+| Canais | Participação por valor de Balcão, Mesas e WhatsApp / digital. A origem registrada ainda não permite separar com confiança WhatsApp e cardápio digital. |
+| Pagamentos | Recebimentos brutos por forma, incluindo split e baixas, com indicação de deduções e valor líquido. Vendas e recebimentos podem ter totais diferentes no período. |
+| Horários e comparativos | Mapa de horários por dia da semana e faixas de duas horas. Comparação e séries usam as regras de intervalo, fuso e período incompleto da API. |
+| Alertas | Pedidos a receber, estoque baixo e contas vencidas conforme plano e permissões, com acesso aos módulos correspondentes. |
+| Custos e lucro | Fotografia privada dos custos na venda, com cálculo de lucro, margem e cobertura. Custos ausentes e vendas anteriores à ativação continuam desconhecidos. |
 
 Pontos de partida no código. [Rota do dashboard](../src/servidor.js), [consulta dashboardRaw](../src/pedidos.js), [cálculo do dashboard](../src/dashboard-calc.js) e [tela atual do painel](../public/admin.html).
 
-## Ordem proposta para implementar
+## Ordem de implementação aprovada (histórico)
+
+As etapas abaixo registram o plano original, já executado. O contrato final está nas seções de cada etapa e na publicação.
 
 1. **Definir o registro de custo por item vendido.** Partir das decisões de estoque D-P1-10 e D-P1-13. Avaliar custo unitário e total no momento da venda, indicador de custo completo e origem do custo. Conferir PDV, mesas, WhatsApp, cardápio digital, variações, complementos, quantidades, descontos, devoluções e cancelamentos. [Decisões de estoque e custos](estoque-e-custos/02-DECISOES-PENDENTES.md#d-p1-10--modo-exclusivo-de-controle-e-fotografia-da-ficha)
 2. **Calcular custo, lucro e margem.** Usar o custo gravado para novas vendas. Definir o tratamento das vendas antigas com o usuário. Se houver estimativa com custo atual, identificá-la na interface. Custo ausente é desconhecido. Exibir a cobertura em percentual das vendas e o valor sem custo, com proposta de atalho para os produtos pendentes. Lucro bruto é vendas de produtos menos seus custos. Margem bruta é lucro bruto dividido pelas vendas. Lucro líquido depende de despesas, impostos e demais gastos.
@@ -43,14 +45,14 @@ Pontos de partida no código. [Rota do dashboard](../src/servidor.js), [consulta
 A migração `20261218130000_dashboard_custos_venda.sql` permite guardar uma fotografia em `pedidos.custos_venda`, alinhada à posição de cada item. A nova versão do servidor calcula a fotografia na inserção do pedido e o trigger copia o custo unitário e o total para `itens_venda`. A inclusão, remoção e fusão de comandas mantêm o custo da linha original. Nas vendas anteriores à ativação, o custo permanece desconhecido. A fotografia é privada e não aparece na resposta de pedidos.
 
 - Custo ausente ou inválido deixa a linha incompleta. Variações somam os custos das opções pelas quantidades escolhidas e o custo cadastrado da base quando houver. Adicionais ainda não possuem cadastro próprio de custo, portanto sua seleção torna o custo da linha incompleto. A composição de um prato continua coberta pelo custo cadastrado do produto.
-- Desconto e frete não alteram o custo dos produtos. A próxima etapa calcula a receita líquida e o lucro, exclui cancelamentos e rateia descontos conforme D-P1-13. Pagamento dividido também não altera o custo.
-- A migração foi aplicada no banco descartável de teste. A versão anterior do servidor pode continuar inserindo pedidos sem fotografia até a atualização. Depois da ativação, alterações de itens precisam escrever a fotografia alinhada. Planejar a atualização e eventual rollback do servidor considerando esse contrato.
+- Desconto e frete não alteram o custo dos produtos. A etapa 2 calcula a receita líquida e o lucro, exclui cancelamentos e rateia descontos conforme D-P1-13. Pagamento dividido também não altera o custo.
+- A migração foi aplicada primeiro no banco descartável e depois em produção antes da v194, em 18/12/2026. Após a ativação, alterações de itens precisam escrever a fotografia alinhada. O rollback deve preservar esse contrato.
 
-Validação em 17/12/2026: `npm run check` (306 arquivos), `npm run test:ci` (1.030 testes) e a bateria de integração de regressão (60 testes) passaram. Após o ajuste de ativação pelo servidor, os três testes focados de integração passaram na versão final. Conferidos o custo histórico, quantidade e variações, custo ausente, vendas antigas, frete e desconto, PDV recebido, inclusão e cancelamento de itens, fusão de mesas e isolamento. O teste local com fotografia desativada falhou conforme esperado e a alteração foi desfeita. RLS ativo em `pedidos` e `itens_venda`, sem acesso direto aos custos ou à função de fotografia pelos papéis públicos. A migração permanece no ambiente descartável.
+Validação em 17/12/2026: `npm run check` (306 arquivos), `npm run test:ci` (1.030 testes) e a bateria de integração de regressão (60 testes) passaram. Após o ajuste de ativação pelo servidor, os três testes focados de integração passaram na versão final. Conferidos o custo histórico, quantidade e variações, custo ausente, vendas antigas, frete e desconto, PDV recebido, inclusão e cancelamento de itens, fusão de mesas e isolamento. O teste local com fotografia desativada falhou conforme esperado e a alteração foi desfeita. RLS ativo em `pedidos` e `itens_venda`, sem acesso direto aos custos ou à função de fotografia pelos papéis públicos. A publicação de produção está registrada abaixo.
 
 ## Etapa 2: cálculo de lucratividade
 
-Etapa 2: cálculo privado de lucratividade. `pedidos.dashboardLucratividadeRaw` agrega os pedidos do estabelecimento num intervalo de instantes com início inclusivo e fim exclusivo. `dashboardCalc.montarLucratividade` transforma os agregados em indicadores. A API atual continua com o formato existente até a etapa 3, quando serão implementados os filtros e as permissões.
+Etapa 2: cálculo privado de lucratividade. `pedidos.dashboardLucratividadeRaw` agrega os pedidos do estabelecimento num intervalo de instantes com início inclusivo e fim exclusivo. `dashboardCalc.montarLucratividade` transforma os agregados em indicadores. A etapa 3 integrou o cálculo aos filtros e permissões da API.
 
 ### Contrato do cálculo
 
@@ -106,7 +108,7 @@ Validação em 17/12/2026: `npm run check` (308 arquivos), `npm run test:ci` (1.
 
 ## Plano de publicação
 
-Etapas 1 a 4 concluídas localmente. Commit e deploy autorizados em 18/12/2026. Seguir [DEPLOY.md](../DEPLOY.md) e o [checklist de rollout e rollback de estoque e custos](estoque-e-custos/03-CHECKLIST-ROLLOUT-E-ROLLBACK.md).
+Registro do plano autorizado em 18/12/2026. As etapas de build, migração e publicação geral foram executadas (v196). A homologação autenticada ainda é a tarefa aberta, pois o dono solicitou a liberação geral antes dela. Para uma nova publicação, seguir [DEPLOY.md](../DEPLOY.md) e o [checklist de rollout e rollback de estoque e custos](estoque-e-custos/03-CHECKLIST-ROLLOUT-E-ROLLBACK.md).
 
 1. Preparar uma versão isolada dos arquivos do dashboard sobre a versão de produção confirmada, preservando as mudanças de Equipe e Caixa. Excluir arquivos locais alheios à feature, incluindo `pdv.yaml`. Conferir o commit de origem e a situação do PR #34. Rodar `npm run check`, `npm run test:ci` e a suíte integral de integração no banco descartável. Commit e push dependem de autorização.
 2. Ativação gradual implementada por `DASHBOARD_LUCRATIVIDADE_TENANTS`: vazio retorna o painel anterior, lista de slugs libera os indicadores e `*` libera todas as empresas. O gate usa o slug autenticado no servidor; mantém o registro de custos e as permissões. A mesma imagem permite contingência com a configuração vazia, preservando todos os caminhos de escrita. O painel de homologação local libera a feature. O navegador conferiu o painel anterior, a troca de estado e a limpeza dos dados com respostas sintéticas em 1440 e 390 px; a autorização por empresa é coberta no teste de integração.
@@ -125,7 +127,7 @@ Antes de gravar novos custos, a versão anterior pode voltar com a migration adi
 - Backup diário de 17/12 confirmado (workflow `50069153069`, 13:55 UTC). RPO/RTO e restauração de referência estão nas [decisões de estoque e custos](estoque-e-custos/02-DECISOES-PENDENTES.md#recuperação). A versão anterior era v193, imagem `deployment-01MA3CSVR4QY01N77QWCJC4ZN9`, saudável antes e após a migration.
 - Dry-run retornou apenas `20261218130000_dashboard_custos_venda.sql`; migration aplicada e registrada. Conferidas as três colunas, constraint de alinhamento, RLS de `pedidos` e `itens_venda` e ausência de acesso direto `SELECT` para anon/authenticated. Execução de `fotografar_custos_venda` negada aos dois papéis. Havia zero fotografias após a aplicação e antes da publicação, conforme esperado para o histórico sem backfill.
 - Imagem construída a partir do commit isolado, digest `sha256:96cb11dda1d9af50d434ce55bdad91fefc36b4ef2af6b5487af0095e7f33ceaf`. Release v194 concluída às 10:37 UTC; uma máquina em `gru`, health 200, cardápios públicos das três lojas e novos arquivos 200, indicadores sem autenticação 401. Nenhum erro crítico novo nas linhas recentes de boot. Configuração inicial libera `nymbus-teste`, e demais empresas continuam com o painel anterior. Após a primeira venda fotografada, manter a v194 e desativar somente a interface pelo controle de ativação em caso de problema visual, ou corrigir o código mantendo as escritas de custo.
-- Release v195 concluída às 10:59 UTC, com a mesma imagem e liberação ampliada para `sabor-d-casa` e `nymbus-teste` após o dono informar que ainda via o painel anterior em `sabor-d-casa`. Uma máquina em `gru`, health 200, três cardápios e `dashboard.js` 200, sem erro crítico novo no boot. `malvadega` continua com o painel anterior durante a liberação gradual.
+- Release v195 concluída às 10:59 UTC, com a mesma imagem e liberação ampliada para `sabor-d-casa` e `nymbus-teste` após o dono informar que ainda via o painel anterior em `sabor-d-casa`. Uma máquina em `gru`, health 200, três cardápios e `dashboard.js` 200, sem erro crítico novo no boot. Naquela etapa, `malvadega` ainda utilizava o painel anterior.
 - Release v196 concluída às 11:01 UTC, com a mesma imagem e liberação geral expressamente solicitada pelo dono. `DASHBOARD_LUCRATIVIDADE_TENANTS=*` confirmado na máquina ativa; health, três cardápios e assets 200, indicadores sem login 401 e nenhum erro crítico nas linhas recentes do boot. A configuração libera o painel a todas as empresas, respeitando as permissões de acesso existentes.
 
 ## Ponto de retomada

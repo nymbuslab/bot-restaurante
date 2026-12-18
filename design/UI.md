@@ -45,12 +45,11 @@ Regras que valem em TODAS as telas:
 ## Navegação (estado atual)
 
 O painel cresceu além do redesign inicial. Hoje a navegação desktop é por sidebar com itens reais do
-produto: **Dashboard**, **Pedidos**, **PDV**, **Mesas**, **Caixa**, **Cadastros/Produtos**
-(Categorias, Complementos, Controle de estoque e Insumos em construção), **Configurações**,
-**Prévia**, **Assinatura** e o acordeão **Relatórios** (com o item real **Estoque** — extrato
-geral, ver tela 12 — ao lado de Vendas Geral/Vendas por Item/Compras/DRE, ainda "Em breve").
-Itens planejados como Fornecedores e Financeiro podem aparecer bloqueados/
-desabilitados até existirem de verdade.
+produto: **Dashboard**, **Pedidos**, **PDV**, **Mesas / Comandas**, **Caixa**, **Produtos**
+(Categorias, Complementos e Controle de estoque), **Clientes**, **Equipe**, **Financeiro**
+(Contas a Receber, quando habilitada), **Relatórios** (Estoque, extrato geral, tela 12),
+**Configurações**, **Prévia**, **Assinatura** e **Ajuda**. A visibilidade e o acesso a cada
+item dependem do plano e das permissões. Compras, Insumos e os relatórios detalhados seguem o planejamento.
 
 - Desktop: sidebar fixa à esquerda; item ativo em roxo (`--accent-fg` + indicador).
 - Mobile: bottom-nav de atalhos para o uso diário (**Dashboard**, **Pedidos**, **PDV**, **Caixa**)
@@ -281,7 +280,7 @@ desabilitados até existirem de verdade.
 
 ---
 
-### 14. Equipe — LIGADA AO SERVIDOR (2026-12-17)
+### 14. Equipe — publicada na v192 (2026-12-17)
 - **Atual:** a aba tem as abas **Pessoas** e **Papéis**. Pessoas lista do servidor (iniciais,
   papel, selo Ativa/Inativa/Bloqueada, ação Desativar/Excluir/Ativar/Liberar e Editar); o único
   Admin ativo não tem ação. Papéis mostra a tabela tela × ação com caixas de marcar e o desconto
@@ -300,8 +299,8 @@ desabilitados até existirem de verdade.
   números." embaixo do campo, nome repetido recusado. Aparelho em duas linhas (nome, selo
   Online/Offline, sistema, notificações, visto), lápis abre "Renomear aparelho" e Desconectar
   pede confirmação. Conectar aparelho abre o QR com código de 8 caracteres e contagem de 10:00.
-- **Sem servidor (histórico, até 2026-12-16):** a lista vivia na memória e some ao recarregar; o aparelho "Android 34" é
-  exemplo e o QR é ilustrativo. Não publicar em produção antes da frente Equipe do PROGRESSO.
+- **Sem servidor (histórico, até 2026-12-16):** a lista vivia na memória e sumia ao recarregar; o aparelho "Android 34" era
+  exemplo e o QR era ilustrativo. A versão publicada integrou Pessoas e Papéis ao servidor, com o cartão de aparelhos desabilitado.
   Protótipo e referências em [design/canvas/equipe/](canvas/equipe/).
 - **No celular:** abaixo de 1100px os cartões empilham; abaixo de 580px o formulário vira coluna e
   os botões ocupam a largura, com 44px.

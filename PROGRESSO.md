@@ -12,6 +12,7 @@ relacionados: [CLAUDE.md, ROADMAP.md, CHANGELOG.md, docs/progresso/]
 
 > Detalhes de arquitetura e stack ficam em `CLAUDE.md`. Aqui entram apenas etapas: fazendo, próximos passos e concluído.
 > Formato: Próximos Passos agrupados por frente, com subtarefas; Concluído só com os últimos 30 dias, cada linha com `[Frente]`. Regra completa na seção 6 do `references/docs-vivos.md` das skills do ciclo.
+> Continuidade em 18/12/2026: as entregas recentes estão na branch `feature/equipe` ([PR #34](https://github.com/nymbuslab/bot-restaurante/pull/34), ainda aberto para `main`). O dashboard está publicado na v196. Para retomar o redesign em outra sessão ou conta, abra [o padrão visual](design/PADRAO-VISUAL.md) e as três referências aprovadas antes de escolher a próxima tela.
 
 ## 🔄 Em Andamento
 

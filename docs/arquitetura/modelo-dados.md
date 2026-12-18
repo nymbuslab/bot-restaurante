@@ -154,7 +154,7 @@ o jsonb segue como snapshot operacional (impressão/recálculo). `descricao`/`pr
 `20260704120000_itens_venda.sql` (tabela + função + trigger + backfill). Reporte de vendas líquidas
 filtra cancelados por join em `pedidos.status`.
 
-A migração `20261218130000_dashboard_custos_venda.sql` acrescenta a fotografia privada `pedidos.custos_venda`, um array JSONB de custos unitários alinhado aos itens. O servidor chama `fotografar_custos_venda` na inserção do pedido, calculando os custos no catálogo do próprio estabelecimento. Mantém o alinhamento ao incluir ou cancelar itens e ao juntar contas de mesas. A projeção relacional copia o custo unitário e calcula o total por quantidade. Custos desconhecidos e registros antigos permanecem nulos. As tabelas têm acesso direto negado a `anon` e `authenticated`. Consulte [dashboard de lucratividade](../dashboard-lucratividade.md).
+A migração `20261218130000_dashboard_custos_venda.sql`, aplicada em produção em 18/12/2026, acrescenta a fotografia privada `pedidos.custos_venda`, um array JSONB de custos unitários alinhado aos itens. O servidor chama `fotografar_custos_venda` na inserção do pedido, calculando os custos no catálogo do próprio estabelecimento. Mantém o alinhamento ao incluir ou cancelar itens e ao juntar contas de mesas. A projeção relacional copia o custo unitário e calcula o total por quantidade. Custos desconhecidos e registros antigos permanecem nulos. As tabelas têm acesso direto negado a `anon` e `authenticated`. Consulte [dashboard de lucratividade](../dashboard-lucratividade.md).
 
 **Tabela `empresas`** (Postgres/Supabase):
 

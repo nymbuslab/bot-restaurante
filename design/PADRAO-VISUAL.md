@@ -1,6 +1,6 @@
 # Padrão visual da Nymbus Pedidos
 
-Decisão de 15/12/2026. A [página inicial V2](canvas/inicio-nymbus-v2/index.html) e o [login com hambúrguer](canvas/login-nymbus/index.html) são a referência visual para **toda interface nova e toda repaginação**. Vale para qualquer pessoa, agente ou ferramenta, inclusive em uma alteração de seção, modal, tabela, formulário ou botão.
+Decisão de 15/12/2026, complementada em 18/12/2026. A [página inicial V2](canvas/inicio-nymbus-v2/index.html) e o [login com hambúrguer](canvas/login-nymbus/index.html) definem a identidade visual para **toda interface nova e toda repaginação**. O [dashboard aprovado](canvas/dashboard-nymbus/index.html), publicado na v196, é também a referência de como adaptar essa identidade às telas de gestão. Vale para qualquer pessoa, agente ou ferramenta, inclusive em uma alteração de seção, modal, tabela, formulário ou botão.
 
 As telas existentes serão revistas por partes. A aprovação da direção visual vale para o projeto inteiro. A aprovação para implementar vale para a prancheta e os estados apresentados naquela etapa. A próxima tela será escolhida pelo dono do produto.
 
@@ -14,6 +14,7 @@ As telas existentes serão revistas por partes. A aprovação da direção visua
 | --- | --- | --- | --- |
 | Página inicial V2 | [Ver composição](canvas/inicio-nymbus-v2/desktop.png) | [Ver empilhamento](canvas/inicio-nymbus-v2/celular.png) | Benefício concreto, produto em uso, uma ação principal e uma demonstração que responde ao toque. |
 | Login | [Ver composição](canvas/login-nymbus/implementado-1440.png) | [Ver formulário](canvas/login-nymbus/implementado-390.png) | A cena de marca dá lugar ao formulário quando o espaço diminui. Rótulos e recuperação continuam acessíveis. |
+| Dashboard de lucratividade | [Ver painel implementado](canvas/dashboard-nymbus/implementado-1440.png) | [Ver painel empilhado](canvas/dashboard-nymbus/implementado-390.png) | Hierarquia de números, filtros próximos aos resultados, comparação, gráficos, tabelas e alertas. Preserve o menu do painel, os controles reais e a leitura em [320 px](canvas/dashboard-nymbus/implementado-320.png). |
 
 ## O que identifica a Nymbus
 
@@ -58,4 +59,4 @@ Consulte [DESIGN.md](../DESIGN.md) e os [tokens e componentes](../docs/arquitetu
 
 Use esta instrução de início de tarefa:
 
-> Leia `design/PADRAO-VISUAL.md`, abra as referências visuais e consulte o módulo. Siga o padrão da página inicial V2 e do login da Nymbus. Trabalhe uma tela por vez. Mostre o protótipo em desktop e celular e aguarde minha aprovação explícita antes de implementar.
+> Leia `AGENTS.md`, `CLAUDE.md`, `PROGRESSO.md` e `design/PADRAO-VISUAL.md`. Confira a branch atual e abra as referências da página inicial V2, do login e do dashboard implementado. Consulte a documentação e os estilos reais do módulo. Trabalhe uma tela por vez. Apresente o plano, mostre o protótipo em desktop e celular e aguarde minha aprovação explícita antes de implementar. Valide a interface com o painel descartável, registre as evidências e aguarde autorização para publicar.

@@ -2,11 +2,11 @@
 
 > Premissas decididas pelo dono em 2026-12-11, por entrevista. O plano do sprintx
 > (decisões, 6 sprints com critérios de aceite e auditoria) está em
-> `docs/sprintx/features/equipe/` e foi executado na branch `feature/equipe`: sprints 01 a 05
-> concluídas até 2026-12-17, sprint 06 (segurança, LGPD e documentação) no fechamento. A Equipe
-> funciona de ponta a ponta no servidor e na tela, ainda sem deploy em produção (a migração
-> `20261211120000_equipe.sql` não foi aplicada lá). Pranchetas aprovadas e prints do implementado
-> em `design/canvas/equipe/`.
+> `docs/sprintx/features/equipe/` foi executado na branch `feature/equipe`, com as seis sprints concluídas.
+> Equipe publicada na v192 em 17/12/2026, após a migração `20261211120000_equipe.sql` em produção.
+> Caixa com responsável e troca de operador entrou na v193. A homologação autenticada com a conta de
+> teste e a operação da cliente seguem registradas em `PROGRESSO.md`. Pranchetas aprovadas e prints
+> do implementado em `design/canvas/equipe/`.
 
 ## Problema
 
@@ -93,7 +93,7 @@ fica gravado quem pediu e quem autorizou):
 - vender A Prazo para cliente com conta vencida;
 - vender A Prazo para cliente acima do limite.
 
-Fechar caixa **não** pede autorização: quem tem a permissão fecha.
+Com a Equipe ligada, quem tem permissão de fechar e é responsável pelo caixa fecha diretamente. Fechar o caixa de outra pessoa exige `caixa.assumir` ou autorização por PIN de quem tem essa permissão.
 
 **Rastreio**
 - Quem fez aparece nos registros: pedido, venda do PDV, comanda e movimento do caixa

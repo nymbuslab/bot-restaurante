@@ -18,10 +18,11 @@ atualizado_em: 2026-12-15
 
 Para novas decisões de interface, comece pelo [padrão visual da Nymbus](../../design/PADRAO-VISUAL.md). O inventário abaixo registra o código existente, inclusive diferenças que a revisão por tela vai tratar.
 
-Espelho do estado atual do visual, levantado do código em 2026-12-11. **A fonte da
-verdade é `public/style.css`** (`:root`, linhas 3-67); este arquivo descreve o que
-existe, não o que seria ideal. O detalhe histórico de componentes e telas continua
-em `docs/arquitetura/design-system.md` e `design/UI.md`.
+Espelho do visual levantado do código em 2026-12-11. **A fonte da verdade é o CSS atual do
+projeto**: use `public/style.css` para os tokens do painel, `public/site-base.css` para as
+telas públicas e `public/dashboard.css` para a composição do dashboard publicado na v196.
+Este inventário registra as medições da auditoria de 11/12; confira o código atual e os
+guias `docs/arquitetura/design-system.md` e `design/UI.md` antes de implementar.
 
 Regras de marca que prevalecem sobre qualquer sugestão do designx (skill
 `regras-design` e `copy-nymbus`): cor sólida sem gradiente, sem emoji na UI,

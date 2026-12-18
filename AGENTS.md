@@ -1,6 +1,10 @@
 # Interface da Nymbus Pedidos
 
-Para qualquer tela ou componente novo ou redesenhado, leia primeiro o [padrão visual do projeto](design/PADRAO-VISUAL.md) e abra as referências da página inicial V2 e do login. A regra vale para todo o produto, inclusive painel, PDV, modais e formulários. Trabalhe uma tela por vez. Apresente o protótipo em desktop e celular e aguarde aprovação explícita antes de implementar. Respeite as exceções e a validação do guia.
+Leia [CLAUDE.md](CLAUDE.md) e [PROGRESSO.md](PROGRESSO.md) para recuperar o contexto técnico e a tarefa atual. Confira a branch de trabalho antes de continuar. A documentação publicada na `feature/equipe` em 18/12/2026 ainda estava no PR #34 para a `main` nessa data.
+
+Para qualquer tela ou componente novo ou redesenhado, leia primeiro o [padrão visual do projeto](design/PADRAO-VISUAL.md) e abra as referências da página inicial V2, do login e do dashboard aprovado. A regra vale para todo o produto, inclusive painel, PDV, modais e formulários. Trabalhe uma tela por vez. Apresente o protótipo em desktop e celular e aguarde aprovação explícita antes de implementar. Respeite as exceções e a validação do guia.
+
+Antes de alterações de código, apresente o plano e os critérios de aceite em linguagem simples e aguarde aprovação. Para validar telas com dados, use `npm run dev` com o Supabase descartável. Rode os testes aplicáveis, registre evidências no `PROGRESSO.md` e peça autorização antes de commit ou publicação em produção.
 
 # Dashboard de lucratividade
 

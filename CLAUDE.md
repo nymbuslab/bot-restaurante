@@ -19,7 +19,7 @@ automaticamente. O andamento do pedido é feito por um sistema externo — este 
 
 Idioma do projeto: **português (Brasil)**. Mensagens, comentários e UI em pt-BR.
 
-**Toda interface nova ou redesenhada** segue o [padrão visual do projeto](design/PADRAO-VISUAL.md). Abra as referências da página inicial V2 e do login, adapte ao módulo e trabalhe uma tela por vez. Apresente desktop e celular e aguarde aprovação explícita do protótipo antes de implementar. Consulte no guia as exceções e os critérios de aceite.
+**Toda interface nova ou redesenhada** segue o [padrão visual do projeto](design/PADRAO-VISUAL.md). Abra as referências da página inicial V2, do login e do dashboard publicado, adapte ao módulo e trabalhe uma tela por vez. Apresente desktop e celular e aguarde aprovação explícita do protótipo antes de implementar. Consulte no guia as exceções e os critérios de aceite.
 
 ## Stack
 
@@ -199,7 +199,8 @@ relevante ao mexer na área):
 - [docs/testar-bot.md](docs/testar-bot.md) — simulador de conversa (terminal + painel).
 - [padrão do site e do login](docs/arquitetura/site-e-login.md) com pranchetas, estilos compartilhados, conteúdo comercial e testes.
 - [docs/arquitetura/design-system.md](docs/arquitetura/design-system.md) — tokens de cor/forma, componentes, tipografia, padrões de layout. (Referência visual por tela: `design/UI.md`.)
-- [docs/equipe.md](docs/equipe.md) — **Equipe** (usuários, papéis, permissões, PIN): premissas decididas com o dono em 2026-12-11. Na `feature/equipe` a Equipe funciona de ponta a ponta: rotas `/api/equipe/*`, identificação por PIN, permissões nas rotas, autorização na hora, rastro de quem fez e telas de Pessoas e Papéis; ainda sem deploy. Plano do sprintx em `docs/sprintx/features/equipe/`.
+- [docs/equipe.md](docs/equipe.md) — **Equipe**, publicada na v192 em 17/12/2026: pessoas, papéis, PIN, permissões nas rotas, autorização na hora, rastro de quem fez e caixa com responsável (v193). Confira a homologação pendente e o PR #34 em `PROGRESSO.md`. Plano histórico em `docs/sprintx/features/equipe/`.
+- [docs/dashboard-lucratividade.md](docs/dashboard-lucratividade.md) — **Dashboard**, publicado para todos na v196: filtros, comparação, custo histórico privado por item, cálculo de lucro e margem, permissão `dashboard.lucratividade`, contrato da API, prancheta e validações.
 - [docs/stack/CONVENCOES.md](docs/stack/CONVENCOES.md) — convenções técnicas com evidência (stackx): comandos reais, forma do teste, isolamento do banco, onde entra código novo, erro/log/config. Vale para **arquivo novo**; arquivo existente segue o próprio dialeto. Lacunas em [docs/stack/LACUNAS.md](docs/stack/LACUNAS.md).
 - [docs/design-system/DESIGN-SYSTEM.md](docs/design-system/DESIGN-SYSTEM.md) — cartografia do visual (designx): tokens, componentes, contraste e drift medidos no código.
 

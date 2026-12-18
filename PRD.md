@@ -105,6 +105,12 @@ Sistema de PDV tradicional é caro e engessado para restaurante pequeno.
 - Dashboard com os números do período (vendas, ticket e itens mais vendidos).
 - Publicado para todos os restaurantes na v196: comparação de períodos, custos históricos, lucro bruto, margem, ranking, canais, recebimentos, horários e alertas. Custo e lucro dependem de permissão específica, e o painel indica quando não há custo conhecido. [Escopo e plano de publicação](docs/dashboard-lucratividade.md).
 
+#### Equipe (ambos os planos)
+
+- Ativação opcional pelo dono, com pessoas, papéis e identificação por PIN de seis dígitos.
+- Permissões por tela e ação, autorização por PIN de quem pode realizar ações sensíveis e registro de quem fez e autorizou operações. O acesso à lucratividade depende da permissão `dashboard.lucratividade`.
+- Com a Equipe ligada, quem fica responsável pelo caixa movimenta o dinheiro. A transferência de responsabilidade exige contagem da gaveta e permissão de assumir ou autorização por PIN. [Regras da Equipe](docs/equipe.md).
+
 ### 5.6 Salão e balcão (Plano Completo)
 
 - **PDV**: venda no balcão. Grade de produtos, carrinho com opcionais, observação e item por kg,

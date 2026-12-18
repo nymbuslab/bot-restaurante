@@ -68,8 +68,8 @@ O [padrão visual da Nymbus](design/PADRAO-VISUAL.md) vale para todas as interfa
 ## Evidence on Hand
 
 - Os preços vêm de [planos.js](public/planos.js). Confira a [ativação com cartão](docs/assinatura-stripe.md) e os [recursos de cada plano](docs/planos-e-frete.md).
-- Módulos já entregues e em produção: pedidos via cardápio web, cardápio com composição/opcionais/variações/estoque, dashboard de pedidos, PDV, Mesas, Caixa do dia, impressão térmica automática via agente desktop, super-admin, conformidade LGPD (exportar/excluir, retenção, auditoria).
-- O Programa Compras e Custos está em implementação parcial, não liberado comercialmente em produção (depende de backup restaurável e piloto) — não tratar como feature geral ainda. A Gestão de equipe que abria esse programa foi removida em 2026-11-20, antes de qualquer liberação comercial.
+- Módulos já entregues e em produção: pedidos via cardápio web, cardápio com composição/opcionais/variações/estoque, [dashboard de vendas e lucratividade](docs/dashboard-lucratividade.md), PDV, Mesas, Caixa do dia, Contas a Receber, [Equipe com PIN e permissões](docs/equipe.md), impressão térmica automática via agente desktop, super-admin, conformidade LGPD (exportar/excluir, retenção, auditoria).
+- O programa Compras e Custos segue em implementação parcial. A versão original de Gestão de equipe foi removida em 20/11/2026 antes da liberação comercial. A nova Equipe foi publicada na v192 em dezembro, e o registro de custos da venda e o dashboard de lucratividade na v196. Compras, Insumos e ficha técnica seguem o [planejamento próprio de estoque e custos](docs/estoque-e-custos/README.md).
 - Nenhum case, depoimento ou benchmark de cliente real está registrado para uso em marketing; **não inventar** testemunhos, números de clientes ou comparativos de concorrente além do que está em `PRD.md`.
 
 ## Product Principles

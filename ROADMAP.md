@@ -35,7 +35,7 @@ restaurante.
 
 - **Dashboard de lucratividade:** registro histórico, cálculo, API e painel validados; publicado para todos os restaurantes na v196. Próxima etapa: homologação autenticada em produção. Ver [docs/dashboard-lucratividade.md](docs/dashboard-lucratividade.md).
 
-- **Equipe:** usuários com PIN, papéis e permissões por tela e ação, autorização do supervisor em ações sensíveis e nome de quem fez nas operações. Modelo decidido em 2026-12-11, em execução pelo sprintx (2 de 6 sprints concluídas em 2026-12-16). Ver [docs/equipe.md](docs/equipe.md).
+- **Equipe:** seis sprints concluídas, publicada na v192, com caixa por responsável e troca de operador na v193. Próxima etapa: homologação autenticada com a conta de teste, conferência com a cliente e integração do PR #34 à `main`. Ver [docs/equipe.md](docs/equipe.md).
 - **Compras e custos:** Sprint 05, compras com confirmação que atualiza estoque, custo e financeiro de uma vez. Depois, Insumos e ficha técnica (Split de Produtos 4/4). Ver [docs/estoque-e-custos/](docs/estoque-e-custos/README.md).
 - **Contas a Receber:** em produção no Plano Completo, acompanhar a primeira operação real.
 - **Segurança do master:** MFA obrigatório do super-admin.
@@ -234,8 +234,7 @@ Roadmap de evolução priorizado (valor × esforço × atrito com a arquitetura)
   fronteira reafirmada na revisão da tela de Pedidos ("não virar KDS"). **Não implementar sem o dono decidir
   qual das duas vale.** Enquanto não houver decisão, o comportamento atual continua: quem comunica o cliente
   é o botão "Avisar cliente", e o andamento fica no sistema do restaurante.
-- [ ] **Relatórios de verdade** (P/M) — faturamento agregado, mais vendidos, mix de pagamento,
-  horário de pico. Dados já estão em `pedidos`.
+- [x] **Indicadores gerenciais no Dashboard** — faturamento agregado, mais vendidos, mix de pagamento, horário de pico, custos históricos, lucro e margem. Publicado na v196. Relatórios detalhados de vendas, compras e DRE continuam no planejamento próprio.
 - [x] **Refino de UX tela a tela (benchmark concorrentes)** — ✅ **concluído**: revisão das telas do painel
   contra os ERPs do segmento (iFood Gestor, Saipos, Goomer, Anota AI, Menew), corrigindo atrito e
   trazendo padrões de mercado **dentro do escopo** (sem virar KDS). Dashboard ✅ (header + análises);
